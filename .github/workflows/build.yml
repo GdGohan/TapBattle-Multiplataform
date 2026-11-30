@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Compilar EBOOT.PBP (psp-gcc)
-        working-directory: projetoPSP/android_psp_compat
+        working-directory: projeto/PSP/android_psp_compat
         run: |
           psp-gcc --version | head -1
           make -j"$(nproc)" NO_FIXUP_IMPORTS=0 2>&1 | tee build_psp.log
@@ -27,19 +27,19 @@ jobs:
           ls -la EBOOT.PBP
       - name: Avisos do psp-gcc (resumo)
         if: always()
-        working-directory: projetoPSP/android_psp_compat
+        working-directory: projeto/PSP/android_psp_compat
         run: grep -c "warning:" build_psp.log || true
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-PSP-EBOOT
           path: |
-            projetoPSP/android_psp_compat/EBOOT.PBP
-            projetoPSP/android_psp_compat/build_psp.log
+            projeto/PSP/android_psp_compat/EBOOT.PBP
+            projeto/PSP/android_psp_compat/build_psp.log
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: build-psp-log
-          path: projetoPSP/android_psp_compat/build_psp.log
+          path: projeto/PSP/android_psp_compat/build_psp.log
 
   host:
     runs-on: ubuntu-latest
@@ -64,7 +64,7 @@ jobs:
       - name: Testes do tradutor
         run: python3 projetoTools/test_j2c_regressions.py
       - name: Compilar o jogo no PC (32 bits, sem ASan)
-        working-directory: projetoPSP/android_psp_compat
+        working-directory: projeto/PSP/android_psp_compat
         run: make -f Makefile.game_host SAN= -j"$(nproc)"
       - name: Testes de audio
         run: sh projetoTools/test_pc.sh audiotrack voice
@@ -82,7 +82,7 @@ jobs:
           curl -L -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-devel-2.30.9-mingw.tar.gz
           tar -xzf /tmp/sdl.tgz -C /tmp
       - name: Compilar tcb_sdl.exe
-        working-directory: projetoPSP/android_psp_compat
+        working-directory: projeto/PSP/android_psp_compat
         run: |
           make -f Makefile.sdl MINGW=1 CC=i686-w64-mingw32-gcc SDL2=/tmp/SDL2-2.30.9/i686-w64-mingw32 -j"$(nproc)"
           cp /tmp/SDL2-2.30.9/i686-w64-mingw32/bin/SDL2.dll .
@@ -90,8 +90,8 @@ jobs:
         with:
           name: TCB-Windows-SDL2
           path: |
-            projetoPSP/android_psp_compat/tcb_sdl.exe
-            projetoPSP/android_psp_compat/SDL2.dll
+            projeto/PSP/android_psp_compat/tcb_sdl.exe
+            projeto/PSP/android_psp_compat/SDL2.dll
 
   sdl-linux:
     runs-on: ubuntu-latest
@@ -100,10 +100,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
       - name: Compilar tcb_sdl (x86_64)
-        working-directory: projetoPSP/android_psp_compat
+        working-directory: projeto/PSP/android_psp_compat
         run: make -f Makefile.sdl -j"$(nproc)"
       - uses: actions/upload-artifact@v4
-        with: { name: TCB-Linux-SDL2, path: projetoPSP/android_psp_compat/tcb_sdl }
+        with: { name: TCB-Linux-SDL2, path: projeto/PSP/android_psp_compat/tcb_sdl }
 
   sdl-macos:
     runs-on: macos-latest
@@ -112,10 +112,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install sdl2
       - name: Compilar tcb_sdl (arm64)
-        working-directory: projetoPSP/android_psp_compat
+        working-directory: projeto/PSP/android_psp_compat
         run: make -f Makefile.sdl CC=clang -j"$(sysctl -n hw.ncpu)"
       - uses: actions/upload-artifact@v4
-        with: { name: TCB-macOS-SDL2, path: projetoPSP/android_psp_compat/tcb_sdl }
+        with: { name: TCB-macOS-SDL2, path: projeto/PSP/android_psp_compat/tcb_sdl }
 
   html5:
     runs-on: ubuntu-latest
@@ -124,15 +124,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Compilar tcb.html (sem dados; ASSETS_DIR/FONT embutem o jogo)
-        working-directory: projetoPSP/android_psp_compat
+        working-directory: projeto/PSP/android_psp_compat
         run: emmake make -f Makefile.sdl EMSCRIPTEN=1 -j"$(nproc)"
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-HTML5
           path: |
-            projetoPSP/android_psp_compat/tcb.html
-            projetoPSP/android_psp_compat/tcb.js
-            projetoPSP/android_psp_compat/tcb.wasm
+            projeto/PSP/android_psp_compat/tcb.html
+            projeto/PSP/android_psp_compat/tcb.js
+            projeto/PSP/android_psp_compat/tcb.wasm
 
   vita:
     runs-on: ubuntu-latest
