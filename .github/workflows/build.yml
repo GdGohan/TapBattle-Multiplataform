@@ -52,8 +52,8 @@ jobs:
           python3 -m pip install --user javalang==0.13.0
       - name: PORT_C reproduzivel pelo j2c.py
         run: |
-          python3 projetoTools/regen_port.py --out /tmp/regen
-          python3 projetoTools/port_drift.py projetoPORT_C /tmp/regen
+          python3 projeto/Tools/regen_port.py --out /tmp/regen
+          python3 projeto/Tools/port_drift.py projetoPORT_C /tmp/regen
           python3 - <<'EOF'
           import filecmp, os, sys
           a, b = 'projetoPORT_C', '/tmp/regen'
@@ -62,12 +62,12 @@ jobs:
           sys.exit(1 if bad else 0)
           EOF
       - name: Testes do tradutor
-        run: python3 projetoTools/test_j2c_regressions.py
+        run: python3 projeto/Tools/test_j2c_regressions.py
       - name: Compilar o jogo no PC (32 bits, sem ASan)
         working-directory: projeto/PSP/android_psp_compat
         run: make -f Makefile.game_host SAN= -j"$(nproc)"
       - name: Testes de audio
-        run: sh projetoTools/test_pc.sh audiotrack voice
+        run: sh projeto/Tools/test_pc.sh audiotrack voice
 
   # ---------------- outras plataformas (backend SDL2: src/sdl_main.c + gles_soft.c) ----------------
   # Experimentais: nunca rodaram antes deste workflow; nao bloqueiam o EBOOT do PSP.
