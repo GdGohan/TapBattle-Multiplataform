@@ -53,10 +53,10 @@ jobs:
       - name: PORT_C reproduzivel pelo j2c.py
         run: |
           python3 projeto/Tools/regen_port.py --out /tmp/regen
-          python3 projeto/Tools/port_drift.py projeto/Port_C /tmp/regen
+          python3 projeto/Tools/port_drift.py projeto/PORT_C /tmp/regen
           python3 - <<'EOF'
           import filecmp, os, sys
-          a, b = 'projeto/Port_C', '/tmp/regen'
+          a, b = 'projeto/PORT_C', '/tmp/regen'
           bad = [f for f in os.listdir(a) if f.endswith(('.c', '.h')) and (not os.path.exists(os.path.join(b, f)) or not filecmp.cmp(os.path.join(a, f), os.path.join(b, f), shallow=False))]
           print('arquivos divergentes:', len(bad), bad[:20])
           sys.exit(1 if bad else 0)
