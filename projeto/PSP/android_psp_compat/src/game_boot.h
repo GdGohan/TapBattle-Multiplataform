@@ -1,0 +1,10 @@
+#ifndef GAME_BOOT_H
+#define GAME_BOOT_H
+#include <stdbool.h>
+/* Inicializa o jogo traduzido. root = pasta com assets/ e font.ttf (equivale a ms0:/PSP/GAME/TCB). */
+bool TCB_boot(const char *root);
+/* Um quadro: entrada (Input_poll), Looper, desenho. hasTouch: a plataforma tem mouse/toque real. */
+void TCB_frame(bool hasTouch);
+/* Toque real (mouse/tela), em coordenadas 480x272. action = MotionEvent_ACTION_*. */
+void TCB_touch(int action, float x, float y);
+#endif

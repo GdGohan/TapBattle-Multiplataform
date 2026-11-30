@@ -1,0 +1,5 @@
+{
+ "append": [
+  "void touhouflowerstap_pspCreate(touhouflowerstap *self);"
+ ]
+}

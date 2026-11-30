@@ -1,0 +1,20 @@
+Tap Battle PSP - pacote para teste
+
+Copie a pasta PSP/ deste pacote para a raiz do Memory Stick (ou do memstick do PPSSPP)
+e coloque os arquivos do jogo (game_resources: .pac, .ogg, Audios/, Config/, ...) em:
+
+    PSP/GAME/TCB/assets/
+
+Estrutura final:
+    PSP/GAME/TCB/EBOOT.PBP
+    PSP/GAME/TCB/font.ttf              <- fonte japonesa (M PLUS 1p, licenca SIL OFL, ver font_LICENCA_OFL.txt)
+    PSP/GAME/TCB/assets/text00.pac ... <- dados do jogo
+
+Requer PSP-2000/3000/Go (ou PPSSPP). A PSP-1000 nao tem memoria suficiente.
+
+Como conferir que a fonte foi carregada: depois de abrir o jogo, veja PSP/GAME/TCB/log.txt.
+Deve aparecer a linha:
+    [4/Typeface] fonte padrao: ms0:/PSP/GAME/TCB/font.ttf
+Se aparecer "sem .../font.ttf: texto nao-latino (japones) sai como '?'", a fonte nao esta no lugar certo.
+
+PPSSPP no Windows: a pasta do memstick normalmente e Documentos\PPSSPP\ (fica PSP\GAME\TCB dentro dela).

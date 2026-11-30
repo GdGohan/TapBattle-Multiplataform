@@ -1,0 +1,3 @@
+{
+ "prelude": "/* KeyEvent.getMaxKeyCode() do Android (KEYCODE_LAST = 316 na API 24+; folga para codigos mais novos). Antes o array tinha 1 posicao e quase todo botao era ignorado. */\n#define GamepadInput_MAX_KEYCODE 330\n"
+}

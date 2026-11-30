@@ -1,0 +1,30 @@
+{
+ "file": "/mnt/user-data/uploads/005.webm",
+ "decoder": "libvpx",
+ "size": [
+  960,
+  324
+ ],
+ "frames_sampled": [
+  0,
+  275,
+  550,
+  825,
+  1100,
+  1375,
+  1650,
+  1926
+ ],
+ "max_diff_percent_vs_first": 0.165,
+ "transparent_fraction": 0.455,
+ "opaque_fraction": 0.543,
+ "partial_fraction": 0.002,
+ "bbox_of_nonzero_alpha_fullres": [
+  124,
+  0,
+  704,
+  324
+ ],
+ "static_matte_hypothesis": true,
+ "note": "hipotese baseada nos quadros amostrados; nao prova que TODOS os quadros tenham o mesmo alpha"
+}

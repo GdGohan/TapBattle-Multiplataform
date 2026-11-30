@@ -1,0 +1,38 @@
+Summary for /mnt/user-data/uploads/libs_1.jar
+Decompiled with CFR 0.152
+
+
+com.gdgohan.tapbattle.apk.SketchLogger
+----------------------------
+
+run()
+  Unable to fully structure code
+
+
+com.gdgohan.tapbattle.apk.DebugActivity
+----------------------------
+
+onCreate(android.os.Bundle )
+  Unable to fully structure code
+  Could not resolve type clashes
+
+
+jp.co.bandainamcogames.Smap.Market.Security
+----------------------------
+
+verifyPurchase(java.lang.String java.lang.String )
+  Loose catch block
+
+
+jp.co.bandainamcogames.Smap.util.AppInfoManager
+----------------------------
+
+init(android.app.Activity java.lang.String int )
+  Loose catch block
+
+
+jp.co.bandainamcogames.Smap.SmapSample.SignatureActivity
+----------------------------
+
+run()
+  Loose catch block

@@ -1,0 +1,143 @@
+#ifdef __PSP__
+#include <pspkernel.h>
+#include <pspiofilemgr.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "android_psp.h"
+#include "j2c_all.h"
+#include "ap_prof.h"
+
+PSP_MODULE_INFO("TCB PSP", PSP_MODULE_USER, 1, 0);
+PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER | PSP_THREAD_ATTR_VFPU);
+PSP_HEAP_SIZE_KB(-2048);
+
+extern void ap_plat_log_tick(void);
+extern void TCB_video_frame(void);
+static GlobalWork *g_gw;
+static AndroidGLView *g_view;
+static touhouflowerstap *g_activity;
+
+static void on_key(const KeyEvent *e, void *user) {
+    (void)user;
+    if (!g_activity || !e) return;
+    if (e->action == KeyEvent_ACTION_DOWN)
+        touhouflowerstap_onKeyDown(g_activity, e->keyCode, (KeyEvent *)e);
+    else if (e->action == KeyEvent_ACTION_UP)
+        touhouflowerstap_onKeyUp(g_activity, e->keyCode, (KeyEvent *)e);
+}
+
+static void on_touch(const MotionEvent *e, void *user) {
+    (void)user;
+    if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e);
+}
+
+/* Analogico/direcional como joystick Android (SOURCE_JOYSTICK): alimenta o GamepadInput do jogo,
+ * que move o cursor dos menus (WhiteBallController). */
+static void on_motion(const MotionEvent *e, void *user) {
+    (void)user;
+    if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e);
+}
+
+int main(void) {
+    if (!AndroidPSP_init()) { sceKernelExitGame(); return 1; }
+    /* Java executa os inicializadores estáticos antes de qualquer construtor.
+     * Controller__clinit zera o singleton; Controller_new o recria depois. */
+    /* Fonte com japones (os textos do jogo sao Shift_JIS): font.ttf na pasta do jogo. */
+    Typeface_loadDefaultFrom("ms0:/PSP/GAME/TCB");
+    J2C_str_set_main_thread();       /* arena de Strings temporarias desta thread (j2c_strings.c) */
+    j2c_clinit_all();
+    Display_configure(480, 272, 1.0f);
+    if (!GLES_init(480, 272)) { Log_e("game", "GLES_init falhou"); sceKernelExitGame(); return 1; }
+
+    Context *ctx = Context_new("ms0:/PSP/GAME/TCB", "com.gdgohan.tapbattle");
+    g_activity = touhouflowerstap_new();
+    g_gw = GlobalWork_new();
+    g_gw->context = ctx;
+    g_view = AndroidGLView_new(ctx);
+    /* PSP equivalent of the Android activity's essential onCreate state. */
+    Utility_activ = ctx;
+    /* No PSP, os dados empacotados vivem em Context/assets. */
+    AndroidData_assets = true;
+    AndroidData_Android14 = true;
+    Utility_SetGlobalWork(g_gw);
+    /* Estado global usado por Utility_getBytes/AssetManager no boot PSP. */
+    if (Utility_bo == NULL) Utility_bo = ByteArrayOutputStream_new();
+    if (Utility_arr == NULL) Utility_arr = J2C_NEWARR(int8_t, 1024);
+    if (Utility_gamepad == NULL) Utility_gamepad = GamepadInput_new();
+    if (Utility_activeThisFrame == NULL) Utility_activeThisFrame = J2CList_new();
+    if (Utility_activeLastFrame == NULL) Utility_activeLastFrame = J2CList_new();
+    if (Utility_GIFtex == NULL) Utility_GIFtex = J2CList_new();
+    Graphics2D_Init(Graphics2D_getInstance());
+    /* The Java class initializer for TCBManajer is not present on PSP. */
+    if (TCBManajer_TapXPos == NULL) TCBManajer_TapXPos = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer_TapYPos == NULL) TCBManajer_TapYPos = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer_TapPullXPos == NULL) TCBManajer_TapPullXPos = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer_TapPullYPos == NULL) TCBManajer_TapPullYPos = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer_TapType == NULL) TCBManajer_TapType = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer_TouchesStatus == NULL) TCBManajer_TouchesStatus = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer_TouchesXPos == NULL) TCBManajer_TouchesXPos = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer_TouchesYPos == NULL) TCBManajer_TouchesYPos = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer_TouchesXPosGame == NULL) TCBManajer_TouchesXPosGame = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer_TouchesYPosGame == NULL) TCBManajer_TouchesYPosGame = J2C_NEWARR(int32_t, 5);
+    if (TCBManajer__screenoffect_frame == NULL) TCBManajer__screenoffect_frame = J2C_NEWARR(int32_t, 6);
+    if (TCBManajer__screeneffect == NULL) TCBManajer__screeneffect = J2C_NEWARR(int32_t, 6);
+    /* Parte essencial de touhouflowerstap.onCreate (ConfigData, arrays por personagem). */
+    touhouflowerstap_pspCreate(g_activity);
+    if (TCBManajer_CreatedAct == NULL) TCBManajer_CreatedAct = J2C_NEWARR(int32_t, 31);
+    if (TCBManajer_LoadFilter == NULL) TCBManajer_LoadFilter = J2C_NEWARR(int32_t, 31);
+    if (TCBManajer_iReqSEBuf == NULL) TCBManajer_iReqSEBuf = J2C_NEWARR(int32_t, 5);
+    Log_e("boot", "before TCBManajer_Init");
+    TCBManajer_Init((TCBManajer *)g_view->glRenderer->tm, g_gw);
+    Log_e("boot", "after TCBManajer_Init");
+    AndroidGLView_setGlobalWork(g_view, g_gw);
+    g_activity->gw = g_gw;
+    g_activity->context = ctx;
+    g_activity->mGLSurfaceView = g_view;
+
+    InputDispatcher input;
+    Input_init(&input, 480, 272);
+    /* Um unico cursor por vez, decidido pelo estado do jogo (sem alternancia pelo jogador):
+     *  - antes de o jogo criar o seu cursor (titulo, que avanca com toque em qualquer ponto): X = toque;
+     *  - depois de Utility.createGPoint() (menus): so a bolinha do jogo (WhiteBallController), sempre
+     *    visivel; direcional/analogico movem e X clica nela. Com as duas ativas, cada toque falso
+     *    escondia a bolinha (Utility.onRealPointerUsed) e clicava num cursor invisivel. */
+    input.touchEmulation = true;
+    input.onKey = on_key;
+    input.onTouch = on_touch;
+    input.onGenericMotion = on_motion;
+
+    AndroidGLRender_onSurfaceCreated(g_view->glRenderer, NULL, NULL);
+    AndroidGLRender_onSurfaceChanged(g_view->glRenderer, NULL, 480, 272);
+
+    /* Depuracao no PPSSPP: se existir emushot.txt (um numero de quadro), pede ao emulador
+     * uma captura nesse quadro (devctl "kemulator:" 0x20). Numa PSP real o devctl falha e nada acontece. */
+    int shotFrame = -1;
+    { FILE *sf = fopen("ms0:/PSP/GAME/TCB/emushot.txt", "r"); if (sf) { if (fscanf(sf, "%d", &shotFrame) != 1) shotFrame = -1; fclose(sf); } }
+    int traceFrames = 0;
+    for (;;) {
+        bool trace = traceFrames < 3;
+        if (trace) Log_ef("frame", "f%d before Input_poll", traceFrames);
+        input.touchEmulation = (Utility_whiteBall == NULL);
+        PROF_BEGIN(PROF_INPUT); Input_poll(&input); PROF_END(PROF_INPUT);
+        if (trace) Log_ef("frame", "f%d after Input_poll", traceFrames);
+        PROF_BEGIN(PROF_LOOPER); Looper_loopOnce(); PROF_END(PROF_LOOPER);
+        if (trace) Log_ef("frame", "f%d after Looper_loopOnce", traceFrames);
+        GLES_beginFrame();
+        if (trace) Log_ef("frame", "f%d after GLES_beginFrame", traceFrames);
+        PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, NULL); PROF_END(PROF_ONDRAW);
+        if (trace) Log_ef("frame", "f%d after onDrawFrame", traceFrames);
+        TCB_video_frame();               /* video do Video.dac por cima do jogo (src/tcb_video.c) */
+        PROF_BEGIN(PROF_GLEND); GLES_endFrame(); PROF_END(PROF_GLEND);
+        ap_prof_scan_tasks(); ap_prof_frame();
+        J2C_str_frame_end();             /* libera as Strings temporarias do quadro */
+        ap_plat_log_tick();
+        if (trace) Log_ef("frame", "f%d after GLES_endFrame", traceFrames);
+        if (traceFrames == shotFrame) {
+            Log_ef("frame", "f%d: captura pedida ao emulador", traceFrames);
+            sceIoDevctl("kemulator:", 0x20, NULL, 0, NULL, 0);
+        }
+        traceFrames++;
+    }
+    return 0;
+}
+#endif

@@ -1,0 +1,1 @@
+Decompilado com CFR 0.152 a partir de libs_1.jar (identico ao libs.jar). Aproximacao do bytecode: NAO e o fonte original; usar so para entender comportamento.

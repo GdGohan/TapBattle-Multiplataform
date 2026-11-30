@@ -1,0 +1,40 @@
+{
+  "videos": [
+    {
+      "path": "/mnt/user-data/uploads/005.webm",
+      "kind": "webm",
+      "container": "matroska,webm",
+      "size_bytes": 15206536,
+      "duration_s": 64.328,
+      "bit_rate": 1891124,
+      "video": {
+        "codec": "vp8",
+        "profile": "0",
+        "width": 960,
+        "height": 324,
+        "fps": 29.97,
+        "pix_fmt": "yuv420p",
+        "frames": 0
+      },
+      "audio": {
+        "codec": "opus",
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "alpha": true,
+      "notes": [
+        "maior que 480x272: precisa reduzir",
+        "WebM com alpha: o formato de video do PSP (PMF/H.264) nao carrega alpha -> exige fluxo auxiliar ou sequencia de quadros"
+      ],
+      "frame_sequence_estimate": {
+        "width": 480,
+        "height": 162,
+        "frames": 1927,
+        "rgba4444_mb": 285.8,
+        "percent_of_32mb_ram": 893.1
+      }
+    }
+  ],
+  "failed": [],
+  "skipped_non_video": 0
+}

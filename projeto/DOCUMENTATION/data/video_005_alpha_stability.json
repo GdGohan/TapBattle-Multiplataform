@@ -1,0 +1,21 @@
+{
+ "file": "/mnt/user-data/uploads/005.webm",
+ "size": [
+  960,
+  324
+ ],
+ "frames": 1927,
+ "threshold": 128,
+ "pixels_that_flip_in_any_frame": 506,
+ "percent": 0.1627,
+ "flipping_pixels_on_mask_edge": 458,
+ "mismatch_vs_frame0": {
+  "mean": 76.7,
+  "max": 156
+ },
+ "mismatch_vs_majority": {
+  "mean": 37.9,
+  "max": 185
+ },
+ "bit_identical_all_frames": false
+}

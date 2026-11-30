@@ -1,0 +1,5 @@
+{
+ "append": [
+  "extern bool TCBManajer_pspOffline;"
+ ]
+}

@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Adaptacoes explicitas aplicadas DEPOIS do j2c.py (camada "overrides").
+
+O tradutor e a origem do codigo; o que ele ainda nao sabe gerar fica registrado aqui, por
+arquivo, em vez de ser editado direto na PORT_C (onde sumiria na proxima traducao).
+
+Estrutura de Tools/overrides/<arquivo gerado>/:
+    functions/<Funcao>.c   texto completo da funcao (com o comentario que a precede). Substitui a
+                           funcao gerada de mesmo nome; se ela nao existir, e acrescentada ao fim.
+    edits.json             {"prelude": "...", "replace": [[velho, novo], ...],
+                            "struct_fields": ["Thread *worker;", ...], "append": ["void X(void);", ...]}
+                           prelude: inserido logo apos `#include "j2c_all.h"` (.c)
+                           replace: troca exata (cada `velho` precisa existir, senao e erro)
+                           struct_fields: campos acrescentados no fim do typedef struct (.h)
+                           append: linhas acrescentadas antes do #endif final (.h)
+    README.md              por que a adaptacao existe (obrigatorio ao criar uma nova)
+
+Comandos:
+    port_overrides.py apply   <dir_gerado> [--overrides DIR]
+    port_overrides.py extract <PORT_C> <regen> <classify.tsv> [--overrides DIR]   (migracao unica)
+    port_overrides.py check   <dir_gerado> <PORT_C>                               (diferenca residual)
+"""
+import difflib
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from c_funcs import split_functions  # noqa: E402
+
+DEFAULT_DIR = os.path.join(HERE, 'overrides')
+STATUS = re.compile(r'^/\* (parcial|completo|revisar): .*\*/\s*$')
+
+
+def read(p):
+    with open(p, encoding='utf-8', errors='replace') as f:
+        return f.read()
+
+
+def write(p, t):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(t)
+
+
+# ------------------------------------------------------------------ apply
+def apply_file(path, odir):
+    txt = read(path)
+    orig = txt
+    edits_p = os.path.join(odir, 'edits.json')
+    edits = json.loads(read(edits_p)) if os.path.exists(edits_p) else {}
+    fdir = os.path.join(odir, 'functions')
+    if os.path.isdir(fdir):
+        pieces, index = split_functions(txt)
+        pieces = list(pieces)
+        extra = []
+        for fn in sorted(os.listdir(fdir)):
+            if not fn.endswith('.c'):
+                continue
+            name = fn[:-2]
+            body = read(os.path.join(fdir, fn))
+            if not body.endswith('\n'):
+                body += '\n'
+            if name in index:
+                k = index[name]
+                # O comentario de cabecalho manual (se houver) vem no override; remove o status gerado logo acima.
+                pieces[k] = ('fn', name, body)
+                if k > 0 and pieces[k - 1][0] == 'raw':
+                    lines = pieces[k - 1][2].splitlines(keepends=True)
+                    if lines and STATUS.match(lines[-1].strip()):
+                        lines = lines[:-1]
+                    pieces[k - 1] = ('raw', None, ''.join(lines))
+            else:
+                extra.append(body)
+        txt = ''.join(p[2] for p in pieces)
+        if extra:
+            # Funcoes que so existem no override (auxiliares escritas a mao, quase sempre `static`):
+            # entram antes do codigo gerado, que as usa. O prelude (abaixo) fica acima delas.
+            # Prototipos antes das definicoes: a ordem dos arquivos (alfabetica) nao importa.
+            protos = []
+            for body in extra:
+                for p in split_functions(body)[0]:
+                    if p[0] == 'fn':
+                        sig = p[2].splitlines()[0].rstrip()
+                        protos.append(re.sub(r'\s*\{\s*$', ';', sig))
+            block = '\n' + '\n'.join(protos) + '\n\n' + '\n'.join(extra) + '\n'
+            anchor = '#include "j2c_all.h"\n'
+            i = txt.find(anchor)
+            if i < 0:
+                txt = txt.rstrip('\n') + '\n' + block
+            else:
+                i += len(anchor)
+                txt = txt[:i] + block + txt[i:]
+    for old, new in edits.get('replace', []):
+        if old not in txt and new in txt:
+            continue                     # ja aplicado (apply rodado de novo na mesma arvore)
+        if old not in txt:
+            raise SystemExit(f'override: trecho nao encontrado em {os.path.basename(path)}: {old[:80]!r}')
+        txt = txt.replace(old, new, 1)
+    if edits.get('prelude'):
+        anchor = '#include "j2c_all.h"\n'
+        i = txt.find(anchor)
+        if i < 0:
+            raise SystemExit(f'override: {os.path.basename(path)} sem #include "j2c_all.h"')
+        i += len(anchor)
+        txt = txt[:i] + edits['prelude'].rstrip('\n') + '\n' + txt[i:]
+    if edits.get('struct_fields'):
+        m = list(re.finditer(r'\n\}\s*([A-Za-z_]\w*)\s*;', txt))
+        base = os.path.splitext(os.path.basename(path))[0]
+        target = next((x for x in m if x.group(1) == base), m[0] if m else None)
+        if not target:
+            raise SystemExit(f'override: struct nao encontrada em {os.path.basename(path)}')
+        add = ''.join(f'\n    {f}' for f in edits['struct_fields'] if f not in txt)
+        txt = txt[:target.start()] + add + txt[target.start():]
+    if edits.get('append'):
+        add = ''.join(a + '\n' for a in edits['append'] if a not in txt)
+        j = txt.rfind('#endif')
+        txt = (txt[:j] + add + txt[j:]) if j >= 0 else txt + add
+    if txt != orig:
+        write(path, txt)
+        return True
+    return False
+
+
+def apply(out_dir, odir=DEFAULT_DIR):
+    n = 0
+    if not os.path.isdir(odir):
+        return 0
+    for name in sorted(os.listdir(odir)):
+        sub = os.path.join(odir, name)
+        if not os.path.isdir(sub):
+            continue
+        target = os.path.join(out_dir, name)
+        if not os.path.exists(target):
+            raise SystemExit(f'override para arquivo inexistente: {name}')
+        if apply_file(target, sub):
+            n += 1
+    return n
+
+
+# ------------------------------------------------------------------ extract (migracao)
+def _preceding_comment(raw_text):
+    """Linhas de comentario contiguas no fim de um pedaco 'raw' (cabecalho manual da funcao)."""
+    lines = raw_text.splitlines(keepends=True)
+    out = []
+    while lines:
+        s = lines[-1].strip()
+        if s and (s.startswith('/*') or s.startswith('*') or s.endswith('*/')) and not STATUS.match(s):
+            out.insert(0, lines.pop())
+        else:
+            break
+    return ''.join(out)
+
+
+def extract(port_dir, regen_dir, tsv, odir=DEFAULT_DIR):
+    rows = [l.rstrip('\n').split('\t') for l in open(tsv, encoding='utf-8') if l.strip()]
+    keep = {(f, n) for f, n, d, *_ in rows if d in ('manual', 'extra', 'regen?')}
+    files = sorted({f for f, _ in keep})
+    for f in files:
+        pp, pi = split_functions(read(os.path.join(port_dir, f)))
+        for (ff, name) in sorted(keep):
+            if ff != f:
+                continue
+            k = pi[name]
+            body = pp[k][2]
+            if k > 0 and pp[k - 1][0] == 'raw':
+                body = _preceding_comment(pp[k - 1][2]) + body
+            write(os.path.join(odir, f, 'functions', name + '.c'), body)
+    return len(keep)
+
+
+# ------------------------------------------------------------------ check
+def normalize(t):
+    return [l.rstrip() for l in t.splitlines() if l.strip() and not STATUS.match(l.strip())]
+
+
+def check(gen_dir, port_dir, show=8):
+    bad = 0
+    for f in sorted(os.listdir(port_dir)):
+        if not f.endswith(('.c', '.h')):
+            continue
+        g = os.path.join(gen_dir, f)
+        if not os.path.exists(g):
+            print(f'so na PORT_C: {f}')
+            bad += 1
+            continue
+        a, b = normalize(read(os.path.join(port_dir, f))), normalize(read(g))
+        if a != b:
+            bad += 1
+            d = [l for l in difflib.unified_diff(b, a, 'gerado', 'PORT_C', n=0, lineterm='') if not l.startswith(('---', '+++', '@@'))]
+            print(f'##### {f} ({len(d)} linhas)')
+            print('\n'.join(d[:show]))
+    print(f'arquivos com diferenca: {bad}')
+    return bad
+
+
+def main():
+    a = sys.argv[1:]
+    odir = a[a.index('--overrides') + 1] if '--overrides' in a else DEFAULT_DIR
+    if not a:
+        print(__doc__)
+        return 2
+    if a[0] == 'apply':
+        print(f'overrides aplicados em {apply(a[1], odir)} arquivos')
+    elif a[0] == 'extract':
+        print(f'funcoes extraidas: {extract(a[1], a[2], a[3], odir)}')
+    elif a[0] == 'check':
+        return 1 if check(a[1], a[2], int(a[a.index('--show') + 1]) if '--show' in a else 8) else 0
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

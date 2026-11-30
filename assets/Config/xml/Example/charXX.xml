@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animation>
+
+    <settings pause="true" blockTouch="true"
+    baseWidth="960" baseHeight="640" fit="stretch"/>
+    <!-- fit="contain" fit="stretch" fit="cover"-->
+    <!-- interpolator="linear"
+        interpolator="easeIn"
+        interpolator="easeOut"
+        interpolator="easeInOut"
+        interpolator="bounce"
+        interpolator="overshoot" -->
+
+    <timeline loop="1">
+
+        <frame sprimg="7"
+               sprpac="char15"
+               start="0"
+               duration="400"
+               x="0.3"
+               y="0.6"
+               cropX="10"
+               cropY="50"
+               cropWidth="200"
+               cropHeight="150"
+               scale="1.2"
+               alpha="1"
+               rotation="0"
+               moveToX="0.5"
+               moveToY="0.6"
+               interpolator="easeOut"
+               keep="true"
+               se="5"/>
+
+        <cpuimage image="017.png"
+                  start="200"
+                  duration="500"
+                  x="0.7"
+                  y="0.5"
+                  scale="1.0"
+                  alpha="1"
+                  damage="10"/>
+
+        <video file="fhgb.mp4"
+               start="300"
+               duration="108000"/>
+
+    </timeline>
+
+</animation>

@@ -1,0 +1,32 @@
+void ExtraModes__clinit(void) {
+    ExtraModes_NONE = 0;
+    ExtraModes_TOURNAMENT = 1;
+    ExtraModes_MISSION100 = 2;
+    ExtraModes_EVENT = 3;
+    ExtraModes_pauseGame = false;
+    ExtraModes_cancelled = false;
+    ExtraModes_mode = ExtraModes_NONE;
+    ExtraModes_fights = 0;
+    ExtraModes_forcedPlayer = (-1);
+    ExtraModes_started = false;
+    ExtraModes_opponents = J2C_NEWARR(int32_t, 0);
+    ExtraModes_backs = NULL;
+    ExtraModes_playerChar = (-1);
+    ExtraModes_difficulty = 0;
+    ExtraModes_cleared = false;
+    ExtraModes_currentEvent = NULL;
+    ExtraModes_cfgLoaded = false;
+    ExtraModes_cfgUse = true;
+    ExtraModes_cfgTournamentSize = J2C_ARRLIT(int32_t, 3, 4, 8, 16);
+    ExtraModes_cfgMissionFights = 100;
+    ExtraModes_cfgIntroShown = false;
+    ExtraModes_rnd = NULL;
+    ExtraModes_rndState = (uint32_t)time(NULL) * 2654435761u | 1u;
+    ExtraModes_backAction = NULL;
+    ExtraModes_slides = J2CList_new();
+    ExtraModes_slideIdx = 0;
+    ExtraModes_slideTimer = NULL;
+    ExtraModes_introCharacter = "";
+    ExtraModes_introName = "";
+    ExtraModes_introSide = "left";
+}

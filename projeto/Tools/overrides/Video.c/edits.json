@@ -1,0 +1,1 @@
+{ "prelude": "/* video do Video.dac: player da camada (src/tcb_video.c) */\nvoid TCB_video_triggerSE(int se);\nvoid TCB_video_triggerBG(const char *bgm);\nvoid TCB_video_triggerBGSE(const char *bgm, int se);\n" }

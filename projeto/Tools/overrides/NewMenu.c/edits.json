@@ -1,0 +1,20 @@
+{
+    "replace":  [
+                    [
+                        "IdentityHashMap * NewMenu_recs;",
+                        "J2CMap * NewMenu_recs;"
+                    ],
+                    [
+                        "IdentityHashMap * NewMenu_hiddenRoots;",
+                        "J2CMap * NewMenu_hiddenRoots;"
+                    ],
+                    [
+                        "IdentityHashMap * NewMenu_lrecs;",
+                        "J2CMap * NewMenu_lrecs;"
+                    ],
+                    [
+                        "IdentityHashMap * NewMenu_hiddenLinks;",
+                        "J2CMap * NewMenu_hiddenLinks;"
+                    ]
+                ]
+}

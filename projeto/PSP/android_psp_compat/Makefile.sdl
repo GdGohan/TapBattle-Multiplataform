@@ -1,0 +1,47 @@
+# Jogo com SDL2 (PC, Emscripten, e SDKs de console que fornecem SDL2 + sdl2-config).
+#   make -f Makefile.sdl                         -> tcb_sdl   (Linux/macOS: precisa de sdl2-config)
+#   make -f Makefile.sdl MINGW=1 SDL2=/caminho/SDL2/i686-w64-mingw32   -> tcb_sdl.exe (Windows)
+#   emmake make -f Makefile.sdl EMSCRIPTEN=1     -> tcb.html (navegador; ver platforms/html5)
+# O executavel procura assets/ e font.ttf ao lado dele (SDL_GetBasePath) ou em TCB_ROOT.
+CC ?= gcc
+OUT ?= tcb_sdl
+OBJD ?= sdl_obj
+OPT ?= -O2
+SDL_CFLAGS ?= $(shell sdl2-config --cflags)
+SDL_LIBS ?= $(shell sdl2-config --libs)
+LDX ?=
+CF_X ?=
+ifeq ($(MINGW),1)
+OUT = tcb_sdl.exe
+OBJD = sdlw_obj
+SDL_CFLAGS = -I$(SDL2)/include/SDL2 -Dmain=SDL_main
+SDL_LIBS = -L$(SDL2)/lib -lmingw32 -lSDL2main -lSDL2
+CF_X += -include include/ap_win_compat.h
+LDX += -lws2_32 -mwindows
+endif
+ifeq ($(EMSCRIPTEN),1)
+CC = emcc
+OUT = tcb.html
+OBJD = sdl_em_obj
+SDL_CFLAGS = -sUSE_SDL=2
+SDL_LIBS = -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=67108864 -pthread -sPTHREAD_POOL_SIZE=8 -sASYNCIFY \
+           $(if $(ASSETS_DIR),--preload-file $(ASSETS_DIR)@/assets) $(if $(FONT),--preload-file $(FONT)@/font.ttf)
+# ASSETS_DIR/FONT: dados do jogo embutidos no .data (opcional; sem eles o build so confere a compilacao)
+CF_X += -pthread
+endif
+CF = $(CF_X) -std=gnu99 $(OPT) -w -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -D_GNU_SOURCE -DAP_SDL \
+     -Iinclude -Ithird_party -Isrc -I../../PORT_C -I../../PORT_C/include $(SDL_CFLAGS)
+PORT = $(foreach f,$(wildcard ../../PORT_C/*.c),$(if $(findstring $$,$(f)),,$(f)))
+SRC = $(filter-out src/demo_main.c src/game_main.c,$(wildcard src/*.c))
+OBJ = $(patsubst %.c,$(OBJD)/%.o,$(notdir $(SRC) $(PORT)))
+VPATH = src ../../PORT_C
+$(OUT): $(OBJ)
+	$(CC) $(CF) $(OBJ) -o $@ $(SDL_LIBS) -lm -lpthread $(LDX)
+$(OBJD)/%.o: %.c | $(OBJD)
+	$(CC) $(CF) -MMD -MP -c $< -o $@
+$(OBJD):
+	mkdir -p $(OBJD)
+-include $(OBJ:.o=.d)
+clean:
+	rm -rf sdl_obj sdlw_obj sdl_em_obj tcb_sdl tcb_sdl.exe tcb.html tcb.js tcb.wasm tcb.data
+.PHONY: clean

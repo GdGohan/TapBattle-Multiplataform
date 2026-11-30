@@ -1,0 +1,40 @@
+# Tools/overrides — adaptações explícitas pós-tradução
+
+O `j2c.py` é a origem do código da `PORT_C`. O que ele ainda não sabe gerar, ou o que precisa de
+comportamento diferente no PSP, fica registrado aqui, por arquivo gerado, e é reaplicado a cada
+tradução por `Tools/regen_port.py` (etapa `port_overrides.py apply`). Não edite a `PORT_C` à mão:
+a edição some na próxima tradução.
+
+## Formato
+
+```
+Tools/overrides/<arquivo gerado>/
+    functions/<Funcao>.c   função inteira (com o comentário que a precede). Substitui a gerada de
+                           mesmo nome; se ela não existir, entra no topo do arquivo (com protótipo).
+    edits.json             {"prelude": "...",              inserido após #include "j2c_all.h"
+                            "replace": [[velho, novo]],    troca exata; falha se `velho` não existir
+                            "struct_fields": ["..."],      campos no fim do typedef struct (.h)
+                            "append": ["..."]}             linhas antes do #endif final (.h)
+```
+
+## Origem (rodada 11)
+
+* As 187 funções em `functions/` foram extraídas da `PORT_C` da rodada 10 por
+  `port_classify.py` + `port_overrides.py extract`: são as que tinham correção manual
+  ("manual"), auxiliares escritas à mão ("extra") ou diferença sem sinal claro ("regen?",
+  mantidas por segurança). As funções em que o tradutor atual gera algo melhor que a cópia antiga
+  ("regen", 148) e os conflitos (só Bluetooth) NÃO foram copiadas.
+* Para reduzir esta pasta: corrija o tradutor, apague o override, rode `regen_port.py --out <tmp>`,
+  compile e compare.
+
+## Adaptações com motivo específico
+
+| Arquivo | Adaptação | Motivo |
+|---|---|---|
+| `WhiteBallController.c` | `use = true` quando `!ap_plat_has_touch()` | O PSP não tem toque: o cursor dos menus fica sempre visível (o Java o escondia até o controle ser mexido e a cada toque real). |
+| `NewMenu.c/.h` | `IdentityHashMap` → `J2CMap` nas 4 globais | As funções do `NewMenu` (overrides) usam a API `J2CMap`; o `IdentityHashMap` do shim compara por ponteiro do mesmo jeito. |
+| `TCBManajer.c` | prelúdio: `TCBManajer_pspOffline`, `gamepadInputActive`, includes | Boot sem a descarga/consultas HTTP e estado da entrada por controle no PSP. |
+| `ExtraModes.c` | prelúdio: estado do `Random` (xorshift32) | `java.util.Random` mínimo usado pelos auxiliares `rnd*`. |
+| `GamepadInput.c` | `GamepadInput_MAX_KEYCODE 330` | `KeyEvent.getMaxKeyCode()` do Android (o array tinha 1 posição). |
+| `Utility.c` | `Utility_InttoString`, `Utility_getBytes`, `Utility_assetExists` | Largura de `InttoString` (se_000/bgm_00), EOF de `getBytes`, `assets.open().close()` com exceção → `false`. |
+| `SoundEffect.c` | `SoundEffect_load`, `playBgm*`, `MPControl*` | `SoundPool` real, `setDataSource` por asset, espera de vídeo sem laço ocupado. |

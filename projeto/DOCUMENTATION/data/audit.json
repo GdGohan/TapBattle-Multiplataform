@@ -1,0 +1,4238 @@
+{
+ "files": [
+  {
+   "file": "AlphaDecoder.java",
+   "loc": 486,
+   "bytes": 20374,
+   "android": 7,
+   "java": 2,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "AndroidData.java",
+   "loc": 293,
+   "bytes": 10285,
+   "android": 18,
+   "java": 9,
+   "cats": [
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 8
+  },
+  {
+   "file": "AndroidGLModel.java",
+   "loc": 411,
+   "bytes": 15613,
+   "android": 4,
+   "java": 3,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "AndroidGLRender.java",
+   "loc": 272,
+   "bytes": 11566,
+   "android": 9,
+   "java": 1,
+   "cats": [
+    "Sistema grafico",
+    "Interface Android"
+   ],
+   "fan_out": 3,
+   "fan_in": 2
+  },
+  {
+   "file": "AndroidGLTexture.java",
+   "loc": 574,
+   "bytes": 21064,
+   "android": 8,
+   "java": 8,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 6
+  },
+  {
+   "file": "AndroidGLView.java",
+   "loc": 194,
+   "bytes": 7206,
+   "android": 8,
+   "java": 0,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de entrada",
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "AssetUtils.java",
+   "loc": 25,
+   "bytes": 782,
+   "android": 1,
+   "java": 3,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "BackDestruction.java",
+   "loc": 138,
+   "bytes": 5047,
+   "android": 37,
+   "java": 21,
+   "cats": [
+    "Sistema de audio",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 2,
+   "fan_in": 0
+  },
+  {
+   "file": "BitmapFont.java",
+   "loc": 29,
+   "bytes": 670,
+   "android": 1,
+   "java": 0,
+   "cats": [
+    "Sistema grafico"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "BitmapTextRenderer.java",
+   "loc": 346,
+   "bytes": 11673,
+   "android": 7,
+   "java": 1,
+   "cats": [
+    "Sistema grafico",
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "BluetoothSearch.java",
+   "loc": 607,
+   "bytes": 23291,
+   "android": 25,
+   "java": 3,
+   "cats": [
+    "Sistema de entrada",
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 2,
+   "fan_in": 1
+  },
+  {
+   "file": "CharStore.java",
+   "loc": 812,
+   "bytes": 30813,
+   "android": 20,
+   "java": 6,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento",
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "CharT.java",
+   "loc": 618,
+   "bytes": 34291,
+   "android": 37,
+   "java": 23,
+   "cats": [
+    "Sistema de audio",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ComboEngine.java",
+   "loc": 463,
+   "bytes": 21238,
+   "android": 1,
+   "java": 11,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "Compiler.java",
+   "loc": 340,
+   "bytes": 14473,
+   "android": 0,
+   "java": 4,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "Config.java",
+   "loc": 197,
+   "bytes": 6416,
+   "android": 12,
+   "java": 4,
+   "cats": [
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 9
+  },
+  {
+   "file": "ConnectionActivity.java",
+   "loc": 86,
+   "bytes": 3591,
+   "android": 9,
+   "java": 0,
+   "cats": [
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ConnectionManajer.java",
+   "loc": 300,
+   "bytes": 9256,
+   "android": 3,
+   "java": 12,
+   "cats": [
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 2
+  },
+  {
+   "file": "Controller.java",
+   "loc": 946,
+   "bytes": 45108,
+   "android": 8,
+   "java": 0,
+   "cats": [
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "DebugMenu.java",
+   "loc": 216,
+   "bytes": 7324,
+   "android": 13,
+   "java": 0,
+   "cats": [
+    "Interface Android"
+   ],
+   "fan_out": 7,
+   "fan_in": 0
+  },
+  {
+   "file": "Downloader.java",
+   "loc": 35,
+   "bytes": 597,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "DumpMigrator.java",
+   "loc": 380,
+   "bytes": 15843,
+   "android": 0,
+   "java": 10,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 2,
+   "fan_in": 0
+  },
+  {
+   "file": "Effects.java",
+   "loc": 339,
+   "bytes": 11285,
+   "android": 5,
+   "java": 9,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ExtraModes.java",
+   "loc": 1131,
+   "bytes": 44486,
+   "android": 28,
+   "java": 11,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ExtractBinChar/HdatTabela.java",
+   "loc": 102,
+   "bytes": 4685,
+   "android": 0,
+   "java": 4,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ExtractBinChar/hdatBack.java",
+   "loc": 263,
+   "bytes": 13675,
+   "android": 0,
+   "java": 2,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ExtractBinChar/hdatChar.java",
+   "loc": 1287,
+   "bytes": 77752,
+   "android": 0,
+   "java": 6,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ExtractBinChar/hdatGD.java",
+   "loc": 1600,
+   "bytes": 89021,
+   "android": 0,
+   "java": 2,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "Extras/ExtrasBuilder.java",
+   "loc": 171,
+   "bytes": 8788,
+   "android": 0,
+   "java": 1,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "Extras/ExtrasExtractor.java",
+   "loc": 232,
+   "bytes": 10798,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "Extras/ExtrasParser.java",
+   "loc": 375,
+   "bytes": 16785,
+   "android": 0,
+   "java": 4,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "FileAccessHelper.java",
+   "loc": 217,
+   "bytes": 8487,
+   "android": 7,
+   "java": 5,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ForegroundService.java",
+   "loc": 125,
+   "bytes": 3799,
+   "android": 7,
+   "java": 0,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "FormCache.java",
+   "loc": 167,
+   "bytes": 7422,
+   "android": 0,
+   "java": 3,
+   "cats": [],
+   "fan_out": 6,
+   "fan_in": 0
+  },
+  {
+   "file": "FormatDetector.java",
+   "loc": 127,
+   "bytes": 5510,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "GL20.java",
+   "loc": 674,
+   "bytes": 37176,
+   "android": 6,
+   "java": 2,
+   "cats": [
+    "Sistema grafico"
+   ],
+   "fan_out": 0,
+   "fan_in": 3
+  },
+  {
+   "file": "GameData.java",
+   "loc": 1088,
+   "bytes": 44608,
+   "android": 3,
+   "java": 21,
+   "cats": [
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 6
+  },
+  {
+   "file": "GameTimer.java",
+   "loc": 50,
+   "bytes": 958,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "GamepadInput.java",
+   "loc": 166,
+   "bytes": 6239,
+   "android": 5,
+   "java": 0,
+   "cats": [
+    "Sistema de entrada"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "GlobalWork.java",
+   "loc": 108,
+   "bytes": 3219,
+   "android": 6,
+   "java": 1,
+   "cats": [
+    "Sistema grafico",
+    "Comunicacao"
+   ],
+   "fan_out": 1,
+   "fan_in": 11
+  },
+  {
+   "file": "Graphics2D.java",
+   "loc": 1055,
+   "bytes": 44271,
+   "android": 3,
+   "java": 5,
+   "cats": [
+    "Sistema grafico"
+   ],
+   "fan_out": 0,
+   "fan_in": 3
+  },
+  {
+   "file": "ImageDecoder.java",
+   "loc": 693,
+   "bytes": 22550,
+   "android": 12,
+   "java": 9,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "IndexedImageHelper.java",
+   "loc": 587,
+   "bytes": 19647,
+   "android": 7,
+   "java": 4,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "KeyData.java",
+   "loc": 234,
+   "bytes": 6860,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 2,
+   "fan_in": 1
+  },
+  {
+   "file": "ListPicker.java",
+   "loc": 209,
+   "bytes": 9557,
+   "android": 8,
+   "java": 2,
+   "cats": [
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "LoadingOverlay.java",
+   "loc": 228,
+   "bytes": 8118,
+   "android": 13,
+   "java": 0,
+   "cats": [
+    "Sistema grafico",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "Lobby.java",
+   "loc": 6,
+   "bytes": 64,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "LogUtil.java",
+   "loc": 78,
+   "bytes": 2401,
+   "android": 0,
+   "java": 4,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 2,
+   "fan_in": 3
+  },
+  {
+   "file": "MenuKit.java",
+   "loc": 1071,
+   "bytes": 44148,
+   "android": 38,
+   "java": 11,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "MenuSkin.java",
+   "loc": 159,
+   "bytes": 6630,
+   "android": 11,
+   "java": 3,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 3,
+   "fan_in": 0
+  },
+  {
+   "file": "MenuStage.java",
+   "loc": 388,
+   "bytes": 16244,
+   "android": 15,
+   "java": 5,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "MusicMenu.java",
+   "loc": 598,
+   "bytes": 26035,
+   "android": 17,
+   "java": 9,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "MusicPlayerActivity.java",
+   "loc": 146,
+   "bytes": 4855,
+   "android": 12,
+   "java": 3,
+   "cats": [
+    "Sistema de audio",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "NewMenu.java",
+   "loc": 1984,
+   "bytes": 89394,
+   "android": 6,
+   "java": 10,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "NewsData.java",
+   "loc": 275,
+   "bytes": 8989,
+   "android": 5,
+   "java": 10,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento",
+    "Comunicacao"
+   ],
+   "fan_out": 6,
+   "fan_in": 2
+  },
+  {
+   "file": "NinePatchLoader.java",
+   "loc": 112,
+   "bytes": 3326,
+   "android": 6,
+   "java": 6,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ObjReq.java",
+   "loc": 68,
+   "bytes": 1491,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 2
+  },
+  {
+   "file": "OnlineLobbyClient.java",
+   "loc": 368,
+   "bytes": 10655,
+   "android": 6,
+   "java": 8,
+   "cats": [
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "OnlineManajer.java",
+   "loc": 357,
+   "bytes": 10548,
+   "android": 2,
+   "java": 6,
+   "cats": [
+    "Comunicacao"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "OnlineSearch.java",
+   "loc": 288,
+   "bytes": 9654,
+   "android": 12,
+   "java": 1,
+   "cats": [
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "OnlineStoreActivity.java",
+   "loc": 611,
+   "bytes": 23989,
+   "android": 20,
+   "java": 13,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento",
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "OnlineStoreIds.java",
+   "loc": 85,
+   "bytes": 2982,
+   "android": 0,
+   "java": 2,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "Palette.java",
+   "loc": 113,
+   "bytes": 4835,
+   "android": 3,
+   "java": 7,
+   "cats": [
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "Perf.java",
+   "loc": 82,
+   "bytes": 3118,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 3,
+   "fan_in": 0
+  },
+  {
+   "file": "PreBattle.java",
+   "loc": 132,
+   "bytes": 5206,
+   "android": 1,
+   "java": 3,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 5,
+   "fan_in": 0
+  },
+  {
+   "file": "PrivGameData.java",
+   "loc": 637,
+   "bytes": 20894,
+   "android": 4,
+   "java": 10,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 8,
+   "fan_in": 0
+  },
+  {
+   "file": "ResourceMiner.java",
+   "loc": 44,
+   "bytes": 1396,
+   "android": 0,
+   "java": 2,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ShadowBlob.java",
+   "loc": 176,
+   "bytes": 7441,
+   "android": 3,
+   "java": 4,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 3,
+   "fan_in": 0
+  },
+  {
+   "file": "SoundEffect.java",
+   "loc": 1158,
+   "bytes": 46265,
+   "android": 31,
+   "java": 15,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "StageLimit.java",
+   "loc": 150,
+   "bytes": 6533,
+   "android": 0,
+   "java": 8,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 2,
+   "fan_in": 0
+  },
+  {
+   "file": "Story/SagaCarouselView.java",
+   "loc": 337,
+   "bytes": 10422,
+   "android": 12,
+   "java": 2,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de entrada",
+    "Interface Android"
+   ],
+   "fan_out": 2,
+   "fan_in": 0
+  },
+  {
+   "file": "Story/StoryMenuModels.java",
+   "loc": 76,
+   "bytes": 2209,
+   "android": 21,
+   "java": 9,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 2
+  },
+  {
+   "file": "Story/StoryMode.java",
+   "loc": 1151,
+   "bytes": 45432,
+   "android": 23,
+   "java": 11,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 2
+  },
+  {
+   "file": "Story/StoryRepository.java",
+   "loc": 138,
+   "bytes": 5531,
+   "android": 21,
+   "java": 9,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 4,
+   "fan_in": 0
+  },
+  {
+   "file": "Story/TalkingTextPlayer.java",
+   "loc": 265,
+   "bytes": 7689,
+   "android": 5,
+   "java": 4,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "StoryBattle.java",
+   "loc": 148,
+   "bytes": 5615,
+   "android": 0,
+   "java": 3,
+   "cats": [],
+   "fan_out": 2,
+   "fan_in": 0
+  },
+  {
+   "file": "StringTexture.java",
+   "loc": 404,
+   "bytes": 14518,
+   "android": 11,
+   "java": 4,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "Swap.java",
+   "loc": 231,
+   "bytes": 8312,
+   "android": 42,
+   "java": 21,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "TCB.java",
+   "loc": 41,
+   "bytes": 1360,
+   "android": 0,
+   "java": 1,
+   "cats": [],
+   "fan_out": 1,
+   "fan_in": 1
+  },
+  {
+   "file": "TCBMan_2.java",
+   "loc": 4973,
+   "bytes": 177379,
+   "android": 2,
+   "java": 5,
+   "cats": [],
+   "fan_out": 5,
+   "fan_in": 0
+  },
+  {
+   "file": "TCBManajer.java",
+   "loc": 36185,
+   "bytes": 1373169,
+   "android": 12,
+   "java": 21,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 10,
+   "fan_in": 8
+  },
+  {
+   "file": "TeamMode.java",
+   "loc": 283,
+   "bytes": 10859,
+   "android": 2,
+   "java": 1,
+   "cats": [
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "ThreePartDrawable.java",
+   "loc": 74,
+   "bytes": 2047,
+   "android": 6,
+   "java": 0,
+   "cats": [
+    "Sistema grafico"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "TournamentBracketView.java",
+   "loc": 173,
+   "bytes": 7045,
+   "android": 8,
+   "java": 3,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "Utility.java",
+   "loc": 2473,
+   "bytes": 93739,
+   "android": 20,
+   "java": 23,
+   "cats": [
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 27
+  },
+  {
+   "file": "Video.java",
+   "loc": 1227,
+   "bytes": 58188,
+   "android": 42,
+   "java": 21,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "VideoLog.java",
+   "loc": 46,
+   "bytes": 1678,
+   "android": 0,
+   "java": 2,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 2,
+   "fan_in": 0
+  },
+  {
+   "file": "VideoTexture.java",
+   "loc": 772,
+   "bytes": 35850,
+   "android": 7,
+   "java": 6,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "ViewHolder.java",
+   "loc": 15,
+   "bytes": 255,
+   "android": 2,
+   "java": 0,
+   "cats": [
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "WebmAlpha.java",
+   "loc": 195,
+   "bytes": 8877,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "WhiteBallController.java",
+   "loc": 129,
+   "bytes": 3756,
+   "android": 1,
+   "java": 0,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de entrada"
+   ],
+   "fan_out": 7,
+   "fan_in": 0
+  },
+  {
+   "file": "WifiSearch.java",
+   "loc": 824,
+   "bytes": 29717,
+   "android": 20,
+   "java": 17,
+   "cats": [
+    "Sistema de entrada",
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "XMLBattleAnimationEngine.java",
+   "loc": 1488,
+   "bytes": 56134,
+   "android": 18,
+   "java": 12,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de audio",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "a.java",
+   "loc": 53,
+   "bytes": 1352,
+   "android": 1,
+   "java": 1,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 9
+  },
+  {
+   "file": "build/BuildBinary.java",
+   "loc": 94,
+   "bytes": 3035,
+   "android": 0,
+   "java": 2,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "builder/CnvBuilder.java",
+   "loc": 186,
+   "bytes": 7840,
+   "android": 0,
+   "java": 3,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "builder/PacBuilder.java",
+   "loc": 351,
+   "bytes": 15312,
+   "android": 0,
+   "java": 2,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "builder/RealPacBuilder.java",
+   "loc": 185,
+   "bytes": 7298,
+   "android": 0,
+   "java": 2,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "builder/SprBuilder.java",
+   "loc": 938,
+   "bytes": 46519,
+   "android": 0,
+   "java": 3,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "builder/bin/BinBuilder.java",
+   "loc": 274,
+   "bytes": 11365,
+   "android": 0,
+   "java": 5,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 4,
+   "fan_in": 0
+  },
+  {
+   "file": "builder/bin/Text00Builder.java",
+   "loc": 22,
+   "bytes": 701,
+   "android": 0,
+   "java": 1,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "builder/dac/AnoInstance.java",
+   "loc": 133,
+   "bytes": 3994,
+   "android": 0,
+   "java": 2,
+   "cats": [],
+   "fan_out": 1,
+   "fan_in": 3
+  },
+  {
+   "file": "builder/dac/DacParser.java",
+   "loc": 779,
+   "bytes": 30467,
+   "android": 0,
+   "java": 6,
+   "cats": [],
+   "fan_out": 2,
+   "fan_in": 0
+  },
+  {
+   "file": "builder/dac/DacRebuilder.java",
+   "loc": 40,
+   "bytes": 854,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 2,
+   "fan_in": 1
+  },
+  {
+   "file": "builder/dac/DacWriterCore.java",
+   "loc": 309,
+   "bytes": 9356,
+   "android": 0,
+   "java": 1,
+   "cats": [],
+   "fan_out": 2,
+   "fan_in": 1
+  },
+  {
+   "file": "builder/dac/MptInstance.java",
+   "loc": 226,
+   "bytes": 5937,
+   "android": 0,
+   "java": 2,
+   "cats": [],
+   "fan_out": 1,
+   "fan_in": 2
+  },
+  {
+   "file": "com/lotas/bluetoothchat/BluetoothConnect.java",
+   "loc": 104,
+   "bytes": 4128,
+   "android": 4,
+   "java": 4,
+   "cats": [
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 2
+  },
+  {
+   "file": "com/lotas/bluetoothchat/BluetoothController.java",
+   "loc": 380,
+   "bytes": 16846,
+   "android": 4,
+   "java": 4,
+   "cats": [
+    "Comunicacao"
+   ],
+   "fan_out": 1,
+   "fan_in": 2
+  },
+  {
+   "file": "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "loc": 82,
+   "bytes": 2289,
+   "android": 8,
+   "java": 2,
+   "cats": [
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "com/lotas/bluetoothchat/MainActivity.java",
+   "loc": 322,
+   "bytes": 15264,
+   "android": 25,
+   "java": 5,
+   "cats": [
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 6,
+   "fan_in": 0
+  },
+  {
+   "file": "com/lotas/bluetoothchat/R.java",
+   "loc": 52,
+   "bytes": 1999,
+   "android": 0,
+   "java": 0,
+   "cats": [
+    "Comunicacao"
+   ],
+   "fan_out": 0,
+   "fan_in": 4
+  },
+  {
+   "file": "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "loc": 237,
+   "bytes": 8490,
+   "android": 15,
+   "java": 11,
+   "cats": [
+    "Armazenamento",
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "extractor/ActExtractor.java",
+   "loc": 120,
+   "bytes": 4043,
+   "android": 0,
+   "java": 2,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "extractor/BinExtractor.java",
+   "loc": 318,
+   "bytes": 14535,
+   "android": 0,
+   "java": 9,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "extractor/CnvExtractor.java",
+   "loc": 84,
+   "bytes": 2528,
+   "android": 0,
+   "java": 6,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "extractor/DacExtractor.java",
+   "loc": 786,
+   "bytes": 29826,
+   "android": 0,
+   "java": 2,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "extractor/DatExtractor.java",
+   "loc": 161,
+   "bytes": 5676,
+   "android": 0,
+   "java": 3,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "extractor/DbExtractor.java",
+   "loc": 191,
+   "bytes": 5775,
+   "android": 1,
+   "java": 2,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "extractor/GdtExtractor.java",
+   "loc": 146,
+   "bytes": 4253,
+   "android": 0,
+   "java": 3,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "extractor/PacExtractor.java",
+   "loc": 351,
+   "bytes": 15845,
+   "android": 0,
+   "java": 4,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "extractor/SprExtractor.java",
+   "loc": 822,
+   "bytes": 40503,
+   "android": 0,
+   "java": 2,
+   "cats": [
+    "Sistema grafico",
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "extractor/Text00Extractor.java",
+   "loc": 24,
+   "bytes": 883,
+   "android": 0,
+   "java": 1,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "jp/co/bandainamcogames/Smap/Util/HttpControl.java",
+   "loc": 179,
+   "bytes": 7915,
+   "android": 11,
+   "java": 3,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 0
+  },
+  {
+   "file": "legacy/AnoInstance.java",
+   "loc": 120,
+   "bytes": 3209,
+   "android": 0,
+   "java": 2,
+   "cats": [],
+   "fan_out": 2,
+   "fan_in": 3
+  },
+  {
+   "file": "legacy/BinBuilder.java",
+   "loc": 224,
+   "bytes": 7591,
+   "android": 0,
+   "java": 4,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "legacy/CnvBuilder.java",
+   "loc": 79,
+   "bytes": 2354,
+   "android": 0,
+   "java": 3,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "legacy/DacParser.java",
+   "loc": 440,
+   "bytes": 13043,
+   "android": 0,
+   "java": 6,
+   "cats": [],
+   "fan_out": 2,
+   "fan_in": 0
+  },
+  {
+   "file": "legacy/DacRebuilder.java",
+   "loc": 42,
+   "bytes": 904,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 3,
+   "fan_in": 1
+  },
+  {
+   "file": "legacy/DacWriterCore.java",
+   "loc": 322,
+   "bytes": 9611,
+   "android": 0,
+   "java": 1,
+   "cats": [],
+   "fan_out": 3,
+   "fan_in": 1
+  },
+  {
+   "file": "legacy/MptInstance.java",
+   "loc": 238,
+   "bytes": 6049,
+   "android": 0,
+   "java": 2,
+   "cats": [],
+   "fan_out": 2,
+   "fan_in": 2
+  },
+  {
+   "file": "legacy/SprBuilder.java",
+   "loc": 192,
+   "bytes": 7217,
+   "android": 0,
+   "java": 3,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "legacy/Text00Builder.java",
+   "loc": 124,
+   "bytes": 3658,
+   "android": 0,
+   "java": 3,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "offscreen.java",
+   "loc": 254,
+   "bytes": 10412,
+   "android": 5,
+   "java": 1,
+   "cats": [
+    "Sistema grafico"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "slot.java",
+   "loc": 117,
+   "bytes": 4624,
+   "android": 3,
+   "java": 6,
+   "cats": [
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "smap.java",
+   "loc": 917,
+   "bytes": 42948,
+   "android": 14,
+   "java": 8,
+   "cats": [
+    "Sistema de audio",
+    "Armazenamento",
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "touhouflowerstap$1.java",
+   "loc": 121,
+   "bytes": 5225,
+   "android": 18,
+   "java": 0,
+   "cats": [
+    "Interface Android"
+   ],
+   "fan_out": 1,
+   "fan_in": 1
+  },
+  {
+   "file": "touhouflowerstap$2.java",
+   "loc": 22,
+   "bytes": 601,
+   "android": 3,
+   "java": 0,
+   "cats": [
+    "Sistema grafico"
+   ],
+   "fan_out": 2,
+   "fan_in": 0
+  },
+  {
+   "file": "touhouflowerstap.java",
+   "loc": 393,
+   "bytes": 13435,
+   "android": 29,
+   "java": 4,
+   "cats": [
+    "Sistema grafico",
+    "Sistema de entrada",
+    "Armazenamento",
+    "Comunicacao",
+    "Interface Android"
+   ],
+   "fan_out": 9,
+   "fan_in": 4
+  },
+  {
+   "file": "util/CompileError.java",
+   "loc": 54,
+   "bytes": 2773,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "util/ErrorReporter.java",
+   "loc": 30,
+   "bytes": 1101,
+   "android": 0,
+   "java": 3,
+   "cats": [],
+   "fan_out": 1,
+   "fan_in": 0
+  },
+  {
+   "file": "util/HelpFolder.java",
+   "loc": 28,
+   "bytes": 734,
+   "android": 0,
+   "java": 1,
+   "cats": [
+    "Armazenamento"
+   ],
+   "fan_out": 0,
+   "fan_in": 1
+  },
+  {
+   "file": "util/TagSuggester.java",
+   "loc": 35,
+   "bytes": 1247,
+   "android": 0,
+   "java": 0,
+   "cats": [],
+   "fan_out": 1,
+   "fan_in": 0
+  }
+ ],
+ "deps": {
+  "AlphaDecoder": [],
+  "AndroidData": [
+   "a"
+  ],
+  "AndroidGLModel": [
+   "AndroidGLTexture"
+  ],
+  "AndroidGLRender": [
+   "GL20",
+   "GlobalWork",
+   "TCBManajer"
+  ],
+  "AndroidGLTexture": [
+   "GL20"
+  ],
+  "AndroidGLView": [],
+  "AssetUtils": [],
+  "BackDestruction": [
+   "GlobalWork",
+   "TCBManajer"
+  ],
+  "BitmapFont": [],
+  "BitmapTextRenderer": [
+   "BitmapFont"
+  ],
+  "BluetoothSearch": [
+   "ConnectionManajer",
+   "R"
+  ],
+  "CharStore": [],
+  "CharT": [],
+  "ComboEngine": [],
+  "Compiler": [
+   "GameData"
+  ],
+  "Config": [
+   "Utility"
+  ],
+  "ConnectionActivity": [],
+  "ConnectionManajer": [],
+  "Controller": [],
+  "DebugMenu": [
+   "AndroidGLRender",
+   "Config",
+   "GlobalWork",
+   "NewsData",
+   "TCBManajer",
+   "Utility",
+   "XMLBattleAnimationEngine"
+  ],
+  "Downloader": [],
+  "DumpMigrator": [
+   "HelpFolder",
+   "LogUtil"
+  ],
+  "Effects": [],
+  "ExtraModes": [],
+  "HdatTabela": [],
+  "hdatBack": [],
+  "hdatChar": [],
+  "hdatGD": [],
+  "ExtrasBuilder": [],
+  "ExtrasExtractor": [],
+  "ExtrasParser": [],
+  "FileAccessHelper": [],
+  "ForegroundService": [],
+  "FormCache": [
+   "GameData",
+   "GlobalWork",
+   "LogUtil",
+   "TCBManajer",
+   "Utility",
+   "slot"
+  ],
+  "FormatDetector": [],
+  "GL20": [],
+  "GameData": [],
+  "GameTimer": [],
+  "GamepadInput": [],
+  "GlobalWork": [
+   "GL20"
+  ],
+  "Graphics2D": [],
+  "ImageDecoder": [
+   "a"
+  ],
+  "IndexedImageHelper": [
+   "Utility"
+  ],
+  "KeyData": [
+   "AndroidGLRender",
+   "Utility"
+  ],
+  "ListPicker": [
+   "MenuKit"
+  ],
+  "LoadingOverlay": [],
+  "Lobby": [],
+  "LogUtil": [
+   "AndroidData",
+   "Utility"
+  ],
+  "MenuKit": [],
+  "MenuSkin": [
+   "AndroidData",
+   "Config",
+   "R"
+  ],
+  "MenuStage": [],
+  "MusicMenu": [],
+  "MusicPlayerActivity": [
+   "AndroidData"
+  ],
+  "NewMenu": [
+   "Config"
+  ],
+  "NewsData": [
+   "AndroidData",
+   "AndroidGLTexture",
+   "Config",
+   "GlobalWork",
+   "Graphics2D",
+   "Utility"
+  ],
+  "NinePatchLoader": [],
+  "ObjReq": [],
+  "OnlineLobbyClient": [],
+  "OnlineManajer": [
+   "ConnectionManajer"
+  ],
+  "OnlineSearch": [
+   "OnlineLobbyClient"
+  ],
+  "OnlineStoreActivity": [
+   "AndroidData"
+  ],
+  "OnlineStoreIds": [],
+  "Palette": [],
+  "Perf": [
+   "LogUtil",
+   "TCBManajer",
+   "Utility"
+  ],
+  "PreBattle": [
+   "ComboEngine",
+   "Config",
+   "GlobalWork",
+   "TCBManajer",
+   "Utility"
+  ],
+  "PrivGameData": [
+   "AndroidData",
+   "AndroidGLTexture",
+   "GameData",
+   "GlobalWork",
+   "TCBManajer",
+   "Utility",
+   "a",
+   "touhouflowerstap"
+  ],
+  "ResourceMiner": [],
+  "ShadowBlob": [
+   "AndroidGLTexture",
+   "Config",
+   "Utility"
+  ],
+  "SoundEffect": [],
+  "StageLimit": [
+   "Config",
+   "Utility"
+  ],
+  "SagaCarouselView": [
+   "StoryMenuModels",
+   "a"
+  ],
+  "StoryMenuModels": [],
+  "StoryMode": [],
+  "StoryRepository": [
+   "Config",
+   "StoryMenuModels",
+   "StoryMode",
+   "Utility"
+  ],
+  "TalkingTextPlayer": [
+   "Utility"
+  ],
+  "StoryBattle": [
+   "StoryMode",
+   "a"
+  ],
+  "StringTexture": [],
+  "Swap": [],
+  "TCB": [
+   "ObjReq"
+  ],
+  "TCBMan_2": [
+   "AndroidData",
+   "GameData",
+   "TCBManajer",
+   "Utility",
+   "a"
+  ],
+  "TCBManajer": [
+   "AndroidGLTexture",
+   "Controller",
+   "GameData",
+   "GlobalWork",
+   "NewsData",
+   "ObjReq",
+   "StringTexture",
+   "TCB",
+   "offscreen",
+   "touhouflowerstap"
+  ],
+  "TeamMode": [],
+  "ThreePartDrawable": [],
+  "TournamentBracketView": [],
+  "Utility": [],
+  "Video": [
+   "GlobalWork"
+  ],
+  "VideoLog": [
+   "AndroidData",
+   "Utility"
+  ],
+  "VideoTexture": [],
+  "ViewHolder": [],
+  "WebmAlpha": [],
+  "WhiteBallController": [
+   "AndroidGLTexture",
+   "Config",
+   "GamepadInput",
+   "GlobalWork",
+   "Graphics2D",
+   "KeyData",
+   "Utility"
+  ],
+  "WifiSearch": [],
+  "XMLBattleAnimationEngine": [],
+  "a": [],
+  "BuildBinary": [],
+  "CnvBuilder": [
+   "Utility"
+  ],
+  "PacBuilder": [],
+  "RealPacBuilder": [],
+  "SprBuilder": [
+   "Utility"
+  ],
+  "BinBuilder": [
+   "Utility"
+  ],
+  "Text00Builder": [
+   "Utility"
+  ],
+  "AnoInstance": [
+   "MptInstance",
+   "Utility"
+  ],
+  "DacParser": [
+   "DacRebuilder",
+   "Utility"
+  ],
+  "DacRebuilder": [
+   "AnoInstance",
+   "DacWriterCore",
+   "Utility"
+  ],
+  "DacWriterCore": [
+   "AnoInstance",
+   "MptInstance",
+   "Utility"
+  ],
+  "MptInstance": [
+   "AnoInstance",
+   "Utility"
+  ],
+  "BluetoothConnect": [
+   "BluetoothController"
+  ],
+  "BluetoothController": [
+   "BluetoothConnect"
+  ],
+  "BluetoothsearchActivity": [],
+  "MainActivity": [
+   "BluetoothConnect",
+   "BluetoothController",
+   "BluetoothSearch",
+   "R",
+   "SketchwareUtil",
+   "a"
+  ],
+  "R": [],
+  "SketchwareUtil": [],
+  "ActExtractor": [],
+  "BinExtractor": [],
+  "CnvExtractor": [],
+  "DacExtractor": [],
+  "DatExtractor": [],
+  "DbExtractor": [],
+  "GdtExtractor": [],
+  "PacExtractor": [
+   "GameData"
+  ],
+  "SprExtractor": [],
+  "Text00Extractor": [],
+  "HttpControl": [],
+  "offscreen": [],
+  "slot": [],
+  "smap": [
+   "R"
+  ],
+  "touhouflowerstap$1": [
+   "touhouflowerstap"
+  ],
+  "touhouflowerstap$2": [
+   "touhouflowerstap",
+   "touhouflowerstap$1"
+  ],
+  "touhouflowerstap": [
+   "AndroidGLView",
+   "ForegroundService",
+   "GlobalWork",
+   "Graphics2D",
+   "LoadingOverlay",
+   "SoundEffect",
+   "Utility",
+   "VideoTexture",
+   "a"
+  ],
+  "CompileError": [],
+  "ErrorReporter": [
+   "CompileError"
+  ],
+  "HelpFolder": [],
+  "TagSuggester": [
+   "a"
+  ]
+ },
+ "android": {
+  "android.graphics.Rect": [
+   "AlphaDecoder.java",
+   "BitmapTextRenderer.java",
+   "Controller.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "MenuSkin.java",
+   "NinePatchLoader.java",
+   "ThreePartDrawable.java",
+   "Utility.java"
+  ],
+  "android.media.Image": [
+   "AlphaDecoder.java"
+  ],
+  "android.media.MediaCodec": [
+   "AlphaDecoder.java"
+  ],
+  "android.media.MediaCodecInfo": [
+   "AlphaDecoder.java"
+  ],
+  "android.media.MediaCodecList": [
+   "AlphaDecoder.java"
+  ],
+  "android.media.MediaFormat": [
+   "AlphaDecoder.java"
+  ],
+  "android.util.Log": [
+   "AlphaDecoder.java",
+   "AndroidData.java",
+   "AndroidGLModel.java",
+   "AndroidGLTexture.java",
+   "BackDestruction.java",
+   "BitmapTextRenderer.java",
+   "CharT.java",
+   "Effects.java",
+   "GL20.java",
+   "ImageDecoder.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "OnlineManajer.java",
+   "Palette.java",
+   "SoundEffect.java",
+   "StringTexture.java",
+   "Swap.java",
+   "TCBMan_2.java",
+   "TCBManajer.java",
+   "Utility.java",
+   "Video.java",
+   "VideoTexture.java",
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java",
+   "offscreen.java",
+   "slot.java"
+  ],
+  "android.app.Activity": [
+   "AndroidData.java",
+   "AndroidGLRender.java",
+   "AndroidGLView.java",
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharStore.java",
+   "CharT.java",
+   "Config.java",
+   "ConnectionActivity.java",
+   "Controller.java",
+   "ExtraModes.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicPlayerActivity.java",
+   "OnlineSearch.java",
+   "OnlineStoreActivity.java",
+   "Palette.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/BluetoothConnect.java",
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "slot.java",
+   "smap.java",
+   "touhouflowerstap$1.java",
+   "touhouflowerstap.java"
+  ],
+  "android.app.UiModeManager": [
+   "AndroidData.java"
+  ],
+  "android.content.ContentResolver": [
+   "AndroidData.java",
+   "FileAccessHelper.java"
+  ],
+  "android.content.ContentUris": [
+   "AndroidData.java",
+   "FileAccessHelper.java"
+  ],
+  "android.content.Context": [
+   "AndroidData.java",
+   "AndroidGLModel.java",
+   "AndroidGLRender.java",
+   "AndroidGLView.java",
+   "AssetUtils.java",
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharStore.java",
+   "CharT.java",
+   "ComboEngine.java",
+   "Controller.java",
+   "Effects.java",
+   "ExtraModes.java",
+   "FileAccessHelper.java",
+   "GamepadInput.java",
+   "GlobalWork.java",
+   "ListPicker.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "MenuSkin.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "NewsData.java",
+   "NinePatchLoader.java",
+   "OnlineLobbyClient.java",
+   "Palette.java",
+   "PreBattle.java",
+   "SoundEffect.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "TeamMode.java",
+   "TournamentBracketView.java",
+   "Utility.java",
+   "Video.java",
+   "WifiSearch.java",
+   "XMLBattleAnimationEngine.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "slot.java",
+   "touhouflowerstap$1.java",
+   "touhouflowerstap.java"
+  ],
+  "android.content.Intent": [
+   "AndroidData.java",
+   "AndroidGLView.java",
+   "BluetoothSearch.java",
+   "CharStore.java",
+   "ConnectionActivity.java",
+   "ForegroundService.java",
+   "GlobalWork.java",
+   "OnlineLobbyClient.java",
+   "Utility.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/BluetoothConnect.java",
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "smap.java",
+   "touhouflowerstap$1.java",
+   "touhouflowerstap.java"
+  ],
+  "android.content.SharedPreferences": [
+   "AndroidData.java",
+   "CharStore.java",
+   "Utility.java"
+  ],
+  "android.content.res.Configuration": [
+   "AndroidData.java"
+  ],
+  "android.database.Cursor": [
+   "AndroidData.java",
+   "FileAccessHelper.java"
+  ],
+  "android.net.Uri": [
+   "AndroidData.java",
+   "AndroidGLView.java",
+   "FileAccessHelper.java",
+   "MusicPlayerActivity.java",
+   "Utility.java",
+   "XMLBattleAnimationEngine.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "smap.java",
+   "touhouflowerstap$1.java",
+   "touhouflowerstap.java"
+  ],
+  "android.os.Build": [
+   "AndroidData.java",
+   "AndroidGLRender.java",
+   "AndroidGLTexture.java",
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharStore.java",
+   "CharT.java",
+   "ConnectionActivity.java",
+   "Controller.java",
+   "ForegroundService.java",
+   "ImageDecoder.java",
+   "OnlineStoreActivity.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java",
+   "VideoTexture.java",
+   "WifiSearch.java",
+   "touhouflowerstap$1.java",
+   "touhouflowerstap.java"
+  ],
+  "android.os.Bundle": [
+   "AndroidData.java",
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharStore.java",
+   "CharT.java",
+   "Config.java",
+   "ConnectionActivity.java",
+   "MusicPlayerActivity.java",
+   "OnlineSearch.java",
+   "OnlineStoreActivity.java",
+   "Swap.java",
+   "Video.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "smap.java",
+   "touhouflowerstap$1.java",
+   "touhouflowerstap.java"
+  ],
+  "android.os.Environment": [
+   "AndroidData.java",
+   "BackDestruction.java",
+   "CharT.java",
+   "Config.java",
+   "ConnectionManajer.java",
+   "FileAccessHelper.java",
+   "GameData.java",
+   "MusicPlayerActivity.java",
+   "PrivGameData.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Utility.java",
+   "Video.java",
+   "smap.java",
+   "touhouflowerstap$1.java",
+   "touhouflowerstap.java"
+  ],
+  "android.os.Handler": [
+   "AndroidData.java",
+   "AndroidGLView.java",
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharT.java",
+   "Effects.java",
+   "ExtraModes.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "NewsData.java",
+   "OnlineLobbyClient.java",
+   "OnlineStoreActivity.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Story/TalkingTextPlayer.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Utility.java",
+   "Video.java",
+   "WifiSearch.java",
+   "XMLBattleAnimationEngine.java",
+   "touhouflowerstap.java"
+  ],
+  "android.os.Looper": [
+   "AndroidData.java",
+   "AndroidGLView.java",
+   "BackDestruction.java",
+   "CharT.java",
+   "Effects.java",
+   "ExtraModes.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "NewsData.java",
+   "OnlineLobbyClient.java",
+   "OnlineStoreActivity.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Story/TalkingTextPlayer.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Utility.java",
+   "Video.java",
+   "XMLBattleAnimationEngine.java",
+   "touhouflowerstap.java"
+  ],
+  "android.provider.DocumentsContract": [
+   "AndroidData.java"
+  ],
+  "android.provider.MediaStore": [
+   "AndroidData.java",
+   "FileAccessHelper.java"
+  ],
+  "android.graphics.BitmapFactory": [
+   "AndroidGLModel.java",
+   "AndroidGLTexture.java",
+   "CharStore.java",
+   "ExtraModes.java",
+   "ImageDecoder.java",
+   "IndexedImageHelper.java",
+   "MenuKit.java",
+   "MenuSkin.java",
+   "NinePatchLoader.java",
+   "OnlineStoreActivity.java",
+   "PrivGameData.java",
+   "SoundEffect.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Story/TalkingTextPlayer.java",
+   "StringTexture.java",
+   "Swap.java",
+   "TournamentBracketView.java",
+   "Video.java",
+   "XMLBattleAnimationEngine.java"
+  ],
+  "javax.microedition.khronos.opengles.GL10": [
+   "AndroidGLModel.java",
+   "AndroidGLRender.java",
+   "AndroidGLTexture.java",
+   "Effects.java",
+   "GlobalWork.java",
+   "Graphics2D.java",
+   "ImageDecoder.java",
+   "NewMenu.java",
+   "NewsData.java",
+   "StringTexture.java",
+   "TCBManajer.java",
+   "WhiteBallController.java",
+   "offscreen.java"
+  ],
+  "android.app.KeyguardManager": [
+   "AndroidGLRender.java"
+  ],
+  "android.opengl.GLES20": [
+   "AndroidGLRender.java",
+   "AndroidGLTexture.java",
+   "GL20.java",
+   "Graphics2D.java",
+   "ShadowBlob.java",
+   "StringTexture.java",
+   "VideoTexture.java",
+   "offscreen.java"
+  ],
+  "android.opengl.GLSurfaceView": [
+   "AndroidGLRender.java",
+   "AndroidGLView.java",
+   "TCBManajer.java"
+  ],
+  "javax.microedition.khronos.egl.EGLConfig": [
+   "AndroidGLRender.java",
+   "NewsData.java"
+  ],
+  "javax.microedition.khronos.opengles.GL20": [
+   "AndroidGLRender.java",
+   "AndroidGLTexture.java",
+   "GlobalWork.java"
+  ],
+  "android.graphics.Bitmap": [
+   "AndroidGLTexture.java",
+   "BitmapFont.java",
+   "CharStore.java",
+   "ExtraModes.java",
+   "GL20.java",
+   "ImageDecoder.java",
+   "IndexedImageHelper.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "MenuSkin.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "NewMenu.java",
+   "NinePatchLoader.java",
+   "OnlineStoreActivity.java",
+   "PrivGameData.java",
+   "ShadowBlob.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Story/TalkingTextPlayer.java",
+   "StringTexture.java",
+   "Swap.java",
+   "ThreePartDrawable.java",
+   "TournamentBracketView.java",
+   "Video.java",
+   "XMLBattleAnimationEngine.java",
+   "offscreen.java",
+   "touhouflowerstap$2.java"
+  ],
+  "android.opengl.GLUtils": [
+   "AndroidGLTexture.java",
+   "StringTexture.java",
+   "offscreen.java"
+  ],
+  "android.view.MotionEvent": [
+   "AndroidGLView.java",
+   "BackDestruction.java",
+   "CharT.java",
+   "Config.java",
+   "ExtraModes.java",
+   "GamepadInput.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "Story/SagaCarouselView.java",
+   "Swap.java",
+   "Video.java",
+   "touhouflowerstap.java"
+  ],
+  "android.app.AlertDialog": [
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharStore.java",
+   "CharT.java",
+   "ConnectionActivity.java",
+   "DebugMenu.java",
+   "OnlineSearch.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Video.java",
+   "WifiSearch.java",
+   "touhouflowerstap$1.java",
+   "touhouflowerstap.java"
+  ],
+  "android.app.Dialog": [
+   "BackDestruction.java",
+   "CharT.java",
+   "ExtraModes.java",
+   "OnlineStoreActivity.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Video.java",
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.content.DialogInterface": [
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharStore.java",
+   "CharT.java",
+   "ConnectionActivity.java",
+   "ExtraModes.java",
+   "OnlineSearch.java",
+   "SoundEffect.java",
+   "Story/StoryMode.java",
+   "Swap.java",
+   "Video.java",
+   "WifiSearch.java",
+   "touhouflowerstap$1.java"
+  ],
+  "android.content.res.AssetFileDescriptor": [
+   "BackDestruction.java",
+   "CharT.java",
+   "MusicMenu.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.media.AudioAttributes": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java",
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.media.AudioManager": [
+   "BackDestruction.java",
+   "CharT.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Video.java",
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.media.AudioTrack": [
+   "BackDestruction.java",
+   "CharT.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.media.MediaPlayer": [
+   "BackDestruction.java",
+   "CharT.java",
+   "ExtraModes.java",
+   "MenuKit.java",
+   "MusicMenu.java",
+   "MusicPlayerActivity.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Story/TalkingTextPlayer.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Video.java",
+   "VideoTexture.java",
+   "XMLBattleAnimationEngine.java",
+   "smap.java"
+  ],
+  "android.media.MediaPlayer.OnCompletionListener": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.media.SoundPool": [
+   "BackDestruction.java",
+   "CharT.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Video.java"
+  ],
+  "android.os.AsyncTask": [
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java",
+   "WifiSearch.java"
+  ],
+  "android.os.ParcelFileDescriptor": [
+   "BackDestruction.java",
+   "CharT.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.os.storage.StorageManager": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.os.storage.StorageVolume": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.util.TypedValue": [
+   "BackDestruction.java",
+   "CharT.java",
+   "MenuKit.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Video.java",
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "smap.java"
+  ],
+  "android.view.SurfaceHolder": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.view.SurfaceView": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.view.View": [
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharT.java",
+   "Config.java",
+   "DebugMenu.java",
+   "ExtraModes.java",
+   "ListPicker.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "MusicPlayerActivity.java",
+   "OnlineSearch.java",
+   "OnlineStoreActivity.java",
+   "SoundEffect.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "TournamentBracketView.java",
+   "Video.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "smap.java",
+   "touhouflowerstap.java"
+  ],
+  "android.view.ViewGroup": [
+   "BackDestruction.java",
+   "CharT.java",
+   "DebugMenu.java",
+   "ExtraModes.java",
+   "MenuKit.java",
+   "MusicMenu.java",
+   "MusicPlayerActivity.java",
+   "SoundEffect.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Video.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "touhouflowerstap.java"
+  ],
+  "android.view.WindowManager": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Controller.java",
+   "DebugMenu.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java",
+   "touhouflowerstap.java"
+  ],
+  "android.widget.AdapterView": [
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharT.java",
+   "MusicMenu.java",
+   "MusicPlayerActivity.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Video.java",
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.widget.ArrayAdapter": [
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharT.java",
+   "MusicPlayerActivity.java",
+   "OnlineSearch.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Video.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.widget.LinearLayout": [
+   "BackDestruction.java",
+   "CharT.java",
+   "DebugMenu.java",
+   "ExtraModes.java",
+   "ListPicker.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "MusicPlayerActivity.java",
+   "OnlineStoreActivity.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Video.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "smap.java",
+   "touhouflowerstap$1.java",
+   "touhouflowerstap.java"
+  ],
+  "android.widget.ListView": [
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharT.java",
+   "MusicMenu.java",
+   "MusicPlayerActivity.java",
+   "OnlineSearch.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Video.java",
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "smap.java"
+  ],
+  "android.widget.RelativeLayout": [
+   "BackDestruction.java",
+   "CharT.java",
+   "OnlineStoreActivity.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.widget.TextView": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Config.java",
+   "DebugMenu.java",
+   "ExtraModes.java",
+   "ListPicker.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "OnlineSearch.java",
+   "OnlineStoreActivity.java",
+   "SoundEffect.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "TeamMode.java",
+   "Video.java",
+   "ViewHolder.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "android.widget.Toast": [
+   "BackDestruction.java",
+   "BitmapTextRenderer.java",
+   "CharT.java",
+   "ConnectionActivity.java",
+   "ConnectionManajer.java",
+   "GameData.java",
+   "OnlineLobbyClient.java",
+   "OnlineSearch.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Utility.java",
+   "Video.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "smap.java",
+   "touhouflowerstap$1.java"
+  ],
+  "android.widget.VideoView": [
+   "BackDestruction.java",
+   "CharT.java",
+   "ExtraModes.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.graphics.Canvas": [
+   "BitmapTextRenderer.java",
+   "CharStore.java",
+   "ExtraModes.java",
+   "GL20.java",
+   "ImageDecoder.java",
+   "IndexedImageHelper.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "MenuSkin.java",
+   "NewMenu.java",
+   "Story/SagaCarouselView.java",
+   "StringTexture.java",
+   "ThreePartDrawable.java",
+   "TournamentBracketView.java"
+  ],
+  "android.graphics.LightingColorFilter": [
+   "BitmapTextRenderer.java",
+   "MenuSkin.java"
+  ],
+  "android.graphics.Paint": [
+   "BitmapTextRenderer.java",
+   "ExtraModes.java",
+   "GL20.java",
+   "ImageDecoder.java",
+   "IndexedImageHelper.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "MenuSkin.java",
+   "NewMenu.java",
+   "StringTexture.java",
+   "ThreePartDrawable.java",
+   "TournamentBracketView.java"
+  ],
+  "android.graphics.RectF": [
+   "BitmapTextRenderer.java",
+   "ExtraModes.java",
+   "StringTexture.java",
+   "TCBMan_2.java",
+   "TCBManajer.java",
+   "TournamentBracketView.java"
+  ],
+  "android.app.ProgressDialog": [
+   "BluetoothSearch.java",
+   "OnlineSearch.java",
+   "WifiSearch.java"
+  ],
+  "android.bluetooth.BluetoothAdapter": [
+   "BluetoothSearch.java",
+   "GlobalWork.java",
+   "com/lotas/bluetoothchat/BluetoothConnect.java",
+   "com/lotas/bluetoothchat/BluetoothController.java",
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.bluetooth.BluetoothDevice": [
+   "BluetoothSearch.java",
+   "com/lotas/bluetoothchat/BluetoothConnect.java",
+   "com/lotas/bluetoothchat/BluetoothController.java"
+  ],
+  "android.bluetooth.BluetoothServerSocket": [
+   "BluetoothSearch.java",
+   "com/lotas/bluetoothchat/BluetoothController.java"
+  ],
+  "android.bluetooth.BluetoothSocket": [
+   "BluetoothSearch.java",
+   "ConnectionManajer.java",
+   "OnlineManajer.java",
+   "com/lotas/bluetoothchat/BluetoothController.java",
+   "touhouflowerstap.java"
+  ],
+  "android.content.BroadcastReceiver": [
+   "BluetoothSearch.java",
+   "touhouflowerstap$1.java"
+  ],
+  "android.content.IntentFilter": [
+   "BluetoothSearch.java",
+   "touhouflowerstap$1.java"
+  ],
+  "android.content.pm.PackageManager": [
+   "BluetoothSearch.java",
+   "ConnectionActivity.java",
+   "Swap.java",
+   "Video.java",
+   "touhouflowerstap$1.java"
+  ],
+  "android.os.Message": [
+   "BluetoothSearch.java"
+  ],
+  "android.view.KeyEvent": [
+   "BluetoothSearch.java",
+   "ExtraModes.java",
+   "GamepadInput.java",
+   "MenuKit.java",
+   "SoundEffect.java",
+   "Story/StoryMode.java",
+   "Utility.java",
+   "WifiSearch.java",
+   "touhouflowerstap.java"
+  ],
+  "android.widget.Button": [
+   "BluetoothSearch.java",
+   "Config.java",
+   "DebugMenu.java",
+   "OnlineSearch.java",
+   "OnlineStoreActivity.java",
+   "SoundEffect.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "smap.java",
+   "touhouflowerstap.java"
+  ],
+  "org.apache.http.HttpStatus": [
+   "BluetoothSearch.java"
+  ],
+  "android.graphics.Color": [
+   "CharStore.java",
+   "Config.java",
+   "ExtraModes.java",
+   "ListPicker.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "NewMenu.java",
+   "OnlineStoreActivity.java",
+   "ShadowBlob.java",
+   "SoundEffect.java",
+   "Story/SagaCarouselView.java",
+   "TournamentBracketView.java",
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.graphics.ColorFilter": [
+   "CharStore.java",
+   "MenuKit.java",
+   "MenuSkin.java",
+   "ThreePartDrawable.java"
+  ],
+  "android.graphics.ColorMatrix": [
+   "CharStore.java",
+   "IndexedImageHelper.java"
+  ],
+  "android.graphics.ColorMatrixColorFilter": [
+   "CharStore.java",
+   "IndexedImageHelper.java"
+  ],
+  "android.graphics.PorterDuff": [
+   "CharStore.java",
+   "ExtraModes.java",
+   "ImageDecoder.java"
+  ],
+  "android.graphics.drawable.BitmapDrawable": [
+   "CharStore.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "SoundEffect.java"
+  ],
+  "android.graphics.drawable.Drawable": [
+   "CharStore.java",
+   "MenuKit.java",
+   "MenuSkin.java",
+   "MenuStage.java",
+   "OnlineStoreActivity.java",
+   "ThreePartDrawable.java",
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.view.": [
+   "CharStore.java",
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.widget.": [
+   "CharStore.java",
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.util.DisplayMetrics": [
+   "Config.java",
+   "Controller.java",
+   "MenuKit.java",
+   "Utility.java",
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.view.Gravity": [
+   "Config.java",
+   "DebugMenu.java",
+   "ExtraModes.java",
+   "ListPicker.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "OnlineStoreActivity.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "touhouflowerstap.java"
+  ],
+  "android.view.View.OnTouchListener": [
+   "Config.java"
+  ],
+  "android.widget.FrameLayout": [
+   "Config.java",
+   "DebugMenu.java",
+   "ExtraModes.java",
+   "ListPicker.java",
+   "LoadingOverlay.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "touhouflowerstap.java"
+  ],
+  "android.Manifest": [
+   "ConnectionActivity.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "android.graphics.Insets": [
+   "Controller.java",
+   "Utility.java"
+  ],
+  "android.view.WindowInsets": [
+   "Controller.java",
+   "Utility.java"
+  ],
+  "android.text.InputType": [
+   "DebugMenu.java",
+   "WifiSearch.java",
+   "touhouflowerstap.java"
+  ],
+  "android.view.Window": [
+   "DebugMenu.java",
+   "OnlineStoreActivity.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "touhouflowerstap.java"
+  ],
+  "android.widget.EditText": [
+   "DebugMenu.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "touhouflowerstap.java"
+  ],
+  "android.widget.SeekBar": [
+   "DebugMenu.java",
+   "MusicPlayerActivity.java",
+   "smap.java"
+  ],
+  "android.animation.ValueAnimator": [
+   "ExtraModes.java"
+  ],
+  "android.graphics.PorterDuffXfermode": [
+   "ExtraModes.java",
+   "ImageDecoder.java"
+  ],
+  "android.graphics.drawable.GradientDrawable": [
+   "ExtraModes.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "android.widget.ImageView": [
+   "ExtraModes.java",
+   "MenuKit.java",
+   "OnlineStoreActivity.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Video.java",
+   "ViewHolder.java",
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.widget.ScrollView": [
+   "ExtraModes.java"
+  ],
+  "android.app.Notification": [
+   "ForegroundService.java",
+   "touhouflowerstap.java"
+  ],
+  "android.app.NotificationChannel": [
+   "ForegroundService.java",
+   "touhouflowerstap.java"
+  ],
+  "android.app.NotificationManager": [
+   "ForegroundService.java",
+   "touhouflowerstap.java"
+  ],
+  "android.app.Service": [
+   "ForegroundService.java",
+   "touhouflowerstap.java"
+  ],
+  "android.os.IBinder": [
+   "ForegroundService.java",
+   "touhouflowerstap.java"
+  ],
+  "android.opengl.Matrix": [
+   "GL20.java",
+   "Graphics2D.java"
+  ],
+  "org.apache.http.protocol.HTTP": [
+   "GameData.java"
+  ],
+  "android.hardware.input.InputManager": [
+   "GamepadInput.java"
+  ],
+  "android.view.InputDevice": [
+   "GamepadInput.java",
+   "MenuKit.java"
+  ],
+  "android.graphics.PointF": [
+   "GlobalWork.java"
+  ],
+  "android.graphics.Movie": [
+   "ImageDecoder.java",
+   "LoadingOverlay.java"
+  ],
+  "android.opengl.GLES10": [
+   "ImageDecoder.java"
+  ],
+  "android.os.SystemClock": [
+   "ImageDecoder.java",
+   "LoadingOverlay.java"
+  ],
+  "android.graphics.Matrix": [
+   "IndexedImageHelper.java"
+  ],
+  "android.widget.HorizontalScrollView": [
+   "ListPicker.java",
+   "OnlineStoreActivity.java"
+  ],
+  "android.content.ContextWrapper": [
+   "MenuKit.java"
+  ],
+  "android.graphics.LinearGradient": [
+   "MenuKit.java"
+  ],
+  "android.graphics.Path": [
+   "MenuKit.java"
+  ],
+  "android.graphics.PixelFormat": [
+   "MenuKit.java",
+   "MenuSkin.java"
+  ],
+  "android.graphics.RadialGradient": [
+   "MenuKit.java"
+  ],
+  "android.graphics.Shader": [
+   "MenuKit.java"
+  ],
+  "android.graphics.Typeface": [
+   "MenuKit.java",
+   "NewMenu.java",
+   "StringTexture.java"
+  ],
+  "android.graphics.drawable.StateListDrawable": [
+   "MenuKit.java",
+   "MenuSkin.java"
+  ],
+  "android.text.Layout": [
+   "MenuKit.java"
+  ],
+  "android.text.TextPaint": [
+   "MenuKit.java"
+  ],
+  "android.util.LruCache": [
+   "MenuKit.java"
+  ],
+  "android.view.animation.DecelerateInterpolator": [
+   "MenuKit.java"
+  ],
+  "android.view.GestureDetector": [
+   "MenuStage.java"
+  ],
+  "android.widget.BaseAdapter": [
+   "MusicMenu.java",
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.graphics.NinePatch": [
+   "NinePatchLoader.java"
+  ],
+  "android.graphics.drawable.NinePatchDrawable": [
+   "NinePatchLoader.java"
+  ],
+  "android.app.PendingIntent": [
+   "OnlineLobbyClient.java"
+  ],
+  "android.os.CountDownTimer": [
+   "OnlineSearch.java"
+  ],
+  "android.widget.ImageButton": [
+   "OnlineStoreActivity.java"
+  ],
+  "android.content.res.AssetManager": [
+   "PrivGameData.java",
+   "StringTexture.java",
+   "a.java"
+  ],
+  "android.media.AudioFormat": [
+   "SoundEffect.java"
+  ],
+  "android.util.Base64": [
+   "SoundEffect.java",
+   "Utility.java"
+  ],
+  "android.view.ViewTreeObserver": [
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java"
+  ],
+  "android.content.pm.PackageInfo": [
+   "Utility.java"
+  ],
+  "android.os.Vibrator": [
+   "Utility.java"
+  ],
+  "android.graphics.SurfaceTexture": [
+   "VideoTexture.java"
+  ],
+  "android.opengl.GLES11Ext": [
+   "VideoTexture.java"
+  ],
+  "android.view.Surface": [
+   "VideoTexture.java"
+  ],
+  "android.net.ConnectivityManager": [
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "android.net.NetworkInfo": [
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "android.animation.AnimatorSet": [
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.animation.ObjectAnimator": [
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.animation.TimeInterpolator": [
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.os.": [
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.view.animation.": [
+   "XMLBattleAnimationEngine.java"
+  ],
+  "android.util.SparseBooleanArray": [
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "smap.java"
+  ],
+  "android.view.LayoutInflater": [
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.widget.CompoundButton": [
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.widget.Spinner": [
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.widget.Switch": [
+   "com/lotas/bluetoothchat/MainActivity.java"
+  ],
+  "android.content.ActivityNotFoundException": [
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "android.view.inputmethod.InputMethodManager": [
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "org.apache.poi.poifs.filesystem.": [
+   "extractor/DbExtractor.java"
+  ],
+  "org.apache.http.HttpEntity": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "org.apache.http.HttpResponse": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "org.apache.http.client.methods.HttpGet": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "org.apache.http.client.methods.HttpPost": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "org.apache.http.client.methods.HttpUriRequest": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "org.apache.http.entity.ByteArrayEntity": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "org.apache.http.impl.client.DefaultHttpClient": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "org.apache.http.params.HttpConnectionParams": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "org.apache.http.params.HttpParams": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "org.apache.http.util.EntityUtils": [
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "android.app.DownloadManager": [
+   "touhouflowerstap$1.java"
+  ],
+  "android.webkit.DownloadListener": [
+   "touhouflowerstap$1.java"
+  ],
+  "android.webkit.URLUtil": [
+   "touhouflowerstap$1.java"
+  ],
+  "android.webkit.WebView": [
+   "touhouflowerstap$1.java",
+   "touhouflowerstap$2.java"
+  ],
+  "android.webkit.WebViewClient": [
+   "touhouflowerstap$2.java"
+  ],
+  "android.provider.Settings": [
+   "touhouflowerstap.java"
+  ]
+ },
+ "java": {
+  "java.nio.ByteBuffer": [
+   "AlphaDecoder.java",
+   "GameData.java",
+   "Graphics2D.java",
+   "ImageDecoder.java",
+   "PrivGameData.java",
+   "TCBMan_2.java",
+   "TCBManajer.java",
+   "VideoTexture.java",
+   "a.java",
+   "extractor/BinExtractor.java"
+  ],
+  "java.util.ArrayDeque": [
+   "AlphaDecoder.java",
+   "FormCache.java"
+  ],
+  "java.io.File": [
+   "AndroidData.java",
+   "AndroidGLTexture.java",
+   "BackDestruction.java",
+   "CharT.java",
+   "ComboEngine.java",
+   "Config.java",
+   "DumpMigrator.java",
+   "Effects.java",
+   "ExtraModes.java",
+   "FileAccessHelper.java",
+   "GameData.java",
+   "LogUtil.java",
+   "MenuKit.java",
+   "MenuSkin.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "MusicPlayerActivity.java",
+   "NewMenu.java",
+   "NewsData.java",
+   "NinePatchLoader.java",
+   "OnlineStoreActivity.java",
+   "Palette.java",
+   "PreBattle.java",
+   "PrivGameData.java",
+   "ShadowBlob.java",
+   "SoundEffect.java",
+   "StageLimit.java",
+   "Story/TalkingTextPlayer.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "TournamentBracketView.java",
+   "Utility.java",
+   "Video.java",
+   "VideoLog.java",
+   "VideoTexture.java",
+   "XMLBattleAnimationEngine.java",
+   "builder/bin/Text00Builder.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "extractor/CnvExtractor.java",
+   "extractor/Text00Extractor.java",
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java",
+   "slot.java",
+   "smap.java",
+   "touhouflowerstap.java",
+   "util/HelpFolder.java"
+  ],
+  "java.io.FileInputStream": [
+   "AndroidData.java",
+   "AndroidGLTexture.java",
+   "BackDestruction.java",
+   "CharT.java",
+   "DumpMigrator.java",
+   "GameData.java",
+   "NewMenu.java",
+   "NinePatchLoader.java",
+   "OnlineStoreActivity.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java",
+   "VideoTexture.java",
+   "XMLBattleAnimationEngine.java",
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java"
+  ],
+  "java.io.FileOutputStream": [
+   "AndroidData.java",
+   "BackDestruction.java",
+   "CharT.java",
+   "DumpMigrator.java",
+   "FileAccessHelper.java",
+   "GameData.java",
+   "LogUtil.java",
+   "MusicMenu.java",
+   "OnlineStoreActivity.java",
+   "PrivGameData.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java",
+   "VideoLog.java",
+   "VideoTexture.java",
+   "extractor/CnvExtractor.java",
+   "jp/co/bandainamcogames/Smap/Util/HttpControl.java",
+   "smap.java"
+  ],
+  "java.io.IOException": [
+   "AndroidData.java",
+   "AndroidGLTexture.java",
+   "AssetUtils.java",
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharT.java",
+   "ComboEngine.java",
+   "ConnectionManajer.java",
+   "DumpMigrator.java",
+   "ExtractBinChar/HdatTabela.java",
+   "FileAccessHelper.java",
+   "GameData.java",
+   "MenuKit.java",
+   "MusicMenu.java",
+   "NinePatchLoader.java",
+   "OnlineManajer.java",
+   "OnlineStoreActivity.java",
+   "Palette.java",
+   "PrivGameData.java",
+   "SoundEffect.java",
+   "Story/StoryMode.java",
+   "StringTexture.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Utility.java",
+   "Video.java",
+   "WifiSearch.java",
+   "XMLBattleAnimationEngine.java",
+   "builder/dac/DacParser.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "extractor/CnvExtractor.java",
+   "legacy/DacParser.java",
+   "slot.java",
+   "touhouflowerstap.java"
+  ],
+  "java.io.InputStream": [
+   "AndroidData.java",
+   "AndroidGLTexture.java",
+   "ConnectionManajer.java",
+   "DumpMigrator.java",
+   "FileAccessHelper.java",
+   "ImageDecoder.java",
+   "MenuSkin.java",
+   "MusicMenu.java",
+   "NewMenu.java",
+   "NewsData.java",
+   "NinePatchLoader.java",
+   "OnlineManajer.java",
+   "OnlineStoreActivity.java",
+   "PrivGameData.java",
+   "SoundEffect.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Story/TalkingTextPlayer.java",
+   "StringTexture.java",
+   "TournamentBracketView.java",
+   "Utility.java",
+   "WifiSearch.java",
+   "builder/dac/DacParser.java",
+   "com/lotas/bluetoothchat/BluetoothController.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "legacy/DacParser.java",
+   "smap.java"
+  ],
+  "java.io.OutputStream": [
+   "AndroidData.java",
+   "ConnectionManajer.java",
+   "FileAccessHelper.java",
+   "MusicMenu.java",
+   "OnlineLobbyClient.java",
+   "OnlineManajer.java",
+   "PrivGameData.java",
+   "Utility.java",
+   "WifiSearch.java",
+   "com/lotas/bluetoothchat/BluetoothController.java"
+  ],
+  "java.util.zip.ZipEntry": [
+   "AndroidData.java",
+   "GameData.java",
+   "extractor/PacExtractor.java"
+  ],
+  "java.util.zip.ZipInputStream": [
+   "AndroidData.java",
+   "GameData.java",
+   "extractor/PacExtractor.java"
+  ],
+  "java.util.zip.ZipOutputStream": [
+   "AndroidData.java",
+   "GameData.java"
+  ],
+  "java.io.": [
+   "AndroidGLModel.java",
+   "CharStore.java",
+   "Compiler.java",
+   "ConnectionManajer.java",
+   "ExtractBinChar/hdatBack.java",
+   "ExtractBinChar/hdatChar.java",
+   "ExtractBinChar/hdatGD.java",
+   "ImageDecoder.java",
+   "IndexedImageHelper.java",
+   "build/BuildBinary.java",
+   "builder/CnvBuilder.java",
+   "builder/PacBuilder.java",
+   "builder/RealPacBuilder.java",
+   "builder/SprBuilder.java",
+   "builder/bin/BinBuilder.java",
+   "extractor/ActExtractor.java",
+   "extractor/BinExtractor.java",
+   "extractor/DacExtractor.java",
+   "extractor/DatExtractor.java",
+   "extractor/DbExtractor.java",
+   "extractor/GdtExtractor.java",
+   "extractor/PacExtractor.java",
+   "extractor/SprExtractor.java",
+   "legacy/BinBuilder.java",
+   "legacy/CnvBuilder.java",
+   "legacy/SprBuilder.java",
+   "legacy/Text00Builder.java"
+  ],
+  "java.nio.": [
+   "AndroidGLModel.java",
+   "GL20.java",
+   "IndexedImageHelper.java"
+  ],
+  "java.util.": [
+   "AndroidGLModel.java",
+   "CharStore.java",
+   "Compiler.java",
+   "ConnectionManajer.java",
+   "GL20.java",
+   "IndexedImageHelper.java",
+   "XMLBattleAnimationEngine.java",
+   "builder/PacBuilder.java",
+   "builder/RealPacBuilder.java",
+   "builder/SprBuilder.java",
+   "extractor/SprExtractor.java",
+   "legacy/SprBuilder.java"
+  ],
+  "java.util.Iterator": [
+   "AndroidGLRender.java",
+   "TCBManajer.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "java.io.ByteArrayOutputStream": [
+   "AndroidGLTexture.java",
+   "ConnectionManajer.java",
+   "DumpMigrator.java",
+   "NewMenu.java",
+   "NewsData.java",
+   "NinePatchLoader.java",
+   "OnlineManajer.java",
+   "PrivGameData.java",
+   "Story/StoryMode.java",
+   "Utility.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "java.util.ArrayList": [
+   "AndroidGLTexture.java",
+   "BackDestruction.java",
+   "BluetoothSearch.java",
+   "CharT.java",
+   "ComboEngine.java",
+   "ConnectionManajer.java",
+   "DumpMigrator.java",
+   "Effects.java",
+   "ExtraModes.java",
+   "ExtractBinChar/hdatChar.java",
+   "Extras/ExtrasParser.java",
+   "GameData.java",
+   "ImageDecoder.java",
+   "ListPicker.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "MusicPlayerActivity.java",
+   "NewMenu.java",
+   "OnlineLobbyClient.java",
+   "OnlineStoreActivity.java",
+   "Palette.java",
+   "PreBattle.java",
+   "SoundEffect.java",
+   "StageLimit.java",
+   "Story/SagaCarouselView.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Story/TalkingTextPlayer.java",
+   "StoryBattle.java",
+   "StringTexture.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "TeamMode.java",
+   "Utility.java",
+   "Video.java",
+   "WifiSearch.java",
+   "XMLBattleAnimationEngine.java",
+   "builder/dac/AnoInstance.java",
+   "builder/dac/MptInstance.java",
+   "com/lotas/bluetoothchat/BluetoothConnect.java",
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "legacy/AnoInstance.java",
+   "legacy/MptInstance.java",
+   "slot.java",
+   "smap.java",
+   "util/ErrorReporter.java"
+  ],
+  "java.util.Arrays": [
+   "AndroidGLTexture.java",
+   "BackDestruction.java",
+   "CharStore.java",
+   "CharT.java",
+   "ComboEngine.java",
+   "DumpMigrator.java",
+   "ExtractBinChar/hdatChar.java",
+   "GameData.java",
+   "ImageDecoder.java",
+   "NinePatchLoader.java",
+   "PrivGameData.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "TCB.java",
+   "TCBManajer.java",
+   "Utility.java",
+   "Video.java",
+   "extractor/BinExtractor.java",
+   "touhouflowerstap.java"
+  ],
+  "java.util.List": [
+   "AndroidGLTexture.java",
+   "BackDestruction.java",
+   "BitmapTextRenderer.java",
+   "CharT.java",
+   "ComboEngine.java",
+   "ConnectionManajer.java",
+   "DumpMigrator.java",
+   "ExtractBinChar/hdatChar.java",
+   "Extras/ExtrasBuilder.java",
+   "Extras/ExtrasParser.java",
+   "GameData.java",
+   "ImageDecoder.java",
+   "ListPicker.java",
+   "MenuKit.java",
+   "MenuStage.java",
+   "MusicMenu.java",
+   "NewMenu.java",
+   "OnlineLobbyClient.java",
+   "OnlineSearch.java",
+   "OnlineStoreActivity.java",
+   "Palette.java",
+   "PreBattle.java",
+   "SoundEffect.java",
+   "StringTexture.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Utility.java",
+   "Video.java",
+   "WifiSearch.java",
+   "XMLBattleAnimationEngine.java",
+   "build/BuildBinary.java",
+   "builder/dac/AnoInstance.java",
+   "builder/dac/DacWriterCore.java",
+   "builder/dac/MptInstance.java",
+   "legacy/AnoInstance.java",
+   "legacy/DacWriterCore.java",
+   "legacy/MptInstance.java",
+   "slot.java",
+   "util/ErrorReporter.java"
+  ],
+  "java.io.BufferedReader": [
+   "AssetUtils.java",
+   "BackDestruction.java",
+   "CharT.java",
+   "ComboEngine.java",
+   "Config.java",
+   "Effects.java",
+   "ExtraModes.java",
+   "GameData.java",
+   "MenuKit.java",
+   "NewsData.java",
+   "OnlineLobbyClient.java",
+   "OnlineStoreActivity.java",
+   "Palette.java",
+   "ShadowBlob.java",
+   "SoundEffect.java",
+   "StageLimit.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java",
+   "WifiSearch.java",
+   "XMLBattleAnimationEngine.java",
+   "builder/dac/DacParser.java",
+   "legacy/DacParser.java",
+   "slot.java"
+  ],
+  "java.io.InputStreamReader": [
+   "AssetUtils.java",
+   "OnlineLobbyClient.java",
+   "OnlineStoreActivity.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Utility.java",
+   "WifiSearch.java",
+   "XMLBattleAnimationEngine.java",
+   "builder/dac/DacParser.java",
+   "legacy/DacParser.java"
+  ],
+  "java.io.BufferedWriter": [
+   "BackDestruction.java",
+   "CharT.java",
+   "ExtraModes.java",
+   "ExtractBinChar/HdatTabela.java",
+   "LogUtil.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java",
+   "extractor/CnvExtractor.java"
+  ],
+  "java.io.ByteArrayInputStream": [
+   "BackDestruction.java",
+   "CharT.java",
+   "GameData.java",
+   "ImageDecoder.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java"
+  ],
+  "java.io.FileDescriptor": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "java.io.FileReader": [
+   "BackDestruction.java",
+   "CharT.java",
+   "ComboEngine.java",
+   "Config.java",
+   "Effects.java",
+   "ExtraModes.java",
+   "GameData.java",
+   "MenuKit.java",
+   "NewsData.java",
+   "OnlineStoreActivity.java",
+   "Palette.java",
+   "ShadowBlob.java",
+   "SoundEffect.java",
+   "StageLimit.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java",
+   "slot.java"
+  ],
+  "java.io.FileWriter": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Config.java",
+   "ExtraModes.java",
+   "GameData.java",
+   "NewMenu.java",
+   "PrivGameData.java",
+   "SoundEffect.java",
+   "StageLimit.java",
+   "Swap.java",
+   "Utility.java",
+   "Video.java"
+  ],
+  "java.lang.reflect.Field": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Compiler.java",
+   "ResourceMiner.java",
+   "SoundEffect.java",
+   "Swap.java",
+   "Video.java"
+  ],
+  "java.util.HashMap": [
+   "BackDestruction.java",
+   "CharT.java",
+   "ComboEngine.java",
+   "Effects.java",
+   "ExtraModes.java",
+   "Extras/ExtrasParser.java",
+   "FormCache.java",
+   "GameData.java",
+   "GlobalWork.java",
+   "MenuSkin.java",
+   "NewMenu.java",
+   "ResourceMiner.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Story/TalkingTextPlayer.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "TournamentBracketView.java",
+   "Utility.java",
+   "Video.java",
+   "XMLBattleAnimationEngine.java",
+   "com/lotas/bluetoothchat/BluetoothConnect.java",
+   "com/lotas/bluetoothchat/BluetoothController.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "smap.java"
+  ],
+  "java.util.Timer": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "smap.java"
+  ],
+  "java.util.TimerTask": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Swap.java",
+   "Video.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "smap.java"
+  ],
+  "java.util.concurrent.ExecutorService": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Effects.java",
+   "MenuKit.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Video.java",
+   "XMLBattleAnimationEngine.java"
+  ],
+  "java.util.concurrent.Executors": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Effects.java",
+   "MenuKit.java",
+   "SoundEffect.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Video.java",
+   "XMLBattleAnimationEngine.java"
+  ],
+  "java.util.concurrent.ScheduledExecutorService": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Effects.java",
+   "Story/StoryMenuModels.java",
+   "Story/StoryMode.java",
+   "Story/StoryRepository.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Video.java"
+  ],
+  "java.util.concurrent.TimeUnit": [
+   "BackDestruction.java",
+   "CharT.java",
+   "Effects.java",
+   "Swap.java",
+   "TCBManajer.java",
+   "Video.java"
+  ],
+  "java.util.UUID": [
+   "BluetoothSearch.java",
+   "com/lotas/bluetoothchat/BluetoothConnect.java",
+   "com/lotas/bluetoothchat/BluetoothController.java"
+  ],
+  "java.net.HttpURLConnection": [
+   "CharStore.java",
+   "NewsData.java",
+   "OnlineStoreActivity.java"
+  ],
+  "java.net.URL": [
+   "CharStore.java",
+   "NewsData.java",
+   "OnlineStoreActivity.java"
+  ],
+  "java.text.SimpleDateFormat": [
+   "CharStore.java",
+   "NewsData.java"
+  ],
+  "java.util.concurrent.CountDownLatch": [
+   "CharT.java"
+  ],
+  "java.util.concurrent.locks.ReentrantLock": [
+   "CharT.java"
+  ],
+  "java.util.Collections": [
+   "ComboEngine.java",
+   "ExtraModes.java",
+   "GameData.java",
+   "MenuKit.java",
+   "Utility.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "util/ErrorReporter.java"
+  ],
+  "java.util.Comparator": [
+   "ComboEngine.java",
+   "DumpMigrator.java",
+   "GameData.java",
+   "MenuKit.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "java.util.Locale": [
+   "ComboEngine.java",
+   "ExtraModes.java",
+   "MenuKit.java",
+   "NewsData.java",
+   "ShadowBlob.java",
+   "StageLimit.java",
+   "extractor/BinExtractor.java",
+   "extractor/DacExtractor.java",
+   "touhouflowerstap.java"
+  ],
+  "java.lang.reflect.Method": [
+   "Compiler.java"
+  ],
+  "java.net.": [
+   "ConnectionManajer.java"
+  ],
+  "java.net.InetAddress": [
+   "ConnectionManajer.java",
+   "WifiSearch.java"
+  ],
+  "java.net.Socket": [
+   "ConnectionManajer.java",
+   "OnlineLobbyClient.java",
+   "OnlineManajer.java",
+   "WifiSearch.java"
+  ],
+  "java.util.concurrent.": [
+   "ConnectionManajer.java"
+  ],
+  "java.util.Calendar": [
+   "ExtraModes.java"
+  ],
+  "java.util.Random": [
+   "ExtraModes.java",
+   "com/lotas/bluetoothchat/BluetoothsearchActivity.java",
+   "com/lotas/bluetoothchat/MainActivity.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java",
+   "smap.java"
+  ],
+  "java.util.regex.Matcher": [
+   "ExtractBinChar/HdatTabela.java",
+   "OnlineStoreIds.java",
+   "StageLimit.java",
+   "StoryBattle.java",
+   "builder/CnvBuilder.java",
+   "builder/bin/BinBuilder.java",
+   "builder/dac/DacParser.java",
+   "legacy/BinBuilder.java",
+   "legacy/CnvBuilder.java",
+   "legacy/DacParser.java",
+   "legacy/Text00Builder.java"
+  ],
+  "java.util.regex.Pattern": [
+   "ExtractBinChar/HdatTabela.java",
+   "OnlineStoreIds.java",
+   "StageLimit.java",
+   "StoryBattle.java",
+   "builder/CnvBuilder.java",
+   "builder/bin/BinBuilder.java",
+   "builder/dac/DacParser.java",
+   "legacy/BinBuilder.java",
+   "legacy/CnvBuilder.java",
+   "legacy/DacParser.java",
+   "legacy/Text00Builder.java"
+  ],
+  "java.util.regex.": [
+   "ExtractBinChar/hdatBack.java",
+   "ExtractBinChar/hdatChar.java",
+   "ExtractBinChar/hdatGD.java",
+   "builder/SprBuilder.java",
+   "legacy/SprBuilder.java"
+  ],
+  "java.nio.charset.": [
+   "ExtractBinChar/hdatChar.java"
+  ],
+  "java.util.Map": [
+   "Extras/ExtrasParser.java",
+   "GameData.java",
+   "Utility.java",
+   "XMLBattleAnimationEngine.java",
+   "com/lotas/bluetoothchat/SketchwareUtil.java"
+  ],
+  "java.util.LinkedHashSet": [
+   "FormCache.java"
+  ],
+  "java.io.DataInputStream": [
+   "GameData.java",
+   "WifiSearch.java"
+  ],
+  "java.nio.ByteOrder": [
+   "GameData.java",
+   "Graphics2D.java",
+   "ImageDecoder.java",
+   "PrivGameData.java",
+   "TCBMan_2.java",
+   "TCBManajer.java",
+   "VideoTexture.java"
+  ],
+  "java.lang.reflect.Array": [
+   "Graphics2D.java"
+  ],
+  "java.nio.FloatBuffer": [
+   "Graphics2D.java",
+   "TCBManajer.java",
+   "VideoTexture.java"
+  ],
+  "java.nio.ShortBuffer": [
+   "Graphics2D.java",
+   "TCBMan_2.java",
+   "TCBManajer.java"
+  ],
+  "java.util.zip.CRC32": [
+   "ImageDecoder.java"
+  ],
+  "java.util.zip.InflaterInputStream": [
+   "IndexedImageHelper.java"
+  ],
+  "java.io.OutputStreamWriter": [
+   "LogUtil.java",
+   "OnlineLobbyClient.java",
+   "extractor/CnvExtractor.java"
+  ],
+  "java.util.HashSet": [
+   "MenuStage.java",
+   "MusicMenu.java",
+   "NewMenu.java",
+   "Utility.java"
+  ],
+  "java.util.Set": [
+   "MenuStage.java",
+   "MusicMenu.java",
+   "com/lotas/bluetoothchat/BluetoothConnect.java"
+  ],
+  "java.io.FilenameFilter": [
+   "MusicPlayerActivity.java"
+  ],
+  "java.util.IdentityHashMap": [
+   "NewMenu.java"
+  ],
+  "java.util.Date": [
+   "NewsData.java"
+  ],
+  "java.io.PrintWriter": [
+   "OnlineLobbyClient.java"
+  ],
+  "java.util.concurrent.atomic.AtomicBoolean": [
+   "OnlineManajer.java"
+  ],
+  "java.io.StringReader": [
+   "OnlineStoreActivity.java"
+  ],
+  "java.util.concurrent.atomic.AtomicReferenceArray": [
+   "Palette.java"
+  ],
+  "java.nio.IntBuffer": [
+   "TCBMan_2.java",
+   "TCBManajer.java",
+   "offscreen.java"
+  ],
+  "java.nio.LongBuffer": [
+   "TCBMan_2.java",
+   "TCBManajer.java"
+  ],
+  "java.nio.charset.CharacterCodingException": [
+   "TCBManajer.java",
+   "extractor/BinExtractor.java"
+  ],
+  "java.nio.charset.Charset": [
+   "TCBManajer.java",
+   "builder/bin/BinBuilder.java",
+   "extractor/BinExtractor.java",
+   "extractor/DatExtractor.java",
+   "extractor/DbExtractor.java",
+   "extractor/GdtExtractor.java",
+   "extractor/PacExtractor.java",
+   "legacy/BinBuilder.java"
+  ],
+  "java.nio.charset.CharsetDecoder": [
+   "TCBManajer.java",
+   "extractor/BinExtractor.java"
+  ],
+  "java.nio.charset.CodingErrorAction": [
+   "TCBManajer.java",
+   "extractor/BinExtractor.java"
+  ],
+  "java.io.RandomAccessFile": [
+   "Utility.java"
+  ],
+  "java.lang.reflect.": [
+   "Utility.java"
+  ],
+  "java.security.MessageDigest": [
+   "Utility.java"
+  ],
+  "java.io.DataOutputStream": [
+   "WifiSearch.java"
+  ],
+  "java.net.Inet4Address": [
+   "WifiSearch.java"
+  ],
+  "java.net.InetSocketAddress": [
+   "WifiSearch.java"
+  ],
+  "java.net.NetworkInterface": [
+   "WifiSearch.java"
+  ],
+  "java.net.ServerSocket": [
+   "WifiSearch.java"
+  ],
+  "java.net.SocketException": [
+   "WifiSearch.java"
+  ],
+  "java.util.Enumeration": [
+   "WifiSearch.java"
+  ],
+  "java.nio.charset.StandardCharsets": [
+   "builder/bin/BinBuilder.java",
+   "extractor/ActExtractor.java",
+   "extractor/BinExtractor.java",
+   "extractor/CnvExtractor.java",
+   "extractor/DatExtractor.java",
+   "extractor/GdtExtractor.java"
+  ]
+ }
+}

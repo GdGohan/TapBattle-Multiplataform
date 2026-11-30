@@ -1,0 +1,20 @@
+VIDEO_DIR ?= 
+VIDEO_MS ?= 
+# Testes no PC (gcc + ffmpeg para gerar ogg/mp3 de teste):  make -f Makefile.host test
+SRC = $(wildcard src/*.c)
+CF = -std=gnu99 -g -O1 -w -D_GNU_SOURCE -Iinclude -Ithird_party -Isrc
+.PHONY: test
+test: test/test_all.c test/test_conc_anim.c test/test_system.c test/test_ui.c $(SRC)
+	gcc $(CF) test/test_all.c $(SRC) -o test_all -lm -lpthread && ./test_all
+	gcc $(CF) test/test_conc_anim.c $(SRC) -o test_conc_anim -lm -lpthread && ./test_conc_anim
+	gcc $(CF) test/test_system.c $(SRC) -o test_system -lm -lpthread && ./test_system
+	gcc $(CF) test/test_ui.c $(SRC) -o test_ui -lm -lpthread && ./test_ui
+	gcc $(CF) test/test_tiles.c src/gles_tiles.c -o test_tiles -lm && ./test_tiles
+	gcc $(CF) test/test_video.c $(SRC) -o test_video -lm -lpthread && ./test_video $(VIDEO_DIR) $(VIDEO_MS)
+	gcc $(CF) test/test_game_video.c $(SRC) -o test_game_video -lm -lpthread && ./test_game_video $(VIDEO_DIR)
+	gcc $(CF) test/test_bgm.c $(SRC) -o test_bgm -lm -lpthread && ./test_bgm $(VIDEO_DIR)
+	gcc $(CF) test/test_pmf_stream.c src/video_core.c -o test_pmf_stream -lm && ./test_pmf_stream $(if $(VIDEO_DIR),$(VIDEO_DIR)/005.pmf,)
+
+.PHONY: test-texture-memory
+test-texture-memory: test/test_bitmap_texture_memory.c src/gles_core.c src/gles_tiles.c
+	gcc $(CF) test/test_bitmap_texture_memory.c src/gles_core.c src/gles_tiles.c -o test_bitmap_texture_memory -lm && ./test_bitmap_texture_memory

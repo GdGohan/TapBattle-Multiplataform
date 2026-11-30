@@ -1,0 +1,39 @@
+# Jogo inteiro no PC para depuracao (ver test/host_game.c).
+#   make -f Makefile.game_host                 -> tcb_host (32 bits + AddressSanitizer)
+#   make -f Makefile.game_host SAN= OUT=tcb_host_plain OBJD=host_obj_plain   -> sem ASan (mede heap)
+#   HOST_ROOT=/caminho/com/assets ./tcb_host
+# Requer gcc com suporte a -m32 (gcc-multilib).
+#
+# Windows (w64devkit i686, sem ASan):
+#   make -f Makefile.game_host MINGW=1
+CC ?= gcc
+SAN ?= -fsanitize=address -fno-omit-frame-pointer
+OUT ?= tcb_host
+OBJD ?= host_obj
+OPT ?= -O1
+LDX ?=
+ifeq ($(MINGW),1)
+SAN =
+OUT = tcb_host.exe
+OBJD = hostw_obj
+CF_X += -include include/ap_win_compat.h
+LDX += -lws2_32
+endif
+# GCC 14+ trata int<->ponteiro como erro; o Makefile do PSP ja rebaixa esses dois casos (J2C_TODO e um int64_t).
+CF = $(CF_X) -std=gnu99 -m32 -g $(OPT) -w -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -D_GNU_SOURCE -Iinclude -Ithird_party -Isrc -I../../PORT_C -I../../PORT_C/include $(SAN)
+# Arquivos com '$' (classes touhouflowerstap$1/$2 e suas anonimas) ficam fora: nao sao usados e o '$' quebra o make.
+PORT = $(foreach f,$(wildcard ../../PORT_C/*.c),$(if $(findstring $$,$(f)),,$(f)))
+SRC = $(filter-out src/demo_main.c src/game_main.c,$(wildcard src/*.c))
+OBJ = $(patsubst %.c,$(OBJD)/%.o,$(notdir $(SRC) $(PORT))) $(OBJD)/host_game.o
+VPATH = src ../../PORT_C test
+$(OUT): $(OBJ)
+	$(CC) $(CF) $(OBJ) -o $@ -lm -lpthread $(LDX)
+# -MMD -MP: cada .o depende dos headers que incluiu (layout de struct mudou -> recompila quem usa).
+$(OBJD)/%.o: %.c | $(OBJD)
+	$(CC) $(CF) -MMD -MP -c $< -o $@
+-include $(OBJ:.o=.d)
+$(OBJD):
+	mkdir -p $(OBJD)
+clean:
+	rm -rf host_obj host_obj_plain hostw_obj tcb_host tcb_host_plain tcb_host.exe
+.PHONY: clean

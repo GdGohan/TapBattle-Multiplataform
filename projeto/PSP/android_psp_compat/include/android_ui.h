@@ -1,0 +1,233 @@
+#ifndef ANDROID_UI_H
+#define ANDROID_UI_H
+/* Mini-toolkit de UI (android.view/widget/app) para o PSP: View, LinearLayout, FrameLayout, RelativeLayout,
+ * ScrollView, TextView, Button, ImageView, SeekBar, EditText, ListView(+Adapter), Dialog/AlertDialog/ProgressDialog,
+ * Drawables e View.animate(). Tudo e desenhado por software num Bitmap (UiRoot) e so e redesenhado quando algo mudou.
+ * A posse e da arvore: addView() transfere o filho ao pai; View_free() libera a subarvore. */
+
+typedef struct View View;
+typedef struct Drawable Drawable;
+
+/* ---------- constantes (valores do Android) ---------- */
+#define LP_MATCH_PARENT (-1)
+#define LP_WRAP_CONTENT (-2)
+enum { View_VISIBLE = 0, View_INVISIBLE = 4, View_GONE = 8 };
+enum { Gravity_LEFT = 3, Gravity_RIGHT = 5, Gravity_CENTER_HORIZONTAL = 1, Gravity_TOP = 0x30, Gravity_BOTTOM = 0x50,
+       Gravity_CENTER_VERTICAL = 0x10, Gravity_CENTER = 0x11, Gravity_START = 3, Gravity_END = 5 };
+enum { LinearLayout_HORIZONTAL = 0, LinearLayout_VERTICAL = 1 };
+enum { ImageView_FIT_XY, ImageView_FIT_CENTER, ImageView_CENTER_CROP, ImageView_CENTER };
+enum { RelativeLayout_ALIGN_PARENT_LEFT = 1, RelativeLayout_ALIGN_PARENT_TOP = 2, RelativeLayout_ALIGN_PARENT_RIGHT = 4,
+       RelativeLayout_ALIGN_PARENT_BOTTOM = 8, RelativeLayout_CENTER_HORIZONTAL = 16, RelativeLayout_CENTER_VERTICAL = 32,
+       RelativeLayout_CENTER_IN_PARENT = 48,
+       /* regras com ancora (id): */ RelativeLayout_BELOW = 0x100, RelativeLayout_ABOVE = 0x200, RelativeLayout_RIGHT_OF = 0x400, RelativeLayout_LEFT_OF = 0x800 };
+enum { InputType_TYPE_CLASS_TEXT = 1, InputType_TYPE_CLASS_NUMBER = 2 };
+enum { ListView_CHOICE_MODE_NONE = 0, ListView_CHOICE_MODE_SINGLE = 1, ListView_CHOICE_MODE_MULTIPLE = 2 };
+enum { GradientDrawable_TOP_BOTTOM, GradientDrawable_LEFT_RIGHT, GradientDrawable_BOTTOM_TOP, GradientDrawable_RIGHT_LEFT };
+enum { State_PRESSED = 1, State_DISABLED = 2, State_FOCUSED = 4 };       /* StateListDrawable: mascara; 0 = padrao */
+
+/* ---------- LayoutParams ---------- */
+typedef struct { int width, height, ml, mt, mr, mb, gravity; float weight; uint32_t rules; int below, above, rightOf, leftOf; } LayoutParams;
+LayoutParams LayoutParams_make(int w, int h);                   /* new LayoutParams(w,h) */
+void LayoutParams_setMargins(LayoutParams *lp, int l, int t, int r, int b);
+void LayoutParams_addRule(LayoutParams *lp, int rule, int anchorId);   /* anchorId ignorado nas regras ALIGN/CENTER */
+
+/* ---------- Drawables ---------- */
+Drawable *GradientDrawable_new(void);
+void GradientDrawable_setColor(Drawable *d, ColorInt c);
+void GradientDrawable_setColors(Drawable *d, int orientation, const ColorInt *colors, int n);   /* GradientDrawable(Orientation, int[]) */
+void GradientDrawable_setCornerRadius(Drawable *d, float r);
+void GradientDrawable_setCornerRadii(Drawable *d, const float radii[8]);   /* aproximado: usa o maior raio */
+void GradientDrawable_setStroke(Drawable *d, int width, ColorInt c);
+Drawable *BitmapDrawable_new(Bitmap *b);                         /* nao toma posse do bitmap */
+static inline Drawable *BitmapDrawable_newResources(void *resources, Bitmap *b) { (void)resources; return BitmapDrawable_new(b); }
+Drawable *StateListDrawable_new(void);
+void StateListDrawable_addState(Drawable *d, int stateMask, Drawable *child);   /* toma posse do filho */
+void  Drawable_free(Drawable *d);
+void  Drawable_draw(const Drawable *d, Canvas *c, float l, float t, float r, float b, int state, float alpha);
+int  Drawable_getIntrinsicWidth(const Drawable *d);
+int  Drawable_getIntrinsicHeight(const Drawable *d);
+static inline void Drawable_drawSimple(const Drawable *d, Canvas *c) {
+    Drawable_draw(d, c, 0, 0, (float)Drawable_getIntrinsicWidth(d), (float)Drawable_getIntrinsicHeight(d), 0, 1.0f);
+}
+
+/* ---------- criacao ---------- */
+View *View_new(void);
+View *LinearLayout_new(int orientation);
+View *FrameLayout_new(void);
+View *RelativeLayout_new(void);
+View *ScrollView_new(bool horizontal);                           /* ScrollView / HorizontalScrollView */
+View *TextView_new(const char *text);
+View *Button_new(const char *text);
+View *ImageView_new(void);
+View *ImageButton_new(void);                                     /* ImageView clicavel/focavel */
+View *SeekBar_new(void);
+View *EditText_new(void);
+View *ListView_new(void);
+void  View_free(View *v);
+int   View_generateViewId(void);
+
+/* ---------- arvore ---------- */
+void  ViewGroup_addView(View *parent, View *child, const LayoutParams *lp);   /* lp NULL = WRAP/WRAP */
+void  ViewGroup_removeView(View *parent, View *child);                         /* devolve a posse ao chamador (nao libera) */
+void  ViewGroup_removeAllViews(View *parent);                                  /* libera os filhos */
+int   ViewGroup_getChildCount(const View *parent);
+View *ViewGroup_getChildAt(const View *parent, int i);
+View *View_getParent(const View *v);
+View *View_findViewById(View *root, int id);
+
+/* ---------- View ---------- */
+void  View_setId(View *v, int id);   int View_getId(const View *v);
+void  View_setTag(View *v, void *tag); void *View_getTag(const View *v);
+void  View_setVisibility(View *v, int vis);  int View_getVisibility(const View *v);
+void  View_setLayoutParams(View *v, const LayoutParams *lp);  LayoutParams *View_getLayoutParams(View *v);
+void  View_setPadding(View *v, int l, int t, int r, int b);
+void  View_setBackgroundColor(View *v, ColorInt c);
+void  View_setBackground(View *v, Drawable *d);                  /* toma posse */
+void  View_setAlpha(View *v, float a);       float View_getAlpha(const View *v);
+void  View_setScaleX(View *v, float s); void View_setScaleY(View *v, float s);
+void  View_setPivotX(View *v, float p); void View_setPivotY(View *v, float p);
+void  View_setTranslationX(View *v, float t); void View_setTranslationY(View *v, float t);
+void  View_setRotation(View *v, float deg);
+void  View_setRotationY(View *v, float deg);                     /* APROXIMADO: escala horizontal por cos(deg) (sem perspectiva); >90 espelha */
+float View_getRotationY(const View *v);
+void  View_setX(View *v, float x); void View_setY(View *v, float y);
+float View_getX(const View *v); float View_getY(const View *v);
+void  View_setEnabled(View *v, bool e);  bool View_isEnabled(const View *v);
+void  View_setClickable(View *v, bool c); void View_setFocusable(View *v, bool f);
+bool  View_requestFocus(View *v);
+int   View_getLeft(const View *v), View_getTop(const View *v), View_getRight(const View *v), View_getBottom(const View *v);
+int   View_getWidth(const View *v, ...), View_getHeight(const View *v, ...);
+static inline int View_getWidthWithUnused(const View *v, void *unused) { (void)unused; return View_getWidth(v); }
+int   View_getMeasuredWidth(const View *v, ...), View_getMeasuredHeight(const View *v, ...);
+void  View_getLocationInWindow(const View *v, int out[2]);
+void  View_invalidate(View *v);
+void  View_post(View *v, Task fn, void *user);                   /* roda na thread principal */
+void  View_postDelayed(View *v, Task fn, void *user, int ms);
+typedef void (*OnClickCb)(View *v, void *user);
+typedef bool (*OnViewTouchCb)(View *v, const MotionEvent *e, void *user);    /* true = consumiu */
+typedef bool (*OnViewKeyCb)(View *v, int keyCode, const KeyEvent *e, void *user);
+void  View_setOnClickListener(View *v, OnClickCb cb, void *user);
+void  View_setOnTouchListener(View *v, OnViewTouchCb cb, void *user);
+void  View_setOnKeyListener(View *v, OnViewKeyCb cb, void *user);
+bool  View_performClick(View *v);
+
+/* ---------- layouts ---------- */
+void  LinearLayout_setOrientation(View *v, int o);
+void  LinearLayout_setGravity(View *v, int g);
+void  ScrollView_smoothScrollTo(View *v, int x, int y);
+int   ScrollView_getScrollX(const View *v); int ScrollView_getScrollY(const View *v);
+
+/* ---------- TextView / Button / EditText ---------- */
+void  TextView_setText(View *v, const char *s);  const char *TextView_getText(const View *v);
+void  TextView_setTextColor(View *v, ColorInt c);
+void  TextView_setTextSize(View *v, float sp);                   /* unidade SP (usa DisplayMetrics) */
+void  TextView_setTextSizeUnit(View *v, int unit, float size);   /* COMPLEX_UNIT_* */
+void  TextView_setGravity(View *v, int g);
+void  TextView_setTypeface(View *v, Typeface *t);
+void  TextView_setShadowLayer(View *v, float radius, float dx, float dy, ColorInt c);
+void  TextView_setSingleLine(View *v, bool s);
+void  TextView_setMinWidth(View *v, int w); void TextView_setMinHeight(View *v, int h); void TextView_setMaxWidth(View *v, int w);
+void  TextView_setCompoundDrawable(View *v, Bitmap *left, int padding);      /* setCompoundDrawablesWithIntrinsicBounds(left,..) */
+void  EditText_setHint(View *v, const char *s);
+void  EditText_setInputType(View *v, int t);
+/* EditText abre o teclado do PSP (OSK, modal). No host usa ap_plat_osk_test_text(). */
+
+/* ---------- ImageView ---------- */
+void  ImageView_setImageBitmap(View *v, Bitmap *b);              /* nao toma posse */
+void  ImageView_setScaleType(View *v, int t);
+void  ImageView_setAdjustViewBounds(View *v, bool a);
+
+/* ---------- SeekBar ---------- */
+typedef void (*OnSeekBarChangeCb)(View *seekBar, int progress, bool fromUser, void *user);
+void  SeekBar_setMax(View *v, int max); void SeekBar_setProgress(View *v, int p); int SeekBar_getProgress(const View *v);
+void  SeekBar_setOnSeekBarChangeListener(View *v, OnSeekBarChangeCb cb, void *user);
+
+/* ---------- ListView / adapters ---------- */
+typedef struct {
+  int   (*getCount)(void *user);
+  const char *(*getItemText)(void *user, int pos);                 /* ArrayAdapter<String> */
+  View *(*getView)(void *user, int pos, View *convertView);        /* BaseAdapter; NULL = linha de texto padrao */
+  void *user;
+} ListAdapter;
+typedef void (*OnItemClickCb)(View *list, View *row, int pos, void *user);
+void  ListView_setAdapter(View *v, const ListAdapter *a);
+void  ListView_notifyDataSetChanged(View *v);
+void  ListView_setOnItemClickListener(View *v, OnItemClickCb cb, void *user);
+void  ListView_setChoiceMode(View *v, int mode);
+bool  ListView_isItemChecked(const View *v, int pos);
+void  ListView_setItemChecked(View *v, int pos, bool checked);
+void  ListView_setSelection(View *v, int pos);
+void  ListView_smoothScrollToPosition(View *v, int pos);
+void  ListView_setDivider(View *v, ColorInt c, int heightPx);
+/* ArrayAdapter<String> pronto: copia as strings. */
+typedef struct ArrayAdapter ArrayAdapter;
+ArrayAdapter *ArrayAdapter_new(void);
+void  ArrayAdapter_add(ArrayAdapter *a, const char *s);
+void  ArrayAdapter_clear(ArrayAdapter *a);
+int   ArrayAdapter_getCount(const ArrayAdapter *a);
+const char *ArrayAdapter_getItem(const ArrayAdapter *a, int pos);
+ListAdapter ArrayAdapter_asListAdapter(ArrayAdapter *a);
+void  ArrayAdapter_free(ArrayAdapter *a);
+
+/* ---------- Dialog / AlertDialog / ProgressDialog ---------- */
+typedef struct UiRoot UiRoot;
+typedef struct Dialog Dialog;
+typedef void (*DialogClickCb)(Dialog *d, int which, void *user);       /* which: -1 positivo, -2 negativo, -3 neutro, >=0 item */
+Dialog *Dialog_new(UiRoot *root);                                      /* new Dialog(ctx) */
+static inline Dialog *Dialog_newTheme(UiRoot *root, int theme) { (void)theme; return Dialog_new(root); }
+void  Dialog_setContentView(Dialog *d, View *content);                 /* toma posse */
+void  Dialog_show(Dialog *d);  void Dialog_dismiss(Dialog *d);  bool Dialog_isShowing(const Dialog *d);
+void  Dialog_setCancelable(Dialog *d, bool c);  void Dialog_setCanceledOnTouchOutside(Dialog *d, bool c);
+void  Dialog_setOnDismissListener(Dialog *d, void (*cb)(Dialog *d, void *user), void *user);
+void  Dialog_free(Dialog *d);
+typedef struct AlertDialogBuilder AlertDialogBuilder;
+AlertDialogBuilder *AlertDialogBuilder_new(UiRoot *root);
+void  AlertDialogBuilder_setTitle(AlertDialogBuilder *b, const char *s);
+void  AlertDialogBuilder_setMessage(AlertDialogBuilder *b, const char *s);
+void  AlertDialogBuilder_setPositiveButton(AlertDialogBuilder *b, const char *s, DialogClickCb cb, void *user);
+void  AlertDialogBuilder_setNegativeButton(AlertDialogBuilder *b, const char *s, DialogClickCb cb, void *user);
+void  AlertDialogBuilder_setNeutralButton(AlertDialogBuilder *b, const char *s, DialogClickCb cb, void *user);
+void  AlertDialogBuilder_setItems(AlertDialogBuilder *b, const char *const *items, int n, DialogClickCb cb, void *user);
+void  AlertDialogBuilder_setView(AlertDialogBuilder *b, View *v);
+void  AlertDialogBuilder_setCancelable(AlertDialogBuilder *b, bool c);
+Dialog *AlertDialogBuilder_create(AlertDialogBuilder *b);              /* consome o builder */
+Dialog *AlertDialogBuilder_show(AlertDialogBuilder *b);
+Dialog *ProgressDialog_show(UiRoot *root, const char *title, const char *message);   /* ProgressDialog.show(ctx,title,msg) */
+static inline Dialog *ProgressDialog_showDialog(Dialog *d) { Dialog_show(d); return d; }
+void  ProgressDialog_setMessage(Dialog *d, const char *msg);
+
+/* ---------- janela (substitui Activity.setContentView + ViewRootImpl) ---------- */
+UiRoot *UiRoot_new(int w, int h);
+void  UiRoot_free(UiRoot *r);
+void  UiRoot_setContentView(UiRoot *r, View *content);                 /* toma posse */
+View *UiRoot_getContentView(UiRoot *r);
+bool  UiRoot_dispatchTouch(UiRoot *r, const MotionEvent *e);           /* ligar ao InputDispatcher.onTouch */
+bool  UiRoot_dispatchKey(UiRoot *r, const KeyEvent *e);                /* D-pad move o foco; BUTTON_A clica; BUTTON_B volta/fecha dialogo */
+void  UiRoot_setCursor(UiRoot *r, float x, float y, bool visible);
+/* Mede/posiciona/desenha se algo mudou. Retorna true se redesenhou (entao reenvie a textura). */
+bool  UiRoot_update(UiRoot *r);
+void  UiRoot_forceRedraw(UiRoot *r);
+const Bitmap *UiRoot_getBitmap(const UiRoot *r);
+/* Entrada de texto: o EditText chama isto. Plataforma: OSK do PSP; host: texto de teste. */
+bool  ap_plat_osk(const char *title, const char *initial, char *out, size_t n, bool numeric);
+void  ap_plat_osk_test_text(const char *t);                            /* so host/testes */
+
+/* ---------- View.animate() (ViewPropertyAnimator) ---------- */
+typedef struct ViewAnim ViewAnim;
+ViewAnim *View_animate(View *v);
+ViewAnim *ViewAnim_alpha(ViewAnim *a, float v);
+ViewAnim *ViewAnim_translationX(ViewAnim *a, float v);
+ViewAnim *ViewAnim_translationY(ViewAnim *a, float v);
+ViewAnim *ViewAnim_scaleX(ViewAnim *a, float v);
+ViewAnim *ViewAnim_scaleY(ViewAnim *a, float v);
+ViewAnim *ViewAnim_rotation(ViewAnim *a, float v);
+ViewAnim *ViewAnim_x(ViewAnim *a, float v);
+ViewAnim *ViewAnim_y(ViewAnim *a, float v);
+ViewAnim *ViewAnim_setDuration(ViewAnim *a, int64_t ms);
+ViewAnim *ViewAnim_setStartDelay(ViewAnim *a, int64_t ms);
+ViewAnim *ViewAnim_setInterpolator(ViewAnim *a, Interpolator i);
+ViewAnim *ViewAnim_withEndAction(ViewAnim *a, Task fn, void *user);
+void      ViewAnim_start(ViewAnim *a);                                 /* e libera sozinho ao terminar */
+void      ViewAnim_startAt(ViewAnim *a, int64_t nowMs);                /* testes */
+void      View_clearAnimation(View *v);                                /* cancela a animacao em curso */
+#endif

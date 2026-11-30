@@ -1,0 +1,38 @@
+SoundEffect *SoundEffect_new(void) {
+    SoundEffect *self = (SoundEffect *)J2C_OBJECT_CALLOC(1, sizeof(SoundEffect));
+    if (!self) return NULL;
+    self->__cls = SoundEffect_CLSID;
+    self->AUDIO_MAX = 3;
+    self->SE_MAX = 999;
+    self->arr = false;
+    self->at = NULL;
+    self->audio_count = 0;
+    self->audio_play_index = 0;
+    self->audio_playno = J2C_NEWARR(int32_t, 3);
+    self->audio_status = J2C_NEWARR(int32_t, 3);
+    self->audio_thread = J2C_NEWARR(audioThread *, 3);
+    self->audio_volume = 1.0f;
+    self->f2 = 1.0f;
+    self->intValue = (-1);
+    self->mp = MediaPlayer_new();
+    self->mp2 = MediaPlayer_new();
+    self->mshow = false;
+    self->play_id = (-1);
+    self->play_thread = J2C_NEWARR(Thread *, 3);
+    self->soundPool = NULL;
+    self->soundPoolMap = NULL;
+    self->sound_count = 0;
+    self->wave = J2C_NEWARR2(int8_t *, SoundEffect_CLIP_MAX, 0);
+    self->waveRate = J2C_NEWARR(int32_t, SoundEffect_CLIP_MAX);
+    self->waveCh = J2C_NEWARR(int32_t, SoundEffect_CLIP_MAX);
+    self->waveFile = J2C_NEWARR(File *, SoundEffect_CLIP_MAX);
+    self->trackRate = J2C_NEWARR(int32_t, 3);
+    self->trackCh = J2C_NEWARR(int32_t, 3);
+    self->mediaFiles = J2CList_new();
+    self->seMpSet = J2CList_new();
+    self->stopBgmRules = J2CList_new();
+    self->audioDacStamp = INT64_MIN;
+    self->menuLock = J2C_TODO("new de classe externa", "Object");
+    SoundEffect___init(self);
+    return self;
+}

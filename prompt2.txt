@@ -1,0 +1,513 @@
+Testei no ppsspp
+
+As músicas ficam com chiado ainda (bgm)
+
+As vozes dos personagens não tocaram
+
+O ball.png não aparece, assim fica difícil eu saber onde está o cursor no menu
+
+A respeito das cartas, o que está diferente do java? Funcionava tranquilamente no Java
+
+OBJETIVO: ELIMINAR TODOs REIMPLEMENTÁVEIS E COMPLETAR A COMPATIBILIDADE ANDROID → PSP
+
+Você deve analisar e implementar as funcionalidades pendentes do projeto de portabilidade do Dragon Ball Tap Battle para PSP.
+
+O objetivo não é simplesmente remover marcadores "J2C_TODO", mas implementar corretamente suas funcionalidades em C, respeitando as limitações arquiteturais e de hardware do PSP.
+
+1. ARQUITETURA OBRIGATÓRIA
+
+Utilize como referência principal:
+
+"projeto/PSP/android_psp_compat/"
+
+Essa pasta contém a camada de compatibilidade Android → C, responsável por reproduzir as APIs Android efetivamente utilizadas pelo jogo.
+
+Antes de modificar qualquer arquivo:
+
+1. Leia integralmente o README.md da camada.
+2. Leia UNSUPPORTED.md.
+3. Examine DOCUMENTATION/TODO.md.
+4. Examine DOCUMENTATION/CHECKPOINT.md.
+5. Examine DOCUMENTATION/PORT_C.md.
+6. Analise o Makefile e as dependências do PSPSDK.
+7. Inspecione os arquivos existentes da PORT_C.
+8. Identifique quais funcionalidades já possuem implementação na camada de compatibilidade.
+
+REGRA FUNDAMENTAL: Não reimplemente funcionalidades que já existem em "android_psp_compat". Reutilize suas estruturas, funções e interfaces.
+
+2. IMPLEMENTAÇÃO DOS TODOs
+
+Faça uma varredura completa dos arquivos ".c" e ".h" da PORT_C, identificando:
+
+- J2C_TODO;
+- métodos externos não implementados;
+- campos externos não mapeados;
+- construtores externos;
+- classes anônimas;
+- tratamentos de exceção incompletos;
+- operações Java sem equivalente;
+- funcionalidades Android ainda não cobertas;
+- chamadas que atualmente resultam em stubs ou operações vazias.
+
+Classifique cada ocorrência:
+
+A. Implementável diretamente em C.
+B. Implementável reutilizando android_psp_compat.
+C. Implementável por meio de uma adaptação específica ao PSP.
+D. Sem equivalente direto, mas com alternativa funcional.
+E. Impossível ou desnecessário no PSP.
+
+Implemente A, B, C e D.
+
+Não perca tempo tentando reproduzir funcionalidades exclusivas do Android que não tenham utilidade no PSP.
+
+3. BIBLIOTECAS JAVA
+
+Implemente equivalentes em C para as bibliotecas Java efetivamente utilizadas pelo jogo.
+
+Priorize:
+
+- ArrayList;
+- HashMap;
+- HashSet;
+- Iterator;
+- Stack;
+- Arrays;
+- StringBuilder;
+- operações de String;
+- ByteBuffer;
+- FloatBuffer;
+- Charset;
+- Random;
+- ZipInputStream;
+- Inflater;
+- operações de arquivos;
+- expressões regulares;
+- Executors;
+- Timer;
+- SimpleDateFormat.
+
+Não implemente APIs indiscriminadamente. Primeiro identifique suas utilizações reais.
+
+As implementações devem respeitar os tipos, o comportamento esperado e a propriedade de memória.
+
+4. COMPLETAR android_psp_compat
+
+Aproveite os módulos existentes e complete suas funcionalidades.
+
+Gráficos
+
+- Completar operações matriciais.
+- Corrigir operações GLES20 utilizadas pelo jogo.
+- Implementar os estados gráficos necessários.
+- Adaptar operações adicionais para sceGu.
+- Preservar transparência e composição de imagens.
+- Evitar alocações temporárias desnecessárias.
+
+Interface
+
+- Completar os widgets realmente utilizados.
+- Integrar NewMenu, MenuKit, MusicMenu e demais menus.
+- Implementar callbacks e eventos.
+- Integrar animações existentes.
+- Reutilizar ui_view.c, ui_draw.c e ui_root.c.
+
+Controles
+
+- Mapear Controller.java para sceCtrl.
+- Integrar GamepadInput.
+- Implementar navegação por direcional e analógico.
+- Manter o cursor virtual permanentemente ativo.
+- Não criar alternância entre modo de toque e controle.
+
+Áudio
+
+- Completar a integração de MediaPlayer, AudioTrack e SoundPool.
+- Reutilizar o mixer existente.
+- Preservar compatibilidade com os formatos suportados.
+- Evitar carregar arquivos de áudio integralmente na RAM quando houver possibilidade de streaming.
+
+Vídeo
+
+- Investigar a implementação de VideoView.
+- Reutilizar video_core.c e video_psp.c.
+- Avaliar sceMpeg e decodificação AVC.
+- Implementar reprodução PMF convencional.
+- Investigar a composição de vídeos com transparência, utilizando vídeo e máscara quando necessário.
+
+Não invente suporte a codecs inexistentes.
+
+5. FUNCIONALIDADES ESPECÍFICAS DO JOGO
+
+Priorize a integração e correção dos seguintes componentes:
+
+- NewMenu.c
+- StoryMode.c
+- ExtraModes.c
+- CharStore.c
+- CharT.c
+- MenuKit.c
+- XMLBattleAnimationEngine.c
+- Utility.c
+- AndroidData.c
+- GameData.c
+- PrivGameData.c
+- FileAccessHelper.c
+- ImageDecoder.c
+- AlphaDecoder.c
+- VideoTexture.c
+- Controller.c
+
+Verifique se suas funcionalidades estão efetivamente conectadas à camada de compatibilidade.
+
+Não basta implementar uma função isoladamente: o código original traduzido precisa conseguir utilizá-la.
+
+6. MEMÓRIA E DESEMPENHO
+
+O PSP possui apenas 32 MB de RAM.
+
+Todas as implementações devem considerar essa limitação.
+
+Requisitos:
+
+- Evitar cópias desnecessárias de imagens.
+- Reutilizar buffers.
+- Liberar recursos após utilização.
+- Evitar vazamentos de memória.
+- Implementar carregamento sob demanda.
+- Utilizar streaming para arquivos grandes quando apropriado.
+- Evitar alocações repetitivas dentro do loop principal.
+- Preservar a capacidade de executar o projeto em hardware real.
+
+Não transforme a solução em uma implementação que dependa de grandes quantidades de RAM.
+
+Não utilize bibliotecas exclusivas de computadores ou Android no executável PSP.
+
+7. FUNCIONALIDADES QUE NÃO DEVEM SER PORTADAS LITERALMENTE
+
+Não tente reproduzir integralmente:
+
+- Activity Lifecycle;
+- Android Services;
+- NotificationManager;
+- PendingIntent;
+- Bluetooth Android;
+- Android WebView;
+- SAF;
+- MediaStore;
+- DocumentsContract;
+- Android EGL;
+- Android SurfaceView.
+
+Quando houver alternativa viável, implemente-a utilizando os recursos nativos do PSP.
+
+Exemplos:
+
+- SAF → Fs_* e FileAccess_*.
+- Android OpenGL → sceGu.
+- Android Input → sceCtrl.
+- Android Audio → sceAudio.
+- Android Threads → sistema de concorrência existente.
+
+Bluetooth e funcionalidades online devem permanecer separadas das tarefas essenciais para a execução offline.
+
+8. CORREÇÃO DO TRADUTOR J2C
+
+Investigue também os problemas estruturais do tradutor.
+
+Especialmente:
+
+- métodos externos;
+- campos externos;
+- construtores;
+- classes anônimas;
+- arrays;
+- tratamento de exceções;
+- concatenação de strings;
+- tipos não resolvidos.
+
+Não resolva problemas de tradução utilizando substituições arbitrárias.
+
+Preserve a semântica original do Java.
+
+Quando não houver equivalência direta, crie uma adaptação explícita e documentada.
+
+9. TESTES OBRIGATÓRIOS
+
+Após cada implementação:
+
+1. Compile os módulos afetados no ambiente host.
+2. Execute os testes existentes.
+3. Crie novos testes quando necessário.
+4. Verifique vazamentos e erros de memória.
+5. Compile utilizando PSPDEV/PSPSDK.
+6. Corrija erros de compilação e incompatibilidades específicas do Allegrex.
+
+Não considere uma funcionalidade concluída apenas porque compila no GCC convencional.
+
+A compilação para PSP deve ser validada separadamente.
+
+Caso o ambiente não possua PSPDEV, documente precisamente quais verificações foram realizadas e quais permanecem pendentes.
+
+10. DOCUMENTAÇÃO E CHECKPOINTS
+
+Atualize:
+
+- DOCUMENTATION/TODO.md
+- DOCUMENTATION/CHECKPOINT.md
+- DOCUMENTATION/PORT_C.md
+- android_psp_compat/README.md
+- android_psp_compat/UNSUPPORTED.md
+
+Registre:
+
+- TODOs eliminados;
+- funcionalidades implementadas;
+- arquivos modificados;
+- novas APIs;
+- testes executados;
+- resultados de compilação;
+- limitações restantes;
+- funcionalidades que precisam de validação no PPSSPP ou PSP real.
+
+Não declare concluída uma funcionalidade que ainda não foi testada.
+
+11. REGRAS DE EXECUÇÃO
+
+Trabalhe diretamente no projeto.
+
+Não se limite a apresentar sugestões, relatórios ou exemplos de código.
+
+Implemente efetivamente as correções.
+
+Não remova funcionalidades existentes para facilitar a compilação.
+
+Não substitua implementações completas por stubs.
+
+Não utilize "return 0" indiscriminadamente para silenciar erros.
+
+Não elimine TODOs sem implementar ou justificar tecnicamente sua remoção.
+
+Preserve a compatibilidade com a versão PC, quando aplicável.
+
+Trabalhe em etapas, mantendo o projeto compilável sempre que possível.
+
+Se uma funcionalidade for extensa, divida-a em implementações menores e verificáveis.
+
+12. RESULTADO ESPERADO
+
+Ao concluir, apresente:
+
+1. Quantidade inicial de TODOs.
+2. Quantidade de TODOs efetivamente resolvidos.
+3. Quantidade de TODOs descartados com justificativa.
+4. Quantidade de TODOs ainda pendentes.
+5. Lista de arquivos modificados.
+6. Novas funcionalidades da android_psp_compat.
+7. Resultados dos testes.
+8. Resultado da compilação PSPDEV.
+9. Problemas que ainda impedem a execução integral do jogo.
+
+OBJETIVO FINAL: transformar a PORT_C em uma implementação funcional do jogo no PSP, utilizando uma camada de compatibilidade Android própria em C, sem emulação de Android e sem dependência de recursos indisponíveis no hardware PSP.
+
+Comece pela auditoria do código e, em seguida, execute as correções. Não interrompa o trabalho após apresentar o diagnóstico.
+
+13. EVOLUÇÃO DO TRADUTOR J2C.PY — OBRIGATÓRIO
+
+Além de corrigir a PORT_C e a camada "android_psp_compat", você deve modificar o próprio tradutor "j2c.py".
+
+Este requisito é fundamental.
+
+Não quero apenas corrigir os arquivos C atualmente gerados. Quero que o tradutor seja capaz de produzir códigos C funcionais a partir dos arquivos Java originais.
+
+Toda implementação realizada na camada de compatibilidade deve ser refletida no tradutor quando aplicável.
+
+13.1. Auditoria do tradutor
+
+Analise integralmente:
+
+- "j2c.py";
+- módulos auxiliares do tradutor;
+- sistema de identificação de classes;
+- resolução de métodos;
+- resolução de campos;
+- conversão de tipos;
+- geração de estruturas C;
+- geração de cabeçalhos ".h";
+- geração de arquivos ".c";
+- tratamento de classes internas e anônimas;
+- tratamento de exceções;
+- geração de chamadas externas;
+- integração com "android_psp_compat".
+
+Identifique as limitações responsáveis pelos "J2C_TODO" encontrados na PORT_C.
+
+13.2. Melhorias obrigatórias
+
+Implemente suporte adequado para:
+
+Estruturas Java
+
+- Classes;
+- Herança;
+- Interfaces;
+- Classes internas;
+- Classes anônimas;
+- Construtores;
+- Campos estáticos;
+- Campos de instância;
+- Métodos sobrecarregados.
+
+Tipos e operações
+
+- Tipos primitivos;
+- Arrays;
+- Strings;
+- Objetos;
+- Conversões de tipos;
+- Casting;
+- Operações matemáticas;
+- Operações bitwise;
+- Operadores ternários.
+
+Bibliotecas
+
+- ArrayList;
+- HashMap;
+- HashSet;
+- Iterator;
+- Stack;
+- StringBuilder;
+- Arrays;
+- ByteBuffer;
+- FloatBuffer;
+- Random;
+- ZipInputStream;
+- Inflater.
+
+Controle de execução
+
+- Try/catch/finally;
+- Throw;
+- Callbacks;
+- Threads;
+- Timers;
+- Classes Runnable;
+- Expressões lambda, quando utilizadas.
+
+13.3. Integração com android_psp_compat
+
+O tradutor deve reconhecer as APIs Android utilizadas pelo projeto e gerar chamadas para as implementações correspondentes da camada "android_psp_compat".
+
+Exemplos:
+
+Java| Implementação C
+Matrix| Matrizes compatíveis com o PSP
+GLES20| Camada GLES20 sobre sceGu
+Controller| sceCtrl
+MediaPlayer| Sistema de áudio PSP
+VideoView| Sistema de vídeo PSP
+Bitmap| Sistema de imagens PSP
+Canvas| Sistema de desenho PSP
+View| Sistema de interface PSP
+ArrayList| Coleções em C
+HashMap| Mapa hash em C
+
+Não utilize apenas substituições textuais.
+
+O tradutor deve compreender o contexto da chamada, os tipos envolvidos e os parâmetros esperados.
+
+13.4. Eliminação de J2C_TODO na origem
+
+O tradutor deve deixar de gerar marcadores "J2C_TODO" para operações que já possuam implementação.
+
+Quando encontrar uma operação sem suporte:
+
+1. Identifique a classe e o método Java.
+2. Identifique o tipo e os parâmetros.
+3. Verifique se existe implementação na compatibilidade PSP.
+4. Caso exista, gere a chamada correspondente.
+5. Caso não exista, identifique a limitação e gere um diagnóstico específico.
+
+Não gere código aparentemente funcional que execute operações vazias.
+
+13.5. Testes de regressão
+
+Crie um conjunto de arquivos Java de teste para validar o tradutor.
+
+Cada teste deve:
+
+1. Receber um código Java.
+2. Executar o "j2c.py".
+3. Gerar os arquivos C e H.
+4. Verificar a ausência de construções inválidas.
+5. Compilar o resultado.
+6. Executar testes de comportamento quando possível.
+
+Inclua testes para coleções, strings, matrizes, herança, interfaces, callbacks, exceções e APIs Android.
+
+13.6. Reprocessamento da PORT_C
+
+Depois de modificar o tradutor:
+
+1. Preserve uma cópia de segurança da PORT_C atual.
+2. Execute novamente o "j2c.py" sobre os códigos Java originais.
+3. Compare os novos arquivos com os anteriormente gerados.
+4. Identifique regressões.
+5. Corrija o tradutor.
+6. Recompile o projeto.
+7. Verifique se as implementações existentes de "android_psp_compat" estão sendo utilizadas corretamente.
+
+Não substitua a PORT_C funcional por uma tradução incompleta.
+
+13.7. Regra de sincronização
+
+Sempre que uma nova funcionalidade for implementada em "android_psp_compat", avalie se o "j2c.py" precisa ser atualizado para reconhecê-la e gerar sua chamada automaticamente.
+
+Mantenha sincronizados:
+
+- Código Java original;
+- "j2c.py";
+- "android_psp_compat";
+- PORT_C;
+- testes automatizados;
+- documentação.
+
+13.8. Resultado esperado
+
+O objetivo é estabelecer um fluxo reproduzível:
+
+JAVA ORIGINAL → J2C.PY → PORT_C → ANDROID_PSP_COMPAT → EXECUTÁVEL PSP.
+
+A PORT_C não deve depender de correções manuais repetitivas que desapareçam na próxima tradução.
+
+O tradutor deve ser a origem das correções, e não apenas um conversor que produz código posteriormente remendado.
+
+A tarefa somente poderá ser considerada concluída quando o tradutor atualizado conseguir converter novamente os arquivos Java originais, gerar código C válido e preservar as funcionalidades já implementadas para PSP.
+
+14. Multiplataformas
+
+Quero que suporte todas as plataformas que estejam ao alcnace da linguagem C e próximo/semelhante ou superior as especificações do PSP (em nível técnico), aproveitando o android_compat_psp
+
+exemplos:
+
+PC (Windows, Linux e MacOs)
+PS Vita
+Nintendo Switch
+Nintendo Wii e Wiiu
+PS2
+PS1 (talvez?)
+XBOX Classic
+XBOX 360 e One
+PS3 e PS4
+Dreamcast
+Nintendo DS e 3DS (talvez?)
+iOS
+Android (x86, x86_64, armeabi-v7a e arm64-v8a)
+HTML5 Puro (HTML, JS e CSS).
+JavaME (talvez daria pra criar um A2JM.py)
+dentre outros
+
+Separar diferentes pastas de recursos para cada console, com imagens de exemplo, considerando as diferentes formas de exibição de ícone, splash e etc.
+
+YML para compilar no Github Actions para diferentes plataformas

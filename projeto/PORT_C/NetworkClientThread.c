@@ -1,0 +1,12 @@
+/* PSP TCP adapter: NetworkClientThread */
+#include "j2c_all.h"
+static void nwc_worker(void *p) { NetworkClientThread *s=p; NetworkClientThread_onPreExecute(s); const char *r=NetworkClientThread_doInBackground(s,NULL); if(!s->cancelled) NetworkClientThread_onPostExecute(s,r); }
+void NetworkClientThread___init(NetworkClientThread *s, Context *c, InetAddress *a, int32_t p) { if(!s)return; s->mContext=c; s->serverAddress=a; s->port=p; s->worker=NULL; s->cancelled=false; s->socket=NULL; s->progressDialog=Dialog_new(c); ProgressDialog_setMessage(s->progressDialog,"Connecting to Wi-Fi..."); Dialog_show(s->progressDialog); }
+NetworkClientThread *NetworkClientThread_new(WifiSearch *o, Context *c, InetAddress *a, int32_t p) { NetworkClientThread *s=J2C_OBJECT_CALLOC(1,sizeof *s); if(!s)return NULL; s->j2c_outer=o; s->error=""; NetworkClientThread___init(s,c,a,p); return s; }
+void NetworkClientThread_execute(NetworkClientThread *s) { if(!s||s->worker)return; s->worker=Thread_new(nwc_worker,s); Thread_start(s->worker); }
+void NetworkClientThread_cancel(NetworkClientThread *s,bool x) { (void)x; if(!s)return; s->cancelled=true; s->bCanceled=true; if(s->socket)Socket_close(s->socket); }
+void NetworkClientThread_onPreExecute(NetworkClientThread *s) {(void)s;}
+const char *NetworkClientThread_doInBackground(NetworkClientThread *s,Void *x) { (void)x; for(int i=0;i<5&&!s->cancelled;i++){ Socket *q=Socket_new(); InetSocketAddress *a=InetSocketAddress_new(s->serverAddress,s->port); if(q&&a&&Socket_connect(q,a)==0){s->socket=q; ConnectionManajer_setSocket2(ConnectionManajer_getInstance(),q,false); return "Wi-Fi Connected";} if(q)Socket_close(q); if(i<4)Thread_sleep(1000); } s->error="TCP connection failed"; return "Wi-Fi Connection Failed"; }
+void NetworkClientThread_onPostExecute(NetworkClientThread *s,const char *r) { if(s->progressDialog)Dialog_dismiss(s->progressDialog); WifiSearch_killBluetooth__1(s->j2c_outer,-1); if(Str_eq(r,"Wi-Fi Connected"))Toast_show(Toast_makeText(s->mContext,r,0)); else NetworkClientThread_showError(s,J2C_concat(J2C_concat(r,": "),s->error)); }
+void NetworkClientThread_showError(NetworkClientThread *s,const char *m) { Toast_show(Toast_makeText(s->mContext,m,0)); }
+bool NetworkClientThread_isWiFiConnection(NetworkClientThread *s) { return s&&s->serverAddress&&s->port!=0; }

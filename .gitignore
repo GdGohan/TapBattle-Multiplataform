@@ -1,0 +1,45 @@
+# Ferramentas locais (instaladas dentro da pasta; ver README)
+toolchain/
+
+# Dados do jogo (direitos autorais): nao publicar. O CI nao precisa deles.
+assets/**/*.pac
+assets/**/*.ogg
+assets/**/*.mp3
+assets/Audios/
+projeto/ASSETS/apk/assets/
+font.ttf
+
+# Dados gerados pelo jogo no PC
+cache/
+files/
+
+# Builds
+projeto/PSP/android_psp_compat/*.o
+projeto/PSP/android_psp_compat/*.a
+projeto/PSP/android_psp_compat/*.exe
+projeto/PSP/android_psp_compat/*.elf
+projeto/PSP/android_psp_compat/*.prx
+projeto/PSP/android_psp_compat/*.PBP
+projeto/PSP/android_psp_compat/PARAM.SFO
+projeto/PSP/android_psp_compat/*.log
+projeto/PSP/android_psp_compat/*.rc
+projeto/PSP/android_psp_compat/.objs.txt
+projeto/PSP/android_psp_compat/host_obj*/
+projeto/PSP/android_psp_compat/hostw_obj/
+projeto/PSP/android_psp_compat/win_obj/
+projeto/PSP/android_psp_compat/tcb_host*
+projeto/PSP/android_psp_compat/test_*[!.c]
+projeto/PSP/android_psp_compat/shots/
+projeto/PORT_C/*.o
+projeto/PORT_C.bak-*/
+paquete_psp/PSP/GAME/TCB/EBOOT.PBP
+__pycache__/
+projeto/PSP/android_psp_compat/sdl*_obj/
+projeto/PSP/android_psp_compat/*.d
+projeto/PSP/android_psp_compat/SDL2.dll
+projeto/PSP/android_psp_compat/tcb_sdl*
+projeto/PSP/android_psp_compat/tcb.html
+projeto/PSP/android_psp_compat/tcb.js
+projeto/PSP/android_psp_compat/tcb.wasm
+projeto/PORT_C/*.d
+build-*/
