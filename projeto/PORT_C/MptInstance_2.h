@@ -17,10 +17,10 @@ typedef struct MptInstance_2 {
     int32_t wactFlag;
     bool hasSe;
     int32_t se;
-    MoveData * move;
+    MoveData_2 * move;
     J2CList * hits;
-    OptData * opt;
-    RazData * raz;
+    OptData_2 * opt;
+    RazData_2 * raz;
 } MptInstance_2;
 
 

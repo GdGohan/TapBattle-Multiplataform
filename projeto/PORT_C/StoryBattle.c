@@ -40,7 +40,7 @@ Trig * StoryBattle_parse(const char * raw) {
                 J2C_ex_pop(&j2c_tf1);
                 return j2c_return_2;
             }
-            Matcher * m = Pattern_matcher(StoryBattle_COND, J2C_TODO("String.replaceAll"));
+            Matcher * m = Pattern_matcher(StoryBattle_COND, Str_replaceAll(Str_toLower(Str_trim(p[0])), "\\s+", ""));
             if ((!Matcher_matches(m))) {
                 Trig * j2c_return_3 = NULL;
                 J2C_ex_pop(&j2c_tf1);
@@ -58,7 +58,7 @@ Trig * StoryBattle_parse(const char * raw) {
                 (t->op = (Str_eq(op, ">=") ? StoryBattle_GE : (Str_eq(op, "<=") ? StoryBattle_LE : (Str_eq(op, ">") ? StoryBattle_GT : StoryBattle_LT))));
             }
             (t->value = ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 4)), (int32_t)(10)))));
-            const char * fr = J2C_TODO("String.replaceAll");
+            const char * fr = Str_replaceAll(Str_trim(p[1]), "\\s+", "");
             int32_t dash = Str_indexOfC(fr, '-');
             if ((dash > 0)) {
                 {

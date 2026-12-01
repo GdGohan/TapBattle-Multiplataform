@@ -17,8 +17,8 @@ typedef struct AlphaDecoder {
     bool failed;
     int32_t restartGen;
     void * lock;
-    ArrayDeque * ready;
-    ArrayDeque * free;
+    J2CList * ready;
+    J2CList * free;
     int32_t curLoop;
     int64_t lastPosUs;
     int64_t wrapBackUs;

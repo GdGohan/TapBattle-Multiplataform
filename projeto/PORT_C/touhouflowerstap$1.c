@@ -26,12 +26,12 @@ void touhouflowerstap$1_initialize(touhouflowerstap$1 *self, Bundle * bundle) {
     J2C_TODO("metodo de objeto externo", "WebView.setDownloadListener");
 }
 
-/* parcial: 10 TODO */
+/* parcial: 8 TODO */
 void touhouflowerstap$1_onCreate(touhouflowerstap$1 *self, Bundle * bundle) {
     J2C_TODO("super sem base traduzida");
     J2C_TODO("metodo desconhecido", "setContentView");
     touhouflowerstap$1_initialize(self, bundle);
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") < 23)) {
+    if ((30 < 23)) {
         {
         touhouflowerstap$1_initializeLogic(self);
         }

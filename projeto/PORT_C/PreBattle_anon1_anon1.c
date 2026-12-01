@@ -14,14 +14,14 @@ PreBattle_anon1_anon1 *PreBattle_anon1_anon1_new(PreBattle_anon1 *j2c_outer) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void PreBattle_anon1_anon1_onChosen(PreBattle_anon1_anon1 *self, const char * f) {
-    (J2C_TODO("campo desconhecido", "bgm") = f);
+    (PreBattle_bgm = J2C_strkeep(f));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void PreBattle_anon1_anon1_onCancel(PreBattle_anon1_anon1 *self) {
-    (J2C_TODO("campo desconhecido", "bgm") = NULL);
+    (PreBattle_bgm = NULL);
 }
 
 /* completo: 0 TODO */

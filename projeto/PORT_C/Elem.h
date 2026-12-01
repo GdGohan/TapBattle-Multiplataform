@@ -27,8 +27,8 @@ typedef struct Elem {
     int32_t pad;
     bool bold;
     Entry_2 * img;
-    Entry * cur;
-    Entry * prev;
+    Entry_2 * cur;
+    Entry_2 * prev;
     int32_t curId;
     AndroidGLTexture * txt;
     const char * txtKey;

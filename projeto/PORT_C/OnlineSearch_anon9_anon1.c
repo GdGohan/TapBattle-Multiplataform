@@ -14,10 +14,10 @@ OnlineSearch_anon9_anon1 *OnlineSearch_anon9_anon1_new(OnlineSearch_anon9 *j2c_o
     return self;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void OnlineSearch_anon9_anon1_run(OnlineSearch_anon9_anon1 *self) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    J2C_TODO("metodo de objeto sem tipo", "dismiss");
+    Dialog_dismiss(self->j2c_outer->j2c_outer->progress);
     OnlineSearch_reloadPlayerList(self->j2c_outer->j2c_outer);
 }
 

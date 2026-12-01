@@ -13,12 +13,12 @@ ExtraModes_anon1 *ExtraModes_anon1_new(void) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 bool ExtraModes_anon1_onKey(ExtraModes_anon1 *self, DialogInterface * di, int32_t keyCode, KeyEvent * ev) {
     if ((keyCode != KeyEvent_KEYCODE_BACK)) {
         return false;
     }
-    if ((J2C_TODO("metodo de objeto externo", "KeyEvent.getAction") == KeyEvent_ACTION_UP)) {
+    if ((KeyEvent_getAction(ev) == KeyEvent_ACTION_UP)) {
         ExtraModes_onBack();
     }
     return true;

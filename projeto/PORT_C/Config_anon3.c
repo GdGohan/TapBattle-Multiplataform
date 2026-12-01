@@ -15,16 +15,16 @@ Config_anon3 *Config_anon3_new(Config *j2c_outer, LayoutParams * j2c_cap_params)
     return self;
 }
 
-/* parcial: 4 TODO */
+/* completo: 0 TODO */
 bool Config_anon3_onTouch(Config_anon3 *self, View * v, MotionEvent * event) {
     switch (MotionEvent_getAction(event)) {
     case 0:
-        (self->j2c_outer->dX = (MotionEvent_getRawX(event) - J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin")));
-        (self->j2c_outer->dY = (MotionEvent_getRawY(event) - J2C_TODO("campo de objeto externo", "LayoutParams.topMargin")));
+        (self->j2c_outer->dX = (MotionEvent_getRawX(event) - self->params->ml));
+        (self->j2c_outer->dY = (MotionEvent_getRawY(event) - self->params->mt));
         return true;
     case 2:
-        (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = ((int32_t)((MotionEvent_getRawX(event) - self->j2c_outer->dX))));
-        (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = ((int32_t)((MotionEvent_getRawY(event) - self->j2c_outer->dY))));
+        (self->params->ml = ((int32_t)((MotionEvent_getRawX(event) - self->j2c_outer->dX))));
+        (self->params->mt = ((int32_t)((MotionEvent_getRawY(event) - self->j2c_outer->dY))));
         View_setLayoutParams(v, self->params);
         return true;
     }

@@ -14,16 +14,16 @@ XMLBattleAnimationEngine_anon7_anon1 *XMLBattleAnimationEngine_anon7_anon1_new(X
     return self;
 }
 
-/* parcial: 9 TODO */
+/* completo: 0 TODO */
 void XMLBattleAnimationEngine_anon7_anon1_run(XMLBattleAnimationEngine_anon7_anon1 *self) {
-    if (((J2C_TODO("campo desconhecido", "dialog") != NULL) && J2C_TODO("metodo de objeto sem tipo", "isShowing"))) {
+    if (((XMLBattleAnimationEngine_dialog != NULL) && Dialog_isShowing(XMLBattleAnimationEngine_dialog))) {
         {
-        J2C_TODO("metodo de objeto sem tipo", "dismiss");
+        Dialog_dismiss(XMLBattleAnimationEngine_dialog);
         }
     }
-    (J2C_TODO("campo desconhecido", "animationShow") = false);
-    (J2C_TODO("campo desconhecido", "pausegm") = false);
-    (J2C_TODO("campo desconhecido", "blocktouch") = false);
-    (J2C_TODO("campo desconhecido", "animationDialogShow") = false);
+    (XMLBattleAnimationEngine_animationShow = false);
+    (XMLBattleAnimationEngine_pausegm = false);
+    (XMLBattleAnimationEngine_blocktouch = false);
+    (XMLBattleAnimationEngine_animationDialogShow = false);
 }
 

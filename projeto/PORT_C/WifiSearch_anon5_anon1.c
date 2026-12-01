@@ -16,14 +16,14 @@ WifiSearch_anon5_anon1 *WifiSearch_anon5_anon1_new(WifiSearch_anon5 *j2c_outer, 
     return self;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 2 TODO */
 void WifiSearch_anon5_anon1_run(WifiSearch_anon5_anon1 *self) {
     for (int32_t i = 1; (i <= 254); (i++)) {
         {
         const char * ip = J2C_concat(J2C_concat(self->subnet, "."), Str_valueOfI((int32_t)(i)));
         /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
         InetAddress * addr = InetAddress_getByName(ip);
-        if (((!j2c_virt_equals_1((void *)(addr), J2C_TODO("campo desconhecido", "myip"))) && J2C_TODO("API externa sem esse metodo", "InetAddress.isReachable"))) {
+        if (((!j2c_virt_equals_1((void *)(addr), self->j2c_outer->j2c_outer->myip)) && J2C_TODO("API externa sem esse metodo", "InetAddress.isReachable"))) {
             {
             J2CList_add(self->devices, (void *)(J2C_strkeep(ip)));
             }

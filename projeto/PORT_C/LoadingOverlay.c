@@ -138,7 +138,7 @@ void LoadingOverlay_set(LoadingOverlay *self, Data * nd) {
     J2C_TODO("metodo desconhecido", "setLayerType");
 }
 
-/* parcial: 7 TODO */
+/* parcial: 5 TODO */
 void LoadingOverlay_onDraw(LoadingOverlay *self, Canvas * c) {
     Data * x = self->d;
     if ((x == NULL)) {
@@ -158,7 +158,7 @@ void LoadingOverlay_onDraw(LoadingOverlay *self, Canvas * c) {
         {
         j2c_virt_setTime_1((void *)(x->movie), ((x->dur > 0) ? ((int32_t)((t % x->dur))) : 0));
         Canvas_save(c);
-        Canvas_translate(c, J2C_TODO("campo de objeto externo", "Rect.left"), J2C_TODO("campo de objeto externo", "Rect.top"));
+        Canvas_translate(c, self->dst->left, self->dst->top);
         Canvas_scale(c, (dw / ((float)(x->w))), (dh / ((float)(x->h))));
         J2C_TODO("metodo de objeto externo", "Movie.draw");
         Canvas_restore(c);

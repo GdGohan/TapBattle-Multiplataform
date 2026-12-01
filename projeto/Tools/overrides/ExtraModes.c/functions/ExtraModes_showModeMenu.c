@@ -9,5 +9,5 @@ void ExtraModes_showModeMenu(void) {
     (ExtraModes_pauseGame = true);
     (ExtraModes_cancelled = false);
     ExtraModes_reset();
-    ExtraModes_ui(J2C_TODO("classe anonima", "Runnable"));
+    ExtraModes_ui((Runnable *)ExtraModes_anon3_new());
 }

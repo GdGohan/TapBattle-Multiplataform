@@ -19,6 +19,6 @@ OnlineStoreActivity_anon4 *OnlineStoreActivity_anon4_new(OnlineStoreActivity *j2
 /* completo: 0 TODO */
 void OnlineStoreActivity_anon4_onClick(OnlineStoreActivity_anon4 *self, View * v) {
     OnlineStoreActivity_baixarPacotes(self->j2c_outer, self->ch);
-    j2c_virt_dismiss_0((void *)(self->d));
+    Dialog_dismiss(self->d);
 }
 

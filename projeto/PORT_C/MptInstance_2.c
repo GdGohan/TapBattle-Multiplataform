@@ -11,10 +11,10 @@ MptInstance_2 *MptInstance_2_new(AnoInstance * parent, int32_t index) {
     MptInstance_2 *self = (MptInstance_2 *)J2C_OBJECT_CALLOC(1, sizeof(MptInstance_2));
     if (!self) return NULL;
     self->__cls = MptInstance_2_CLSID;
-    self->move = MoveData_new();
+    self->move = MoveData_2_new();
     self->hits = J2CList_new();
-    self->opt = OptData_new();
-    self->raz = RazData_new();
+    self->opt = OptData_2_new();
+    self->raz = RazData_2_new();
     MptInstance_2___init(self, parent, index);
     return self;
 }
@@ -84,7 +84,7 @@ void MptInstance_2_setMoveYAccel(MptInstance_2 *self, int32_t v) {
 
 /* completo: 0 TODO */
 void MptInstance_2_addHit(MptInstance_2 *self, int32_t flagBase, int32_t x, int32_t y, int32_t w, int32_t h, bool forceFull) {
-    HitData * d = HitData_new();
+    HitData_2 * d = HitData_2_new();
     (d->flagBase = flagBase);
     (d->x = x);
     (d->y = y);

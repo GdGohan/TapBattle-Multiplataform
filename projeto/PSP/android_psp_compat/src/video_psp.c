@@ -11,6 +11,7 @@
 #include "android_media.h"
 #include "video_core.h"
 #include "video_player.h"
+#include "video_ffmpeg.h"
 
 #ifdef __PSP__
 #include <malloc.h>
@@ -40,6 +41,7 @@ typedef struct VideoPlayer {
   uint32_t curFrame; int64_t startMs;
   int durationMs;                    /* duracao do audio; 0 = desconhecida */
   bool done;
+  FfPlayer *ff;                      /* plataformas SDL: mp4 pelo FFmpeg (video_ffmpeg.c) em vez de PMF */
 #ifdef __PSP__
   PspMpeg m;
   uint32_t *tex;                     /* ABGR 512x512: saida do sceMpegAvcDecode */
@@ -131,6 +133,12 @@ static void pspmpeg_close(VideoPlayer *v) {
 
 /* Abre o video a partir do caminho que o jogo pediu (ex.: Story/fhgb.mp4). */
 VideoPlayer *VideoPlayer_openGame(const char *gamePath) {
+#ifndef __PSP__
+  {                                  /* mp4 direto (FFmpeg), quando compilado com -DTCB_FFMPEG */
+    FfPlayer *ff = ff_open(gamePath);
+    if (ff) { VideoPlayer *fv = (VideoPlayer *)calloc(1, sizeof *fv); if (fv) { fv->ff = ff; return fv; } ff_close(ff); }
+  }
+#endif
   VcFs fs = vc_fs_stdio(); VcFiles f;
   if (vc_resolve(gamePath, &fs, &f) != VC_OK) return NULL;
   VideoPlayer *v = calloc(1, sizeof *v); if (!v) return NULL;
@@ -182,6 +190,7 @@ static uint32_t video_now_ms(const VideoPlayer *v) {
 void VideoPlayer_update(VideoPlayer *v, uint32_t unusedNowMs) {
   (void)unusedNowMs;
   if (!v || v->done) return;
+  if (v->ff) { ff_update(v->ff, unusedNowMs); v->done = ff_done(v->ff); return; }
   uint32_t t = video_now_ms(v);
 #ifdef __PSP__
   pspmpeg_pump(v, t);
@@ -200,6 +209,7 @@ bool VideoPlayer_done(const VideoPlayer *v) { return !v || v->done; }
 
 void VideoPlayer_close(VideoPlayer *v) {
   if (!v) return;
+  if (v->ff) { ff_close(v->ff); free(v); return; }
   if (v->audio) { MediaPlayer_stop(v->audio); MediaPlayer_release(v->audio); }
 #ifdef __PSP__
   pspmpeg_close(v);
@@ -227,3 +237,5 @@ void VideoPlayer_draw(const VideoPlayer *v) {
 #else
 void VideoPlayer_draw(const VideoPlayer *v) { (void)v; }   /* PC: sem decodificador */
 #endif
+
+const uint32_t *VideoPlayer_rgba(const VideoPlayer *v, int *w, int *h) { return (v && v->ff) ? ff_frame(v->ff, w, h) : NULL; }

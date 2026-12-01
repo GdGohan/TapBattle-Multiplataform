@@ -41,7 +41,7 @@ void PacBuilder_build__2(const char * folderPath, ProgressCallback * cb, File * 
     if ((files == NULL)) {
         return;
     }
-    J2C_TODO("Arrays.sort");
+    J2C_sortPtrs((void **)(files), (int32_t)J2C_ALEN(files), (J2CCmpFn)PacBuilder_anon1_compare, (void *)PacBuilder_anon1_new(), J2C_K_STR);
     int32_t total = PacBuilder_countBuildableItems(files);
     int32_t index = 0;
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {

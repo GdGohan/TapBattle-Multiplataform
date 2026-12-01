@@ -13,8 +13,8 @@ SprBuilder_anon3 *SprBuilder_anon3_new(void) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int32_t SprBuilder_anon3_compare(SprBuilder_anon3 *self, AnimBlock * a, AnimBlock * b) {
-    return J2C_TODO("Java boxed static API", "Integer.compare");
+    return J2C_cmpI(a->start, b->start);
 }
 

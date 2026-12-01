@@ -1,0 +1,6 @@
+// Stage limit: parede na borda do cenario. Golpes sofridos encostado na borda desgastam a parede;
+// ao quebrar, o jogo avanca os frames dos sprites de fundo (back spr) e toca o SE.
+// BACK cenario (-1 = qualquer; mesmo numero do BackDestruction.dac) | SIDE left/right/both
+// HP vida da parede em % da barra do lutador atingido | DMG % do dano que vira desgaste | EDGE px da borda da tela
+// TILE bloco de 512px do fundo (-1 = todos) | STEP frames a avancar por quebra | MAX quebras por round | SE efeito sonoro (-1 = nenhum)
+WALL BACK:5 SIDE:both HP:100 DMG:0 EDGE:40 TILE:-1 STEP:1 MAX:1 SE:-1

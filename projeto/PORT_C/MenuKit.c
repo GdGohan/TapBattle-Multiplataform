@@ -44,9 +44,9 @@ const char * MenuKit_tr(const char * en, const char * pt) {
     return ("pt" ? pt : en);
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 int32_t MenuKit_dp(Context * c, float v) {
-    return lround(TypedValue_applyDimension(1, v, J2C_TODO("metodo de objeto sem tipo", "getDisplayMetrics")));
+    return lround(TypedValue_applyDimension(1, v, ap_displayMetrics()));
 }
 
 /* completo: 0 TODO */
@@ -171,7 +171,7 @@ const char * MenuKit_baseName(const char * name) {
     return ((dot > 0) ? Str_sub2(name, 0, dot) : name);
 }
 
-/* parcial: 6 TODO */
+/* completo: 0 TODO */
 int32_t MenuKit_naturalCompare(const char * a, const char * b) {
     int32_t i = 0;
     int32_t j = 0;
@@ -179,18 +179,18 @@ int32_t MenuKit_naturalCompare(const char * a, const char * b) {
         {
         uint16_t ca = Str_charAt(a, i);
         uint16_t cb = Str_charAt(b, j);
-        if ((J2C_TODO("Java boxed static API", "Character.isDigit") && J2C_TODO("Java boxed static API", "Character.isDigit"))) {
+        if ((J2C_isDigit(ca) && J2C_isDigit(cb))) {
             {
             int32_t si = i;
             int32_t sj = j;
-            while (((i < Str_len(a)) && J2C_TODO("Java boxed static API", "Character.isDigit"))) {
+            while (((i < Str_len(a)) && J2C_isDigit(Str_charAt(a, i)))) {
                 (i++);
             }
-            while (((j < Str_len(b)) && J2C_TODO("Java boxed static API", "Character.isDigit"))) {
+            while (((j < Str_len(b)) && J2C_isDigit(Str_charAt(b, j)))) {
                 (j++);
             }
-            const char * na = J2C_TODO("String.replaceFirst");
-            const char * nb = J2C_TODO("String.replaceFirst");
+            const char * na = Str_replaceFirst(Str_sub2(a, si, i), "^0+(?=.)", "");
+            const char * nb = Str_replaceFirst(Str_sub2(b, sj, j), "^0+(?=.)", "");
             if ((Str_len(na) != Str_len(nb))) {
                 return ((Str_len(na) < Str_len(nb)) ? (-1) : 1);
             }
@@ -201,8 +201,8 @@ int32_t MenuKit_naturalCompare(const char * a, const char * b) {
             }
         } else {
             {
-            uint16_t la = J2C_TODO("Java boxed static API", "Character.toLowerCase");
-            uint16_t lb = J2C_TODO("Java boxed static API", "Character.toLowerCase");
+            uint16_t la = J2C_charLower(ca);
+            uint16_t lb = J2C_charLower(cb);
             if ((la != lb)) {
                 return ((la < lb) ? (-1) : 1);
             }
@@ -253,18 +253,18 @@ File * MenuKit_findImage(File * dir, const char * base) {
     return NULL;
 }
 
-/* parcial: 6 TODO */
+/* completo: 0 TODO */
 Bitmap * MenuKit_decodeSampled(File * f, int32_t reqW, int32_t reqH) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    Options * o = J2C_TODO("new de classe externa", "Options");
-    (J2C_TODO("campo de objeto externo", "Options.inJustDecodeBounds") = true);
+    BitmapFactory_Options * o = Options_new();
+    (o->inJustDecodeBounds = true);
     BitmapFactory_decodeFile(File_getAbsolutePath(f), o);
     int32_t sample = 1;
-    while (((((intptr_t)(J2C_TODO("campo de objeto externo", "Options.outWidth")) / (intptr_t)((sample * 2))) >= reqW) && (((intptr_t)(J2C_TODO("campo de objeto externo", "Options.outHeight")) / (intptr_t)((sample * 2))) >= reqH))) {
+    while ((((o->outWidth / (sample * 2)) >= reqW) && ((o->outHeight / (sample * 2)) >= reqH))) {
         (sample *= 2);
     }
-    (J2C_TODO("campo de objeto externo", "Options.inJustDecodeBounds") = false);
-    (J2C_TODO("campo de objeto externo", "Options.inSampleSize") = sample);
+    (o->inJustDecodeBounds = false);
+    (o->inSampleSize = sample);
     return BitmapFactory_decodeFile(File_getAbsolutePath(f), o);
 }
 
@@ -338,7 +338,7 @@ Drawable * MenuKit_panelBackground(Context * c) {
     return ((d != NULL) ? d : Slant_new(0xF0176B91, 0xF00A2C45, MenuKit_BLUE, MenuKit_dp(c, 2.0f), MenuKit_dp(c, 18.0f), MenuKit_SILVER));
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 TextView * MenuKit_label(Context * c, const char * text, float sp, int32_t color, bool bold) {
     TextView * t;
     if (bold) {
@@ -357,15 +357,15 @@ TextView * MenuKit_label(Context * c, const char * text, float sp, int32_t color
     TextView_setText(t, text);
     TextView_setTextSizeUnit(t, 2, sp);
     TextView_setTextColor(t, color);
-    J2C_TODO("API externa sem esse metodo", "TextView.setFocusable");
+    View_setFocusable(t, false);
     return t;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 TextView * MenuKit_button(Context * c, const char * text, Runnable * onClick, const char * sprite, int32_t topN, int32_t botN, int32_t topP, int32_t botP, int32_t stroke, int32_t textColor) {
     TextView * t = MenuKit_label(c, Str_toUpper(text), 15, textColor, true);
     TextView_setGravity(t, Gravity_CENTER);
-    J2C_TODO("API externa sem esse metodo", "TextView.setMinHeight");
+    TextView_setMinHeight(t, MenuKit_dp(c, 48));
     View_setPadding(t, MenuKit_dp(c, 34), MenuKit_dp(c, 8), MenuKit_dp(c, 34), MenuKit_dp(c, 8));
     Drawable * skin = MenuSkin_button(c, sprite);
     View_setBackground(t, ((skin != NULL) ? skin : MenuKit_slantPressable(c, topN, botN, topP, botP, stroke, 1.5f, 14.0f)));
@@ -384,13 +384,13 @@ TextView * MenuKit_primary(Context * c, const char * text, Runnable * onClick) {
     return MenuKit_button(c, text, onClick, "btn_green", 0xFF6BE03A, 0xFF16851A, 0xFF9CF26A, 0xFF22A52A, 0xFFB6FF8A, MenuKit_GOLD);
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 View * MenuKit_arrowButton(Context * c, bool right, Runnable * onClick) {
     FrameLayout * f = FrameLayout_new();
     View_setClickable(f, true);
-    J2C_TODO("API externa sem esse metodo", "FrameLayout.setFocusable");
+    View_setFocusable(f, false);
     J2C_TODO("API externa sem esse metodo", "FrameLayout.setContentDescription");
-    ViewGroup_addView(f, Chevron_new(c, right), J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(f, Chevron_new(c, right), LayoutParams_newA(MenuKit_dp(c, 72), MenuKit_dp(c, 72)));
     View_setOnClickListener(f, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(MenuKit_anon6_new(onClick)));
     return f;
 }
@@ -413,12 +413,12 @@ void MenuKit_sfx(Context * c, const char * name) {
     MenuKit_playSound(c, name);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 View * MenuKit_backChip(Context * c, Runnable * onBack) {
     FrameLayout * f = FrameLayout_new();
     View_setBackground(f, MenuKit_plate(c, 0xFF59D0F2, 0xFF1A7FB0, MenuKit_BLUE, 12.0f));
     View * arrow = MenuKit_anon8_new();
-    ViewGroup_addView(f, arrow, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(f, arrow, LayoutParams_newG(MenuKit_dp(c, 50), MenuKit_dp(c, 34), Gravity_CENTER));
     View_setClickable(f, (onBack != NULL));
     if ((onBack != NULL)) {
         {
@@ -428,7 +428,7 @@ View * MenuKit_backChip(Context * c, Runnable * onBack) {
     return f;
 }
 
-/* parcial: 4 TODO */
+/* parcial: 1 TODO */
 View * MenuKit_banner__0(Context * c, const char * kicker, const char * title, Runnable * onBack) {
     LinearLayout * bar = LinearLayout_new(c);
     LinearLayout_setOrientation(bar, 0);
@@ -436,7 +436,7 @@ View * MenuKit_banner__0(Context * c, const char * kicker, const char * title, R
     View_setBackground(bar, MenuKit_skinned(c, "bar_blue", MenuKit_plate(c, 0xFF1D86B8, 0xFF0A3558, MenuKit_BLUE, 12.0f)));
     View_setPadding(bar, MenuKit_dp(c, 34), MenuKit_dp(c, 4), MenuKit_dp(c, 38), MenuKit_dp(c, 6));
     TextView * t = MenuKit_label(c, Str_toUpper(title), 22, MenuKit_GOLD, true);
-    ViewGroup_addView(bar, t, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(bar, t, LayoutParams_newW(0, -2, 1.0f));
     TextView * k = MenuKit_label(c, Str_toUpper(kicker), 18, 4294967295, true);
     ViewGroup_addView(bar, k, NULL);
     J2C_TODO("API externa sem esse metodo", "LinearLayout.setMinimumHeight");
@@ -449,7 +449,7 @@ View * MenuKit_banner__1(Context * c, const char * kicker, const char * title) {
     return MenuKit_banner__0(c, kicker, title, NULL);
 }
 
-/* parcial: 8 TODO */
+/* parcial: 1 TODO */
 View * MenuKit_stepBar(Context * c, const char * * steps, int32_t current) {
     if (((steps == NULL) || (J2C_ALEN(steps) < 2))) {
         return NULL;
@@ -489,14 +489,14 @@ View * MenuKit_stepBar(Context * c, const char * * steps, int32_t current) {
             ImageView_setImageBitmap(iv, digit);
             View_setAlpha(iv, ((i > current) ? 0.55f : 1.0f));
             int32_t hh = MenuKit_dp(c, 20);
-            ViewGroup_addView(chip, iv, J2C_TODO("new de classe externa", "LayoutParams"));
+            ViewGroup_addView(chip, iv, LayoutParams_newA(((hh * Bitmap_getWidth(digit)) / Bitmap_getHeight(digit)), hh));
             }
         }
         TextView * t = MenuKit_label(c, J2C_concat(((digit != NULL) ? " " : J2C_concat(Str_valueOfI((int32_t)((i + 1))), "  ")), Str_toUpper(steps[i])), 12, textColor, true);
         J2C_UNUSED(t);
         ViewGroup_addView(chip, t, NULL);
-        LayoutParams * lp = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.rightMargin") = MenuKit_dp(c, 2));
+        LayoutParams * lp = LayoutParams_newA(-2, -2);
+        (lp->mr = MenuKit_dp(c, 2));
         ViewGroup_addView(row, chip, lp);
         }
     }
@@ -508,10 +508,10 @@ FxView * MenuKit_addFx__0(Context * c, FrameLayout * root) {
     return MenuKit_addFx__1(c, root, false);
 }
 
-/* parcial: 5 TODO */
+/* completo: 0 TODO */
 FxView * MenuKit_addFx__1(Context * c, FrameLayout * root, bool solid) {
     FxView * fx = FxView_new(c, solid);
-    ViewGroup_addView(root, fx, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(root, fx, LayoutParams_newA(-1, -1));
     return fx;
 }
 

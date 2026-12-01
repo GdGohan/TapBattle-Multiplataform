@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effects>
+    <animation loop="1">
+
+        <frame image="frame0.png" xoffset="0" yoffset="0" texwidth="480" texheight="320" duration="500" />
+        <blend mode="2" color="ffffffff" xscale="100" yscale="100" vertflip="0" horzflip="0" angle="0"/>
+
+        <frame image="frame1.png" xoffset="0" yoffset="0" texwidth="480" texheight="320" duration="500" />
+        <blend mode="2" color="ffffffff" xscale="100" yscale="100" vertflip="0" horzflip="0" angle="0"/>
+
+        <frame image="frame2.png" xoffset="0" yoffset="0" texwidth="480" texheight="320" duration="500" />
+        <blend mode="2" color="ffffffff" xscale="100" yscale="100" vertflip="0" horzflip="0" angle="0"/>
+
+        <frame image="frame3.png" xoffset="0" yoffset="0" texwidth="480" texheight="320" duration="500" />
+        <blend mode="2" color="ffffffff" xscale="100" yscale="100" vertflip="0" horzflip="0" angle="0"/>
+
+        <frame image="frame4.png" xoffset="0" yoffset="0" texwidth="480" texheight="320" duration="500" />
+        <blend mode="2" color="ffffffff" xscale="100" yscale="100" vertflip="0" horzflip="0" angle="0"/>
+
+        <frame image="frame5.png" xoffset="0" yoffset="0" texwidth="480" texheight="320" duration="500" />
+        <blend mode="2" color="ffffffff" xscale="100" yscale="100" vertflip="0" horzflip="0" angle="0"/>
+
+    </animation>
+</effects>

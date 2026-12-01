@@ -16,12 +16,12 @@ Sk *Sk_new(bool z, const char * str, bool z2) {
     return self;
 }
 
-/* parcial: 4 TODO */
+/* completo: 0 TODO */
 int32_t Sk_compare(Sk *self, J2CMap * hashMap, J2CMap * hashMap2) {
     if (self->val$isNumber) {
         {
-        int32_t intValue = J2C_TODO("metodo de objeto sem tipo", "intValue");
-        int32_t intValue2 = J2C_TODO("metodo de objeto sem tipo", "intValue");
+        int32_t intValue = J2C_unbox_i(J2C_box((int32_t)(J2C_parseIntRadix((const char *)(j2c_virt_toString_0((void *)(((void *)(J2CMap_get(hashMap, ((const void *)(self->val$key)))))))), (int32_t)(10)))));
+        int32_t intValue2 = J2C_unbox_i(J2C_box((int32_t)(J2C_parseIntRadix((const char *)(j2c_virt_toString_0((void *)(((void *)(J2CMap_get(hashMap2, ((const void *)(self->val$key)))))))), (int32_t)(10)))));
         if (self->val$ascending) {
             {
             if ((intValue < intValue2)) {

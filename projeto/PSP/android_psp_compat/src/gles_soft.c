@@ -13,7 +13,10 @@
 #define FW 480
 #define FH 272
 uint32_t gs_fb[FW * FH];                 /* ABGR como no GU */
-typedef struct { uint32_t *px; int pw, ph; } SwTex;
+/* Textura do rasterizador: RGBA completo (px) ou, se o core a compactou (CLUT8, ver gles_core.c), so indices + paleta:
+ * 1 byte/pixel em vez de 4 (essencial nos consoles SDL com pouca RAM: PS2 32 MB, Dreamcast 16 MB). */
+typedef struct { uint32_t *px; uint8_t *idx; uint32_t clut[256]; int pw, ph; } SwTex;
+#define SW_TEXEL(T, i) ((T)->idx ? (T)->clut[(T)->idx[i]] : (T)->px[i])
 static SwTex *g_tex; static bool g_lin, g_rep, g_bl; static GLenum g_bs, g_bd;
 static int scx0 = 0, scy0 = 0, scx1 = FW, scy1 = FH;
 long g_draws, g_tris; int g_traceThisFrame;
@@ -27,22 +30,31 @@ static void s_sc(bool e, int x, int y, int w, int h) {
 }
 static void s_bl(bool e, GLenum s, GLenum d) { g_bl = e; g_bs = s; g_bd = d; }
 long g_texn; size_t g_pspTexBytes, g_hostTexBytes, g_t8, g_blank;
-static void *s_tc(const GLTexImage *i) {
+static void *s_tc(const GLTexImage *i0) {
+  GLTexImage ex; const GLTexImage *i = i0; uint32_t *exp = NULL; size_t clutBytes = 0;
+  if (i0->idx) {                                   /* compactada: expande para ABGR (o host so mede o que o PSP gastaria) */
+    size_t nn0 = (size_t)i0->pw * i0->ph; exp = malloc(nn0 * 4); ex = *i0;
+    for (size_t k = 0; k < nn0; k++) exp[k] = i0->clut[i0->idx[k]];
+    ex.data = exp; i = &ex; clutBytes = 1;
+  }
   g_texn++; if (getenv("HOST_TRACE_GL")) { long nz = 0; for (int k = 0; k < i->pw * i->ph; k++) if (i->data[k] >> 24) nz++; Log_ef("gl", "tex_create %dx%d (pot %dx%d) opaque=%ld", i->w, i->h, i->pw, i->ph, nz); }
   { static unsigned char seen[65536]; memset(seen, 0, sizeof seen); long u = 0, op = 0; size_t nn = (size_t)i->pw * i->ph;
     for (size_t k = 0; k < nn; k++) { uint32_t c = i->data[k]; unsigned q = ((c >> 4) & 0xF) | ((c >> 8) & 0xF0) | ((c >> 12) & 0xF00) | ((c >> 16) & 0xF000); if (!seen[q]) { seen[q] = 1; u++; } if (c >> 24) op++; }
-    g_pspTexBytes += nn * 2; g_hostTexBytes += nn * 4; if (u <= 256) g_t8 += nn; if (op == 0) g_blank += nn * 2;
+    g_pspTexBytes += clutBytes ? nn + 512 : nn * 2; g_hostTexBytes += nn * 4; if (u <= 256) g_t8 += nn; if (op == 0) g_blank += nn * 2;
     if (getenv("HOST_COLORS")) Log_ef("tex", "%dx%d cores4444=%ld alfa>0=%ld", i->pw, i->ph, u, op); }
-  SwTex *t = malloc(sizeof *t); size_t n = (size_t)i->pw * i->ph; t->px = malloc(n * 4); memcpy(t->px, i->data, n * 4); t->pw = i->pw; t->ph = i->ph;
+  SwTex *t = calloc(1, sizeof *t); size_t n = (size_t)i->pw * i->ph; t->pw = i->pw; t->ph = i->ph;
+  if (i0->idx) { t->idx = malloc(n); memcpy(t->idx, i0->idx, n); memcpy(t->clut, i0->clut, (size_t)(i0->nclut < 256 ? i0->nclut : 256) * 4); }
+  else { t->px = malloc(n * 4); memcpy(t->px, i->data, n * 4); }
   if (getenv("HOST_DUMP_TEX")) {          /* textura sobre magenta (para ver o alfa) */
     char p[256]; snprintf(p, sizeof p, "%s/tex%03ld_%dx%d.ppm", getenv("HOST_SHOT_DIR") ? getenv("HOST_SHOT_DIR") : ".", g_texn, i->pw, i->ph);
     FILE *f = fopen(p, "wb"); if (f) { fprintf(f, "P6\n%d %d\n255\n", i->pw, i->ph);
       for (size_t k = 0; k < n; k++) { uint32_t c = i->data[k]; unsigned a = c >> 24; uint8_t px[3] = { (uint8_t)(((c & 0xFF) * a + 255 * (255 - a)) / 255), (uint8_t)((((c >> 8) & 0xFF) * a) / 255), (uint8_t)((((c >> 16) & 0xFF) * a + 255 * (255 - a)) / 255) }; fwrite(px, 1, 3, f); }
       fclose(f); }
   }
+  free(exp);
   return t;
 }
-static void s_td(void *h) { SwTex *t = h; if (t) { free(t->px); free(t); } }
+static void s_td(void *h) { SwTex *t = h; if (t) { free(t->px); free(t->idx); free(t); } }
 static void s_tb(void *h, bool l, bool r) { g_tex = h; g_lin = l; g_rep = r; }
 
 static inline float fac(GLenum f, float sa, float da, float sc, float dc, bool src) {
@@ -111,8 +123,8 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
       float fu = fw0 * a->u + fw1 * b->u + fw2 * c->u, fv = fw0 * a->v + fw1 * b->v + fw2 * c->v;
       int cr = a->color & 0xFF, cg = (a->color >> 8) & 0xFF, cb2 = (a->color >> 16) & 0xFF, caa = (a->color >> 24) & 0xFF;
       bool white = (cr == 255 && cg == 255 && cb2 == 255);
-      long long fx = 0, fy = 0, dfx = 0, dfy = 0; int pwm = 0, phm = 0, pw = 0, ph = 0; const uint32_t *tp = NULL;
-      if (T) { pw = T->pw; ph = T->ph; pwm = pw - 1; phm = ph - 1; tp = T->px;
+      long long fx = 0, fy = 0, dfx = 0, dfy = 0; int pwm = 0, phm = 0, pw = 0, ph = 0; const uint32_t *tp = NULL; const uint8_t *ip = NULL; const uint32_t *cl = NULL;
+      if (T) { pw = T->pw; ph = T->ph; pwm = pw - 1; phm = ph - 1; tp = T->px; ip = T->idx; cl = T->clut;
         fx = (long long)((fu + du * klo) * (float)pw * 65536.f); fy = (long long)((fv + dv * klo) * (float)ph * 65536.f);
         dfx = (long long)(du * (float)pw * 65536.f); dfy = (long long)(dv * (float)ph * 65536.f); }
       uint32_t *p = &gs_fb[y * FW + x0 + klo];
@@ -121,7 +133,7 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
         if (T) {
           int tx = (int)(fx >> 16), ty = (int)(fy >> 16);
           if (g_rep) { tx &= pwm; ty &= phm; } else { if (tx < 0) tx = 0; else if (tx > pwm) tx = pwm; if (ty < 0) ty = 0; else if (ty > phm) ty = phm; }
-          t = tp[ty * pw + tx];
+          t = ip ? cl[ip[ty * pw + tx]] : tp[ty * pw + tx];
         }
         unsigned ta = t >> 24; if (!ta) continue;
         unsigned al = caa == 255 ? ta : DIV255(ta * caa); if (!al) continue;
@@ -153,7 +165,7 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
         int tx = ffloor(u * T->pw), ty = ffloor(v * T->ph);
         if (g_rep) { if ((unsigned)tx >= (unsigned)T->pw) { tx %= T->pw; if (tx < 0) tx += T->pw; } if ((unsigned)ty >= (unsigned)T->ph) { ty %= T->ph; if (ty < 0) ty += T->ph; } }
         else { if (tx < 0) tx = 0; if (ty < 0) ty = 0; if (tx >= T->pw) tx = T->pw - 1; if (ty >= T->ph) ty = T->ph - 1; }
-        uint32_t t = T->px[ty * T->pw + tx];
+        uint32_t t = SW_TEXEL(T, ty * T->pw + tx);
         r *= (t & 0xFF) * (1.f / 255.f); g *= ((t >> 8) & 0xFF) * (1.f / 255.f); bl *= ((t >> 16) & 0xFF) * (1.f / 255.f); al *= (t >> 24) * (1.f / 255.f);
       }
       uint32_t *p = &row[k];
@@ -184,7 +196,7 @@ static void s_dr(GLenum m, const GLVertex *v, int n, bool t) {
       for (int i = 0; i < FW * FH; i++) { uint8_t q[3] = { gs_fb[i] & 0xFF, (gs_fb[i] >> 8) & 0xFF, (gs_fb[i] >> 16) & 0xFF }; fwrite(q, 1, 3, f); } fclose(f); }
   }
 }
-static const GLBackend SW = { s_init, s_nop, s_nop, s_nop, s_clear, s_sc, s_bl, s_tc, s_td, s_tb, s_dr };
+static const GLBackend SW = { s_init, s_nop, s_nop, s_nop, s_clear, s_sc, s_bl, s_tc, s_td, s_tb, s_dr, true };
 const GLBackend *gles_backend_soft(void) { return &SW; }
 const uint32_t *gles_soft_framebuffer(void) { return gs_fb; }
 #endif

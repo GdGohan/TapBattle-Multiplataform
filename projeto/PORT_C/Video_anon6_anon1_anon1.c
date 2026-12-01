@@ -15,12 +15,12 @@ Video_anon6_anon1_anon1 *Video_anon6_anon1_anon1_new(Video_anon6_anon1 *j2c_oute
     return self;
 }
 
-/* parcial: 12 TODO */
+/* parcial: 10 TODO */
 void Video_anon6_anon1_anon1_onPrepared(Video_anon6_anon1_anon1 *self, MediaPlayer * vp) {
     MediaPlayer_setVolume(vp, 1.0f, 1.0f);
     AudioManager * audioManager = ((AudioManager *)(Context_getSystemService(Utility_activ, Context_AUDIO_SERVICE)));
     AudioManager_requestAudioFocus();
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= J2C_TODO("campo de objeto sem tipo", "LOLLIPOP"))) {
+    if ((30 >= J2C_TODO("campo de objeto sem tipo", "LOLLIPOP"))) {
         {
         MediaPlayer_setAudioAttributes(vp, J2C_TODO("metodo de objeto sem tipo", "build"));
         }
@@ -29,6 +29,6 @@ void Video_anon6_anon1_anon1_onPrepared(Video_anon6_anon1_anon1 *self, MediaPlay
         MediaPlayer_setAudioStreamType(vp, AudioManager_STREAM_MUSIC);
         }
     }
-    j2c_virt_start_0((void *)(self->videoView));
+    VideoView_start(self->videoView);
 }
 

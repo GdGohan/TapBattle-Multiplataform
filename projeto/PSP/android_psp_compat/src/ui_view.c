@@ -333,3 +333,57 @@ static void layout_children(View *v) {
   for (int i = 0; i < v->nkids; i++) if (!gone(v->kids[i])) { View *c = v->kids[i]; if (v->kind != VK_LIST) view_layout(c, c->left, c->top, c->right, c->bottom); }
 }
 void view_layout(View *v, int l, int t, int r, int b) { v->left = l; v->top = t; v->right = r; v->bottom = b; layout_children(v); }
+
+/* ---------- VideoView ----------
+ * PSP: toca o PMF equivalente ("Story/x.mp4" -> "Story/x.pmf", ver video_core.c vc_resolve) pelo player de sceMpeg, desenhado
+ *      como overlay do GU por cima de tudo (tela cheia).
+ * Demais plataformas: mp4 pelo FFmpeg (video_ffmpeg.c, -DTCB_FFMPEG), blit no framebuffer do rasterizador.
+ * Sem decodificador/arquivo: avisa onError (ou onCompletion, se nao houver tratador) no proximo quadro, para o fluxo seguir.
+ * O laco do jogo chama VideoView_tick() uma vez por quadro (tcb_video.c). */
+#include "video_player.h"
+typedef struct { View *v; char *path; VideoPlayer *vp; MediaPlayer_Listener done, prepared; void *dUser, *pUser; MediaPlayer_ErrorListener err; void *eUser; bool playing, failed; } VvState;
+static VvState g_vv[16];
+static VvState *vv_of(View *v, bool create) {
+  for (int i = 0; i < 16; i++) if (g_vv[i].v == v) return &g_vv[i];
+  if (create) for (int i = 0; i < 16; i++) if (!g_vv[i].v) { memset(&g_vv[i], 0, sizeof g_vv[i]); g_vv[i].v = v; return &g_vv[i]; }
+  return NULL;
+}
+static void vv_close(VvState *s) { if (s->vp) { VideoPlayer_close(s->vp); s->vp = NULL; } s->playing = false; s->failed = false; }
+View *VideoView_new(void) { View *v = ImageView_new(); if (v) vv_of(v, true); return v; }
+void VideoView_setVideoPath(View *v, const char *path) {
+  VvState *s = vv_of(v, true); if (!s) return;
+  vv_close(s); free(s->path); s->path = path ? strdup(path) : NULL;
+  if (s->prepared) s->prepared(NULL, s->pUser);
+}
+void VideoView_start(View *v) {
+  VvState *s = vv_of(v, true); if (!s || s->playing) return;
+  vv_close(s);
+  s->vp = s->path ? VideoPlayer_openGame(s->path) : NULL;
+  s->failed = (s->vp == NULL); s->playing = true;
+}
+void VideoView_pause(View *v) { VvState *s = vv_of(v, false); if (s) vv_close(s); }
+void VideoView_stopPlayback(View *v) { VideoView_pause(v); }
+void VideoView_seekTo(View *v, int ms) { (void)v; (void)ms; }
+bool VideoView_isPlaying(const View *v) { VvState *s = vv_of((View *)v, false); return s && s->playing; }
+void VideoView_setOnCompletionListener(View *v, MediaPlayer_Listener l, void *user) { VvState *s = vv_of(v, true); if (s) { s->done = l; s->dUser = user; } }
+void VideoView_setOnErrorListener(View *v, MediaPlayer_ErrorListener l, void *user) { VvState *s = vv_of(v, true); if (s) { s->err = l; s->eUser = user; } }
+void VideoView_setOnPreparedListener(View *v, MediaPlayer_Listener l, void *user) { VvState *s = vv_of(v, true); if (s) { s->prepared = l; s->pUser = user; } }
+
+/* Uma vez por quadro: avanca os videos, trata fim/erro (os listeners podem iniciar outro video). */
+void VideoView_tick(uint32_t nowMs) {
+  for (int i = 0; i < 16; i++) {
+    VvState *s = &g_vv[i]; if (!s->v || !s->playing) continue;
+    if (s->failed) {
+      vv_close(s);
+      bool handled = s->err ? s->err(NULL, 1 /* MEDIA_ERROR_UNKNOWN */, 0, s->eUser) : false;
+      if (!handled && s->done) s->done(NULL, s->dUser);
+      continue;
+    }
+    VideoPlayer_update(s->vp, nowMs);
+    if (VideoPlayer_done(s->vp)) { vv_close(s); if (s->done) s->done(NULL, s->dUser); }
+  }
+}
+int VideoView_players(const VideoPlayer **out, int max) {
+  int n = 0; for (int i = 0; i < 16 && n < max; i++) if (g_vv[i].v && g_vv[i].playing && g_vv[i].vp) out[n++] = g_vv[i].vp;
+  return n;
+}

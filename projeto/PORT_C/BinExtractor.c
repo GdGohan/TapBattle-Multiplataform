@@ -15,7 +15,7 @@ BinExtractor *BinExtractor_new(void) {
     return self;
 }
 
-/* parcial: 5 TODO */
+/* parcial: 3 TODO */
 void BinExtractor_process(const char * pacName, const char * fileName, int8_t * src, int32_t dataPos, int32_t dataSize, int32_t cnvType, File * outDir) {
     int32_t pastaFixa = (-1);
     const char * name = Str_toLower(pacName);
@@ -23,11 +23,11 @@ void BinExtractor_process(const char * pacName, const char * fileName, int8_t * 
         (pastaFixa = 0);
     } else if (Str_eq(name, "text00.pac")) {
         (pastaFixa = 3);
-    } else if (J2C_TODO("String.matches")) {
+    } else if (Str_matches(name, "char\\d{2}\\.pac")) {
         (pastaFixa = 4);
-    } else if (J2C_TODO("String.matches")) {
+    } else if (Str_matches(name, "card\\d{3}\\.pac")) {
         (pastaFixa = 5);
-    } else if (J2C_TODO("String.matches")) {
+    } else if (Str_matches(name, "back\\d{2}\\.pac")) {
         (pastaFixa = 6);
     }
     int8_t * data = J2C_NEWARR(int8_t, dataSize);
@@ -67,7 +67,7 @@ void BinExtractor_process(const char * pacName, const char * fileName, int8_t * 
                 int32_t start = fmax(0, fmin(offsets[i], J2C_ALEN(data)));
                 int32_t end = fmax(start, fmin(offsets[(i + 1)], J2C_ALEN(data)));
                 int32_t size = (end - start);
-                BufferedWriter_write(w, J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("   $HDAT_", Str_valueOfI((int32_t)(i))), ":{$info:{$COL: "), Str_valueOfI((int32_t)(cols[i]))), ", $ROW: "), Str_valueOfI((int32_t)(rows[i]))), ", $SZ: &"), Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "format")))), "},\n"));
+                BufferedWriter_write(w, J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("   $HDAT_", Str_valueOfI((int32_t)(i))), ":{$info:{$COL: "), Str_valueOfI((int32_t)(cols[i]))), ", $ROW: "), Str_valueOfI((int32_t)(rows[i]))), ", $SZ: &"), Str_format("%08X", (int64_t)(size))), "},\n"));
                 if ((size > 0)) {
                     {
                     int8_t * block = J2C_NEWARR(int8_t, size);
@@ -108,7 +108,7 @@ bool BinExtractor_isSkipped(const char * pacName, int32_t hdat) {
         return false;
     }
     const char * pack = (Str_endsWith(pacName, ".pac") ? Str_sub2(pacName, 0, (Str_len(pacName) - 4)) : pacName);
-    const char * kind = J2C_TODO("String.replaceAll");
+    const char * kind = Str_replaceAll(pack, "\\d+$", "");
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(list); j2c_iNone++) {
         const char * item = list[j2c_iNone];
         {
@@ -158,7 +158,7 @@ bool BinExtractor_isSkipped(const char * pacName, int32_t hdat) {
     return false;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 void BinExtractor_writeVerifiedBlock(BufferedWriter * w, int8_t * data, int32_t pasta, int32_t hdat, int32_t xsize, int32_t ysize, int32_t size) {
     const char * volatile formatted = NULL;
     {
@@ -185,7 +185,7 @@ void BinExtractor_writeVerifiedBlock(BufferedWriter * w, int8_t * data, int32_t 
     }
     if ((formatted != NULL)) {
         {
-        const char * asBlock = J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("   $HDAT_", Str_valueOfI((int32_t)(hdat))), ":{$info:{$COL: "), Str_valueOfI((int32_t)(xsize))), ", $ROW: "), Str_valueOfI((int32_t)(ysize))), ", $SZ: &"), Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "format")))), "},\n"), formatted), "   },\n");
+        const char * asBlock = J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("   $HDAT_", Str_valueOfI((int32_t)(hdat))), ":{$info:{$COL: "), Str_valueOfI((int32_t)(xsize))), ", $ROW: "), Str_valueOfI((int32_t)(ysize))), ", $SZ: &"), Str_format("%08X", (int64_t)(size))), "},\n"), formatted), "   },\n");
         int8_t * volatile rebuilt;
         {
             J2CExFrame j2c_tf2;

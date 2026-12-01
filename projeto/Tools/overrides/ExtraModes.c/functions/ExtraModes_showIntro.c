@@ -90,6 +90,6 @@ bool ExtraModes_showIntro(void) {
     (ExtraModes_pauseGame = true);
     (ExtraModes_slideIdx = 0);
     const char * bgm = music;
-    ExtraModes_ui(J2C_TODO("classe anonima", "Runnable"));
+    ExtraModes_ui((Runnable *)ExtraModes_anon15_new(bgm));
     return true;
 }

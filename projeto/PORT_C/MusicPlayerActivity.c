@@ -14,11 +14,11 @@ MusicPlayerActivity *MusicPlayerActivity_new(void) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void MusicPlayerActivity_updateSeekBar(MusicPlayerActivity *self) {
     if ((self->mediaPlayer != NULL)) {
         {
-        J2C_TODO("API externa sem esse metodo", "SeekBar.setProgress");
+        SeekBar_setProgress(self->seekBar, MediaPlayer_getCurrentPosition(self->mediaPlayer));
         if (MediaPlayer_isPlaying(self->mediaPlayer)) {
             {
             View_postDelayed(self->seekBar, (Task)j2c_tramp_Task_run_0, (void *)(MusicPlayerActivity_anon1_new(self)), 100LL);
@@ -28,7 +28,7 @@ void MusicPlayerActivity_updateSeekBar(MusicPlayerActivity *self) {
     }
 }
 
-/* parcial: 16 TODO */
+/* parcial: 6 TODO */
 void MusicPlayerActivity_onCreate(MusicPlayerActivity *self, Bundle * bundle) {
     J2C_TODO("super sem base traduzida");
     (self->mainLayout = LinearLayout_new(self));
@@ -56,8 +56,8 @@ void MusicPlayerActivity_onCreate(MusicPlayerActivity *self, Bundle * bundle) {
     }
     ListView_setAdapter(listView, ArrayAdapter_new());
     (self->seekBar = SeekBar_new());
-    ViewGroup_addView(self->mainLayout, self->seekBar, J2C_TODO("new de classe externa", "LayoutParams"));
-    ViewGroup_addView(self->mainLayout, listView, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(self->mainLayout, self->seekBar, LayoutParams_newA(-1, -2));
+    ViewGroup_addView(self->mainLayout, listView, LayoutParams_newA(-1, -1));
     ListView_setOnItemClickListener(listView, (OnItemClickCb)j2c_tramp_OnItemClickCb_onItemClick_3, (void *)(MusicItemClickListener_new(self)));
     SeekBar_setOnSeekBarChangeListener(self->seekBar, (OnSeekBarChangeCb)j2c_tramp_OnSeekBarChangeCb_onProgressChanged_3, (void *)(SeekBarListener_new(self)));
 }
@@ -72,7 +72,7 @@ void MusicPlayerActivity_onDestroy(MusicPlayerActivity *self) {
     J2C_TODO("super sem base traduzida");
 }
 
-/* parcial: 4 TODO */
+/* parcial: 2 TODO */
 void MusicPlayerActivity_onStop(MusicPlayerActivity *self) {
     J2C_TODO("super sem base traduzida");
     if ((self->mediaPlayer != NULL)) {
@@ -81,7 +81,7 @@ void MusicPlayerActivity_onStop(MusicPlayerActivity *self) {
             {
             MediaPlayer_pause(self->mediaPlayer);
             (self->isPlaying = false);
-            J2C_TODO("API externa sem esse metodo", "SeekBar.setProgress");
+            SeekBar_setProgress(self->seekBar, 0);
             }
         } else {
             {
@@ -89,7 +89,7 @@ void MusicPlayerActivity_onStop(MusicPlayerActivity *self) {
             const char * filePath = File_getAbsolutePath(AndroidData_getFile(self, "bgm_00.ogg"));
             (self->mediaPlayer = MediaPlayer_create(J2C_TODO("metodo desconhecido", "getApplicationContext"), Uri_fromFile(File_new(filePath))));
             MediaPlayer_start(self->mediaPlayer);
-            J2C_TODO("API externa sem esse metodo", "SeekBar.setProgress");
+            SeekBar_setProgress(self->seekBar, 0);
             }
         }
         }

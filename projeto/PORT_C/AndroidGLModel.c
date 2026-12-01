@@ -37,9 +37,9 @@ AndroidGLModel *AndroidGLModel_new__1(InputStream * objStream, J2CMap * textures
     return self;
 }
 
-/* parcial: 4 TODO */
+/* parcial: 3 TODO */
 void AndroidGLModel_loadOBJ(AndroidGLModel *self, InputStream * input) {
-    BufferedReader * reader = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader"));
+    BufferedReader * reader = BufferedReader_new(InputStreamReader_new(input, NULL));
     J2CList * vList = J2CList_new();
     J2CList * vtList = J2CList_new();
     SubMesh * currentMesh = SubMesh_new();
@@ -87,7 +87,7 @@ void AndroidGLModel_loadOBJ(AndroidGLModel *self, InputStream * input) {
                         {
                         if ((!J2CMap_has(self->materialTextures, ((const void *)(J2C_TODO("metodo inexistente", "Entry.getKey")))))) {
                             {
-                            J2CMap_put(self->materialTextures, ((const void *)(J2C_TODO("metodo inexistente", "Entry.getKey"))), (void *)(J2C_TODO("metodo inexistente", "Entry.getValue")));
+                            J2CMap_putK(self->materialTextures, ((const void *)((void *)(J2C_TODO("metodo inexistente", "Entry.getKey")))), (void *)((void *)(J2C_TODO("metodo inexistente", "Entry.getValue"))), J2C_K_STR);
                             }
                         }
                         }

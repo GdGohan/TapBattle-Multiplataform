@@ -14,10 +14,10 @@ ConnectionActivity *ConnectionActivity_new(void) {
     return self;
 }
 
-/* parcial: 5 TODO */
+/* parcial: 3 TODO */
 void ConnectionActivity_onCreate(ConnectionActivity *self, Bundle * savedInstanceState) {
     J2C_TODO("super sem base traduzida");
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= J2C_TODO("campo de objeto sem tipo", "M"))) {
+    if ((30 >= J2C_TODO("campo de objeto sem tipo", "M"))) {
         {
         ConnectionActivity_checkLocationPermission(self);
         }

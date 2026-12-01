@@ -51,7 +51,7 @@ void SprBuilder_build__1(File * sprDir, ErrorReporter * reporter) {
     if (((files == NULL) || (J2C_ALEN(files) == 0))) {
         return;
     }
-    J2C_TODO("Arrays.sort");
+    J2C_sortPtrs((void **)(files), (int32_t)J2C_ALEN(files), (J2CCmpFn)SprBuilder_anon2_compare, (void *)SprBuilder_anon2_new(), J2C_K_STR);
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
         File * f = files[j2c_iNone];
         {
@@ -202,7 +202,7 @@ int8_t * SprBuilder_buildBinFromText__2(const char * fullText, const char * file
     return SprBuilder_finalizeBin(J2CList_size(movieBlocks), offsets, sizes, moviesData);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 LayerBlock * SprBuilder_parseLayerBlock(const char * layerText, ErrCtx * ctx) {
     LayerBlock * layer = LayerBlock_new();
     J2CList * animBlocks = SprBuilder_splitTopLevelBlocks(layerText, "$ANIM_");
@@ -232,7 +232,7 @@ LayerBlock * SprBuilder_parseLayerBlock(const char * layerText, ErrCtx * ctx) {
         }
     }
     (ctx->animIndex = NULL);
-    J2C_TODO("metodo de objeto sem tipo", "sort");
+    J2CList_sortCmp(layer->anims, (J2CCmpFn)SprBuilder_anon3_compare, (void *)SprBuilder_anon3_new(), J2C_K_PTR);
     return layer;
 }
 
@@ -433,8 +433,8 @@ int32_t * SprBuilder_getImageDims(int32_t imgIndex, File * sprDir, J2CMap * cach
     if ((imgIndex < 0)) {
         return NULL;
     }
-    if (J2CMap_has(cache, ((const void *)(imgIndex)))) {
-        return ((int32_t *)(J2CMap_get(cache, ((const void *)(imgIndex)))));
+    if (J2CMap_has(cache, ((const void *)&(int32_t){(int32_t)(imgIndex)}))) {
+        return ((int32_t *)(J2CMap_get(cache, ((const void *)&(int32_t){(int32_t)(imgIndex)}))));
     }
     const char * idx = SprBuilder_idx3(imgIndex);
     int32_t * dims = NULL;
@@ -453,7 +453,7 @@ int32_t * SprBuilder_getImageDims(int32_t imgIndex, File * sprDir, J2CMap * cach
         }
         }
     }
-    J2CMap_put(cache, ((const void *)(imgIndex)), (void *)(dims));
+    J2CMap_putK(cache, ((const void *)(J2C_box(imgIndex))), (void *)((void *)(dims)), J2C_K_INT);
     return dims;
 }
 
@@ -484,15 +484,15 @@ int32_t * SprBuilder_readPngDims(File * f) {
     return J2C_ARRLIT(int32_t, 2, width, height);
 }
 
-/* parcial: 10 TODO */
+/* parcial: 4 TODO */
 int32_t * SprBuilder_readWebpDims(File * f) {
-    Options * opts = J2C_TODO("new de classe externa", "Options");
-    (J2C_TODO("campo de objeto externo", "Options.inJustDecodeBounds") = true);
+    BitmapFactory_Options * opts = Options_new();
+    (opts->inJustDecodeBounds = true);
     J2C_TODO("metodo de objeto sem tipo", "decodeFile");
-    if (((J2C_TODO("campo de objeto externo", "Options.outWidth") <= 0) || (J2C_TODO("campo de objeto externo", "Options.outHeight") <= 0))) {
+    if (((opts->outWidth <= 0) || (opts->outHeight <= 0))) {
         return NULL;
     }
-    return J2C_ARRLIT(int32_t, 2, J2C_TODO("campo de objeto externo", "Options.outWidth"), J2C_TODO("campo de objeto externo", "Options.outHeight"));
+    return J2C_ARRLIT(int32_t, 2, opts->outWidth, opts->outHeight);
 }
 
 /* completo: 0 TODO */

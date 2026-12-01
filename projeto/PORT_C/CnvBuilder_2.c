@@ -23,7 +23,7 @@ int8_t * CnvBuilder_2_build__0(const char * packName, File * cnvFile) {
 
 /* completo: 0 TODO */
 int8_t * CnvBuilder_2_build__1(const char * packName, const char * content) {
-    bool isChar = J2C_TODO("String.matches");
+    bool isChar = Str_matches(packName, "char\\d{2}");
     Matcher * m = Pattern_matcher(CnvBuilder_2_CNV_PATTERN, content);
     ByteArrayOutputStream * out = ByteArrayOutputStream_new();
     while (Matcher_find(m)) {

@@ -29,7 +29,7 @@ int64_t TrackAdapter_getItemId(TrackAdapter *self, int32_t i) {
     return i;
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 View * TrackAdapter_getView(TrackAdapter *self, int32_t position, View * convert, ViewGroup * parent) {
     Row * row;
     if ((convert == NULL)) {
@@ -40,7 +40,7 @@ View * TrackAdapter_getView(TrackAdapter *self, int32_t position, View * convert
         }
     } else {
         {
-        (row = ((Row *)(J2C_TODO("API externa sem esse metodo", "View.getTag"))));
+        (row = ((Row *)(View_getTag(convert))));
         }
     }
     Track * t = ((Track *)(J2CList_get(self->j2c_outer->tracks, position)));

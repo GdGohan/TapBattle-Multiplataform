@@ -15,7 +15,7 @@ Video_anon7 *Video_anon7_new(Handler * j2c_cap_handler, RelativeLayout * j2c_cap
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void Video_anon7_run(Video_anon7 *self) {
     if ((Video_currentIndex < J2CList_size(Video_imageBitmaps))) {
         {
@@ -26,7 +26,7 @@ void Video_anon7_run(Video_anon7 *self) {
     } else {
         {
         View_setVisibility(Video_imageView, 4);
-        if ((J2C_TODO("API externa sem esse metodo", "RelativeLayout.getVisibility") == 0)) {
+        if ((View_getVisibility(self->myLayout2) == 0)) {
             {
             ViewGroup * parent = ((ViewGroup *)(View_getParent(self->myLayout2)));
             if ((parent != NULL)) {

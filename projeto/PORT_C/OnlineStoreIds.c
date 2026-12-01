@@ -94,10 +94,10 @@ const char * OnlineStoreIds_ultimoSegmento(const char * url) {
     return ((s >= 0) ? Str_sub(url, (s + 1)) : url);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 const char * OnlineStoreIds_nomeLocal(const char * url, int32_t posicao, int32_t id) {
     const char * n = Str_toLower(OnlineStoreIds_ultimoSegmento(url));
-    const char * nn = J2C_TODO("metodo de objeto sem tipo", "format");
+    const char * nn = Str_format("%02d", (int64_t)(id));
     const char * prefixo = NULL;
     if (Str_startsWith(n, "chardemo")) {
         (prefixo = "chardemo");

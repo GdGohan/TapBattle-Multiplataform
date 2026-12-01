@@ -9,8 +9,8 @@ typedef struct View View;
 typedef struct Drawable Drawable;
 
 /* ---------- constantes (valores do Android) ---------- */
-#define LP_MATCH_PARENT (-1)
-#define LP_WRAP_CONTENT (-2)
+#define LP_MATCH_PARENT (-1)   /* j2c: LayoutParams.MATCH_PARENT int */
+#define LP_WRAP_CONTENT (-2)   /* j2c: LayoutParams.WRAP_CONTENT int */
 enum { View_VISIBLE = 0, View_INVISIBLE = 4, View_GONE = 8 };
 enum { Gravity_LEFT = 3, Gravity_RIGHT = 5, Gravity_CENTER_HORIZONTAL = 1, Gravity_TOP = 0x30, Gravity_BOTTOM = 0x50,
        Gravity_CENTER_VERTICAL = 0x10, Gravity_CENTER = 0x11, Gravity_START = 3, Gravity_END = 5 };
@@ -26,8 +26,13 @@ enum { GradientDrawable_TOP_BOTTOM, GradientDrawable_LEFT_RIGHT, GradientDrawabl
 enum { State_PRESSED = 1, State_DISABLED = 2, State_FOCUSED = 4 };       /* StateListDrawable: mascara; 0 = padrao */
 
 /* ---------- LayoutParams ---------- */
-typedef struct { int width, height, ml, mt, mr, mb, gravity; float weight; uint32_t rules; int below, above, rightOf, leftOf; } LayoutParams;
+typedef struct { int width, height, ml, mt, mr, mb, gravity; float weight; uint32_t rules; int below, above, rightOf, leftOf; int layoutInDisplayCutoutMode, flags; } LayoutParams;   /* tambem serve de WindowManager.LayoutParams */
 LayoutParams LayoutParams_make(int w, int h);                   /* new LayoutParams(w,h) */
+/* new LayoutParams(w,h[,gravity|weight]) como objeto Java (ponteiro; o j2c.py usa estes). Vazam como os demais objetos sem GC. */
+#include <stdlib.h>
+static inline LayoutParams *LayoutParams_newA(int w, int h) { LayoutParams *p = (LayoutParams *)calloc(1, sizeof *p); if (p) *p = LayoutParams_make(w, h); return p; }
+static inline LayoutParams *LayoutParams_newG(int w, int h, int g) { LayoutParams *p = LayoutParams_newA(w, h); if (p) p->gravity = g; return p; }
+static inline LayoutParams *LayoutParams_newW(int w, int h, float wt) { LayoutParams *p = LayoutParams_newA(w, h); if (p) p->weight = wt; return p; }
 void LayoutParams_setMargins(LayoutParams *lp, int l, int t, int r, int b);
 void LayoutParams_addRule(LayoutParams *lp, int rule, int anchorId);   /* anchorId ignorado nas regras ALIGN/CENTER */
 
@@ -230,4 +235,38 @@ ViewAnim *ViewAnim_withEndAction(ViewAnim *a, Task fn, void *user);
 void      ViewAnim_start(ViewAnim *a);                                 /* e libera sozinho ao terminar */
 void      ViewAnim_startAt(ViewAnim *a, int64_t nowMs);                /* testes */
 void      View_clearAnimation(View *v);                                /* cancela a animacao em curso */
+
+/* ---------- Dialog.OnKeyListener ---------- */
+typedef bool (*OnDialogKeyCb)(Dialog *d, int keyCode, const KeyEvent *e, void *user);
+void Dialog_setOnKeyListener(Dialog *d, OnDialogKeyCb cb, void *user);   /* chamado no BACK/B antes de cancelar */
+
+/* ---------- Window (Dialog.getWindow()): no PSP a tela e sempre cheia, entao so guarda as flags ---------- */
+typedef struct Window { int flags; } Window;
+static inline Window *Dialog_getWindow(Dialog *d) { static Window w; (void)d; return &w; }
+static inline void Window_addFlags(Window *w, int f) { if (w) w->flags |= f; }
+static inline void Window_clearFlags(Window *w, int f) { if (w) w->flags &= ~f; }
+static inline void Window_setFlags(Window *w, int f, int mask) { if (w) w->flags = (w->flags & ~mask) | (f & mask); }
+static inline LayoutParams *Window_getAttributes(Window *w) { static LayoutParams lp; (void)w; return &lp; }
+static inline void Window_setAttributes(Window *w, LayoutParams *lp) { (void)w; (void)lp; }
+static inline void Window_setBackgroundDrawableResource(Window *w, int res) { (void)w; (void)res; }
+static inline void Window_setBackgroundDrawable(Window *w, void *d) { (void)w; (void)d; }
+static inline void Window_setLayout(Window *w, int width, int height) { (void)w; (void)width; (void)height; }
+static inline View *Window_getDecorView(Window *w) { static View *v; (void)w; if (!v) v = View_new(); return v; }
+static inline void View_setSystemUiVisibility(View *v, int f) { (void)v; (void)f; }
+
+/* ---------- VideoView ----------
+ * O PSP nao toca os .mp4 do mod; o VideoView avisa "terminou" na proxima passada do laco (OnCompletion), para o fluxo do
+ * Story/Extra mode seguir. Video em PMF e tratado por video_core/game_video (Video.dac), nao por aqui. */
+#include "android_media.h"
+View *VideoView_new(void);
+void  VideoView_setVideoPath(View *v, const char *path);
+void  VideoView_start(View *v);  void VideoView_pause(View *v);  void VideoView_stopPlayback(View *v);
+void  VideoView_seekTo(View *v, int ms);  bool VideoView_isPlaying(const View *v);
+void  VideoView_setOnCompletionListener(View *v, MediaPlayer_Listener l, void *user);
+void  VideoView_setOnErrorListener(View *v, MediaPlayer_ErrorListener l, void *user);
+void  VideoView_setOnPreparedListener(View *v, MediaPlayer_Listener l, void *user);
+static inline void VideoView_setVisibility(View *v, int vis) { View_setVisibility(v, vis); }
+struct VideoPlayer;
+void VideoView_tick(uint32_t nowMs);   /* 1x por quadro (tcb_video.c) */
+int  VideoView_players(const struct VideoPlayer **out, int max);   /* players em execucao (overlay/blit) */
 #endif

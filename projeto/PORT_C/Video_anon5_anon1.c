@@ -14,10 +14,10 @@ Video_anon5_anon1 *Video_anon5_anon1_new(Video_anon5 *j2c_outer) {
     return self;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void Video_anon5_anon1_run(Video_anon5_anon1 *self) {
-    (J2C_TODO("campo desconhecido", "pausegm") = false);
-    (J2C_TODO("campo desconhecido", "dialogisshow") = false);
+    (Video_pausegm = false);
+    (Video_dialogisshow = false);
     (SoundEffect_BGSE = "");
     (SoundEffect_SEBG = (-1));
 }

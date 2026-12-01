@@ -315,7 +315,7 @@ int32_t Utility_getChrBgEffectAno(int32_t i) {
     J2C_TODO("try/catch não traduzido", "Throwable");
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 J2CList * Utility_cachedLines(const char * rel) {
     File * f = Utility_getFile(rel);
     if ((!File_exists(f))) {
@@ -356,7 +356,7 @@ J2CList * Utility_cachedLines(const char * rel) {
             }
         }
     }
-    J2CMap_put(Utility_LINE_CACHE, ((const void *)(J2C_strkeep(rel))), (void *)(J2C_ARRLIT(void *, 3, J2C_TODO("Java boxed static API", "Long.valueOf"), J2C_TODO("Java boxed static API", "Long.valueOf"), out)));
+    J2CMap_putK(Utility_LINE_CACHE, ((const void *)((void *)(J2C_strkeep(rel)))), (void *)((void *)(J2C_ARRLIT(void *, 3, J2C_boxl(m), J2C_boxl(len), out))), J2C_K_STR);
     return out;
 }
 
@@ -600,7 +600,7 @@ const char * Utility_loadPalette__1(const char * str2, int32_t i, int32_t volati
                 if (((!Str_isEmpty(str[i])) && (!Str_isEmpty(str2)))) {
                     {
                     if (Str_startsWith(line, J2C_concat(str[i], n))) {
-                        const char * j2c_return_3 = J2C_concat(str2, Str_valueOfI((int32_t)(J2C_TODO("String.replaceAll"))));
+                        const char * j2c_return_3 = J2C_concat(str2, Str_valueOfI((int32_t)(Str_replaceAll(Str_trim(Str_split(line, J2C_concat(J2C_concat(str[i], n), ":"))[1]), "\\s+", ""))));
                         BufferedReader_close(reader);
                         J2C_ex_pop(&j2c_tf1);
                         return j2c_return_3;
@@ -790,7 +790,7 @@ void Utility_loadGamepadConfig(void) {
                     {
                     (btn = ButtonCfg_new());
                     (btn->name = J2C_strkeep(section));
-                    J2CMap_put(Utility_buttons, ((const void *)(J2C_strkeep(section))), (void *)(btn));
+                    J2CMap_putK(Utility_buttons, ((const void *)((void *)(J2C_strkeep(section)))), (void *)((void *)(btn)), J2C_K_STR);
                     }
                 }
                 if (Str_eq(key, "X")) {
@@ -934,7 +934,7 @@ int32_t * Utility_setZoomIn(void) {
                 int32_t * volatile intArray = J2C_NEWARR(int32_t, J2C_ALEN(stringArray));
                 for (int32_t i3 = 0; (i3 < J2C_ALEN(stringArray)); (i3++)) {
                     {
-                    (intArray[i3] = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10)))));
+                    (intArray[i3] = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(stringArray[i3]), "\\s+", "")), (int32_t)(10)))));
                     }
                 }
                 (Utility_ZoomIn = intArray);
@@ -1004,7 +1004,7 @@ int32_t * Utility_setZoomOut(void) {
                 int32_t * volatile intArray = J2C_NEWARR(int32_t, J2C_ALEN(stringArray));
                 for (int32_t i3 = 0; (i3 < J2C_ALEN(stringArray)); (i3++)) {
                     {
-                    (intArray[i3] = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10)))));
+                    (intArray[i3] = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(stringArray[i3]), "\\s+", "")), (int32_t)(10)))));
                     }
                 }
                 (Utility_ZoomOut = intArray);
@@ -1063,7 +1063,7 @@ int32_t * Utility_getGdtBGM(int32_t i) {
                 int32_t * volatile intArray = J2C_NEWARR(int32_t, J2C_ALEN(stringArray));
                 for (int32_t i3 = 0; (i3 < J2C_ALEN(stringArray)); (i3++)) {
                     {
-                    (intArray[i3] = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10)))));
+                    (intArray[i3] = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(stringArray[i3]), "\\s+", "")), (int32_t)(10)))));
                     }
                 }
                 int32_t * j2c_return_2 = intArray;
@@ -1502,7 +1502,7 @@ bool Utility_m_check(const char * str) {
     if ((Utility_backs == (-1))) {
         (Utility_backs = Utility_checkCountFiles("back", 10));
     }
-    const char * numPart = J2C_TODO("String.replaceAll");
+    const char * numPart = Str_replaceAll(str, "[^0-9]", "");
     if ((!Str_isEmpty(numPart))) {
         {
         int32_t volatile i;
@@ -1941,7 +1941,7 @@ void Utility_saveCharUnlockedState(int32_t i, int32_t i2, const char * str, bool
     }
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void Utility_reorderZChars(void) {
     File * file = Utility_getFile("Config/CharUnlocked.sav");
     if ((!File_exists(file))) {
@@ -1997,7 +1997,7 @@ void Utility_reorderZChars(void) {
             }
         }
     }
-    J2C_TODO("metodo de objeto sem tipo", "sort");
+    J2CList_sortCmp(zchars, NULL, (void *)NULL, J2C_K_INT);
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     {
         BufferedWriter * writer = BufferedWriter_newFileWriter(FileWriter_new(file));
@@ -2140,7 +2140,7 @@ J2CList * Utility_replaceLine(File * file, const char * prefix, const char * str
 
 /* completo: 0 TODO */
 bool Utility_isNumber(const char * str) {
-    return ((str != NULL) && J2C_TODO("String.matches"));
+    return ((str != NULL) && Str_matches(str, "\\d+"));
 }
 
 /* completo: 0 TODO */
@@ -2187,7 +2187,7 @@ void Utility_writeLineById(File * file, int32_t id, const char * value) {
         J2CList_add(lines, (void *)(""));
         }
     }
-    J2CList_set(lines, id, (void *)(J2C_strkeep(value)));
+    J2CList_set(lines, id, (void *)((void *)(J2C_strkeep(value))));
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     {
         BufferedWriter * bw = BufferedWriter_newFileWriter(FileWriter_newAppend(file, false));
@@ -3211,7 +3211,7 @@ void Utility_showToast__1(const char * str) {
     Handler_post(handler, (Runnable)Utility_anon2_run, Utility_anon2_new(str));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int32_t Utility_FontValues(int32_t i, int32_t i2) {
     File * saveFile = Utility_getFile("Config/Font.sav");
     if ((!File_exists(saveFile))) {
@@ -3225,7 +3225,7 @@ int32_t Utility_FontValues(int32_t i, int32_t i2) {
             static const int32_t j2c_tc1[] = { J2C_EX_IOException };
             J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
             if (setjmp(j2c_tf1.jb) == 0) {
-                BufferedReader * reader = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader"));
+                BufferedReader * reader = BufferedReader_new(InputStreamReader_new(FileInputStream_new(saveFile), "UTF-8"));
                 const char * volatile line = NULL;
                 const char * * lines = J2C_ARRLIT(const char *, 3, "W:", "H:", "C:");
                 int32_t volatile check = 0;
@@ -3265,7 +3265,7 @@ int32_t Utility_FontValues(int32_t i, int32_t i2) {
     }
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 const char * Utility_getStringFromFile(const char * fileStr, const char * str, int32_t i) {
     File * saveFile = AndroidData_getFile(Utility_activ, fileStr);
     if ((!File_exists(saveFile))) {
@@ -3279,7 +3279,7 @@ const char * Utility_getStringFromFile(const char * fileStr, const char * str, i
             static const int32_t j2c_tc1[] = { J2C_EX_IOException };
             J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
             if (setjmp(j2c_tf1.jb) == 0) {
-                BufferedReader * reader = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader"));
+                BufferedReader * reader = BufferedReader_new(InputStreamReader_new(FileInputStream_new(saveFile), "UTF-8"));
                 const char * volatile line = NULL;
                 int32_t volatile i2 = 0;
                 while (((line = BufferedReader_readLine(reader)) != NULL)) {
@@ -3568,15 +3568,15 @@ const char * * Utility_getStringArrayFromO(void) {
     return NULL;
 }
 
-/* parcial: 9 TODO */
+/* parcial: 4 TODO */
 int32_t Utility_GetXAR(int32_t var1) {
     Context * context = Utility_activ;
     float baseAspect = (16.0f / 9.0f);
     int32_t screenWidth = 0;
     int32_t screenHeight = 0;
-    DisplayMetrics * metrics = J2C_TODO("new de classe externa", "DisplayMetrics");
+    DisplayMetrics * metrics = DisplayMetrics_new();
     WindowManager * wm = ((WindowManager *)(Context_getSystemService(context, Context_WINDOW_SERVICE)));
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 17)) {
+    if ((30 >= 17)) {
         {
         J2C_TODO("metodo de objeto sem tipo", "getRealMetrics");
         }
@@ -3585,8 +3585,8 @@ int32_t Utility_GetXAR(int32_t var1) {
         J2C_TODO("metodo de objeto sem tipo", "getMetrics");
         }
     }
-    (screenWidth = J2C_TODO("campo de objeto externo", "DisplayMetrics.widthPixels"));
-    (screenHeight = J2C_TODO("campo de objeto externo", "DisplayMetrics.heightPixels"));
+    (screenWidth = metrics->widthPixels);
+    (screenHeight = metrics->heightPixels);
     float screenAspect = (((float)(screenWidth)) / screenHeight);
     if ((screenAspect > baseAspect)) {
         {

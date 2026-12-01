@@ -36,9 +36,9 @@ void SoundEffect_anon4_anon1_onCancel(SoundEffect_anon4_anon1 *self) {
     }
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 void SoundEffect_anon4_anon1_onClosed(SoundEffect_anon4_anon1 *self) {
-    (J2C_TODO("campo desconhecido", "mshow") = false);
-    J2C_TODO("metodo de objeto sem tipo", "notifyAll");
+    (self->j2c_outer->j2c_outer->mshow = false);
+    J2C_TODO("metodo de objeto externo", "Object.notifyAll");
 }
 

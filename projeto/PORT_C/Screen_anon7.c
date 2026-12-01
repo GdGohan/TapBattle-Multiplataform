@@ -14,13 +14,13 @@ Screen_anon7 *Screen_anon7_new(Screen *j2c_outer) {
     return self;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void Screen_anon7_onPrepared(Screen_anon7 *self, MediaPlayer * mp) {
     if (((mp != self->j2c_outer->player) || self->j2c_outer->done)) {
         return;
     }
     int32_t d = MediaPlayer_getDuration(mp);
-    (self->j2c_outer->previewLen = ((d > 0) ? fmin(J2C_TODO("campo desconhecido", "PREVIEW_MS"), d) : J2C_TODO("campo desconhecido", "PREVIEW_MS")));
+    (self->j2c_outer->previewLen = ((d > 0) ? fmin(MusicMenu_PREVIEW_MS, d) : MusicMenu_PREVIEW_MS));
     (self->j2c_outer->previewStart = ((d > self->j2c_outer->previewLen) ? fmin(((int32_t)((d * 0.30f))), (d - self->j2c_outer->previewLen)) : 0));
     MediaPlayer_setVolume(mp, 0.0f, 0.0f);
     MediaPlayer_seekTo(mp, self->j2c_outer->previewStart);

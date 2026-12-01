@@ -15,7 +15,7 @@ CnvExtractor *CnvExtractor_new(void) {
 
 /* completo: 0 TODO */
 void CnvExtractor_process(const char * pacName, const char * index, int8_t * src, int32_t dataPos, int32_t dataSize, int32_t cnvType, File * outDir) {
-    bool isChar = J2C_TODO("String.matches");
+    bool isChar = Str_matches(pacName, "char\\d{2}\\.pac");
     File * outFile = File_new2(outDir, J2C_concat(index, ".cnv.txt"));
     int8_t * segment = J2C_NEWARR(int8_t, dataSize);
     J2C_arraycopy(src, dataPos, segment, 0, dataSize, sizeof(*(segment)));

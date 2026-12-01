@@ -59,17 +59,17 @@ void CharStore_onResume(CharStore *self) {
     }
 }
 
-/* parcial: 17 TODO */
+/* parcial: 13 TODO */
 void CharStore_onCreate(CharStore *self, Bundle * b) {
     J2C_TODO("super sem base traduzida");
     J2C_TODO("metodo desconhecido", "requestWindowFeature");
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 19)) {
+    if ((30 >= 19)) {
         {
         J2C_TODO("metodo de objeto sem tipo", "setFlags");
         J2C_TODO("metodo de objeto sem tipo", "setSystemUiVisibility");
         }
     }
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 28)) {
+    if ((30 >= 28)) {
         {
         J2C_TODO("metodo de objeto sem tipo", "setFlags");
         (J2C_TODO("campo de objeto sem tipo", "layoutInDisplayCutoutMode") = 1);
@@ -165,7 +165,7 @@ const char * CharStore_getUtcDateOffline(void) {
     return SimpleDateFormat_format(sdf, J2C_TODO("new de classe externa", "Date"));
 }
 
-/* parcial: 8 TODO */
+/* parcial: 6 TODO */
 void CharStore_loadCharacters(CharStore *self) {
     J2CList * descList = CharStore_loadDescriptions(self);
     J2CList * priceList = CharStore_loadCharValues(self);
@@ -268,11 +268,11 @@ void CharStore_loadCharacters(CharStore *self) {
         J2CList_add(list, (void *)(ce));
         }
     }
-    J2C_TODO("metodo de objeto sem tipo", "sort");
+    J2CList_sortCmp(list, (J2CCmpFn)CharStore_anon7_compare, (void *)CharStore_anon7_new(self), J2C_K_PTR);
     (self->CHAR_CATALOG = J2CList_toArray(list));
 }
 
-/* parcial: 8 TODO */
+/* parcial: 6 TODO */
 void CharStore_loadCards(CharStore *self) {
     J2CList * descList = CharStore_loadDescriptions2(self);
     J2CList * priceList = CharStore_loadCardValues(self);
@@ -377,7 +377,7 @@ void CharStore_loadCards(CharStore *self) {
         J2CList_add(list, (void *)(ce));
         }
     }
-    J2C_TODO("metodo de objeto sem tipo", "sort");
+    J2CList_sortCmp(list, (J2CCmpFn)CharStore_anon8_compare, (void *)CharStore_anon8_new(self), J2C_K_PTR);
     (self->CARD_CATALOG = J2CList_toArray(list));
 }
 
@@ -700,9 +700,9 @@ void CharStore_unlockCard(CharStore *self, CatalogEntry * ce) {
     Toast_show(Toast_makeText(self, "Card Unlocked.", 0));
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 void CharStore_onClick(CharStore *self, View * v) {
-    if ((J2C_TODO("API externa sem esse metodo", "View.getId") == CharStore_id(self, "item_listview"))) {
+    if ((View_getId(v) == CharStore_id(self, "item_listview"))) {
         J2C_TODO("metodo desconhecido", "finish");
     }
 }
@@ -730,8 +730,8 @@ void CharStore_saveFile(CharStore *self, File * file, const char * str) {
     }
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t CharStore_dp(CharStore *self, int32_t v) {
-    return ((int32_t)(((intptr_t)(v) * (intptr_t)(J2C_TODO("campo de objeto sem tipo", "density")))));
+    return ((int32_t)((v * ap_displayMetrics()->density)));
 }
 

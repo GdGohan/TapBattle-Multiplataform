@@ -70,8 +70,8 @@ TCB * NewMenu_tcb;
 TCBManajer * NewMenu_mgr;
 J2CList * NewMenu_graveyard;
 J2CMap * NewMenu_icons;
-Entry * NewMenu_base;
-Entry * NewMenu_selected;
+Entry_2 * NewMenu_base;
+Entry_2 * NewMenu_selected;
 bool NewMenu_optScanGroupsNow;
 int32_t NewMenu_NONE;
 void * * * NewMenu_CATALOG;
@@ -199,7 +199,7 @@ void NewMenu_drawBack(GlobalWork * gw) {
     NewMenu_drawElements(gw, true);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void NewMenu_drawSlots(GlobalWork * gw) {
     if ((!NewMenu_visible())) {
         return;
@@ -251,7 +251,7 @@ void NewMenu_drawSlots(GlobalWork * gw) {
             {
             Graphics2D_drawTexture__0(g, gl, baseId, x, y, (w + 1), (h + 1), 0.0f, 0.0f, 1.0f, 1.0f);
             }
-        } else if (J2C_TODO("campo inexistente", "Entry.missing")) {
+        } else if (NewMenu_base->missing) {
             {
             if (NewMenu_optFallbackDark) {
                 Graphics2D_setColor(g, gl, 0, 0, 0, 120);
@@ -265,11 +265,11 @@ void NewMenu_drawSlots(GlobalWork * gw) {
         if (NewMenu_behindSel) {
             NewMenu_drawSel(id, cur, gl, loads, now, x, y, (w + 1), (h + 1));
         }
-        Entry * e = ((Entry *)(J2CMap_get(NewMenu_icons, ((const void *)(id)))));
+        Entry_2 * e = ((Entry_2 *)(J2CMap_get(NewMenu_icons, ((const void *)&(int32_t){(int32_t)(id)}))));
         if ((e == NULL)) {
             {
             (e = Entry_2_new());
-            J2CMap_put(NewMenu_icons, ((const void *)(id)), (void *)(e));
+            J2CMap_putK(NewMenu_icons, ((const void *)(J2C_box(id))), (void *)((void *)(e)), J2C_K_INT);
             }
         }
         int32_t iconId = NewMenu_textureOf(gl, e, J2C_concat(J2C_concat("Store/char", Utility_InttoString(2, id)), ".png"), loads, now);
@@ -287,7 +287,7 @@ void NewMenu_drawSlots(GlobalWork * gw) {
     Graphics2D_drawMode(g, gl, 0);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void NewMenu_drawSel(int32_t id, int32_t cur, GL10 * gl, int32_t * loads, int64_t now, int32_t x, int32_t y, int32_t w, int32_t h) {
     Graphics2D * g = Graphics2D_getInstance();
     if ((id == cur)) {
@@ -297,7 +297,7 @@ void NewMenu_drawSel(int32_t id, int32_t cur, GL10 * gl, int32_t * loads, int64_
             {
             Graphics2D_drawTexture__0(g, gl, selId, x, y, w, h, 0.0f, 0.0f, 1.0f, 1.0f);
             }
-        } else if (J2C_TODO("campo inexistente", "Entry.missing")) {
+        } else if (NewMenu_selected->missing) {
             {
             Graphics2D_setColor(g, gl, 255, 220, 40, 255);
             Graphics2D_drawFillRect(g, gl, x, y, w, 2);
@@ -314,12 +314,12 @@ void NewMenu_drawSel(int32_t id, int32_t cur, GL10 * gl, int32_t * loads, int64_
 /* completo: 0 TODO */
 void NewMenu_release(GL10 * gl) {
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(J2CMap_values(NewMenu_icons)); j2c_iNone++) {
-        Entry * e = (Entry *)J2CList_get(J2CMap_values(NewMenu_icons), j2c_iNone);
-        j2c_virt_dispose_1((void *)(e), gl);
+        Entry_2 * e = (Entry_2 *)J2CList_get(J2CMap_values(NewMenu_icons), j2c_iNone);
+        Entry_2_dispose(e, gl);
     }
     J2CMap_clear(NewMenu_icons);
-    j2c_virt_dispose_1((void *)(NewMenu_base), gl);
-    j2c_virt_dispose_1((void *)(NewMenu_selected), gl);
+    Entry_2_dispose(NewMenu_base, gl);
+    Entry_2_dispose(NewMenu_selected, gl);
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(NewMenu_elems); j2c_iNone++) {
         Elem * e = NewMenu_elems[j2c_iNone];
         Elem_dispose(e, gl);
@@ -1202,7 +1202,7 @@ bool NewMenu_hides(ObjReq * o) {
 void NewMenu_noteObj(ObjReq * o, int32_t group) {
     ObjReq * r = ((o->parent != NULL) ? o->parent : o);
     const char * key = J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(Str_valueOfI((int32_t)(group)), "/"), Str_valueOfI((int32_t)(r->acttype))), "/"), Str_valueOfI((int32_t)(r->ano))), "/"), Str_valueOfI((int32_t)((o->prio - o->iActPrio))));
-    if ((!J2CList_add(NewMenu_seenObjs, (void *)(J2C_strkeep(key))))) {
+    if ((!J2CList_addUniqueK(NewMenu_seenObjs, (void *)(J2C_strkeep(key)), J2C_K_STR))) {
         return;
     }
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
@@ -1216,7 +1216,7 @@ void NewMenu_noteGroup(int32_t p) {
     if ((p < 0)) {
         return;
     }
-    if ((!J2CList_add(NewMenu_seenGroups, J2C_box(p)))) {
+    if ((!J2CList_addUniqueK(NewMenu_seenGroups, J2C_box(p), J2C_K_INT))) {
         return;
     }
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
@@ -1321,13 +1321,13 @@ void NewMenu_trackTouch(void) {
     }
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 bool NewMenu_inRect(Elem * e, int32_t x, int32_t y) {
     int32_t w = e->w;
     int32_t h = e->h;
     if (((w <= 0) || (h <= 0))) {
         {
-        AndroidGLTexture * t = J2C_TODO("campo inexistente", "Entry.tex");
+        AndroidGLTexture * t = e->img->tex;
         if ((t != NULL)) {
             {
             if ((w <= 0)) {
@@ -1622,7 +1622,7 @@ bool NewMenu_anoValid(TCBManajer * m, int32_t pac, int32_t ano) {
     return (NewMenu_anoProblem(m, pac, ano) == NULL);
 }
 
-/* parcial: 5 TODO */
+/* parcial: 3 TODO */
 void NewMenu_dumpPacs(GlobalWork * gw, TCBManajer * m) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     J2CSB * sb = J2CSB_new();
@@ -1666,7 +1666,7 @@ void NewMenu_dbg(const char * msg) {
     if ((!NewMenu_optScanGroups)) {
         return;
     }
-    if ((!J2CList_add(NewMenu_seenDbg, (void *)(J2C_strkeep(msg))))) {
+    if ((!J2CList_addUniqueK(NewMenu_seenDbg, (void *)(J2C_strkeep(msg)), J2C_K_STR))) {
         return;
     }
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
@@ -1802,7 +1802,7 @@ void NewMenu_logic(GlobalWork * gw, int32_t md) {
     }
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void NewMenu_drawImage(GL10 * gl, Graphics2D * g, Elem * e, int32_t ox, int32_t oy, int32_t * loads, int64_t now) {
     if ((Str_len(e->file) == 0)) {
         return;
@@ -1830,9 +1830,9 @@ void NewMenu_drawImage(GL10 * gl, Graphics2D * g, Elem * e, int32_t ox, int32_t 
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             if ((Str_eq(e->type, "image") && NewMenu_isTiled(e))) {
-                NewMenu_drawTiled(gl, g, J2C_TODO("campo inexistente", "Entry.tex"), id, e, ox, oy, now);
+                NewMenu_drawTiled(gl, g, e->img->tex, id, e, ox, oy, now);
             } else {
-                NewMenu_drawFit(gl, g, J2C_TODO("campo inexistente", "Entry.tex"), id, e, ox, oy);
+                NewMenu_drawFit(gl, g, e->img->tex, id, e, ox, oy);
             }
             J2C_ex_pop(&j2c_tf1);
         } else {
@@ -1961,7 +1961,7 @@ int32_t NewMenu_segs(bool rep, int32_t len, int32_t tl, double ph, int32_t * a, 
     return n;
 }
 
-/* parcial: 9 TODO */
+/* completo: 0 TODO */
 void NewMenu_drawPortrait(GL10 * gl, Graphics2D * g, Elem * e, int32_t ox, int32_t oy, int32_t * loads, int64_t now) {
     TCB * t = NewMenu_tcb;
     if (((t == NULL) || (t->_work == NULL))) {
@@ -1973,9 +1973,9 @@ void NewMenu_drawPortrait(GL10 * gl, Graphics2D * g, Elem * e, int32_t ox, int32
     }
     if (((e->cur == NULL) || (e->curId != cur))) {
         {
-        if (((e->prev != NULL) && (J2C_TODO("campo inexistente", "Entry.tex") != NULL))) {
+        if (((e->prev != NULL) && (e->prev->tex != NULL))) {
             {
-            J2CList_add(NewMenu_graveyard, (void *)(J2C_TODO("campo inexistente", "Entry.tex")));
+            J2CList_add(NewMenu_graveyard, (void *)(e->prev->tex));
             }
         }
         (e->prev = e->cur);
@@ -1996,17 +1996,17 @@ void NewMenu_drawPortrait(GL10 * gl, Graphics2D * g, Elem * e, int32_t ox, int32
         }
     }
     int32_t id = NewMenu_textureOf(gl, e->cur, rel, loads, now);
-    AndroidGLTexture * draw = J2C_TODO("campo inexistente", "Entry.tex");
-    if (((((id == 0) && (e->prev != NULL)) && (J2C_TODO("campo inexistente", "Entry.tex") != NULL)) && (J2C_TODO("metodo de objeto sem tipo", "GetImage") != 0))) {
+    AndroidGLTexture * draw = e->cur->tex;
+    if (((((id == 0) && (e->prev != NULL)) && (e->prev->tex != NULL)) && (AndroidGLTexture_GetImage(e->prev->tex) != 0))) {
         {
-        (draw = J2C_TODO("campo inexistente", "Entry.tex"));
+        (draw = e->prev->tex);
         (id = AndroidGLTexture_GetImage(draw));
         }
     } else if (((id != 0) && (e->prev != NULL))) {
         {
-        if ((J2C_TODO("campo inexistente", "Entry.tex") != NULL)) {
+        if ((e->prev->tex != NULL)) {
             {
-            J2CList_add(NewMenu_graveyard, (void *)(J2C_TODO("campo inexistente", "Entry.tex")));
+            J2CList_add(NewMenu_graveyard, (void *)(e->prev->tex));
             }
         }
         (e->prev = NULL);
@@ -2073,7 +2073,7 @@ Typeface * NewMenu_faceOf(Elem * e) {
     if ((f == NULL)) {
         (f = (e->bold ? J2C_TODO("campo externo estatico", "Typeface.DEFAULT_BOLD") : J2C_TODO("campo externo estatico", "Typeface.DEFAULT")));
     }
-    J2CMap_put(NewMenu_FACES, ((const void *)(J2C_strkeep(key))), (void *)(f));
+    J2CMap_putK(NewMenu_FACES, ((const void *)((void *)(J2C_strkeep(key)))), (void *)((void *)(f)), J2C_K_STR);
     return f;
 }
 
@@ -2100,7 +2100,7 @@ const char * NewMenu_nameOf(int32_t id) {
     return J2C_concat("Char ", Str_valueOfI((int32_t)(id)));
 }
 
-/* parcial: 14 TODO */
+/* completo: 0 TODO */
 const char * NewMenu_expand(const char * s, GlobalWork * gw) {
     if ((Str_indexOfC(s, '{') < 0)) {
         return s;
@@ -2115,19 +2115,19 @@ const char * NewMenu_expand(const char * s, GlobalWork * gw) {
     int32_t pos = (((((order != NULL) && (cur >= 0)) && (cur < J2C_ALEN(order))) && (order[cur] >= 0)) ? order[cur] : cur);
     int32_t per = fmax(1, J2C_ALEN(NewMenu_slots));
     if (Str_contains(s, "{index}")) {
-        (s = Str_replace(s, "{index}", J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+        (s = Str_replace(s, "{index}", Str_valueOfD(fmin((pos + 1), fmax(count, 1)))));
     }
     if (Str_contains(s, "{total}")) {
-        (s = Str_replace(s, "{total}", J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+        (s = Str_replace(s, "{total}", Str_valueOfI(count)));
     }
     if (Str_contains(s, "{id}")) {
-        (s = Str_replace(s, "{id}", J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+        (s = Str_replace(s, "{id}", Str_valueOfI(cur)));
     }
     if (Str_contains(s, "{page}")) {
-        (s = Str_replace(s, "{page}", J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+        (s = Str_replace(s, "{page}", Str_valueOfI(((pos / per) + 1))));
     }
     if (Str_contains(s, "{pages}")) {
-        (s = Str_replace(s, "{pages}", J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+        (s = Str_replace(s, "{pages}", Str_valueOfD(fmax(1, (((count + per) - 1) / per)))));
     }
     if (Str_contains(s, "{name}")) {
         (s = Str_replace(s, "{name}", NewMenu_nameOf(cur)));
@@ -2137,10 +2137,10 @@ const char * NewMenu_expand(const char * s, GlobalWork * gw) {
         {
         /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
         if (Str_contains(s, "{level}")) {
-            (s = Str_replace(s, "{level}", J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+            (s = Str_replace(s, "{level}", Str_valueOfI((j2c_virt_GetLevel_2((void *)(m), gw, TCBManajer_bCharIndex[cur]) + 1))));
         }
         if (Str_contains(s, "{exp}")) {
-            (s = Str_replace(s, "{exp}", J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+            (s = Str_replace(s, "{exp}", Str_valueOfI(j2c_virt_GetExp_2((void *)(m), gw, TCBManajer_bCharIndex[cur]))));
         }
         }
     }
@@ -2325,30 +2325,30 @@ int32_t NewMenu_originY(void) {
     return ((NewMenu_areaY != INT32_MIN) ? NewMenu_areaY : ((320 - NewMenu_layoutH) / 2));
 }
 
-/* parcial: 25 TODO */
-int32_t NewMenu_textureOf(GL10 * gl, Entry * e, const char * rel, int32_t * loads, int64_t now) {
-    if (((J2C_TODO("campo inexistente", "Entry.tex") != NULL) && (J2C_TODO("metodo de objeto sem tipo", "GetImage") != 0))) {
-        return J2C_TODO("metodo de objeto sem tipo", "GetImage");
+/* completo: 0 TODO */
+int32_t NewMenu_textureOf(GL10 * gl, Entry_2 * e, const char * rel, int32_t * loads, int64_t now) {
+    if (((e->tex != NULL) && (AndroidGLTexture_GetImage(e->tex) != 0))) {
+        return AndroidGLTexture_GetImage(e->tex);
     }
-    if (((loads[0] >= NewMenu_MAX_LOADS_PER_FRAME) || (now < J2C_TODO("campo inexistente", "Entry.retryAt")))) {
+    if (((loads[0] >= NewMenu_MAX_LOADS_PER_FRAME) || (now < e->retryAt))) {
         return 0;
     }
-    if ((J2C_TODO("campo inexistente", "Entry.data") == NULL)) {
+    if ((e->data == NULL)) {
         {
-        (J2C_TODO("campo inexistente", "Entry.data") = NewMenu_readFile(rel));
-        if ((J2C_TODO("campo inexistente", "Entry.data") == NULL)) {
+        (e->data = NewMenu_readFile(rel));
+        if ((e->data == NULL)) {
             {
-            (J2C_TODO("campo inexistente", "Entry.missing") = true);
-            (J2C_TODO("campo inexistente", "Entry.retryAt") = (now + NewMenu_RETRY_MS));
+            (e->missing = true);
+            (e->retryAt = (now + NewMenu_RETRY_MS));
             return 0;
             }
         }
-        (J2C_TODO("campo inexistente", "Entry.missing") = false);
+        (e->missing = false);
         }
     }
     (loads[0]++);
-    if ((J2C_TODO("campo inexistente", "Entry.tex") == NULL)) {
-        (J2C_TODO("campo inexistente", "Entry.tex") = AndroidGLTexture_new__1());
+    if ((e->tex == NULL)) {
+        (e->tex = AndroidGLTexture_new__1());
     }
     bool volatile ok = false;
     {
@@ -2356,7 +2356,7 @@ int32_t NewMenu_textureOf(GL10 * gl, Entry * e, const char * rel, int32_t * load
         static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
-            (ok = J2C_TODO("metodo de objeto sem tipo", "loadTexture"));
+            (ok = AndroidGLTexture_loadTexture__4(e->tex, gl, e->data, 0, J2C_ALEN(e->data), NewMenu_smooth));
             J2C_ex_pop(&j2c_tf1);
         } else {
             void *j2c_te1 = j2c_tf1.exc;
@@ -2367,14 +2367,14 @@ int32_t NewMenu_textureOf(GL10 * gl, Entry * e, const char * rel, int32_t * load
             }
         }
     }
-    if (((!ok) || (J2C_TODO("metodo de objeto sem tipo", "GetImage") == 0))) {
+    if (((!ok) || (AndroidGLTexture_GetImage(e->tex) == 0))) {
         {
-        (J2C_TODO("campo inexistente", "Entry.data") = NULL);
-        (J2C_TODO("campo inexistente", "Entry.retryAt") = (now + NewMenu_RETRY_MS));
+        (e->data = NULL);
+        (e->retryAt = (now + NewMenu_RETRY_MS));
         return 0;
         }
     }
-    return J2C_TODO("metodo de objeto sem tipo", "GetImage");
+    return AndroidGLTexture_GetImage(e->tex);
 }
 
 /* completo: 0 TODO */
@@ -2595,33 +2595,33 @@ void NewMenu_parseLayout(File * f) {
     (NewMenu_slots = (int32_t * *)J2CList_toArray(list));
 }
 
-/* parcial: 14 TODO */
+/* completo: 0 TODO */
 void NewMenu_clearTextures(void) {
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(J2CMap_values(NewMenu_icons)); j2c_iNone++) {
-        Entry * e = (Entry *)J2CList_get(J2CMap_values(NewMenu_icons), j2c_iNone);
-        if ((J2C_TODO("campo inexistente", "Entry.tex") != NULL)) {
-            J2CList_add(NewMenu_graveyard, (void *)(J2C_TODO("campo inexistente", "Entry.tex")));
+        Entry_2 * e = (Entry_2 *)J2CList_get(J2CMap_values(NewMenu_icons), j2c_iNone);
+        if ((e->tex != NULL)) {
+            J2CList_add(NewMenu_graveyard, (void *)(e->tex));
         }
     }
-    if ((J2C_TODO("campo inexistente", "Entry.tex") != NULL)) {
-        J2CList_add(NewMenu_graveyard, (void *)(J2C_TODO("campo inexistente", "Entry.tex")));
+    if ((NewMenu_base->tex != NULL)) {
+        J2CList_add(NewMenu_graveyard, (void *)(NewMenu_base->tex));
     }
-    if ((J2C_TODO("campo inexistente", "Entry.tex") != NULL)) {
-        J2CList_add(NewMenu_graveyard, (void *)(J2C_TODO("campo inexistente", "Entry.tex")));
+    if ((NewMenu_selected->tex != NULL)) {
+        J2CList_add(NewMenu_graveyard, (void *)(NewMenu_selected->tex));
     }
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(NewMenu_elems); j2c_iNone++) {
         Elem * e = NewMenu_elems[j2c_iNone];
         Elem_collect(e, NewMenu_graveyard);
     }
     J2CMap_clear(NewMenu_icons);
-    (J2C_TODO("campo inexistente", "Entry.tex") = NULL);
-    (J2C_TODO("campo inexistente", "Entry.data") = NULL);
-    (J2C_TODO("campo inexistente", "Entry.retryAt") = 0LL);
-    (J2C_TODO("campo inexistente", "Entry.missing") = false);
-    (J2C_TODO("campo inexistente", "Entry.tex") = NULL);
-    (J2C_TODO("campo inexistente", "Entry.data") = NULL);
-    (J2C_TODO("campo inexistente", "Entry.retryAt") = 0LL);
-    (J2C_TODO("campo inexistente", "Entry.missing") = false);
+    (NewMenu_base->tex = NULL);
+    (NewMenu_base->data = NULL);
+    (NewMenu_base->retryAt = 0LL);
+    (NewMenu_base->missing = false);
+    (NewMenu_selected->tex = NULL);
+    (NewMenu_selected->data = NULL);
+    (NewMenu_selected->retryAt = 0LL);
+    (NewMenu_selected->missing = false);
 }
 
 /* completo: 0 TODO */

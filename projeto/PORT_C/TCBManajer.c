@@ -24509,7 +24509,7 @@ void TCBManajer_Game3(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
     }
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void TCBManajer_Game4(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     int32_t var3;
     int32_t var4;
@@ -25243,11 +25243,11 @@ void TCBManajer_Game4(TCBManajer *self, GlobalWork * var1, int32_t var2) {
                 }
             }
             int32_t gauge = TCBManajer_GaugeLen[var5][2];
-            const char * numero = J2C_TODO("metodo de objeto sem tipo", "valueOf");
+            const char * numero = Str_valueOfI(gauge);
             int32_t x = 0;
             for (int32_t i = 0; (i < Str_len(numero)); (i++)) {
                 {
-                int32_t digito = J2C_TODO("Java boxed static API", "Character.getNumericValue");
+                int32_t digito = J2C_charNumeric(Str_charAt(numero, i));
                 TCBManajer__SetActXY(self, var1, 5, (digito + 80), x, 0);
                 (x += 5);
                 }
@@ -41015,14 +41015,14 @@ bool TCBManajer_SwitchCharacter__1(TCBManajer *self, GlobalWork * gw, int32_t sl
     return TCBManajer_SetLoad2__1(self, gw, (slot + 24), newCharType, sub, z);
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 void TCBManajer_checkGLError(TCBManajer *self, GlobalWork * gw, const char * label) {
     int32_t error;
     J2CSB * errors = J2CSB_new();
     while (((error = glGetError()) != 0)) {
         {
         J2C_TODO("metodo de objeto externo", "int.append");
-        Log_e("GL_ERROR", J2C_concat(J2C_concat(label, ": glError 0x"), Str_valueOfI((int32_t)(J2C_TODO("Java boxed static API", "Integer.toHexString")))));
+        Log_e("GL_ERROR", J2C_concat(J2C_concat(label, ": glError 0x"), Str_hexI(error)));
         }
     }
     if ((J2CSB_len(errors) > 0)) {

@@ -108,7 +108,9 @@ void GL10_glDrawArrays(GLenum mode, GLint first, GLsizei count);
 void GL10_glDrawElements(GLenum mode, GLsizei count, GLenum type, const void *indices);
 
 /* --- parte portavel e testavel no host: preparo de textura e montagem de vertices --- */
-typedef struct { uint32_t *data; int w, h, pw, ph; } GLTexImage;     /* pw/ph = potencia de 2 (<=512) */
+/* pw/ph = potencia de 2 (<=512). Normal: `data` ABGR8888 (pw*ph). Compactada (so se o backend declarar `compact`):
+ * `idx` (pw*ph indices de 8 bits) + `clut` (nclut cores ABGR8888, entrada 0 = transparente) e `data` = NULL. */
+typedef struct { uint32_t *data; int w, h, pw, ph; uint8_t *idx; uint32_t *clut; int nclut; } GLTexImage;
 bool GLTex_prepare(GLTexImage *out, const void *pixels, int w, int h, GLenum format);  /* RGBA->ABGR do GU */
 void GLTex_free(GLTexImage *t);
 typedef struct { float u, v; uint32_t color; float x, y, z; } GLVertex;     /* layout do GU (tex,cor,pos) */

@@ -116,7 +116,7 @@ void OnlineLobbyClient_handleMessage(OnlineLobbyClient *self, const char * line)
         const char * name = Str_trim(Str_sub(line, 7));
         if ((Str_len(name) > 0)) {
             {
-            if ((!J2CList_contains(self->onlinePlayers, (void *)(name)))) {
+            if ((!J2CList_containsK(self->onlinePlayers, ((const void *)(name)), J2C_K_STR))) {
                 {
                 J2CList_add(self->onlinePlayers, (void *)(J2C_strkeep(name)));
                 }

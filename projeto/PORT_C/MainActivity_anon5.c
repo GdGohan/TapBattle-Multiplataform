@@ -27,7 +27,7 @@ void MainActivity_anon5_onConnected(MainActivity_anon5 *self, const char * str, 
 void MainActivity_anon5_onDataReceived(MainActivity_anon5 *self, const char * str, int8_t * bArr, int32_t i) {
     const char * str2 = Str_fromBytesRange(bArr, 0, i);
     J2CMap * hashMap = J2CMap_new();
-    J2CMap_put(hashMap, ((const void *)("a")), (void *)(J2C_strkeep(str2)));
+    J2CMap_putK(hashMap, ((const void *)((void *)("a"))), (void *)((void *)(J2C_strkeep(str2))), J2C_K_PTR);
     J2CList_add(self->j2c_outer->map_blue_mess, (void *)(hashMap));
     ListView_setAdapter(self->j2c_outer->listview1, Listview1Adapter_new(self->j2c_outer, self->j2c_outer->map_blue_mess));
     ((BaseAdapter *)(J2C_TODO("API externa sem esse metodo", "ListView.getAdapter")));
@@ -37,7 +37,7 @@ void MainActivity_anon5_onDataReceived(MainActivity_anon5 *self, const char * st
 void MainActivity_anon5_onDataSent(MainActivity_anon5 *self, const char * str, int8_t * bArr) {
     const char * str2 = Str_fromBytes(bArr);
     J2CMap * hashMap = J2CMap_new();
-    J2CMap_put(hashMap, ((const void *)("a")), (void *)(J2C_strkeep(str2)));
+    J2CMap_putK(hashMap, ((const void *)((void *)("a"))), (void *)((void *)(J2C_strkeep(str2))), J2C_K_PTR);
     J2CList_add(self->j2c_outer->map_blue_mess, (void *)(hashMap));
     ListView_setAdapter(self->j2c_outer->listview1, Listview1Adapter_new(self->j2c_outer, self->j2c_outer->map_blue_mess));
     ((BaseAdapter *)(J2C_TODO("API externa sem esse metodo", "ListView.getAdapter")));

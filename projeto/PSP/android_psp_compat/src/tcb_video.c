@@ -12,6 +12,9 @@
 #include "j2c_all.h"
 #include "game_video.h"
 #include "gles_backend.h"
+#ifndef __PSP__
+#include "gles_soft.h"
+#endif
 
 static GameVideo *g_video;
 static bool g_tried;
@@ -43,15 +46,23 @@ void TCB_video_triggerSE(int se) { GameVideo *g = video(); if (g) { GvState s = 
 void TCB_video_triggerBG(const char *bgm) { GameVideo *g = video(); if (g && bgm) { GvState s = state(); GameVideo_triggerBG(g, bgm, &s, now_ms()); } }
 void TCB_video_triggerBGSE(const char *bgm, int se) { GameVideo *g = video(); if (g && bgm) { GvState s = state(); GameVideo_triggerBGSE(g, bgm, se, &s, now_ms()); } }
 
-static void draw_overlay(void) { if (g_video) GameVideo_draw(g_video); }
+#include "video_player.h"
+static void draw_overlay(void) {
+  if (g_video) GameVideo_draw(g_video);
+  const VideoPlayer *vs[8]; int n = VideoView_players(vs, 8);          /* VideoView do Story/Extra mode */
+  for (int i = 0; i < n; i++) VideoPlayer_draw(vs[i]);
+}
 
 /* Uma vez por quadro, antes de GLES_endFrame. */
 void TCB_video_frame(void) {
-  if (!g_video) return;
-  GameVideo_update(g_video, now_ms());
+  VideoView_tick(now_ms());                                            /* VideoView (Story/Extra mode) */
+  const VideoPlayer *vs[8]; int nvv = VideoView_players(vs, 8);
+  bool gv = g_video && (GameVideo_update(g_video, now_ms()), GameVideo_active(g_video));
 #ifdef __PSP__
-  gles_psp_set_overlay(GameVideo_active(g_video) ? draw_overlay : NULL);
+  gles_psp_set_overlay((gv || nvv) ? draw_overlay : NULL);
 #else
-  (void)draw_overlay;                    /* PC: sem decodificador de AVC (so as regras/tempos rodam) */
+  /* SDL: o decodificador (FFmpeg) entrega um quadro ABGR 480x272; vai direto para o framebuffer do rasterizador */
+  for (int i = 0; i < nvv; i++) { int w = 0, h = 0; const uint32_t *px = VideoPlayer_rgba(vs[i], &w, &h); if (px && w == GS_W && h == GS_H) memcpy(gs_fb, px, sizeof gs_fb); }
+  (void)draw_overlay;
 #endif
 }

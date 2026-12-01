@@ -19,6 +19,23 @@ set(TCB_SOURCES ${TCB_COMPAT_SRC} ${TCB_PORT_SRC})
 set(TCB_INCLUDES "${TCB_COMPAT}/include" "${TCB_COMPAT}/third_party" "${TCB_COMPAT}/src"
                  "${TCB_PROJ}/PORT_C" "${TCB_PROJ}/PORT_C/include")
 set(TCB_CFLAGS -std=gnu99 -O2 -w -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -D_GNU_SOURCE -DAP_SDL)
+# TCB_LOWMEM=ON: modo de baixo consumo de memoria (PS2, Dreamcast). TCB_FFMPEG=ON: mp4 pelo FFmpeg (plataformas que o tenham).
+option(TCB_LOWMEM "modo de baixo consumo" OFF)
+option(TCB_FFMPEG "decodificar mp4 com FFmpeg" OFF)
+if(TCB_LOWMEM)
+  list(APPEND TCB_CFLAGS -DTCB_LOWMEM)
+endif()
+# FF_PREFIX: FFmpeg minimo estatico (platforms/ffmpeg/build_ffmpeg.sh); sem ele (ou se o build do FFmpeg falhar) o VideoView so pula o video.
+set(TCB_FF_LIBS "")
+if(FF_PREFIX AND EXISTS "${FF_PREFIX}/lib/libavcodec.a")
+  list(APPEND TCB_CFLAGS -DTCB_FFMPEG)
+  list(APPEND TCB_INCLUDES "${FF_PREFIX}/include")
+  set(TCB_FF_LIBS ${FF_PREFIX}/lib/libavformat.a ${FF_PREFIX}/lib/libavcodec.a ${FF_PREFIX}/lib/libswscale.a
+                  ${FF_PREFIX}/lib/libswresample.a ${FF_PREFIX}/lib/libavutil.a)
+  message(STATUS "FFmpeg estatico: ${FF_PREFIX}")
+elseif(TCB_FFMPEG)
+  list(APPEND TCB_CFLAGS -DTCB_FFMPEG)
+endif()
 
 # tcb_find_sdl2(<var>): SDL2 DO PROPRIO SDK da plataforma (nunca o do PC). Procura primeiro o pacote CMake exportado
 # pelo SDL2 (SDL2Config.cmake, alvo SDL2::SDL2-static ou SDL2::SDL2); senao, cabecalho SDL.h + libSDL2.a dentro do

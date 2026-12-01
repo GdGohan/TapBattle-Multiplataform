@@ -45,15 +45,15 @@ void VideoIndex_refresh(Context * ctx) {
                 /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
                 if (Str_startsWith(line, "SEPV:")) {
                     {
-                    J2CList_add(VideoIndex_sepv, (void *)(J2C_TODO("String.replaceAll")));
+                    J2CList_addUniqueK(VideoIndex_sepv, (void *)(Str_replaceAll(Str_trim(Str_split(Str_split(line, "SEPV:")[1], "PLAYER:")[0]), "\\s+", "")), J2C_K_STR);
                     }
                 }
                 if (Str_startsWith(line, "BGPV:")) {
                     {
-                    J2CList_add(VideoIndex_bgpv, (void *)(J2C_TODO("String.replaceAll")));
+                    J2CList_addUniqueK(VideoIndex_bgpv, (void *)(Str_replaceAll(Str_trim(Str_split(Str_split(line, "BGPV:")[1], "PLAYER:")[0]), "\\s+", "")), J2C_K_STR);
                     if (Str_contains(line, "SEPV:")) {
                         {
-                        J2CList_add(VideoIndex_bgpvSepv, (void *)(J2C_strkeep(J2C_concat(J2C_concat(Str_valueOfI((int32_t)(J2C_TODO("String.replaceAll"))), "|"), Str_valueOfI((int32_t)(J2C_TODO("String.replaceAll")))))));
+                        J2CList_addUniqueK(VideoIndex_bgpvSepv, (void *)(J2C_strkeep(J2C_concat(J2C_concat(Str_valueOfI((int32_t)(Str_replaceAll(Str_trim(Str_split(Str_split(line, "BGPV:")[1], "SEPV:")[0]), "\\s+", ""))), "|"), Str_valueOfI((int32_t)(Str_replaceAll(Str_trim(Str_split(Str_split(line, "SEPV:")[1], "PLAYER:")[0]), "\\s+", "")))))), J2C_K_STR);
                         }
                     }
                     }
@@ -85,22 +85,22 @@ void VideoIndex_refresh(Context * ctx) {
     }
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 bool VideoIndex_hasSe(Context * c, int32_t se) {
     VideoIndex_refresh(c);
-    return J2CList_contains(VideoIndex_sepv, (void *)(J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+    return J2CList_containsK(VideoIndex_sepv, ((const void *)(Str_valueOfI(se))), J2C_K_STR);
 }
 
 /* completo: 0 TODO */
 bool VideoIndex_hasBg(Context * c, const char * bg) {
     VideoIndex_refresh(c);
-    return ((bg != NULL) && J2CList_contains(VideoIndex_bgpv, (void *)(bg)));
+    return ((bg != NULL) && J2CList_containsK(VideoIndex_bgpv, ((const void *)(bg)), J2C_K_STR));
 }
 
 /* completo: 0 TODO */
 bool VideoIndex_hasBgSe(Context * c, const char * bg, int32_t se) {
     VideoIndex_refresh(c);
-    return ((bg != NULL) && J2CList_contains(VideoIndex_bgpvSepv, (void *)(J2C_concat(J2C_concat(bg, "|"), Str_valueOfI((int32_t)(se))))));
+    return ((bg != NULL) && J2CList_containsK(VideoIndex_bgpvSepv, ((const void *)(J2C_concat(J2C_concat(bg, "|"), Str_valueOfI((int32_t)(se))))), J2C_K_STR));
 }
 
 void VideoIndex__clinit(void) {

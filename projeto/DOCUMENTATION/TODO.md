@@ -18,5 +18,7 @@ Estado completo em `CHANGES_rodada11.md`. Censo: `Tools/todo_census.py PORT_C` (
 
 ## Plataformas
 9. 64 bits: validar o código traduzido em x86_64/arm64 (CI Linux/macOS/Switch).
-10. Android (Gradle + SDL2 android-project), iOS (Xcode), Wii U (wut; auditar big-endian na camada).
+10. Android (`platforms/android/assemble.sh`), iOS (`platforms/ios`), Wii U, 3DS, PS2 e Dreamcast: arquivos de build e jobs no CI (experimentais,
+    `continue-on-error`). Falta validar cada um num SDK real; Wii U: auditar big-endian na camada; PS2/Dreamcast/3DS antigo: modo de
+    baixo consumo de memoria (32/16/128 MB); Dreamcast usa SDL 1.2 (falta adaptar `sdl_main.c`).
 11. Coletor de lixo/liberação: medir heap por cena.

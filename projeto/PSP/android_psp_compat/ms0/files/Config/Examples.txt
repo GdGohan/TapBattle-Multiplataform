@@ -1,0 +1,11 @@
+effect.pac
+dac:
+
+$ANO_416: {
+      $PRIO: -2, 
+      $MPTS:{ 
+         $MPT_0:{            $TIME: 30, $IMG: 85, $MID:[-152, -8], $OPT:{$FLAG: 0, $DATA: B[0,0,1,0]}, $RAZ:{$ROT: 0, $ALPHA: 255, $XZOOM: 600, $YZOOM: 460},          }, 
+         $MPT_1:{
+            $TIME: 90, $IMG: 85, $MID:[-152, -8], $RAZ:{$ROT: 0, $ALPHA: 0, $XZOOM: 600, $YZOOM: 460}, 
+         },          $MPT_2:{
+            $TIME: 60, $IMG: 85, $MID:[-152, -8], $OPT:{$FLAG: 0, $DATA: B[0,0,1,0]}, $RAZ:{$ROT: 0, $ALPHA: 0, $XZOOM: 600, $

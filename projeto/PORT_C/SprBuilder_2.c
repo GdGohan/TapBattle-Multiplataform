@@ -36,7 +36,7 @@ void SprBuilder_2_build(File * sprDir) {
     if (((files == NULL) || (J2C_ALEN(files) == 0))) {
         return;
     }
-    J2C_TODO("Arrays.sort");
+    J2C_sortPtrs((void **)(files), (int32_t)J2C_ALEN(files), (J2CCmpFn)SprBuilder_2_anon2_compare, (void *)SprBuilder_2_anon2_new(), J2C_K_STR);
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
         File * txt = files[j2c_iNone];
         {
@@ -52,9 +52,9 @@ int8_t * SprBuilder_2_buildBinFromText__0(File * txtFile) {
     return SprBuilder_2_buildBinFromText__0(FileInputStream_new(txtFile));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int8_t * SprBuilder_2_buildBinFromText__1(InputStream * in) {
-    BufferedReader * br = BufferedReader_newReader(J2C_TODO("new de classe externa", "InputStreamReader"), SprBuilder_2_IO_BUFFER);
+    BufferedReader * br = BufferedReader_newReader(InputStreamReader_new(in, "UTF-8"), SprBuilder_2_IO_BUFFER);
     ByteArrayOutputStream * moviesData = ByteArrayOutputStream_new();
     J2CList * offsets = J2CList_new();
     J2CList * sizes = J2CList_new();

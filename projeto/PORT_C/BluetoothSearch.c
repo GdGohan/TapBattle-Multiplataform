@@ -65,9 +65,9 @@ void BluetoothSearch_checkBluetooth(BluetoothSearch *self) {
     }
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 bool BluetoothSearch_dispatchKeyEvent(BluetoothSearch *self, KeyEvent * keyEvent) {
-    if (((J2C_TODO("metodo de objeto externo", "KeyEvent.getAction") != 1) || (J2C_TODO("metodo de objeto externo", "KeyEvent.getKeyCode") != 4))) {
+    if (((KeyEvent_getAction(keyEvent) != 1) || (KeyEvent_getKeyCode(keyEvent) != 4))) {
         {
         return J2C_TODO("super sem base traduzida");
         }
@@ -177,13 +177,13 @@ void BluetoothSearch_onActivityResult(BluetoothSearch *self, int32_t i, int32_t 
     Thread_sleep(20);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void BluetoothSearch_onClick(BluetoothSearch *self, View * view) {
-    if ((J2C_TODO("API externa sem esse metodo", "View.getId") == BluetoothSearch_cancelInt)) {
+    if ((View_getId(view) == BluetoothSearch_cancelInt)) {
         {
         BluetoothSearch_killBluetooth__0(self);
         }
-    } else if ((J2C_TODO("API externa sem esse metodo", "View.getId") == BluetoothSearch_retryInt)) {
+    } else if ((View_getId(view) == BluetoothSearch_retryInt)) {
         {
         BluetoothSearch_releaseBluetooth(self);
         BluetoothSearch_releaseSoket(self);
@@ -192,10 +192,10 @@ void BluetoothSearch_onClick(BluetoothSearch *self, View * view) {
     }
 }
 
-/* parcial: 11 TODO */
+/* parcial: 9 TODO */
 void BluetoothSearch_onCreate(BluetoothSearch *self, Bundle * bundle) {
     J2C_TODO("super sem base traduzida");
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 31)) {
+    if ((30 >= 31)) {
         {
         if ((J2C_TODO("metodo desconhecido", "checkSelfPermission") != PackageManager_PERMISSION_GRANTED)) {
             {
@@ -211,7 +211,7 @@ void BluetoothSearch_onCreate(BluetoothSearch *self, Bundle * bundle) {
     }
 }
 
-/* parcial: 22 TODO */
+/* parcial: 21 TODO */
 void BluetoothSearch_initUI(BluetoothSearch *self) {
     int32_t volatile i = 0;
     int32_t volatile i2 = 0;

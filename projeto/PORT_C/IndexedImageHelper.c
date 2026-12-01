@@ -13,7 +13,7 @@ IndexedImageHelper *IndexedImageHelper_new(void) {
     return self;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 Bitmap * IndexedImageHelper_loadWithPalette(int8_t * imageData, File * paletteDir, int32_t paletteIndex) {
     Bitmap * src = BitmapFactory_decodeByteArray(imageData, 0, J2C_ALEN(imageData), NULL);
     if ((src == NULL)) {
@@ -24,7 +24,7 @@ Bitmap * IndexedImageHelper_loadWithPalette(int8_t * imageData, File * paletteDi
     }
     int32_t * externalPalette;
     PaletteConfig * cfg = IndexedImageHelper_loadPaletteConfig(paletteDir);
-    if ((cfg->useGlobal && (!J2CList_contains(cfg->excluded, (void *)(J2C_TODO("metodo de objeto sem tipo", "valueOf")))))) {
+    if ((cfg->useGlobal && (!J2CList_containsK(cfg->excluded, ((const void *)(Str_valueOfI(paletteIndex))), J2C_K_STR)))) {
         {
         (externalPalette = IndexedImageHelper_loadPalette__1(paletteDir, ""));
         }
@@ -265,11 +265,11 @@ IndexData * IndexedImageHelper_createIndex(Bitmap * src, File * paletteDir, int3
         int32_t pixel = pixels[i];
         int32_t alpha = (((uint32_t)(intptr_t)(pixel) >> (24)) & 0xFF);
         int32_t rgb = (pixel & 0x00FFFFFF);
-        void * idx = ((void *)(J2CMap_get(map, ((const void *)(rgb)))));
+        void * idx = ((void *)(J2CMap_get(map, ((const void *)&(int32_t){(int32_t)(rgb)}))));
         if ((idx == NULL)) {
             {
             (idx = J2CMap_size(map));
-            J2CMap_put(map, ((const void *)(rgb)), (void *)(idx));
+            J2CMap_putK(map, ((const void *)(J2C_box(rgb))), (void *)(idx), J2C_K_INT);
             }
         }
         (indexPixels[i] = (IndexedImageHelper_encodeIndex(idx) | (alpha << 24)));
@@ -328,9 +328,9 @@ void IndexedImageHelper_savePalette(int32_t * palette, File * f, int32_t index) 
     Bitmap_recycle(bmp);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 int32_t * IndexedImageHelper_loadPalette__0(File * dir, int32_t index) {
-    return IndexedImageHelper_loadPalette__1(dir, J2C_concat("_", Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "valueOf")))));
+    return IndexedImageHelper_loadPalette__1(dir, J2C_concat("_", Str_valueOfI(index)));
 }
 
 /* completo: 0 TODO */
@@ -578,7 +578,7 @@ PaletteConfig * IndexedImageHelper_loadPaletteConfig(File * paletteDir) {
                     const char * * names = Str_split(value, ",");
                     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(names); j2c_iNone++) {
                         const char * name = names[j2c_iNone];
-                        J2CList_add(cfg->excluded, (void *)(J2C_strkeep(Str_trim(name))));
+                        J2CList_addUniqueK(cfg->excluded, (void *)(J2C_strkeep(Str_trim(name))), J2C_K_STR);
                     }
                     }
                 }

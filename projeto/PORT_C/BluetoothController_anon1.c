@@ -20,8 +20,8 @@ BluetoothController_anon1 *BluetoothController_anon1_new(BluetoothController *j2
 /* parcial: 2 TODO */
 void BluetoothController_anon1_run(BluetoothController_anon1 *self) {
     J2CMap * hashMap = J2CMap_new();
-    J2CMap_put(hashMap, ((const void *)("name")), (void *)(J2C_TODO("metodo de objeto externo", "BluetoothDevice.getName")));
-    J2CMap_put(hashMap, ((const void *)("address")), (void *)(J2C_TODO("metodo de objeto externo", "BluetoothDevice.getAddress")));
+    J2CMap_putK(hashMap, ((const void *)((void *)("name"))), (void *)((void *)(J2C_TODO("metodo de objeto externo", "BluetoothDevice.getName"))), J2C_K_PTR);
+    J2CMap_putK(hashMap, ((const void *)((void *)("address"))), (void *)((void *)(J2C_TODO("metodo de objeto externo", "BluetoothDevice.getAddress"))), J2C_K_PTR);
     j2c_virt_onConnected_2((void *)(self->bluetoothConnectionListener), self->str, hashMap);
 }
 

@@ -1,0 +1,10 @@
+useShadow=false
+// ShadowMode=blob (elipse no chao) | reflection (reflexo antigo, so com paleta)
+ShadowMode=blob
+ShadowWidth=64
+ShadowHeight=16
+ShadowAlpha=110
+ShadowYOffset=0
+ShadowFadeDist=120
+ShadowMinScale=40
+// ShadowImage=Config/shadow.png (opcional)

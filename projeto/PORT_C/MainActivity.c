@@ -119,7 +119,7 @@ int32_t MainActivity_getRandom(MainActivity *self, int32_t i2, int32_t i3) {
     return (J2C_TODO("metodo de objeto externo", "Random.nextInt") + i2);
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 J2CList * MainActivity_getCheckedItemPositionsToArray(MainActivity *self, ListView * listView) {
     J2CList * arrayList = J2CList_new();
     SparseBooleanArray * checkedItemPositions = J2C_TODO("API externa sem esse metodo", "ListView.getCheckedItemPositions");
@@ -127,7 +127,7 @@ J2CList * MainActivity_getCheckedItemPositionsToArray(MainActivity *self, ListVi
         {
         if (SparseBooleanArray_valueAt(checkedItemPositions, i2)) {
             {
-            J2CList_add(arrayList, J2C_boxd(J2C_TODO("Java boxed static API", "Double.valueOf")));
+            J2CList_add(arrayList, J2C_boxd(((double)(SparseBooleanArray_keyAt(checkedItemPositions, i2)))));
             }
         }
         }
@@ -135,18 +135,18 @@ J2CList * MainActivity_getCheckedItemPositionsToArray(MainActivity *self, ListVi
     return arrayList;
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 float MainActivity_getDip(MainActivity *self, int32_t i2) {
-    return TypedValue_applyDimension(1, ((float)(i2)), J2C_TODO("metodo de objeto sem tipo", "getDisplayMetrics"));
+    return TypedValue_applyDimension(1, ((float)(i2)), ap_displayMetrics());
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t MainActivity_getDisplayWidthPixels(MainActivity *self) {
-    return J2C_TODO("campo de objeto sem tipo", "widthPixels");
+    return ap_displayMetrics()->widthPixels;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t MainActivity_getDisplayHeightPixels(MainActivity *self) {
-    return J2C_TODO("campo de objeto sem tipo", "heightPixels");
+    return ap_displayMetrics()->heightPixels;
 }
 

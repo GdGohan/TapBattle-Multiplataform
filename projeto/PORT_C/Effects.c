@@ -243,7 +243,7 @@ void Effects_createTextures(GlobalWork * gw) {
                     (f->textureId = AndroidGLTexture_GetImage(tex));
                     (f->width = AndroidGLTexture_GetWidth(tex));
                     (f->height = AndroidGLTexture_GetHeight(tex));
-                    J2CMap_put(Effects_textureCache, ((const void *)(J2C_strkeep(f->imageName))), (void *)(tex));
+                    J2CMap_putK(Effects_textureCache, ((const void *)((void *)(J2C_strkeep(f->imageName)))), (void *)((void *)(tex)), J2C_K_STR);
                     J2C_ex_pop(&j2c_tf1);
                 } else {
                     void *j2c_te1 = j2c_tf1.exc;

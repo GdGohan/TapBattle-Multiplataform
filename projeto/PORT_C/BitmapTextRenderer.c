@@ -26,12 +26,12 @@ void BitmapTextRenderer_setCanvas(BitmapTextRenderer *self, Canvas * c) {
     (self->canvas = c);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 bool BitmapTextRenderer_canRender(BitmapTextRenderer *self, const char * str) {
     for (int32_t i = 0; (i < Str_len(str)); (i++)) {
         {
         uint16_t c = Str_charAt(str, i);
-        if (J2C_TODO("Java boxed static API", "Character.isWhitespace")) {
+        if (J2C_isWhitespace(c)) {
             continue;
         }
         if ((BitmapTextRenderer_findFont(self, c) != NULL)) {
@@ -117,7 +117,7 @@ float BitmapTextRenderer_textWidth(BitmapTextRenderer *self, const char * str, i
     return total;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 bool BitmapTextRenderer_checkString(BitmapTextRenderer *self, const char * str) {
     for (int32_t i = 0; (i < Str_len(str)); (i++)) {
         {
@@ -128,7 +128,7 @@ bool BitmapTextRenderer_checkString(BitmapTextRenderer *self, const char * str) 
         } else if ((BitmapTextRenderer_getAccentCombo(self, c) == NULL)) {
             Toast_show(Toast_makeText(Utility_activ, "getAccentCombo(c) is null", 1));
         }
-        if ((((!J2C_TODO("Java boxed static API", "Character.isWhitespace")) && (font == NULL)) && (BitmapTextRenderer_getAccentCombo(self, c) == NULL))) {
+        if ((((!J2C_isWhitespace(c)) && (font == NULL)) && (BitmapTextRenderer_getAccentCombo(self, c) == NULL))) {
             {
             return false;
             }
@@ -138,7 +138,7 @@ bool BitmapTextRenderer_checkString(BitmapTextRenderer *self, const char * str) 
     return true;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 RectF * BitmapTextRenderer_drawString(BitmapTextRenderer *self, const char * str, int32_t size, int32_t r, int32_t g, int32_t b, int32_t a) {
     if ((self->ypos >= 512)) {
         return NULL;
@@ -218,7 +218,7 @@ RectF * BitmapTextRenderer_drawString(BitmapTextRenderer *self, const char * str
         }
     }
     (totalWidth = fmax(totalWidth, drawX));
-    RectF * rect = J2C_TODO("new de classe externa", "RectF");
+    RectF * rect = RectF_newv(0, self->ypos, totalWidth, (drawY + maxLineHeight));
     (self->ypos = (drawY + maxLineHeight));
     (self->drawCount++);
     return rect;

@@ -7,7 +7,7 @@ void Overlay___init(Overlay *self, Activity * a, Nav * nav) {
     (self->root = FrameLayout_new());
     View_setBackgroundColor(self->root, 4278190080);
     View_setClickable(self->root, true);
-    J2C_TODO("API externa sem esse metodo", "FrameLayout.setFocusable");
+    View_setFocusable(self->root, true);
     J2C_TODO("API externa sem esse metodo", "FrameLayout.setFocusableInTouchMode");
     J2C_TODO("API externa sem esse metodo", "FrameLayout.setDescendantFocusability");
     View_setOnKeyListener(self->root, (OnViewKeyCb)j2c_tramp_OnViewKeyCb_onKey_3, (void *)(Overlay_anon1_new(self, nav)));
@@ -36,7 +36,7 @@ bool Overlay_isCancel(int32_t k) {
     return (((k == KeyEvent_KEYCODE_BACK) || (k == KeyEvent_KEYCODE_ESCAPE)) || (k == KeyEvent_KEYCODE_BUTTON_B));
 }
 
-/* parcial: 6 TODO */
+/* parcial: 1 TODO */
 void Overlay_show(Overlay *self) {
     if (self->shown) {
         return;

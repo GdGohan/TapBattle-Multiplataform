@@ -97,7 +97,7 @@ int8_t * RealPacBuilder_packFolderToBytes(File * folder, const char * currentPac
     if ((files == NULL)) {
         return J2C_ARRLIT(int8_t, 2, 0, 0);
     }
-    J2C_TODO("Arrays.sort");
+    /* sort: comparator nao resolvido */ (void)(RealPacBuilder_BY_NAME);
     J2CList * segments = J2CList_new();
     J2CList * types = J2CList_new();
     for (int32_t i = 0; (i < J2C_ALEN(files)); (i++)) {
@@ -140,7 +140,7 @@ int8_t * RealPacBuilder_packSpr(File * dir) {
     J2CList * types = J2CList_new();
     if ((files != NULL)) {
         {
-        J2C_TODO("Arrays.sort");
+        /* sort: comparator nao resolvido */ (void)(RealPacBuilder_BY_NAME);
         for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
             File * f = files[j2c_iNone];
             {

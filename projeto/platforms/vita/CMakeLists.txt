@@ -26,10 +26,13 @@ target_compile_options(tapbattle PRIVATE ${TCB_CFLAGS})
 target_compile_definitions(tapbattle PRIVATE TCB_DEFAULT_ROOT="ux0:data/TapBattle")
 # Estaticas: SDL2 primeiro, depois os stubs dos modulos do sistema que ele usa (o alvo SDL2::SDL2-static ja os traz;
 # repetidos aqui para o caso de libSDL2.a sem pacote CMake).
-target_link_libraries(tapbattle ${TCB_SDL2}
+target_link_libraries(tapbattle ${TCB_SDL2} ${TCB_FF_LIBS}
   SceDisplay_stub SceCtrl_stub SceAudio_stub SceAudioIn_stub SceSysmodule_stub SceGxm_stub SceCommonDialog_stub
   SceAppMgr_stub SceTouch_stub SceHid_stub SceMotion_stub SceIme_stub SceKernelDmacMgr_stub SceAppUtil_stub
-  ScePower_stub SceNet_stub SceNetCtl_stub pthread m)
+  ScePower_stub SceNet_stub SceNetCtl_stub pthread m stdc++)
+# O SDL2 do vitasdk puxa o libvitaGL.a (que define glGetError & cia, tambem definidos em gles_core.c) e libstdc++ (std::string do
+# driver de video). Nossas funcoes gl* valem (sao as que o jogo chama): deixe o ld aceitar a duplicata.
+target_link_options(tapbattle PRIVATE -Wl,--allow-multiple-definition)
 
 vita_create_self(eboot.bin tapbattle UNSAFE)
 set(S "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys")

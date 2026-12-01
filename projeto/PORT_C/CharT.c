@@ -29,15 +29,15 @@ void CharT_onCreate(CharT *self, Bundle * savedInstanceState) {
     J2C_TODO("super sem base traduzida");
 }
 
-/* parcial: 6 TODO */
+/* parcial: 4 TODO */
 const char * CharT_normSub(const char * v) {
     if ((v == NULL)) {
         return NULL;
     }
     (v = Str_toLower(Str_trim(v)));
     const char * d = (Str_startsWith(v, "char") ? Str_sub(v, 4) : v);
-    if (J2C_TODO("String.matches")) {
-        return J2C_concat("char", Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "format"))));
+    if (Str_matches(d, "\\d+")) {
+        return J2C_concat("char", Str_format("%02d", (int64_t)(((int32_t)(J2C_parseIntRadix((const char *)(d), (int32_t)(10)))))));
     }
     return ((Str_len(v) == 0) ? NULL : v);
 }
@@ -45,7 +45,7 @@ const char * CharT_normSub(const char * v) {
 /* completo: 0 TODO */
 bool CharT_isSubFolder(const char * firstSegmentLower) {
     CharT_refreshRules();
-    return (J2C_TODO("String.matches") || J2CList_contains(CharT_subFolders, (void *)(firstSegmentLower)));
+    return (Str_matches(firstSegmentLower, "char\\d+") || J2CList_containsK(CharT_subFolders, ((const void *)(firstSegmentLower)), J2C_K_STR));
 }
 
 /* parcial: 2 TODO */
@@ -84,7 +84,7 @@ void CharT_refreshRules(void) {
                         J2CMap * kv = J2CMap_new();
                         Matcher * mt = Pattern_matcher(CharT_KV, line);
                         while (Matcher_find(mt)) {
-                            J2CMap_put(kv, ((const void *)(J2C_strkeep(Str_toUpper(Matcher_group(mt, 1))))), (void *)(J2C_strkeep(Matcher_group(mt, 2))));
+                            J2CMap_putK(kv, ((const void *)((void *)(J2C_strkeep(Str_toUpper(Matcher_group(mt, 1)))))), (void *)((void *)(J2C_strkeep(Matcher_group(mt, 2)))), J2C_K_STR);
                         }
                         bool hasT = J2CMap_has(kv, ((const void *)("TCHAR")));
                         bool hasS = J2CMap_has(kv, ((const void *)("SUBCHAR")));
@@ -127,10 +127,10 @@ void CharT_refreshRules(void) {
                         (r->dec = (J2CMap_has(kv, ((const void *)("SYNCHRO"))) || J2CMap_has(kv, ((const void *)("LIFE")))));
                         J2CList_add(CharT_trules, (void *)(r));
                         if ((r->sub != NULL)) {
-                            J2CList_add(CharT_subFolders, (void *)(J2C_strkeep(r->sub)));
+                            J2CList_addUniqueK(CharT_subFolders, (void *)(J2C_strkeep(r->sub)), J2C_K_STR);
                         }
                         if ((r->asub != NULL)) {
-                            J2CList_add(CharT_subFolders, (void *)(J2C_strkeep(r->asub)));
+                            J2CList_addUniqueK(CharT_subFolders, (void *)(J2C_strkeep(r->asub)), J2C_K_STR);
                         }
                         J2C_ex_pop(&j2c_tf2);
                     } else {
@@ -169,18 +169,18 @@ void CharT_refreshRules(void) {
     }
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 J2CList * CharT_formNodesFor(int32_t base) {
     CharT_refreshRules();
     J2CList * out = J2CList_new();
     J2CList * seen = J2CList_new();
-    ArrayDeque * q = ArrayDeque_new();
+    J2CList * q = J2CList_new();
     Form * start = Form_new(base, NULL);
-    J2CList_add(seen, (void *)(start));
-    J2C_TODO("API externa sem esse metodo", "ArrayDeque.add");
-    while ((!ArrayDeque_isEmpty(q))) {
+    J2CList_addUniqueK(seen, (void *)(start), J2C_K_PTR);
+    J2CList_add(q, (void *)(start));
+    while ((!(J2CList_size(q) == 0))) {
         {
-        Form * a = J2C_TODO("API externa sem esse metodo", "ArrayDeque.poll");
+        Form * a = J2CList_pollFirst(q);
         for (int32_t k = 0; (k < J2CList_size(CharT_trules)); (k++)) {
             {
             TRule * r = ((TRule *)(J2CList_get(CharT_trules, k)));
@@ -191,10 +191,10 @@ J2CList * CharT_formNodesFor(int32_t base) {
                 continue;
             }
             Form * d = Form_new(r->tchar, r->sub);
-            if (J2CList_add(seen, (void *)(d))) {
+            if (J2CList_addUniqueK(seen, (void *)(d), J2C_K_PTR)) {
                 {
-                J2CList_add(out, (void *)(d));
-                J2C_TODO("API externa sem esse metodo", "ArrayDeque.add");
+                J2CList_addUniqueK(out, (void *)(d), J2C_K_PTR);
+                J2CList_add(q, (void *)(d));
                 }
             }
             }
@@ -204,13 +204,13 @@ J2CList * CharT_formNodesFor(int32_t base) {
     return out;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 J2CList * CharT_formsFor(int32_t base) {
     J2CList * out = J2CList_new();
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(CharT_formNodesFor(base)); j2c_iNone++) {
         Form * f = (Form *)J2CList_get(CharT_formNodesFor(base), j2c_iNone);
         if (((f->sub == NULL) && (f->ch != base))) {
-            J2CList_add(out, J2C_box(J2C_TODO("Java boxed static API", "Integer.valueOf")));
+            J2CList_addUniqueK(out, J2C_box(f->ch), J2C_K_INT);
         }
     }
     return out;
@@ -362,19 +362,19 @@ bool CharT_initT(int32_t i) {
 
 /* completo: 0 TODO */
 const char * CharT_getLineSplit(const char * line, const char * str, const char * str2) {
-    return J2C_TODO("String.replaceAll");
+    return Str_replaceAll(Str_trim(Str_split(Str_split(line, str)[1], str2)[0]), "\\s+", "");
 }
 
 /* completo: 0 TODO */
 const char * CharT_checkT(const char * line) {
     if (((!Str_contains(line, "SYNCHRO")) && (!Str_contains(line, "LIFE")))) {
-        (line = J2C_TODO("String.replaceAll"));
+        (line = Str_replaceAll(Str_trim(Str_split(line, "TCHAR:")[1]), "\\s+", ""));
     } else if (Str_contains(line, "SYNCHRO:")) {
-        (line = J2C_TODO("String.replaceAll"));
+        (line = Str_replaceAll(Str_trim(Str_split(Str_split(line, "TCHAR:")[1], "SYNCHRO:")[0]), "\\s+", ""));
     } else if (Str_contains(line, "SYNCHROSPEED:")) {
-        (line = J2C_TODO("String.replaceAll"));
+        (line = Str_replaceAll(Str_trim(Str_split(Str_split(line, "TCHAR:")[1], "SYNCHROSPEED:")[0]), "\\s+", ""));
     } else {
-        (line = J2C_TODO("String.replaceAll"));
+        (line = Str_replaceAll(Str_trim(Str_split(Str_split(line, "TCHAR:")[1], "LIFE:")[0]), "\\s+", ""));
     }
     return line;
 }

@@ -3,9 +3,9 @@
 
 void ImageLoader___init(ImageLoader *self, Context * c) {
     if (!self) return;
-    DisplayMetrics * dm = J2C_TODO("metodo de objeto sem tipo", "getDisplayMetrics");
-    (self->w = fmax(J2C_TODO("campo de objeto externo", "DisplayMetrics.widthPixels"), J2C_TODO("campo de objeto externo", "DisplayMetrics.heightPixels")));
-    (self->h = fmin(J2C_TODO("campo de objeto externo", "DisplayMetrics.widthPixels"), J2C_TODO("campo de objeto externo", "DisplayMetrics.heightPixels")));
+    DisplayMetrics * dm = ap_displayMetrics();
+    (self->w = fmax(dm->widthPixels, dm->heightPixels));
+    (self->h = fmin(dm->widthPixels, dm->heightPixels));
     int32_t bytes = ((int32_t)(fmax((8LL << 20), ((intptr_t)(J2C_TODO("metodo de objeto sem tipo", "maxMemory")) / (intptr_t)(10)))));
     (self->cache = ImageLoader_anon1_new(self));
 }

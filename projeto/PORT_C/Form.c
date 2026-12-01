@@ -29,8 +29,8 @@ int32_t Form_hashCode(Form *self) {
     return ((self->ch * 31) + ((self->sub == NULL) ? 0 : Str_hashCode(self->sub)));
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 const char * Form_toString(Form *self) {
-    return ((self->sub == NULL) ? J2C_TODO("metodo de objeto sem tipo", "valueOf") : J2C_concat(J2C_concat(Str_valueOfI((int32_t)(self->ch)), "/"), self->sub));
+    return ((self->sub == NULL) ? Str_valueOfI(self->ch) : J2C_concat(J2C_concat(Str_valueOfI((int32_t)(self->ch)), "/"), self->sub));
 }
 

@@ -1342,13 +1342,6 @@ void j2c_virt_dispose_0(void *self) {
     default: break;
     }
 }
-void j2c_virt_dispose_1(void *self, GL10 * a0) {
-    switch (self ? *(const int32_t *)self : 0) {
-    case Entry_2_CLSID: Entry_2_dispose((Entry_2 *)self, (GL10 *)(a0)); return;
-    case Elem_CLSID: Elem_dispose((Elem *)self, (GL10 *)(a0)); return;
-    default: break;
-    }
-}
 void j2c_virt_draw_1(void *self, GL10 * a0) {
     switch (self ? *(const int32_t *)self : 0) {
     case AndroidGLModel_CLSID: AndroidGLModel_draw((AndroidGLModel *)self, (GL10 *)(a0)); return;
@@ -2097,12 +2090,6 @@ void j2c_virt_setTime_1(void *self, int32_t a0) {
     default: break;
     }
 }
-void j2c_virt_setY_1(void *self, float a0) {
-    switch (self ? *(const int32_t *)self : 0) {
-    case BitmapTextRenderer_CLSID: BitmapTextRenderer_setY((BitmapTextRenderer *)self, (float)(a0)); return;
-    default: break;
-    }
-}
 int64_t j2c_virt_sqrt2_1(void *self, int64_t a0) {
     switch (self ? *(const int32_t *)self : 0) {
     case TCBMan_2_CLSID: return (int64_t)(TCBMan_2_sqrt2((TCBMan_2 *)self, (int64_t)(a0)));
@@ -2173,6 +2160,7 @@ void j2c_tramp_MediaPlayer_Listener_onCompletion_1(MediaPlayer * c0, void *user)
 void j2c_tramp_MediaPlayer_Listener_onPrepared_1(MediaPlayer * c0, void *user) { j2c_virt_onPrepared_1(user, (MediaPlayer *)(c0)); }
 void j2c_tramp_MediaPlayer_Listener_onSeekComplete_1(MediaPlayer * c0, void *user) { j2c_virt_onSeekComplete_1(user, (MediaPlayer *)(c0)); }
 void j2c_tramp_OnClickCb_onClick_1(View * c0, void *user) { j2c_virt_onClick_1(user, (View *)(c0)); }
+bool j2c_tramp_OnDialogKeyCb_onKey_3(Dialog * c0, int c1, const KeyEvent * c2, void *user) { return (bool)(j2c_virt_onKey_3(user, (DialogInterface *)(c0), (int32_t)(c1), (KeyEvent *)(c2))); }
 void j2c_tramp_OnItemClickCb_onItemClick_3(View * c0, View * c1, int c2, void *user) { j2c_virt_onItemClick_3(user); }
 void j2c_tramp_OnSeekBarChangeCb_onProgressChanged_3(View * c0, int c1, bool c2, void *user) { j2c_virt_onProgressChanged_3(user, (SeekBar *)(c0), (int32_t)(c1), (bool)(c2)); }
 bool j2c_tramp_OnViewKeyCb_onKey_3(View * c0, int c1, const KeyEvent * c2, void *user) { return (bool)(j2c_virt_onKey_3(user, (DialogInterface *)(c0), (int32_t)(c1), (KeyEvent *)(c2))); }

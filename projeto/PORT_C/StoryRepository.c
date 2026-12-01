@@ -14,14 +14,14 @@ StoryRepository *StoryRepository_new(void) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void StoryRepository_loadMenu(void) {
     {
         J2CExFrame j2c_tf1;
         static const int32_t j2c_tc1[] = { J2C_EX_Exception };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
-            BufferedReader * br = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader"));
+            BufferedReader * br = BufferedReader_new(InputStreamReader_new(Utility_getFileIn__0("Config/StoryMode.ini"), NULL));
             int32_t volatile diff = (-1);
             int32_t volatile charId = (-1);
             CharacterStory * volatile cs = NULL;
@@ -45,11 +45,11 @@ void StoryRepository_loadMenu(void) {
                 } else if (Str_startsWith(line, "[char")) {
                     {
                     (charId = ((int32_t)(J2C_parseIntRadix((const char *)(Str_sub2(line, 5, (Str_len(line) - 1))), (int32_t)(10)))));
-                    if ((!J2CMap_has(StoryRepository_data, ((const void *)(charId))))) {
-                        J2CMap_put(StoryRepository_data, ((const void *)(charId)), (void *)(J2CMap_new()));
+                    if ((!J2CMap_has(StoryRepository_data, ((const void *)&(int32_t){(int32_t)(charId)})))) {
+                        J2CMap_putK(StoryRepository_data, ((const void *)(J2C_box(charId))), (void *)((void *)(J2CMap_new())), J2C_K_INT);
                     }
                     (cs = CharacterStory_new());
-                    J2CMap_put(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)(charId))))), ((const void *)(diff)), (void *)(cs));
+                    J2CMap_putK(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)&(int32_t){(int32_t)(charId)})))), ((const void *)(J2C_box(diff))), (void *)((void *)(cs)), J2C_K_INT);
                     (saga = NULL);
                     (ep = NULL);
                     }
@@ -70,7 +70,7 @@ void StoryRepository_loadMenu(void) {
                     (ep->id = J2C_strkeep(Str_trim(Str_sub2(line, 8, (Str_len(line) - 1)))));
                     J2CList_add(saga->episodes, (void *)(ep));
                     }
-                } else if (J2C_TODO("String.matches")) {
+                } else if (Str_matches(line, "\\[\\d+\\]")) {
                     {
                     (saga = NULL);
                     (ep = NULL);

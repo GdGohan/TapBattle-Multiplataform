@@ -54,7 +54,7 @@ int32_t Config_getJoy2(void) {
     return Utility_GetXAR(Config_Joy2);
 }
 
-/* parcial: 14 TODO */
+/* parcial: 2 TODO */
 void Config_onCreate(Config *self, Bundle * savedInstanceState) {
     J2C_TODO("super sem base traduzida");
     FrameLayout * layout = FrameLayout_new();
@@ -69,16 +69,16 @@ void Config_onCreate(Config *self, Bundle * savedInstanceState) {
     ViewGroup_addView(layout, self->viewButton, NULL);
     Button * resetButton = Button_new(self);
     TextView_setText(resetButton, "Reset");
-    LayoutParams * resetParams = J2C_TODO("new de classe externa", "LayoutParams");
-    (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = (Gravity_BOTTOM | Gravity_START));
+    LayoutParams * resetParams = LayoutParams_newA(-2, -2);
+    (resetParams->gravity = (Gravity_BOTTOM | Gravity_START));
     LayoutParams_setMargins(resetParams, 100, 0, 0, 50);
     View_setLayoutParams(resetButton, resetParams);
     View_setOnClickListener(resetButton, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(Config_anon1_new(self)));
     ViewGroup_addView(layout, resetButton, NULL);
     Button * saveButton = Button_new(self);
     TextView_setText(saveButton, "Save");
-    LayoutParams * saveParams = J2C_TODO("new de classe externa", "LayoutParams");
-    (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = (Gravity_BOTTOM | Gravity_END));
+    LayoutParams * saveParams = LayoutParams_newA(-2, -2);
+    (saveParams->gravity = (Gravity_BOTTOM | Gravity_END));
     LayoutParams_setMargins(saveParams, 0, 0, 100, 50);
     View_setLayoutParams(saveButton, saveParams);
     View_setOnClickListener(saveButton, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(Config_anon2_new(self)));
@@ -86,16 +86,16 @@ void Config_onCreate(Config *self, Bundle * savedInstanceState) {
     J2C_TODO("metodo desconhecido", "setContentView");
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 View * Config_createDraggableBox(Config *self, int32_t x, int32_t y, const char * label) {
     TextView * box = TextView_new(self);
     View_setBackgroundColor(box, 4294967295);
     TextView_setText(box, label);
     TextView_setTextColor(box, 4278190080);
     TextView_setGravity(box, Gravity_CENTER);
-    LayoutParams * params = J2C_TODO("new de classe externa", "LayoutParams");
-    (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = x);
-    (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = y);
+    LayoutParams * params = LayoutParams_newA(150, 150);
+    (params->ml = x);
+    (params->mt = y);
     View_setLayoutParams(box, params);
     View_setOnTouchListener(box, (OnViewTouchCb)j2c_tramp_OnViewTouchCb_onTouch_2, (void *)(Config_anon3_new(self, params)));
     return box;
@@ -108,12 +108,12 @@ void Config_resetPositions(Config *self) {
     Config_updateBoxPosition(self, self->viewButton, ((int32_t)((Config_Button + 1868))), 550);
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void Config_savePositions(Config *self) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    int32_t x1 = (((int32_t)(((LayoutParams *)(J2C_TODO("API externa sem esse metodo", "View.getLayoutParams"))))) - (Config_Joy * 2));
-    int32_t x2 = ((((int32_t)(((LayoutParams *)(J2C_TODO("API externa sem esse metodo", "View.getLayoutParams"))))) - Config_Buttons) + 1088);
-    int32_t x3 = ((((int32_t)(((LayoutParams *)(J2C_TODO("API externa sem esse metodo", "View.getLayoutParams"))))) - Config_Button) + 1668);
+    int32_t x1 = (((int32_t)(((LayoutParams *)(View_getLayoutParams(self->viewJoy))))) - (Config_Joy * 2));
+    int32_t x2 = ((((int32_t)(((LayoutParams *)(View_getLayoutParams(self->viewButtons))))) - Config_Buttons) + 1088);
+    int32_t x3 = ((((int32_t)(((LayoutParams *)(View_getLayoutParams(self->viewButton))))) - Config_Button) + 1668);
     FileWriter * writer = FileWriter_new(Config_file);
     FileWriter_write(writer, J2C_concat(J2C_concat(J2C_concat(J2C_concat(Str_valueOfI((int32_t)(x1)), "\n"), Str_valueOfI((int32_t)(x2))), "\n"), Str_valueOfI((int32_t)(x3))));
     FileWriter_close(writer);
@@ -152,11 +152,11 @@ void Config_loadPositions(void) {
     }
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void Config_updateBoxPosition(Config *self, View * box, int32_t x, int32_t y) {
-    LayoutParams * params = ((LayoutParams *)(J2C_TODO("API externa sem esse metodo", "View.getLayoutParams")));
-    (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = x);
-    (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = y);
+    LayoutParams * params = ((LayoutParams *)(View_getLayoutParams(box)));
+    (params->ml = x);
+    (params->mt = y);
     View_setLayoutParams(box, params);
 }
 

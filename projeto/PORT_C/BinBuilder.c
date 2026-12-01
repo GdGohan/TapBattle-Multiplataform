@@ -72,7 +72,7 @@ const char * BinBuilder_readFileToString(const char * path) {
     return BinBuilder_readText(path);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 const char * BinBuilder_readText(const char * path) {
     File * file = File_new(path);
     if ((!File_exists(file))) {
@@ -81,7 +81,7 @@ const char * BinBuilder_readText(const char * path) {
     J2CSB * sb = J2CSB_new();
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     {
-        BufferedReader * br = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader"));
+        BufferedReader * br = BufferedReader_new(InputStreamReader_new(FileInputStream_new(file), "UTF-8"));
         const char * line = NULL;
         while (((line = BufferedReader_readLine(br)) != NULL)) {
             {

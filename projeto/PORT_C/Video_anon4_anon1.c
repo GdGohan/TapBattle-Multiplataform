@@ -14,11 +14,11 @@ Video_anon4_anon1 *Video_anon4_anon1_new(Video_anon4 *j2c_outer) {
     return self;
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void Video_anon4_anon1_run(Video_anon4_anon1 *self) {
-    J2C_TODO("metodo de objeto externo", "VideoView.stopPlayback");
-    J2C_TODO("metodo de objeto externo", "VideoView.setVisibility");
-    if ((J2C_TODO("API externa sem esse metodo", "RelativeLayout.getVisibility") == 0)) {
+    VideoView_stopPlayback(self->j2c_outer->videoView);
+    VideoView_setVisibility(self->j2c_outer->videoView, 8);
+    if ((View_getVisibility(self->j2c_outer->myLayout) == 0)) {
         {
         ViewGroup * parent = ((ViewGroup *)(View_getParent(self->j2c_outer->myLayout)));
         if ((parent != NULL)) {

@@ -14,7 +14,7 @@ OnlineStoreActivity_anon2_anon1 *OnlineStoreActivity_anon2_anon1_new(OnlineStore
     return self;
 }
 
-/* parcial: 7 TODO */
+/* parcial: 2 TODO */
 void OnlineStoreActivity_anon2_anon1_run(OnlineStoreActivity_anon2_anon1 *self) {
     BufferedReader * br = BufferedReader_new(J2C_TODO("new de classe externa", "StringReader"));
     const char * linha = NULL;
@@ -32,7 +32,7 @@ void OnlineStoreActivity_anon2_anon1_run(OnlineStoreActivity_anon2_anon1 *self) 
         if ((Str_startsWith(linha, "[") && Str_endsWith(linha, "]"))) {
             {
             if ((atual != NULL)) {
-                J2C_TODO("metodo de objeto sem tipo", "add");
+                J2CList_add(self->j2c_outer->j2c_outer->lista, (void *)(atual));
             }
             Header * hd = OnlineStoreIds_parseHeader(Str_sub2(linha, 1, (Str_len(linha) - 1)));
             if ((hd == NULL)) {
@@ -84,7 +84,7 @@ void OnlineStoreActivity_anon2_anon1_run(OnlineStoreActivity_anon2_anon1 *self) 
         }
     }
     if ((atual != NULL)) {
-        J2C_TODO("metodo de objeto sem tipo", "add");
+        J2CList_add(self->j2c_outer->j2c_outer->lista, (void *)(atual));
     }
     OnlineStoreActivity_montarLista(self->j2c_outer->j2c_outer);
 }

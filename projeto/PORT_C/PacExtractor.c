@@ -40,7 +40,7 @@ void PacExtractor_extract__2(const char * sufix, const char * pacPath, const cha
     PacExtractor_extractCore(pacPath, J2C_concat(pacPath, sufix), pacFileName, src, NULL);
 }
 
-/* parcial: 10 TODO */
+/* parcial: 2 TODO */
 void PacExtractor_extractCore(const char * pacPath, const char * outBase, const char * pacFileName, int8_t * srcIn, ProgressCallback * cb) {
     File * pacFile = File_new2(pacPath, pacFileName);
     if ((((!File_exists(pacFile)) || (!File_isFile(pacFile))) && (!Str_eqIC(pacFileName, "font00.pac")))) {
@@ -106,19 +106,19 @@ void PacExtractor_extractCore(const char * pacPath, const char * outBase, const 
         const char * finalIdx = NULL;
         if ((type == PacExtractor_TYPE_PNG)) {
             {
-            (finalIdx = J2C_TODO("metodo de objeto sem tipo", "format"));
+            (finalIdx = Str_format("%03d", (int64_t)((pngCounter++))));
             }
         } else if ((type == PacExtractor_TYPE_WAV)) {
             {
-            (finalIdx = J2C_TODO("metodo de objeto sem tipo", "format"));
+            (finalIdx = Str_format("%03d", (int64_t)((wavCounter++))));
             }
         } else if ((type == PacExtractor_TYPE_VID)) {
             {
-            (finalIdx = J2C_TODO("metodo de objeto sem tipo", "format"));
+            (finalIdx = Str_format("%03d", (int64_t)((vidCounter++))));
             }
         } else if ((type == PacExtractor_TYPE_WEBP)) {
             {
-            (finalIdx = J2C_TODO("metodo de objeto sem tipo", "format"));
+            (finalIdx = Str_format("%03d", (int64_t)((webpCounter++))));
             }
         } else {
             {

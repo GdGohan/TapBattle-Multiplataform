@@ -171,7 +171,7 @@ void TeamMode_toastPick(int32_t side) {
     Utility_showToast__1(J2C_concat(J2C_concat(J2C_concat(J2C_concat(((side == 0) ? ExtraModes_tr("Sua equipe", "Your team") : "CPU"), ": "), Str_valueOfI((int32_t)(n))), "/"), Str_valueOfI((int32_t)(TeamMode_size))));
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 J2CList * TeamMode_membersExcept(int32_t side, int32_t base) {
     J2CList * out = J2CList_new();
     if ((((!TeamMode_active()) || (side < 0)) || (side > 1))) {
@@ -180,8 +180,8 @@ J2CList * TeamMode_membersExcept(int32_t side, int32_t base) {
     for (int32_t i = 0; (i < TeamMode_count[side]); (i++)) {
         {
         int32_t c = TeamMode_roster[side][i];
-        if ((((c >= 0) && (c != base)) && (!J2CList_contains(out, (void *)(J2C_TODO("Java boxed static API", "Integer.valueOf")))))) {
-            J2CList_add(out, J2C_box(J2C_TODO("Java boxed static API", "Integer.valueOf")));
+        if ((((c >= 0) && (c != base)) && (!J2CList_containsK(out, ((const void *)(J2C_box(c))), J2C_K_INT)))) {
+            J2CList_add(out, J2C_box(c));
         }
         }
     }

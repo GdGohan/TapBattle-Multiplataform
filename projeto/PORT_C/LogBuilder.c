@@ -37,7 +37,7 @@ void LogBuilder_init(LogBuilder *self, const char * var1) {
     J2CSB_setLen(self->datas, 0);
 }
 
-/* parcial: 6 TODO */
+/* parcial: 4 TODO */
 void LogBuilder_putLog(LogBuilder *self, const char * var1, int8_t var2) {
     if ((!self->cancel)) {
         {
@@ -46,7 +46,7 @@ void LogBuilder_putLog(LogBuilder *self, const char * var1, int8_t var2) {
         for (int32_t var3 = 0; (var3 < var4); (++var3)) {
             {
             int8_t var5 = 0;
-            J2CSB_append(self->datas, J2C_TODO("metodo de objeto sem tipo", "format"));
+            J2CSB_append(self->datas, Str_format("%02X", (int64_t)((var5 & 255))));
             }
         }
         }

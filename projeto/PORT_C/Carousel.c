@@ -27,13 +27,13 @@ void Carousel_loadStages(Carousel *self) {
         Entry * e = (Entry *)J2CList_get(entries, j2c_iNone);
         {
         if ((Str_len(e->extra) > 0)) {
-            J2CList_add(explicit, (void *)(J2C_strkeep(Str_toLower(e->extra))));
+            J2CList_addUniqueK(explicit, (void *)(J2C_strkeep(Str_toLower(e->extra))), J2C_K_STR);
         }
         }
     }
     for (int32_t i = (J2CList_size(pool) - 1); (i >= 0); (i--)) {
         {
-        if (J2CList_contains(explicit, (void *)(Str_toLower(File_getName(((File *)(J2CList_get(pool, i)))))))) {
+        if (J2CList_containsK(explicit, ((const void *)(Str_toLower(File_getName(((File *)(J2CList_get(pool, i))))))), J2C_K_STR)) {
             J2CList_removeAt(pool, i);
         }
         }
@@ -121,18 +121,18 @@ void Carousel_show(Carousel *self) {
     Carousel_showStage(self, false);
 }
 
-/* parcial: 35 TODO */
+/* parcial: 3 TODO */
 void Carousel_build(Carousel *self, FrameLayout * root) {
     (self->backdrop = Backdrop_new(self->ctx, root));
     MenuKit_addFx__0(self->ctx, root);
     View * scrim = View_new();
     View_setBackground(scrim, GradientDrawable_new());
-    ViewGroup_addView(root, scrim, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(root, scrim, LayoutParams_newG(-1, MenuKit_dp(self->ctx, 240), Gravity_BOTTOM));
     FrameLayout * ui = FrameLayout_new();
     int32_t side = MenuKit_dp(self->ctx, 28);
     int32_t vert = MenuKit_dp(self->ctx, 16);
     View_setPadding(ui, side, vert, side, vert);
-    ViewGroup_addView(root, ui, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(root, ui, LayoutParams_newA(-1, -1));
     LinearLayout * headBox = LinearLayout_new(self->ctx);
     LinearLayout_setOrientation(headBox, 1);
     const char * * stepNames = PreBattle_steps;
@@ -140,19 +140,19 @@ void Carousel_build(Carousel *self, FrameLayout * root) {
     View * bar = MenuKit_stepBar(self->ctx, stepNames, PreBattle_stepIndex);
     if ((bar != NULL)) {
         {
-        LayoutParams * bl = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = MenuKit_dp(self->ctx, 6));
+        LayoutParams * bl = LayoutParams_newA(-2, -2);
+        (bl->mt = MenuKit_dp(self->ctx, 6));
         ViewGroup_addView(headBox, bar, bl);
         }
     }
-    ViewGroup_addView(ui, headBox, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(ui, headBox, LayoutParams_newG(-1, -2, (Gravity_TOP | Gravity_LEFT)));
     TextView * close = MenuKit_pill(self->ctx, MenuKit_tr("Character default", "Padrão do personagem"), Carousel_anon2_new(self));
-    ViewGroup_addView(ui, close, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(ui, close, LayoutParams_newG(-2, -2, (Gravity_BOTTOM | Gravity_LEFT)));
     View * prev = MenuKit_arrowButton(self->ctx, false, Carousel_anon3_new(self));
     View * next = MenuKit_arrowButton(self->ctx, true, Carousel_anon4_new(self));
     int32_t btn = MenuKit_dp(self->ctx, 64);
-    ViewGroup_addView(ui, prev, J2C_TODO("new de classe externa", "LayoutParams"));
-    ViewGroup_addView(ui, next, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(ui, prev, LayoutParams_newG(btn, btn, (Gravity_LEFT | Gravity_CENTER_VERTICAL)));
+    ViewGroup_addView(ui, next, LayoutParams_newG(btn, btn, (Gravity_RIGHT | Gravity_CENTER_VERTICAL)));
     if ((J2CList_size(self->stages) < 2)) {
         {
         View_setVisibility(prev, 8);
@@ -162,7 +162,7 @@ void Carousel_build(Carousel *self, FrameLayout * root) {
     LinearLayout * info = LinearLayout_new(self->ctx);
     LinearLayout_setOrientation(info, 1);
     LinearLayout_setGravity(info, Gravity_CENTER_HORIZONTAL);
-    ViewGroup_addView(ui, info, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(ui, info, LayoutParams_newG(-2, -2, (Gravity_BOTTOM | Gravity_CENTER_HORIZONTAL)));
     (self->title = MenuKit_label(self->ctx, "", 30, 4294967295, true));
     TextView_setGravity(self->title, Gravity_CENTER);
     ViewGroup_addView(info, self->title, NULL);
@@ -178,7 +178,7 @@ void Carousel_build(Carousel *self, FrameLayout * root) {
         for (int32_t i = 0; (i < J2CList_size(self->stages)); (i++)) {
             {
             View * d = View_new();
-            LayoutParams * lp = J2C_TODO("new de classe externa", "LayoutParams");
+            LayoutParams * lp = LayoutParams_newA(MenuKit_dp(self->ctx, 8), MenuKit_dp(self->ctx, 8));
             LayoutParams_setMargins(lp, MenuKit_dp(self->ctx, 3), MenuKit_dp(self->ctx, 6), MenuKit_dp(self->ctx, 3), MenuKit_dp(self->ctx, 6));
             ViewGroup_addView(self->dots, d, lp);
             }

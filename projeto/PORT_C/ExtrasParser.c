@@ -145,7 +145,7 @@ void ExtrasParser_handleVidLine(const char * t, MptInstance * currentMpt) {
     if ((list == NULL)) {
         {
         (list = J2CList_new());
-        J2CMap_put(ExtrasParser__pending, ((const void *)(currentMpt)), (void *)(list));
+        J2CMap_putK(ExtrasParser__pending, ((const void *)((void *)(currentMpt))), (void *)((void *)(list)), J2C_K_PTR);
         }
     }
     J2CList_add(list, (void *)(f));
@@ -160,14 +160,14 @@ void ExtrasParser_handleGifLine(const char * t, MptInstance * currentMpt) {
     if ((list == NULL)) {
         {
         (list = J2CList_new());
-        J2CMap_put(ExtrasParser__pending, ((const void *)(currentMpt)), (void *)(list));
+        J2CMap_putK(ExtrasParser__pending, ((const void *)((void *)(currentMpt))), (void *)((void *)(list)), J2C_K_PTR);
         }
     }
     J2CList_add(list, (void *)(f));
     (currentMpt->used = true);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 bool ExtrasParser_extractLeadingYesNot(const char * block, const char * openTag) {
     int32_t p = Str_indexOf(block, openTag);
     if ((p < 0)) {
@@ -175,7 +175,7 @@ bool ExtrasParser_extractLeadingYesNot(const char * block, const char * openTag)
     }
     (p += Str_len(openTag));
     int32_t n = Str_len(block);
-    while (((p < n) && J2C_TODO("Java boxed static API", "Character.isWhitespace"))) {
+    while (((p < n) && J2C_isWhitespace(Str_charAt(block, p)))) {
         (p++);
     }
     int32_t start = p;
@@ -198,7 +198,7 @@ bool ExtrasParser_extractYesNotAfter(const char * s, const char * tag) {
     return ((raw != NULL) && Str_eqIC(Str_trim(raw), "yes"));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 const char * ExtrasParser_extractRawValueAfter(const char * s, const char * tag) {
     int32_t p = Str_indexOf(s, tag);
     if ((p < 0)) {
@@ -206,7 +206,7 @@ const char * ExtrasParser_extractRawValueAfter(const char * s, const char * tag)
     }
     (p += Str_len(tag));
     int32_t n = Str_len(s);
-    while (((p < n) && J2C_TODO("Java boxed static API", "Character.isWhitespace"))) {
+    while (((p < n) && J2C_isWhitespace(Str_charAt(s, p)))) {
         (p++);
     }
     int32_t start = p;
@@ -228,7 +228,7 @@ bool ExtrasParser_isNotValue(const char * raw) {
     return (Str_eqIC(trimmed, "not") || (Str_len(trimmed) == 0));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int32_t ExtrasParser_extractIntAfter(const char * s, const char * tag) {
     int32_t p = Str_indexOf(s, tag);
     if ((p < 0)) {
@@ -236,7 +236,7 @@ int32_t ExtrasParser_extractIntAfter(const char * s, const char * tag) {
     }
     (p += Str_len(tag));
     int32_t n = Str_len(s);
-    while (((p < n) && J2C_TODO("Java boxed static API", "Character.isWhitespace"))) {
+    while (((p < n) && J2C_isWhitespace(Str_charAt(s, p)))) {
         (p++);
     }
     J2CSB * sb = J2CSB_new();

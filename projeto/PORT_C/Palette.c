@@ -51,7 +51,7 @@ void Palette_load(Context * context, const char * prefix, int32_t * i, int32_t i
                         continue;
                     }
                     const char * raw = Str_trim(Str_sub(line, Str_len(tag)));
-                    const char * value = J2C_TODO("String.replaceAll");
+                    const char * value = Str_replaceAll(raw, "\\s+", "");
                     if ((Str_len(value) == 0)) {
                         continue;
                     }

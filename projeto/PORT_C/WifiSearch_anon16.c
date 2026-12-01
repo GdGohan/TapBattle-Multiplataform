@@ -15,9 +15,9 @@ WifiSearch_anon16 *WifiSearch_anon16_new(WifiSearch *j2c_outer, EditText * j2c_c
     return self;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void WifiSearch_anon16_onClick(WifiSearch_anon16 *self, DialogInterface * dialog, int32_t which) {
-    const char * ip = J2C_TODO("metodo de objeto sem tipo", "toString");
+    const char * ip = TextView_getText(self->input);
     WifiSearch_connectToDevice(self->j2c_outer, ip);
 }
 

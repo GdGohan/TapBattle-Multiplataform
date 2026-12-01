@@ -53,26 +53,26 @@ void ComboEngine_reload(void) {
     }
 }
 
-/* parcial: 3 TODO */
+/* parcial: 2 TODO */
 void ComboEngine_loadButtons(Context * ctx) {
     if (ComboEngine_loadedButtons) {
         return;
     }
     (ComboEngine_loadedButtons = true);
     J2CMap_clear(ComboEngine_BUTTONS);
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("A")), (void *)(16384));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("X")), (void *)(256));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("B1")), (void *)(1048576));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("B2")), (void *)(2097152));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("B3")), (void *)(4194304));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("B4")), (void *)(8388608));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("R")), (void *)(553648128));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("S")), (void *)(8192));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("T")), (void *)(65536));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("Y")), (void *)(524288));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("G")), (void *)(32768));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("K")), (void *)(2048));
-    J2CMap_put(ComboEngine_BUTTONS, ((const void *)("Z")), (void *)(1073741824));
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("A"))), (void *)(J2C_box(16384)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("X"))), (void *)(J2C_box(256)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("B1"))), (void *)(J2C_box(1048576)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("B2"))), (void *)(J2C_box(2097152)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("B3"))), (void *)(J2C_box(4194304)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("B4"))), (void *)(J2C_box(8388608)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("R"))), (void *)(J2C_box(553648128)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("S"))), (void *)(J2C_box(8192)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("T"))), (void *)(J2C_box(65536)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("Y"))), (void *)(J2C_box(524288)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("G"))), (void *)(J2C_box(32768)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("K"))), (void *)(J2C_box(2048)), J2C_K_STR);
+    J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)("Z"))), (void *)(J2C_box(1073741824)), J2C_K_STR);
     J2CList * lines = ComboEngine_readLines(AndroidData_getFile(ctx, "Config/combos/buttons.ini"));
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(lines); j2c_iNone++) {
         const char * raw = (const char *)J2CList_get(lines, j2c_iNone);
@@ -87,7 +87,7 @@ void ComboEngine_loadButtons(Context * ctx) {
             static const int32_t j2c_tc1[] = { J2C_EX_NumberFormatException };
             J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
             if (setjmp(j2c_tf1.jb) == 0) {
-                J2CMap_put(ComboEngine_BUTTONS, ((const void *)(J2C_strkeep(Str_toUpper(Str_trim(Str_sub2(l, 0, eq)))))), (void *)(J2C_TODO("Java boxed static API", "Integer.valueOf")));
+                J2CMap_putK(ComboEngine_BUTTONS, ((const void *)((void *)(J2C_strkeep(Str_toUpper(Str_trim(Str_sub2(l, 0, eq))))))), (void *)(J2C_box(((int32_t)(J2C_parseIntRadix((const char *)(Str_trim(Str_sub(l, (eq + 1)))), (int32_t)(10)))))), J2C_K_STR);
                 J2C_ex_pop(&j2c_tf1);
             } else {
                 void *j2c_te1 = j2c_tf1.exc;
@@ -198,9 +198,9 @@ void ComboEngine_preload(Context * ctx, int32_t p1, int32_t p2) {
     }
 }
 
-/* parcial: 10 TODO */
+/* parcial: 4 TODO */
 J2CList * ComboEngine_forChar(Context * ctx, int32_t charId) {
-    J2CList * hit = ((J2CList *)(J2CMap_get(ComboEngine_CACHE, ((const void *)(J2C_TODO("Java boxed static API", "Integer.valueOf"))))));
+    J2CList * hit = ((J2CList *)(J2CMap_get(ComboEngine_CACHE, ((const void *)(J2C_box(charId))))));
     if ((hit != NULL)) {
         return hit;
     }
@@ -208,14 +208,14 @@ J2CList * ComboEngine_forChar(Context * ctx, int32_t charId) {
     J2CList * all = J2CList_new();
     (ComboEngine_parseNoGlobals = false);
     (ComboEngine_overridden = 0);
-    const char * two = J2C_TODO("metodo de objeto sem tipo", "format");
+    const char * two = Str_format("%02d", (int64_t)(charId));
     File * dir = AndroidData_getFile(ctx, J2C_concat("Config/combos/char", two));
     if (File_isDirectory(dir)) {
         {
         File * * files = File_listFiles(dir);
         if ((files != NULL)) {
             {
-            J2C_TODO("Arrays.sort");
+            J2C_sortPtrs((void **)(files), (int32_t)J2C_ALEN(files), NULL, (void *)NULL, J2C_K_STR);
             for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
                 File * f = files[j2c_iNone];
                 if ((File_isFile(f) && Str_endsWith(Str_toLower(File_getName(f)), ".ini"))) {
@@ -232,8 +232,8 @@ J2CList * ComboEngine_forChar(Context * ctx, int32_t charId) {
         ComboEngine_parse(AndroidData_getFile(ctx, "Config/combos/combo.ini"), all, false);
     }
     LogUtil_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("combos[char ", Str_valueOfI((int32_t)(charId))), "]: "), Str_valueOfI((int32_t)(ownCount))), " do personagem + "), Str_valueOfI((int32_t)((J2CList_size(all) - ownCount)))), " globais"), ((ComboEngine_overridden > 0) ? J2C_concat(J2C_concat(" (", Str_valueOfI((int32_t)(ComboEngine_overridden))), " global(is) substituído(s) por ter o mesmo nome)") : "")), (ComboEngine_parseNoGlobals ? " [globals=off]" : "")));
-    J2C_TODO("metodo de objeto sem tipo", "sort");
-    J2CMap_put(ComboEngine_CACHE, ((const void *)(J2C_TODO("Java boxed static API", "Integer.valueOf"))), (void *)(all));
+    J2CList_sortCmp(all, (J2CCmpFn)ComboEngine_anon1_compare, (void *)ComboEngine_anon1_new(), J2C_K_PTR);
+    J2CMap_putK(ComboEngine_CACHE, ((const void *)(J2C_box(charId))), (void *)((void *)(all)), J2C_K_INT);
     return all;
 }
 
@@ -500,7 +500,7 @@ void ComboEngine_record(int32_t p, int32_t key, bool facingLeft) {
     (ComboEngine_prevBtn[p] = btn);
 }
 
-/* parcial: 5 TODO */
+/* parcial: 3 TODO */
 const char * ComboEngine_buttonNames(int32_t mask) {
     J2CSB * sb = J2CSB_new();
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(J2C_TODO("HashMap.entrySet")); j2c_iNone++) {
@@ -516,7 +516,7 @@ const char * ComboEngine_buttonNames(int32_t mask) {
         }
         }
     }
-    return ((J2CSB_len(sb) > 0) ? J2CSB_str(sb) : J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+    return ((J2CSB_len(sb) > 0) ? J2CSB_str(sb) : Str_valueOfI(mask));
 }
 
 /* completo: 0 TODO */

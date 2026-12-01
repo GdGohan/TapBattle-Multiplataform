@@ -64,9 +64,9 @@ bool WifiSearch_isNetworkAvailable(WifiSearch *self) {
     return ((activeNetwork != NULL) && NetworkInfo_isConnectedOrConnecting(activeNetwork));
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 bool WifiSearch_dispatchKeyEvent(WifiSearch *self, KeyEvent * keyEvent) {
-    if (((J2C_TODO("metodo de objeto externo", "KeyEvent.getAction") != WifiSearch_REQUEST_ENABLE_NETWORK) || (J2C_TODO("metodo de objeto externo", "KeyEvent.getKeyCode") != 4))) {
+    if (((KeyEvent_getAction(keyEvent) != WifiSearch_REQUEST_ENABLE_NETWORK) || (KeyEvent_getKeyCode(keyEvent) != 4))) {
         {
         return J2C_TODO("super sem base traduzida");
         }
@@ -146,13 +146,13 @@ void WifiSearch_onActivityResult(WifiSearch *self, int32_t i, int32_t i2, Intent
     }
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void WifiSearch_onClick(WifiSearch *self, View * view) {
-    if ((J2C_TODO("API externa sem esse metodo", "View.getId") == WifiSearch_cancelInt)) {
+    if ((View_getId(view) == WifiSearch_cancelInt)) {
         {
         WifiSearch_killBluetooth__0(self);
         }
-    } else if ((J2C_TODO("API externa sem esse metodo", "View.getId") == WifiSearch_retryInt)) {
+    } else if ((View_getId(view) == WifiSearch_retryInt)) {
         {
         WifiSearch_releaseNetwork(self);
         WifiSearch_checkBluetooth(self);
@@ -160,7 +160,7 @@ void WifiSearch_onClick(WifiSearch *self, View * view) {
     }
 }
 
-/* parcial: 21 TODO */
+/* parcial: 20 TODO */
 void WifiSearch_onCreate(WifiSearch *self, Bundle * bundle) {
     J2C_TODO("super sem base traduzida");
     int32_t volatile i = 0;
@@ -383,7 +383,7 @@ void WifiSearch_searchNetwork(WifiSearch *self) {
     (self->bDeviceSearch = true);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void WifiSearch_setServer(WifiSearch *self) {
     WifiSearch_loadingD(self);
     AlertDialogBuilder * builder = AlertDialogBuilder_new(NULL);
@@ -393,7 +393,7 @@ void WifiSearch_setServer(WifiSearch *self) {
     EditText * input = EditText_new();
     EditText_setHint(input, WifiSearch_ServerOnline);
     EditText * inputNumero = EditText_new();
-    EditText_setHint(inputNumero, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+    EditText_setHint(inputNumero, Str_valueOfI(WifiSearch_portInt));
     EditText_setInputType(inputNumero, InputType_TYPE_CLASS_NUMBER);
     ViewGroup_addView(layout, input, NULL);
     ViewGroup_addView(layout, inputNumero, NULL);

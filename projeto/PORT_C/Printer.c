@@ -60,15 +60,15 @@ bool Printer_hasPendingLine(Printer *self) {
     return (J2CSB_len(self->buf) > 0);
 }
 
-/* parcial: 4 TODO */
+/* parcial: 2 TODO */
 Printer * Printer_writef(Printer *self, const char * fmt) {
-    J2CSB_append(self->buf, J2C_TODO("metodo de objeto sem tipo", "format"));
+    J2CSB_append(self->buf, Str_format(J2C_TODO("campo de objeto sem tipo", "US"), fmt, self->vars->values));
     return self;
 }
 
-/* parcial: 4 TODO */
+/* parcial: 2 TODO */
 void Printer_writelnf(Printer *self, const char * fmt) {
-    J2CSB_append(self->buf, J2C_TODO("metodo de objeto sem tipo", "format"));
+    J2CSB_append(self->buf, Str_format(J2C_TODO("campo de objeto sem tipo", "US"), fmt, self->vars->values));
     Printer_println__0(self);
 }
 

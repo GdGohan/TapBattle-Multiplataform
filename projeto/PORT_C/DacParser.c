@@ -19,7 +19,7 @@ DacParser *DacParser_new__0(InputStream * is, int32_t anoCount) {
 
 void DacParser___init__1(DacParser *self, InputStream * is, int32_t anoCount, ErrorReporter * reporter, const char * fileName, const char * pacFolder) {
     if (!self) return;
-    (self->br = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader")));
+    (self->br = BufferedReader_new(InputStreamReader_new(is, NULL)));
     (self->rebuilder = DacRebuilder_new(anoCount));
     (self->reporter = reporter);
     (self->fileName = J2C_strkeep(fileName));
@@ -316,7 +316,7 @@ void DacParser_reportUnknownTag(DacParser *self, const char * tag, const char * 
     if ((self->reporter == NULL)) {
         return;
     }
-    const char * suggestion = TagSuggester_suggest(J2C_TODO("String.replaceAll"), DacParser_stripSuffixes(known));
+    const char * suggestion = TagSuggester_suggest(Str_replaceAll(tag, "[:_]$", ""), DacParser_stripSuffixes(known));
     DacParser_reportError__1(self, tag, J2C_concat(J2C_concat(J2C_concat("Tag desconhecida: \"", tag), "\". "), context), suggestion);
 }
 
@@ -324,7 +324,7 @@ void DacParser_reportUnknownTag(DacParser *self, const char * tag, const char * 
 const char * * DacParser_stripSuffixes(const char * * tags) {
     const char * * out = J2C_NEWARR(const char *, J2C_ALEN(tags));
     for (int32_t i = 0; (i < J2C_ALEN(tags)); (i++)) {
-        (out[i] = J2C_TODO("String.replaceAll"));
+        (out[i] = Str_replaceAll(tags[i], "[:_]$", ""));
     }
     return out;
 }
@@ -366,7 +366,7 @@ void * DacParser_extractAfterChecked(DacParser *self, const char * s, const char
     return value;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 const char * DacParser_rawValueAfter(DacParser *self, const char * s, const char * tag) {
     int32_t p = Str_indexOf(s, tag);
     if ((p < 0)) {
@@ -374,14 +374,14 @@ const char * DacParser_rawValueAfter(DacParser *self, const char * s, const char
     }
     (p += Str_len(tag));
     int32_t n = Str_len(s);
-    while (((p < n) && J2C_TODO("Java boxed static API", "Character.isWhitespace"))) {
+    while (((p < n) && J2C_isWhitespace(Str_charAt(s, p)))) {
         (p++);
     }
     int32_t start = p;
     if (((p < n) && ((Str_charAt(s, p) == '-') || (Str_charAt(s, p) == '+')))) {
         (p++);
     }
-    while (((p < n) && (J2C_TODO("Java boxed static API", "Character.isDigit") || (Str_charAt(s, p) == '.')))) {
+    while (((p < n) && (J2C_isDigit(Str_charAt(s, p)) || (Str_charAt(s, p) == '.')))) {
         (p++);
     }
     if ((p == start)) {
@@ -441,7 +441,7 @@ int32_t DacParser_extractInt(DacParser *self, const char * s) {
     }
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int32_t DacParser_extractAfter(DacParser *self, const char * s, const char * tag) {
     int32_t p = Str_indexOf(s, tag);
     if ((p < 0)) {
@@ -449,7 +449,7 @@ int32_t DacParser_extractAfter(DacParser *self, const char * s, const char * tag
     }
     (p += Str_len(tag));
     int32_t n = Str_len(s);
-    while (((p < n) && J2C_TODO("Java boxed static API", "Character.isWhitespace"))) {
+    while (((p < n) && J2C_isWhitespace(Str_charAt(s, p)))) {
         (p++);
     }
     J2CSB * sb = J2CSB_new();
@@ -497,7 +497,7 @@ int32_t DacParser_extractAfter(DacParser *self, const char * s, const char * tag
     }
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 int32_t DacParser_extractYesNot(DacParser *self, const char * s, const char * tag) {
     int32_t p = Str_indexOf(s, tag);
     if ((p < 0)) {
@@ -505,11 +505,11 @@ int32_t DacParser_extractYesNot(DacParser *self, const char * s, const char * ta
     }
     (p += Str_len(tag));
     int32_t n = Str_len(s);
-    while (((p < n) && J2C_TODO("Java boxed static API", "Character.isWhitespace"))) {
+    while (((p < n) && J2C_isWhitespace(Str_charAt(s, p)))) {
         (p++);
     }
     J2CSB * sb = J2CSB_new();
-    while (((p < n) && J2C_TODO("Java boxed static API", "Character.isLetter"))) {
+    while (((p < n) && J2C_isLetter(Str_charAt(s, p)))) {
         {
         J2CSB_append(sb, Str_charAt(s, p));
         (p++);
@@ -518,7 +518,7 @@ int32_t DacParser_extractYesNot(DacParser *self, const char * s, const char * ta
     return (Str_eqIC(J2CSB_str(sb), "YES") ? 1 : 0);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int32_t DacParser_pixelsToInternal(DacParser *self, const char * s, const char * tag) {
     int32_t p = Str_indexOf(s, tag);
     if ((p < 0)) {
@@ -526,7 +526,7 @@ int32_t DacParser_pixelsToInternal(DacParser *self, const char * s, const char *
     }
     (p += Str_len(tag));
     int32_t n = Str_len(s);
-    while (((p < n) && J2C_TODO("Java boxed static API", "Character.isWhitespace"))) {
+    while (((p < n) && J2C_isWhitespace(Str_charAt(s, p)))) {
         (p++);
     }
     J2CSB * sb = J2CSB_new();

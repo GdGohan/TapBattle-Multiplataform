@@ -41,9 +41,9 @@ void BluetoothConnect_activateBluetooth(BluetoothConnect *self) {
     J2C_TODO("metodo de objeto externo", "Activity.startActivity");
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 const char * BluetoothConnect_getRandomUUID(BluetoothConnect *self) {
-    return J2C_TODO("metodo de objeto sem tipo", "valueOf");
+    return Str_valueOfObj((const void *)(J2C_TODO("API externa sem stub", "UUID.randomUUID")));
 }
 
 /* parcial: 3 TODO */
@@ -55,8 +55,8 @@ void BluetoothConnect_getPairedDevices(BluetoothConnect *self, J2CList * arrayLi
             BluetoothDevice * next = (BluetoothDevice *)J2CList_get(bondedDevices, j2c_iNone);
             {
             J2CMap * hashMap = J2CMap_new();
-            J2CMap_put(hashMap, ((const void *)("name")), (void *)(J2C_TODO("metodo de objeto externo", "BluetoothDevice.getName")));
-            J2CMap_put(hashMap, ((const void *)("address")), (void *)(J2C_TODO("metodo de objeto externo", "BluetoothDevice.getAddress")));
+            J2CMap_putK(hashMap, ((const void *)((void *)("name"))), (void *)((void *)(J2C_TODO("metodo de objeto externo", "BluetoothDevice.getName"))), J2C_K_PTR);
+            J2CMap_putK(hashMap, ((const void *)((void *)("address"))), (void *)((void *)(J2C_TODO("metodo de objeto externo", "BluetoothDevice.getAddress"))), J2C_K_PTR);
             J2CList_add(arrayList, (void *)(hashMap));
             }
         }

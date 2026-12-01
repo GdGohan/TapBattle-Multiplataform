@@ -15,11 +15,11 @@ Video_anon1_anon1_anon3 *Video_anon1_anon1_anon3_new(Video_anon1_anon1 *j2c_oute
     return self;
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void Video_anon1_anon1_anon3_onClick(Video_anon1_anon1_anon3 *self, View * v) {
-    j2c_virt_dismiss_0((void *)(self->dialog));
-    (J2C_TODO("campo desconhecido", "dialogshow") = false);
-    (J2C_TODO("campo desconhecido", "pausegm") = false);
-    (J2C_TODO("campo desconhecido", "dialogisshow") = false);
+    Dialog_dismiss(self->dialog);
+    (Video_dialogshow = false);
+    (Video_pausegm = false);
+    (Video_dialogisshow = false);
 }
 

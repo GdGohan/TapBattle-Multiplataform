@@ -33,7 +33,7 @@ int8_t * CnvBuilder_build__2(const char * packName, const char * content) {
 
 /* completo: 0 TODO */
 int8_t * CnvBuilder_build__3(const char * packName, const char * content, const char * fileName, ErrorReporter * reporter) {
-    bool isChar = J2C_TODO("String.matches");
+    bool isChar = Str_matches(packName, "char\\d{2}");
     if ((reporter != NULL)) {
         {
         CnvBuilder_checkForMalformedRecords(packName, fileName, content, reporter);

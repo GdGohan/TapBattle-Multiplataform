@@ -36,7 +36,7 @@ bool DacWriterCore_2_hitNeedsFull(HitData * h) {
 
 /* completo: 0 TODO */
 int8_t * DacWriterCore_2_buildMpt(DacWriterCore_2 *self, MptInstance * mpt, int32_t anoIndex) {
-    BinWriter * w = BinWriter_new();
+    BinWriter_2 * w = BinWriter_2_new();
     int32_t flagsByte = 0;
     if (mpt->hasTime) {
         (flagsByte |= 32);
@@ -62,13 +62,13 @@ int8_t * DacWriterCore_2_buildMpt(DacWriterCore_2 *self, MptInstance * mpt, int3
     if (mpt->raz->used) {
         (flagsByte |= 128);
     }
-    BinWriter_writeByte(w, flagsByte);
+    BinWriter_2_writeByte(w, flagsByte);
     if (mpt->hasTime) {
         {
         int32_t tm = mpt->time;
         if (((tm >= 0) && (tm <= 127))) {
             {
-            BinWriter_writeByte(w, tm);
+            BinWriter_2_writeByte(w, tm);
             }
         } else {
             {
@@ -79,8 +79,8 @@ int8_t * DacWriterCore_2_buildMpt(DacWriterCore_2 *self, MptInstance * mpt, int3
             }
             int32_t tLow7 = (tm & 0x7F);
             int32_t tHigh7 = ((tm >> 7) & 0x7F);
-            BinWriter_writeByte(w, (tLow7 | 0x80));
-            BinWriter_writeByte(w, tHigh7);
+            BinWriter_2_writeByte(w, (tLow7 | 0x80));
+            BinWriter_2_writeByte(w, tHigh7);
             if (Utility_DebugMode2()) {
                 Utility_showToast__1(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("expanded time, time: ", Str_valueOfI((int32_t)(tm))), ", low: "), Str_valueOfI((int32_t)(tLow7))), ", high: "), Str_valueOfI((int32_t)(tHigh7))));
             }
@@ -88,21 +88,21 @@ int8_t * DacWriterCore_2_buildMpt(DacWriterCore_2 *self, MptInstance * mpt, int3
         }
         }
     }
-    BinWriter_writeShortLE(w, mpt->img);
+    BinWriter_2_writeShortLE(w, mpt->img);
     if (mpt->hasMid) {
         {
-        BinWriter_writeShortLE(w, mpt->midX);
-        BinWriter_writeShortLE(w, mpt->midY);
+        BinWriter_2_writeShortLE(w, mpt->midX);
+        BinWriter_2_writeShortLE(w, mpt->midY);
         }
     }
     if (mpt->hasWact) {
-        BinWriter_writeShortLE(w, mpt->wactFlag);
+        BinWriter_2_writeShortLE(w, mpt->wactFlag);
     }
     if (mpt->hasSe) {
         {
         if (((mpt->se >= 0) && (mpt->se <= 127))) {
             {
-            BinWriter_writeByte(w, mpt->se);
+            BinWriter_2_writeByte(w, mpt->se);
             if (Utility_DebugMode2()) {
                 Utility_showToast__1(J2C_concat("normal se: ", Str_valueOfI((int32_t)(mpt->se))));
             }
@@ -111,8 +111,8 @@ int8_t * DacWriterCore_2_buildMpt(DacWriterCore_2 *self, MptInstance * mpt, int3
             {
             int32_t low7 = (mpt->se & 0x7F);
             int32_t high7 = ((mpt->se >> 7) & 0x7F);
-            BinWriter_writeByte(w, (low7 | 0x80));
-            BinWriter_writeByte(w, high7);
+            BinWriter_2_writeByte(w, (low7 | 0x80));
+            BinWriter_2_writeByte(w, high7);
             if (Utility_DebugMode2()) {
                 Utility_showToast__1(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("expanded se, se: ", Str_valueOfI((int32_t)(mpt->se))), ", low: "), Str_valueOfI((int32_t)(low7))), ", high: "), Str_valueOfI((int32_t)(high7))));
             }
@@ -135,24 +135,24 @@ int8_t * DacWriterCore_2_buildMpt(DacWriterCore_2 *self, MptInstance * mpt, int3
         if (mpt->move->hasYAccel) {
             (mv |= 8);
         }
-        BinWriter_writeByte(w, mv);
+        BinWriter_2_writeByte(w, mv);
         if (mpt->move->hasXSpeed) {
-            BinWriter_writeIntLE(w, mpt->move->xSpeed);
+            BinWriter_2_writeIntLE(w, mpt->move->xSpeed);
         }
         if (mpt->move->hasYSpeed) {
-            BinWriter_writeIntLE(w, mpt->move->ySpeed);
+            BinWriter_2_writeIntLE(w, mpt->move->ySpeed);
         }
         if (mpt->move->hasXAccel) {
-            BinWriter_writeIntLE(w, mpt->move->xAccel);
+            BinWriter_2_writeIntLE(w, mpt->move->xAccel);
         }
         if (mpt->move->hasYAccel) {
-            BinWriter_writeIntLE(w, mpt->move->yAccel);
+            BinWriter_2_writeIntLE(w, mpt->move->yAccel);
         }
         }
     }
     if ((!(J2CList_size(mpt->hits) == 0))) {
         {
-        BinWriter_writeByte(w, J2CList_size(mpt->hits));
+        BinWriter_2_writeByte(w, J2CList_size(mpt->hits));
         int32_t id = 0;
         for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(mpt->hits); j2c_iNone++) {
             HitData * h = (HitData *)J2CList_get(mpt->hits, j2c_iNone);
@@ -162,20 +162,20 @@ int8_t * DacWriterCore_2_buildMpt(DacWriterCore_2 *self, MptInstance * mpt, int3
             if (full) {
                 (f |= 0x80);
             }
-            BinWriter_writeByte(w, f);
+            BinWriter_2_writeByte(w, f);
             if (full) {
                 {
-                BinWriter_writeShortLE(w, h->x);
-                BinWriter_writeShortLE(w, h->y);
-                BinWriter_writeShortLE(w, h->w);
-                BinWriter_writeShortLE(w, h->h);
+                BinWriter_2_writeShortLE(w, h->x);
+                BinWriter_2_writeShortLE(w, h->y);
+                BinWriter_2_writeShortLE(w, h->w);
+                BinWriter_2_writeShortLE(w, h->h);
                 }
             } else {
                 {
-                BinWriter_writeByte(w, h->x);
-                BinWriter_writeByte(w, h->y);
-                BinWriter_writeByte(w, h->w);
-                BinWriter_writeByte(w, h->h);
+                BinWriter_2_writeByte(w, h->x);
+                BinWriter_2_writeByte(w, h->y);
+                BinWriter_2_writeByte(w, h->w);
+                BinWriter_2_writeByte(w, h->h);
                 }
             }
             (id++);
@@ -185,22 +185,22 @@ int8_t * DacWriterCore_2_buildMpt(DacWriterCore_2 *self, MptInstance * mpt, int3
     }
     if (mpt->opt->used) {
         {
-        BinWriter_writeShortLE(w, mpt->opt->flag);
-        BinWriter_writeByte(w, mpt->opt->data[0]);
-        BinWriter_writeByte(w, mpt->opt->data[1]);
-        BinWriter_writeByte(w, mpt->opt->data[2]);
-        BinWriter_writeByte(w, mpt->opt->data[3]);
+        BinWriter_2_writeShortLE(w, mpt->opt->flag);
+        BinWriter_2_writeByte(w, mpt->opt->data[0]);
+        BinWriter_2_writeByte(w, mpt->opt->data[1]);
+        BinWriter_2_writeByte(w, mpt->opt->data[2]);
+        BinWriter_2_writeByte(w, mpt->opt->data[3]);
         }
     }
     if (mpt->raz->used) {
         {
-        BinWriter_writeShortLE(w, mpt->raz->rot);
-        BinWriter_writeShortLE(w, mpt->raz->alpha);
-        BinWriter_writeShortLE(w, mpt->raz->xzoom);
-        BinWriter_writeShortLE(w, mpt->raz->yzoom);
+        BinWriter_2_writeShortLE(w, mpt->raz->rot);
+        BinWriter_2_writeShortLE(w, mpt->raz->alpha);
+        BinWriter_2_writeShortLE(w, mpt->raz->xzoom);
+        BinWriter_2_writeShortLE(w, mpt->raz->yzoom);
         }
     }
-    return BinWriter_toByteArray(w);
+    return BinWriter_2_toByteArray(w);
 }
 
 int8_t * DacWriterCore_2_buildAno(DacWriterCore_2 *self, AnoInstance * ano) {
@@ -257,16 +257,16 @@ int8_t * DacWriterCore_2_buildAno(DacWriterCore_2 *self, AnoInstance * ano) {
 
 /* completo: 0 TODO */
 int8_t * DacWriterCore_2_build(DacWriterCore_2 *self) {
-    BinWriter * w = BinWriter_new();
+    BinWriter_2 * w = BinWriter_2_new();
     int32_t count = J2C_ALEN(self->anos);
-    BinWriter_writeShortLE(w, 0);
-    BinWriter_writeShortLE(w, count);
-    BinWriter_writeShortLE(w, 8);
+    BinWriter_2_writeShortLE(w, 0);
+    BinWriter_2_writeShortLE(w, count);
+    BinWriter_2_writeShortLE(w, 8);
     int32_t dataOffset = (8 + (count * 2));
-    BinWriter_writeShortLE(w, dataOffset);
-    int32_t tablePos = BinWriter_position(w);
+    BinWriter_2_writeShortLE(w, dataOffset);
+    int32_t tablePos = BinWriter_2_position(w);
     for (int32_t i = 0; (i < count); (i++)) {
-        BinWriter_writeShortLE(w, 0);
+        BinWriter_2_writeShortLE(w, 0);
     }
     int32_t * ptrTable = J2C_NEWARR(int32_t, count);
     for (int32_t i = 0; (i < count); (i++)) {
@@ -278,21 +278,21 @@ int8_t * DacWriterCore_2_build(DacWriterCore_2 *self) {
             continue;
             }
         }
-        int32_t rel = (BinWriter_position(w) - dataOffset);
+        int32_t rel = (BinWriter_2_position(w) - dataOffset);
         int32_t pad = ((4 - (rel & 3)) & 3);
         for (int32_t z = 0; (z < pad); (z++)) {
-            BinWriter_writeByte(w, 0);
+            BinWriter_2_writeByte(w, 0);
         }
-        (rel = (BinWriter_position(w) - dataOffset));
+        (rel = (BinWriter_2_position(w) - dataOffset));
         (ptrTable[i] = (rel / 4));
-        BinWriter_writeBytes(w, DacWriterCore_2_buildAno(self, a));
+        BinWriter_2_writeBytes(w, DacWriterCore_2_buildAno(self, a));
         }
     }
     for (int32_t i = 0; (i < count); (i++)) {
         {
-        BinWriter_patchShortLE(w, (tablePos + (i * 2)), ptrTable[i]);
+        BinWriter_2_patchShortLE(w, (tablePos + (i * 2)), ptrTable[i]);
         }
     }
-    return BinWriter_toByteArray(w);
+    return BinWriter_2_toByteArray(w);
 }
 

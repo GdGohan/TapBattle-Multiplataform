@@ -62,10 +62,10 @@ IBinder * ForegroundService_onBind(ForegroundService *self, Intent * intent) {
     return NULL;
 }
 
-/* parcial: 10 TODO */
+/* parcial: 8 TODO */
 Notification * ForegroundService_criarNotificacao(ForegroundService *self) {
     void * builder;
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= J2C_TODO("campo de objeto sem tipo", "O"))) {
+    if ((30 >= J2C_TODO("campo de objeto sem tipo", "O"))) {
         {
         (builder = J2C_TODO("builder Android externo", "Notification.Builder"));
         }
@@ -84,9 +84,9 @@ int32_t ForegroundService_obterIconeApp(ForegroundService *self) {
     return J2C_TODO("campo de objeto sem tipo", "icon");
 }
 
-/* parcial: 10 TODO */
+/* parcial: 8 TODO */
 void ForegroundService_criarCanalNotificacao(ForegroundService *self) {
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= J2C_TODO("campo de objeto sem tipo", "O"))) {
+    if ((30 >= J2C_TODO("campo de objeto sem tipo", "O"))) {
         {
         NotificationChannel * channel = J2C_TODO("new de classe externa", "NotificationChannel");
         NotificationManager * manager = ((NotificationManager *)(J2C_TODO("metodo desconhecido", "getSystemService")));

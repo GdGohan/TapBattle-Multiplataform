@@ -14,12 +14,12 @@ XMLBattleAnimationEngine_anon4 *XMLBattleAnimationEngine_anon4_new(SeekBar * j2c
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void XMLBattleAnimationEngine_anon4_run(XMLBattleAnimationEngine_anon4 *self) {
     if (XMLBattleAnimationEngine_animationShow) {
         {
         int32_t pos = XMLBattleAnimationEngine_getCurrentAnimationPosition();
-        J2C_TODO("API externa sem esse metodo", "SeekBar.setProgress");
+        SeekBar_setProgress(self->timeline, pos);
         Handler_postDelayed(XMLBattleAnimationEngine_animationHandler, (Runnable)XMLBattleAnimationEngine_anon4_run, self, (int64_t)(30));
         }
     }

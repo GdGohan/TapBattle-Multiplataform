@@ -184,7 +184,7 @@ bool AndroidGLView_onTouchEvent(AndroidGLView *self, MotionEvent * motionEvent) 
     return true;
 }
 
-/* parcial: 6 TODO */
+/* parcial: 4 TODO */
 void AndroidGLView_setGlobalWork(AndroidGLView *self, GlobalWork * globalWork) {
     (self->gw = globalWork);
     (self->gw->context = self->_context);
@@ -194,7 +194,7 @@ void AndroidGLView_setGlobalWork(AndroidGLView *self, GlobalWork * globalWork) {
         {
         AndroidGLRender_setGlobalWork(self->glRenderer, globalWork);
         J2C_TODO("metodo desconhecido", "setRenderer");
-        if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 34)) {
+        if ((30 >= 34)) {
             {
             J2C_TODO("metodo desconhecido", "setRenderMode");
             Handler * handler = Handler_new(NULL);

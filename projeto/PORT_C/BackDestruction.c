@@ -55,9 +55,9 @@ void BackDestruction_refreshRules(Context * ctx) {
                     static const int32_t j2c_tc2[] = { J2C_EX_RuntimeException };
                     J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
                     if (setjmp(j2c_tf2.jb) == 0) {
-                        int32_t newBack = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10))));
-                        int32_t back = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10))));
-                        int32_t se = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10))));
+                        int32_t newBack = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(Str_split(Str_split(line, "NEWBACK:")[1], "ABACK:")[0]), "\\s+", "")), (int32_t)(10))));
+                        int32_t back = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(Str_split(Str_split(line, "ABACK:")[1], "SE:")[0]), "\\s+", "")), (int32_t)(10))));
+                        int32_t se = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(Str_split(line, "SE:")[1]), "\\s+", "")), (int32_t)(10))));
                         J2CList_add(BackDestruction_rules, (void *)(Rule_new(se, back, newBack)));
                         J2C_ex_pop(&j2c_tf2);
                     } else {

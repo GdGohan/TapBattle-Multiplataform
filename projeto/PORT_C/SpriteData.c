@@ -144,7 +144,7 @@ bool SpriteData_Init__3(SpriteData *self, GlobalWork * globalWork, File * folder
                 J2C_ex_pop(&j2c_tf1);
                 return j2c_return_2;
             }
-            J2C_TODO("Arrays.sort");
+            J2C_sortPtrs((void **)(files), (int32_t)J2C_ALEN(files), (J2CCmpFn)SpriteData_anon1_compare, (void *)SpriteData_anon1_new(self), J2C_K_STR);
             for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
                 File * f = files[j2c_iNone];
                 {
@@ -190,7 +190,7 @@ bool SpriteData_Init__3(SpriteData *self, GlobalWork * globalWork, File * folder
     }
 }
 
-/* parcial: 12 TODO */
+/* parcial: 10 TODO */
 bool SpriteData_InitZip(SpriteData *self, GlobalWork * globalWork, ByteArrayInputStream * sprZip) {
     {
         J2CExFrame j2c_tf1;
@@ -214,10 +214,10 @@ bool SpriteData_InitZip(SpriteData *self, GlobalWork * globalWork, ByteArrayInpu
                         }
                         int8_t * data = BuildBinary_readAllBytes(zis);
                         J2CList_add(entries, (void *)(e));
-                        J2CMap_put(entryData, ((const void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName"))), (void *)(data));
+                        J2CMap_putK(entryData, ((const void *)((void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName")))), (void *)((void *)(data)), J2C_K_STR);
                         }
                     }
-                    J2C_TODO("metodo de objeto sem tipo", "sort");
+                    J2CList_sortCmp(entries, (J2CCmpFn)SpriteData_anon2_compare, (void *)SpriteData_anon2_new(self), J2C_K_PTR);
                     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(entries); j2c_iNone++) {
                         ZipEntry * entry = (ZipEntry *)J2CList_get(entries, j2c_iNone);
                         {

@@ -34,15 +34,15 @@ Vars * Vars_add(Vars *self, void * obj) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 Vars * Vars_addShort(Vars *self, int16_t s) {
-    (self->values[(self->pos++)] = J2C_TODO("Java boxed static API", "Short.valueOf"));
+    (self->values[(self->pos++)] = J2C_box(s));
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 Vars * Vars_addInt(Vars *self, int32_t i) {
-    (self->values[(self->pos++)] = J2C_TODO("Java boxed static API", "Integer.valueOf"));
+    (self->values[(self->pos++)] = J2C_box(i));
     return self;
 }
 

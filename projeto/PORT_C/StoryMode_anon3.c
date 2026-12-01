@@ -13,12 +13,12 @@ StoryMode_anon3 *StoryMode_anon3_new(void) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 bool StoryMode_anon3_onKey(StoryMode_anon3 *self, DialogInterface * dialog, int32_t keyCode, KeyEvent * event) {
     if ((keyCode != KeyEvent_KEYCODE_BACK)) {
         return false;
     }
-    if ((J2C_TODO("metodo de objeto externo", "KeyEvent.getAction") == KeyEvent_ACTION_UP)) {
+    if ((KeyEvent_getAction(event) == KeyEvent_ACTION_UP)) {
         StoryMode_onMenuBack();
     }
     return true;

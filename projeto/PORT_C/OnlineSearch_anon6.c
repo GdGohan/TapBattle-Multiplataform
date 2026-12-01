@@ -14,9 +14,9 @@ OnlineSearch_anon6 *OnlineSearch_anon6_new(OnlineSearch *j2c_outer) {
     return self;
 }
 
-/* parcial: 5 TODO */
+/* parcial: 4 TODO */
 void OnlineSearch_anon6_onClick(OnlineSearch_anon6 *self, View * v) {
-    const char * from = ((const char *)(J2C_TODO("API externa sem esse metodo", "Button.getTag")));
+    const char * from = ((const char *)(View_getTag(self->j2c_outer->btAccept)));
     if ((from != NULL)) {
         {
         OnlineLobbyClient_accept(self->j2c_outer->client, from);

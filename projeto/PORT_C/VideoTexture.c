@@ -68,7 +68,7 @@ bool VideoTexture_isAlphaTexture(int32_t texId) {
     if (((!VideoTexture_FORCE_NORMAL_BLEND) || (J2CList_size(VideoTexture_ALPHA_TEXTURES) == 0))) {
         return false;
     }
-    return J2CList_contains(VideoTexture_ALPHA_TEXTURES, (void *)(texId));
+    return J2CList_containsK(VideoTexture_ALPHA_TEXTURES, ((const void *)&(int32_t){(int32_t)(texId)}), J2C_K_INT);
 }
 
 VideoTexture * * VideoTexture_snapshotAll(void) {
@@ -116,7 +116,7 @@ void VideoTexture_noteQuad(int32_t drawMode, int32_t tintAlpha) {
     }
 }
 
-/* parcial: 13 TODO */
+/* parcial: 12 TODO */
 void VideoTexture_probeFbo(VideoTexture *self) {
     if ((!VideoLog_DEBUG)) {
         return;
@@ -136,7 +136,7 @@ void VideoTexture_probeFbo(VideoTexture *self) {
                 {
                 (self->stGlErr++);
                 if ((self->stGlErr < 5)) {
-                    VideoLog_log(J2C_concat(J2C_concat(J2C_concat("tex=", Str_valueOfI((int32_t)(self->targetTexId))), " glError=0x"), Str_valueOfI((int32_t)(J2C_TODO("Java boxed static API", "Integer.toHexString")))));
+                    VideoLog_log(J2C_concat(J2C_concat(J2C_concat("tex=", Str_valueOfI((int32_t)(self->targetTexId))), " glError=0x"), Str_hexI(err)));
                 }
                 }
             }
@@ -194,7 +194,7 @@ void VideoTexture_probeFbo(VideoTexture *self) {
     }
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void VideoTexture_stats(VideoTexture *self) {
     if ((!VideoLog_DEBUG)) {
         return;
@@ -204,7 +204,7 @@ void VideoTexture_stats(VideoTexture *self) {
         return;
     }
     (self->stT = now);
-    VideoLog_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("tex=", Str_valueOfI((int32_t)(self->targetTexId))), " draw="), Str_valueOfI((int32_t)(self->stDraws))), " drain="), Str_valueOfI((int32_t)(self->stDrain))), " semFrame="), Str_valueOfI((int32_t)(self->stNoFrame))), " aguardaSeek="), Str_valueOfI((int32_t)(self->stSeekWait))), " transparentePorAlpha="), Str_valueOfI((int32_t)(self->stWait))), " uploadsAlpha="), Str_valueOfI((int32_t)(self->stUp))), " alphaVazio="), Str_valueOfI((int32_t)(self->stBlank))), " alphaMedio="), Str_valueOfI((int32_t)(self->lastMean))), " pos="), Str_valueOfL((int64_t)((self->stPos / 1000)))), "ms pedido(s/n)="), Str_valueOfI((int32_t)(self->stWantY))), "/"), Str_valueOfI((int32_t)(self->stWantN))), " alphaValido="), Str_valueOfB((bool)(self->alphaValid))), " ord="), Str_valueOfL((int64_t)(self->colorOrd))), " dif(pos-ord)="), Str_valueOfI((int32_t)(self->stDmin))), ".."), Str_valueOfI((int32_t)(self->stDmax))), " | TEXTURA luma="), Str_valueOfI((int32_t)(self->stLmin))), ".."), Str_valueOfI((int32_t)(self->stLmax))), " alpha="), Str_valueOfI((int32_t)(self->stAmin))), ".."), Str_valueOfI((int32_t)(self->stAmax))), " glErr="), Str_valueOfI((int32_t)(self->stGlErr))), " | JOGO desenhou="), Str_valueOfI((int32_t)(VideoTexture_qCount))), "x tintAlpha="), Str_valueOfI((int32_t)(VideoTexture_qTintMin))), ".."), Str_valueOfI((int32_t)(VideoTexture_qTintMax))), " modos=0x"), Str_valueOfI((int32_t)(J2C_TODO("Java boxed static API", "Integer.toHexString")))));
+    VideoLog_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("tex=", Str_valueOfI((int32_t)(self->targetTexId))), " draw="), Str_valueOfI((int32_t)(self->stDraws))), " drain="), Str_valueOfI((int32_t)(self->stDrain))), " semFrame="), Str_valueOfI((int32_t)(self->stNoFrame))), " aguardaSeek="), Str_valueOfI((int32_t)(self->stSeekWait))), " transparentePorAlpha="), Str_valueOfI((int32_t)(self->stWait))), " uploadsAlpha="), Str_valueOfI((int32_t)(self->stUp))), " alphaVazio="), Str_valueOfI((int32_t)(self->stBlank))), " alphaMedio="), Str_valueOfI((int32_t)(self->lastMean))), " pos="), Str_valueOfL((int64_t)((self->stPos / 1000)))), "ms pedido(s/n)="), Str_valueOfI((int32_t)(self->stWantY))), "/"), Str_valueOfI((int32_t)(self->stWantN))), " alphaValido="), Str_valueOfB((bool)(self->alphaValid))), " ord="), Str_valueOfL((int64_t)(self->colorOrd))), " dif(pos-ord)="), Str_valueOfI((int32_t)(self->stDmin))), ".."), Str_valueOfI((int32_t)(self->stDmax))), " | TEXTURA luma="), Str_valueOfI((int32_t)(self->stLmin))), ".."), Str_valueOfI((int32_t)(self->stLmax))), " alpha="), Str_valueOfI((int32_t)(self->stAmin))), ".."), Str_valueOfI((int32_t)(self->stAmax))), " glErr="), Str_valueOfI((int32_t)(self->stGlErr))), " | JOGO desenhou="), Str_valueOfI((int32_t)(VideoTexture_qCount))), "x tintAlpha="), Str_valueOfI((int32_t)(VideoTexture_qTintMin))), ".."), Str_valueOfI((int32_t)(VideoTexture_qTintMax))), " modos=0x"), Str_hexI(VideoTexture_qModes)));
     (self->stDraws = (self->stDrain = (self->stNoFrame = (self->stSeekWait = (self->stWait = (self->stUp = (self->stBlank = (self->stWantY = (self->stWantN = 0)))))))));
     (self->stDmin = 99);
     (self->stDmax = (-99));
@@ -228,7 +228,7 @@ VideoTexture * VideoTexture_open(File * cacheDir, int8_t * data, int32_t off, in
         if (setjmp(j2c_tf1.jb) == 0) {
             if (VideoTexture_init(v, cacheDir, data, off, len, ext, targetTex, smooth)) {
                 {
-                J2CList_add(VideoTexture_ALL, (void *)(v));
+                J2CList_addUniqueK(VideoTexture_ALL, (void *)(v), J2C_K_PTR);
                 VideoTexture * j2c_return_2 = v;
                 J2C_ex_pop(&j2c_tf1);
                 return j2c_return_2;
@@ -258,7 +258,7 @@ int32_t VideoTexture_getHeight(VideoTexture *self) {
     return self->height;
 }
 
-/* parcial: 224 TODO */
+/* parcial: 222 TODO */
 bool VideoTexture_init(VideoTexture *self, File * cacheDir, int8_t * data, int32_t off, int32_t len, const char * ext, int32_t targetTex, bool smooth) {
     int32_t * s = J2C_NEWARR(int32_t, 1);
     J2C_TODO("metodo de objeto sem tipo", "glGetIntegerv");
@@ -345,7 +345,7 @@ bool VideoTexture_init(VideoTexture *self, File * cacheDir, int8_t * data, int32
                 return j2c_return_5;
             }
             VideoLog_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("open ", Str_valueOfI((int32_t)(self->width))), "x"), Str_valueOfI((int32_t)(self->height))), " dur="), Str_valueOfI((int32_t)(MediaPlayer_getDuration(self->player)))), "ms"));
-            if (((VideoTexture_ALPHA_ENABLED && (J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 21)) && (FormatDetector_detect__1(data, off, len) == FormatDetector_WEBM))) {
+            if (((VideoTexture_ALPHA_ENABLED && (30 >= 21)) && (FormatDetector_detect__1(data, off, len) == FormatDetector_WEBM))) {
                 {
                 {
                     J2CExFrame j2c_tf6;
@@ -380,7 +380,7 @@ bool VideoTexture_init(VideoTexture *self, File * cacheDir, int8_t * data, int32
             }
             (self->targetTexId = targetTex);
             if ((self->alpha != NULL)) {
-                J2CList_add(VideoTexture_ALPHA_TEXTURES, J2C_box(targetTex));
+                J2CList_addUniqueK(VideoTexture_ALPHA_TEXTURES, J2C_box(targetTex), J2C_K_INT);
             }
             VideoLog_log(J2C_concat(J2C_concat(J2C_concat("tex=", Str_valueOfI((int32_t)(targetTex))), " alpha="), Str_valueOfB((bool)((self->alpha != NULL)))));
             int32_t filter = (smooth ? J2C_TODO("campo de objeto sem tipo", "GL_LINEAR") : J2C_TODO("campo de objeto sem tipo", "GL_NEAREST"));
@@ -731,7 +731,7 @@ void VideoTexture_draw(VideoTexture *self) {
     J2C_TODO("metodo de objeto sem tipo", "glViewport");
 }
 
-/* parcial: 5 TODO */
+/* parcial: 4 TODO */
 int64_t VideoTexture_alphaTarget(VideoTexture *self, AlphaDecoder * a, int64_t posUs) {
     int64_t target = fmax(0LL, self->colorOrd);
     int32_t cnt = AlphaDecoder_frameCount(a);
@@ -760,7 +760,7 @@ int64_t VideoTexture_alphaTarget(VideoTexture *self, AlphaDecoder * a, int64_t p
         if ((self->ordDn == J2C_ALEN(self->ordDiffs))) {
             {
             (self->ordDn = 0);
-            int32_t * c = J2C_TODO("metodo de array", "clone");
+            int32_t * c = J2C_arrcopyOf(self->ordDiffs, (int32_t)J2C_ALEN(self->ordDiffs), sizeof(*(self->ordDiffs)));
             J2C_TODO("metodo de objeto sem tipo", "sort");
             int32_t med = c[(J2C_ALEN(c) / 2)];
             if ((fabs(med) >= 2)) {
@@ -844,7 +844,7 @@ void VideoTexture_release(VideoTexture *self, bool glValid) {
         return;
     }
     (self->released = true);
-    J2CList_removeObj(VideoTexture_ALL, (void *)(self));
+    J2CList_removeObjK(VideoTexture_ALL, ((const void *)(self)), J2C_K_PTR);
     VideoLog_log(J2C_concat(J2C_concat(J2C_concat("tex=", Str_valueOfI((int32_t)(self->targetTexId))), " release glValid="), Str_valueOfB((bool)(glValid))));
     VideoLog_flush();
     {

@@ -21,17 +21,17 @@ int32_t OnlineStoreActivity_drawable(OnlineStoreActivity *self, const char * n) 
     return J2C_TODO("metodo de objeto sem tipo", "getIdentifier");
 }
 
-/* parcial: 41 TODO */
+/* parcial: 16 TODO */
 void OnlineStoreActivity_onCreate(OnlineStoreActivity *self, Bundle * b) {
     J2C_TODO("super sem base traduzida");
     J2C_TODO("metodo desconhecido", "requestWindowFeature");
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 19)) {
+    if ((30 >= 19)) {
         {
         J2C_TODO("metodo de objeto sem tipo", "setFlags");
         J2C_TODO("metodo de objeto sem tipo", "setSystemUiVisibility");
         }
     }
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 28)) {
+    if ((30 >= 28)) {
         {
         J2C_TODO("metodo de objeto sem tipo", "setFlags");
         (J2C_TODO("campo de objeto sem tipo", "layoutInDisplayCutoutMode") = 1);
@@ -40,7 +40,7 @@ void OnlineStoreActivity_onCreate(OnlineStoreActivity *self, Bundle * b) {
     RelativeLayout * root = RelativeLayout_new();
     J2C_TODO("API externa sem esse metodo", "RelativeLayout.setBackgroundResource");
     RelativeLayout * header = RelativeLayout_new();
-    LayoutParams * headerParams = J2C_TODO("new de classe externa", "LayoutParams");
+    LayoutParams * headerParams = LayoutParams_newA(-1, OnlineStoreActivity_dp(self, 42));
     View_setLayoutParams(header, headerParams);
     J2C_TODO("API externa sem esse metodo", "RelativeLayout.setBackgroundResource");
     View_setId(header, View_generateViewId());
@@ -49,18 +49,18 @@ void OnlineStoreActivity_onCreate(OnlineStoreActivity *self, Bundle * b) {
     TextView_setTextColor(shopText, 4294967295);
     TextView_setTextSize(shopText, 16.0f);
     TextView_setGravity(shopText, Gravity_CENTER_VERTICAL);
-    LayoutParams * params = J2C_TODO("new de classe externa", "LayoutParams");
-    (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = OnlineStoreActivity_dp(self, 10));
+    LayoutParams * params = LayoutParams_newA(-2, -1);
+    (params->ml = OnlineStoreActivity_dp(self, 10));
     View_setLayoutParams(shopText, params);
     ViewGroup_addView(header, shopText, NULL);
     ViewGroup_addView(root, header, NULL);
     HorizontalScrollView * hsv = View_new();
-    LayoutParams * hsvParams = J2C_TODO("new de classe externa", "LayoutParams");
-    LayoutParams_addRule(hsvParams, RelativeLayout_BELOW, J2C_TODO("API externa sem esse metodo", "RelativeLayout.getId"));
+    LayoutParams * hsvParams = LayoutParams_newA(-1, -1);
+    LayoutParams_addRule(hsvParams, RelativeLayout_BELOW, View_getId(header));
     View_setLayoutParams(hsv, hsvParams);
     (self->container = LinearLayout_new(self));
     LinearLayout_setOrientation(self->container, 0);
-    LayoutParams * lp = J2C_TODO("new de classe externa", "LayoutParams");
+    LayoutParams * lp = LayoutParams_newA(-1, -1);
     View_setLayoutParams(self->container, lp);
     ViewGroup_addView(hsv, self->container, NULL);
     Button * btnVoltar = Button_new(self);
@@ -68,7 +68,7 @@ void OnlineStoreActivity_onCreate(OnlineStoreActivity *self, Bundle * b) {
     TextView_setTextSize(btnVoltar, 16);
     TextView_setTextColor(btnVoltar, Color_parseColor("#FFFFFFFF", NULL));
     J2C_TODO("API externa sem esse metodo", "Button.setBackgroundResource");
-    LayoutParams * lp2 = J2C_TODO("new de classe externa", "LayoutParams");
+    LayoutParams * lp2 = LayoutParams_newA(OnlineStoreActivity_dp(self, 110), OnlineStoreActivity_dp(self, 36));
     LayoutParams_setMargins(lp2, 0, 0, OnlineStoreActivity_dp(self, 10), 0);
     LayoutParams_addRule(lp2, RelativeLayout_ALIGN_PARENT_RIGHT, NULL);
     View_setLayoutParams(btnVoltar, lp2);
@@ -101,7 +101,7 @@ void OnlineStoreActivity_carregarIni(OnlineStoreActivity *self) {
     }
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void OnlineStoreActivity_montarLista(OnlineStoreActivity *self) {
     for (int32_t i = 0; (i < J2CList_size(self->lista)); (i++)) {
         {
@@ -114,7 +114,7 @@ void OnlineStoreActivity_montarLista(OnlineStoreActivity *self) {
         LinearLayout_setOrientation(item, 1);
         View_setPadding(item, OnlineStoreActivity_dp(self, 8), OnlineStoreActivity_dp(self, 8), OnlineStoreActivity_dp(self, 8), OnlineStoreActivity_dp(self, 8));
         ImageView * iv = ImageView_new();
-        View_setLayoutParams(iv, J2C_TODO("new de classe externa", "LayoutParams"));
+        View_setLayoutParams(iv, LayoutParams_newA(OnlineStoreActivity_dp(self, 150), OnlineStoreActivity_dp(self, 150)));
         OnlineStoreActivity_carregarImagem(self, ch->thumb, iv);
         TextView * tv = TextView_new(self);
         TextView_setText(tv, ch->name);
@@ -126,7 +126,7 @@ void OnlineStoreActivity_montarLista(OnlineStoreActivity *self) {
     }
 }
 
-/* parcial: 3 TODO */
+/* parcial: 2 TODO */
 void OnlineStoreActivity_abrirDialog(OnlineStoreActivity *self, OnlineChar * ch) {
     Dialog * d = Dialog_new(self);
     J2C_TODO("API externa sem esse metodo", "Dialog.requestWindowFeature");
@@ -152,10 +152,10 @@ void OnlineStoreActivity_abrirDialog(OnlineStoreActivity *self, OnlineChar * ch)
     Dialog_show(d);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 ImageView * OnlineStoreActivity_criarImgSlide(OnlineStoreActivity *self, const char * url) {
     ImageView * iv = ImageView_new();
-    LayoutParams * lp = J2C_TODO("new de classe externa", "LayoutParams");
+    LayoutParams * lp = LayoutParams_newA(OnlineStoreActivity_dp(self, 250), OnlineStoreActivity_dp(self, 250));
     LayoutParams_setMargins(lp, OnlineStoreActivity_dp(self, 8), OnlineStoreActivity_dp(self, 8), OnlineStoreActivity_dp(self, 8), OnlineStoreActivity_dp(self, 8));
     View_setLayoutParams(iv, lp);
     OnlineStoreActivity_carregarImagem(self, url, iv);
@@ -280,9 +280,9 @@ void OnlineStoreActivity_gerarPacDePreview(OnlineStoreActivity *self, OnlineChar
     Thread_start(Thread_new((Task)j2c_tramp_Task_run_0, (void *)(OnlineStoreActivity_anon11_new(self, ch, str))));
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t OnlineStoreActivity_dp(OnlineStoreActivity *self, int32_t v) {
-    return ((int32_t)(((intptr_t)(v) * (intptr_t)(J2C_TODO("campo de objeto sem tipo", "density")))));
+    return ((int32_t)((v * ap_displayMetrics()->density)));
 }
 
 /* parcial: 1 TODO */

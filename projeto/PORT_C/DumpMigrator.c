@@ -120,7 +120,7 @@ void DumpMigrator_migrateDir(File * dir, File * packRoot, const char * pac, File
     if ((files == NULL)) {
         return;
     }
-    J2C_TODO("Arrays.sort");
+    J2C_sortPtrs((void **)(files), (int32_t)J2C_ALEN(files), (J2CCmpFn)DumpMigrator_anon1_compare, (void *)DumpMigrator_anon1_new(), J2C_K_STR);
     const char * folderPack = Str_toLower(File_getName(dir));
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
         File * f = files[j2c_iNone];
@@ -376,13 +376,13 @@ const char * DumpMigrator_verify(int32_t segKind, const char * folderPack, const
     }
 }
 
-/* parcial: 9 TODO */
+/* parcial: 7 TODO */
 void DumpMigrator_migrateSpr(File * sprDir, File * packRoot, File * backupRoot, Result * r) {
     File * * files = File_listFiles(sprDir);
     if ((files == NULL)) {
         return;
     }
-    J2C_TODO("Arrays.sort");
+    J2C_sortPtrs((void **)(files), (int32_t)J2C_ALEN(files), (J2CCmpFn)DumpMigrator_anon2_compare, (void *)DumpMigrator_anon2_new(), J2C_K_STR);
     J2CList * pngs = J2CList_new();
     J2CList * bins = J2CList_new();
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
@@ -413,7 +413,7 @@ void DumpMigrator_migrateSpr(File * sprDir, File * packRoot, File * backupRoot, 
                 File_mkdirs(tmp);
                 for (int32_t i = 0; (i < J2CList_size(pngs)); (i++)) {
                     {
-                    DumpMigrator_writeAll(File_new2(tmp, J2C_TODO("metodo de objeto sem tipo", "format")), DumpMigrator_readAll(((File *)(J2CList_get(pngs, i)))));
+                    DumpMigrator_writeAll(File_new2(tmp, Str_format("%03d.png", (int64_t)(i))), DumpMigrator_readAll(((File *)(J2CList_get(pngs, i)))));
                     }
                 }
                 int8_t * legacyBin = J2C_TODO("metodo de objeto sem tipo", "buildBinFromText");

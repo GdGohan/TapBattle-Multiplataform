@@ -28,13 +28,13 @@ void DebugMenu_toggleDebugDialog(void) {
     }
 }
 
-/* parcial: 18 TODO */
+/* parcial: 3 TODO */
 void DebugMenu_showDebugDialog(void) {
     LinearLayout * box = LinearLayout_new(Utility_activ);
     LinearLayout_setOrientation(box, 0);
     View_setPadding(box, 20, 20, 20, 20);
     View_setBackgroundColor(box, 0xFF222222);
-    LayoutParams * boxParams = J2C_TODO("new de classe externa", "LayoutParams");
+    LayoutParams * boxParams = LayoutParams_newA(-1, -2);
     View_setLayoutParams(box, boxParams);
     EditText * input = EditText_new();
     EditText_setInputType(input, InputType_TYPE_CLASS_NUMBER);
@@ -63,11 +63,11 @@ void DebugMenu_showDebugDialog(void) {
     View_setOnClickListener(pr, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(DebugMenu_anon5_new()));
     View_setOnClickListener(close, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(DebugMenu_anon6_new()));
     View_setOnClickListener(run, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(DebugMenu_anon7_new(input, input2, xml)));
-    LayoutParams * editParams = J2C_TODO("new de classe externa", "LayoutParams");
+    LayoutParams * editParams = LayoutParams_newW(0, -2, 1.0f);
     View_setLayoutParams(input, editParams);
     View_setLayoutParams(input2, editParams);
     View_setLayoutParams(xml, editParams);
-    LayoutParams * btnParams = J2C_TODO("new de classe externa", "LayoutParams");
+    LayoutParams * btnParams = LayoutParams_newW(0, -2, 1.0f);
     View_setLayoutParams(close, btnParams);
     View_setLayoutParams(run, btnParams);
     View_setLayoutParams(pr, btnParams);
@@ -83,24 +83,24 @@ void DebugMenu_showDebugDialog(void) {
     ViewGroup_addView(box, nd, NULL);
     (DebugMenu_debugDialog = J2C_TODO("metodo de objeto sem tipo", "create"));
     Dialog_show(DebugMenu_debugDialog);
-    Window * window = J2C_TODO("metodo de objeto externo", "AlertDialog.getWindow");
+    Window * window = Dialog_getWindow(DebugMenu_debugDialog);
     if ((window != NULL)) {
         {
-        LayoutParams * params = J2C_TODO("metodo de objeto externo", "Window.getAttributes");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = (Gravity_BOTTOM | Gravity_CENTER_HORIZONTAL));
+        LayoutParams * params = Window_getAttributes(window);
+        (params->gravity = (Gravity_BOTTOM | Gravity_CENTER_HORIZONTAL));
         (J2C_TODO("campo de objeto externo", "LayoutParams.y") = 20);
-        J2C_TODO("metodo de objeto externo", "Window.setAttributes");
+        Window_setAttributes(window, params);
         }
     }
     (DebugMenu_isDialogVisible = true);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void DebugMenu_hideDebugDialog(void) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    if (((DebugMenu_debugDialog != NULL) && J2C_TODO("metodo de objeto externo", "AlertDialog.isShowing"))) {
+    if (((DebugMenu_debugDialog != NULL) && Dialog_isShowing(DebugMenu_debugDialog))) {
         {
-        j2c_virt_dismiss_0((void *)(DebugMenu_debugDialog));
+        Dialog_dismiss(DebugMenu_debugDialog);
         }
     }
     (DebugMenu_isDialogVisible = false);

@@ -34,9 +34,9 @@ GL20 *GL20_new(void) {
     self->tmp16 = J2C_NEWARR(float, 16);
     self->normalMat3 = J2C_NEWARR(float, 9);
     self->matrixMode = 5888;
-    self->projectionStack = J2C_TODO("new de classe externa", "Stack");
-    self->modelViewStack = J2C_TODO("new de classe externa", "Stack");
-    self->textureStack = J2C_TODO("new de classe externa", "Stack");
+    self->projectionStack = J2CList_new();
+    self->modelViewStack = J2CList_new();
+    self->textureStack = J2CList_new();
     self->vertexPtr = Ptr_new();
     self->colorPtr = Ptr_new();
     self->normalPtr = Ptr_new();
@@ -80,7 +80,7 @@ float * GL20_cur(GL20 *self) {
 }
 
 /* completo: 0 TODO */
-Stack * GL20_curStack(GL20 *self) {
+J2CList * GL20_curStack(GL20 *self) {
     if ((self->matrixMode == 5888)) {
         return self->modelViewStack;
     }
@@ -100,16 +100,16 @@ void GL20_glLoadIdentity(GL20 *self) {
     J2C_TODO("API externa sem stub", "Matrix.setIdentityM");
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void GL20_glPushMatrix(GL20 *self) {
-    J2C_TODO("metodo de objeto externo", "Stack.push");
+    J2CList_addAt(GL20_curStack(self), 0, (void *)(J2C_arrcopyOf(GL20_cur(self), (int32_t)J2C_ALEN(GL20_cur(self)), sizeof(*(GL20_cur(self))))));
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void GL20_glPopMatrix(GL20 *self) {
-    Stack * s = GL20_curStack(self);
-    if ((!J2C_TODO("metodo de objeto externo", "Stack.isEmpty"))) {
-        J2C_arraycopy(J2C_TODO("metodo de objeto externo", "Stack.pop"), 0, GL20_cur(self), 0, 16, sizeof(*(GL20_cur(self))));
+    J2CList * s = GL20_curStack(self);
+    if ((!(J2CList_size(s) == 0))) {
+        J2C_arraycopy(J2CList_pollFirst(s), 0, GL20_cur(self), 0, 16, sizeof(*(GL20_cur(self))));
     }
 }
 

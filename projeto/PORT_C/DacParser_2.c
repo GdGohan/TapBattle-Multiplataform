@@ -3,7 +3,7 @@
 
 void DacParser_2___init(DacParser_2 *self, InputStream * is, int32_t anoCount) {
     if (!self) return;
-    (self->br = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader")));
+    (self->br = BufferedReader_new(InputStreamReader_new(is, NULL)));
     (self->rebuilder = DacRebuilder_new(anoCount));
 }
 
@@ -221,7 +221,7 @@ int32_t DacParser_2_extractInt(DacParser_2 *self, const char * s) {
     }
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int32_t DacParser_2_extractAfter(DacParser_2 *self, const char * s, const char * tag) {
     int32_t p = Str_indexOf(s, tag);
     if ((p < 0)) {
@@ -229,7 +229,7 @@ int32_t DacParser_2_extractAfter(DacParser_2 *self, const char * s, const char *
     }
     (p += Str_len(tag));
     int32_t n = Str_len(s);
-    while (((p < n) && J2C_TODO("Java boxed static API", "Character.isWhitespace"))) {
+    while (((p < n) && J2C_isWhitespace(Str_charAt(s, p)))) {
         (p++);
     }
     J2CSB * sb = J2CSB_new();

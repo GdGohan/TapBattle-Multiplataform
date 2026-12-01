@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 #include <math.h>
 #include "j2c_memory.h"
 #ifndef J2C_OBJECT_CALLOC
@@ -202,6 +203,43 @@ static inline bool Str_endsWith(const char *s, const char *p) {
 }
 static inline bool Str_contains(const char *s, const char *p) { return Str_indexOf(s, p) >= 0; }
 static inline bool Str_isEmpty(const char *s) { return !s || !*s; }
+/* ordenacao estavel e String.format (j2c_sort.c) */
+typedef int32_t (*J2CCmpFn)(void *self, void *a, void *b);
+void J2C_sortPtrs(void **v, int32_t n, J2CCmpFn f, void *obj, int kind);
+void J2C_sortPrim(void *arr, int kind);
+const char *Str_format(const char *fmt, ...);
+static inline const char *Str_valueOfObj(const void *p) { return p ? (const char *)p : "null"; }
+/* regex do subconjunto usado pelo jogo (j2c_regex.c) */
+bool Str_matches(const char *s, const char *re);
+const char *Str_replaceAll(const char *s, const char *re, const char *rep);
+const char *Str_replaceFirst(const char *s, const char *re, const char *rep);
+static inline int J2C_cmpStrIC(const char *a, const char *b) {
+    if (!a) a = ""; if (!b) b = "";
+    for (;; a++, b++) { int x = tolower((unsigned char)*a), y = tolower((unsigned char)*b); if (x != y) return x - y; if (!*a) return 0; }
+}
+/* java.lang.Character / Integer / Float / Double estaticos */
+static inline bool J2C_isWhitespace(int c) { return c == ' ' || (c >= 9 && c <= 13) || (c >= 28 && c <= 31); }
+static inline bool J2C_isDigit(int c) { return c >= '0' && c <= '9'; }
+static inline bool J2C_isLetter(int c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c >= 0xC0; }
+static inline bool J2C_isLetterOrDigit(int c) { return J2C_isLetter(c) || J2C_isDigit(c); }
+static inline bool J2C_isUpperCase(int c) { return c >= 'A' && c <= 'Z'; }
+static inline bool J2C_isLowerCase(int c) { return c >= 'a' && c <= 'z'; }
+static inline int J2C_charLower(int c) { return (c >= 'A' && c <= 'Z') ? c + 32 : c; }
+static inline int J2C_charUpper(int c) { return (c >= 'a' && c <= 'z') ? c - 32 : c; }
+static inline int J2C_charDigit(int c, int radix) {
+    int v = (c >= '0' && c <= '9') ? c - '0' : (c >= 'a' && c <= 'z') ? c - 'a' + 10 : (c >= 'A' && c <= 'Z') ? c - 'A' + 10 : -1;
+    return (v >= 0 && v < radix) ? v : -1;
+}
+static inline int J2C_charNumeric(int c) { return J2C_charDigit(c, 36); }
+static inline const char *Str_hexI(int32_t v) { char *d = J2C_stralloc(12); snprintf(d, 12, "%x", (unsigned)v); return d; }
+static inline int32_t J2C_nlz(int32_t v) { uint32_t u = (uint32_t)v; if (!u) return 32; int n = 0; while (!(u & 0x80000000u)) { u <<= 1; n++; } return n; }
+static inline int32_t J2C_cmpI(int64_t a, int64_t b) { return a < b ? -1 : a > b ? 1 : 0; }
+static inline int32_t J2C_cmpD(double a, double b) { return a < b ? -1 : a > b ? 1 : (a == b ? 0 : (a != a ? (b != b ? 0 : 1) : -1)); }
+static inline bool J2C_isNaN(double v) { return v != v; }
+static inline float J2C_intBitsToFloat(int32_t v) { float f; memcpy(&f, &v, 4); return f; }
+static inline int32_t J2C_floatToIntBits(float f) { int32_t v; memcpy(&v, &f, 4); return v; }
+static inline double J2C_longBitsToDouble(int64_t v) { double f; memcpy(&f, &v, 8); return f; }
+static inline int64_t J2C_doubleToLongBits(double f) { int64_t v; memcpy(&v, &f, 8); return v; }
 static inline const char *Str_toUpper(const char *s) {
     if (!s) return "";
     size_t n = strlen(s); char *d = J2C_stralloc(n + 1);
@@ -346,17 +384,67 @@ static inline void *J2CList_removeAt(J2CList *l, int32_t i) {
     memmove(l->v + i, l->v + i + 1, (size_t)(l->n - i - 1) * sizeof(void *));
     l->n--; return x;
 }
-static inline bool J2CList_removeObj(J2CList *l, void *x) {
-    if (!l) return false;
-    for (int32_t i = 0; i < l->n; i++) if (l->v[i] == x) { J2CList_removeAt(l, i); return true; }
-    return false;
+/* Igualdade de elementos/chaves por tipo (kind), escolhida pelo tradutor a partir do tipo generico:
+ *   0 ponteiro (objetos)   1 String (conteudo)   2 Integer/Short/Byte/Character (int32 boxed)
+ *   3 Long   4 Float   5 Double   6 Boolean.   Sem isto, `list.contains(Integer.valueOf(3))` e
+ *   `map.get("A")` comparavam ponteiros e nunca achavam o elemento. */
+#define J2C_K_PTR 0
+#define J2C_K_STR 1
+#define J2C_K_INT 2
+#define J2C_K_LONG 3
+#define J2C_K_FLOAT 4
+#define J2C_K_DOUBLE 5
+#define J2C_K_BOOL 6
+static inline bool J2C_eqk(const void *a, const void *b, int kind) {
+    if (a == b) return true;
+    if (!a || !b) return false;
+    switch (kind) {
+    case J2C_K_STR: return strcmp((const char *)a, (const char *)b) == 0;
+    case J2C_K_INT: return *(const int32_t *)a == *(const int32_t *)b;
+    case J2C_K_LONG: return *(const int64_t *)a == *(const int64_t *)b;
+    case J2C_K_FLOAT: return *(const float *)a == *(const float *)b;
+    case J2C_K_DOUBLE: return *(const double *)a == *(const double *)b;
+    case J2C_K_BOOL: return *(const bool *)a == *(const bool *)b;
+    default: return false;
+    }
 }
-static inline int32_t J2CList_indexOf(const J2CList *l, void *x) {
+static inline uint32_t J2C_hashk(const void *k, int kind) {
+    uint32_t h = 2166136261u;
+    switch (kind) {
+    case J2C_K_STR: if (!k) return 0; for (const unsigned char *s = (const unsigned char *)k; *s; s++) h = (h ^ *s) * 16777619u; return h;
+    case J2C_K_INT: if (!k) return 0; return (uint32_t)(*(const int32_t *)k) * 2654435761u;
+    case J2C_K_LONG: { if (!k) return 0; int64_t v = *(const int64_t *)k; return (uint32_t)(v ^ (v >> 32)) * 2654435761u; }
+    case J2C_K_FLOAT: { if (!k) return 0; uint32_t bits; memcpy(&bits, k, 4); return bits * 2654435761u; }
+    case J2C_K_DOUBLE: { if (!k) return 0; uint64_t bits; memcpy(&bits, k, 8); return (uint32_t)(bits ^ (bits >> 32)) * 2654435761u; }
+    case J2C_K_BOOL: return (k && *(const bool *)k) ? 1u : 0u;
+    default: { uintptr_t pp = (uintptr_t)k; return (uint32_t)(pp ^ (pp >> 13)) * 2654435761u; }
+    }
+}
+static inline int32_t J2CList_indexOfK(const J2CList *l, const void *x, int kind) {
     if (!l) return -1;
-    for (int32_t i = 0; i < l->n; i++) if (l->v[i] == x) return i;
+    for (int32_t i = 0; i < l->n; i++) if (J2C_eqk(l->v[i], x, kind)) return i;
     return -1;
 }
-static inline bool J2CList_contains(const J2CList *l, void *x) { return J2CList_indexOf(l, x) >= 0; }
+static inline bool J2CList_containsK(const J2CList *l, const void *x, int kind) { return J2CList_indexOfK(l, x, kind) >= 0; }
+static inline bool J2CList_removeObjK(J2CList *l, const void *x, int kind) {
+    int32_t i = J2CList_indexOfK(l, x, kind);
+    if (i < 0) return false;
+    J2CList_removeAt(l, i); return true;
+}
+/* Set.add: so insere se ainda nao existe (HashSet/LinkedHashSet sao J2CList); devolve true se inseriu */
+static inline bool J2CList_addUniqueK(J2CList *l, void *x, int kind) {
+    if (!l || J2CList_indexOfK(l, x, kind) >= 0) return false;
+    J2CList_add(l, x); return true;
+}
+static inline bool J2CList_removeObj(J2CList *l, void *x) { return J2CList_removeObjK(l, x, 0); }
+static inline int32_t J2CList_indexOf(const J2CList *l, void *x) { return J2CList_indexOfK(l, x, 0); }
+static inline bool J2CList_contains(const J2CList *l, void *x) { return J2CList_indexOfK(l, x, 0) >= 0; }
+void J2CList_sortCmp(J2CList *l, J2CCmpFn f, void *obj, int kind);   /* j2c_sort.c */
+/* ArrayDeque/Queue/Stack sobre J2CList */
+static inline void *J2CList_peekFirst(const J2CList *l) { return (l && l->n > 0) ? l->v[0] : NULL; }
+static inline void *J2CList_peekLast(const J2CList *l) { return (l && l->n > 0) ? l->v[l->n - 1] : NULL; }
+static inline void *J2CList_pollFirst(J2CList *l) { if (!l || l->n <= 0) return NULL; return J2CList_removeAt(l, 0); }
+static inline void *J2CList_pollLast(J2CList *l) { if (!l || l->n <= 0) return NULL; return J2CList_removeAt(l, l->n - 1); }
 static inline void J2CList_addAll(J2CList *l, const J2CList *o) { if (o) for (int32_t i = 0; i < o->n; i++) J2CList_add(l, o->v[i]); }
 static inline void J2CList_addAt(J2CList *l, int32_t i, void *x) {
     if (!l) return;
@@ -376,12 +464,7 @@ static inline void *J2CList_toArray(const J2CList *l) {
 
 /* ---------- mapas (hash por chave: string/int/ponteiro) ---------- */
 typedef struct J2CMapEntry { const void *k; void *v; uint32_t h; bool used; } J2CMapEntry;
-typedef struct J2CMap { int32_t n, cap; J2CMapEntry *e; } J2CMap;
-static inline uint32_t J2C_keyhash(const void *k) {
-    uintptr_t p = (uintptr_t)k;
-    return (uint32_t)(p ^ (p >> 13)) * 2654435761u;
-}
-static inline bool J2C_keyeq(const void *a, const void *b) { return a == b; }
+typedef struct J2CMap { int32_t n, cap; J2CMapEntry *e; int32_t kind; } J2CMap;   /* kind: J2C_K_* (igualdade das chaves) */
 static inline J2CMap *J2CMap_new(void) { J2CMap *m = (J2CMap *)J2C_mem_calloc(1, sizeof(J2CMap)); if (!m) return NULL; m->cap = 8; m->e = (J2CMapEntry *)J2C_mem_calloc((size_t)m->cap, sizeof(J2CMapEntry)); if (!m->e) { J2C_mem_free(m); return NULL; } return m; }
 static inline bool J2CMap_grow(J2CMap *m) {
     if (!m || m->cap > INT32_MAX / 2) return false;
@@ -399,30 +482,35 @@ static inline bool J2CMap_grow(J2CMap *m) {
 static inline void *J2CMap_put(J2CMap *m, const void *k, void *v) {
     if (!m || !m->e) return NULL;
     if ((m->n + 1) * 4 >= m->cap * 3 && !J2CMap_grow(m)) return NULL;
-    uint32_t h = J2C_keyhash(k), j = h & (uint32_t)(m->cap - 1);
-    while (m->e[j].used && !J2C_keyeq(m->e[j].k, k)) j = (j + 1) & (uint32_t)(m->cap - 1);
+    uint32_t h = J2C_hashk(k, m->kind), j = h & (uint32_t)(m->cap - 1);
+    while (m->e[j].used && !J2C_eqk(m->e[j].k, k, m->kind)) j = (j + 1) & (uint32_t)(m->cap - 1);
     void *old = NULL;
     if (!m->e[j].used) { m->e[j].used = true; m->e[j].k = k; m->e[j].h = h; m->n++; }
     else old = m->e[j].v;
     m->e[j].v = v;
     return old;
 }
+/* put com o tipo da chave (o tradutor passa J2C_K_* conforme o K de Map<K,V>); fixa o tipo no primeiro put */
+static inline void *J2CMap_putK(J2CMap *m, const void *k, void *v, int kind) {
+    if (m && m->n == 0) m->kind = kind;
+    return J2CMap_put(m, k, v);
+}
 static inline void *J2CMap_get(const J2CMap *m, const void *k) {
     if (!m) return NULL;
-    uint32_t h = J2C_keyhash(k), j = h & (uint32_t)(m->cap - 1);
+    uint32_t h = J2C_hashk(k, m->kind), j = h & (uint32_t)(m->cap - 1);
     for (int32_t i = 0; i < m->cap; i++) {
         if (!m->e[j].used) return NULL;
-        if (J2C_keyeq(m->e[j].k, k)) return m->e[j].v;
+        if (J2C_eqk(m->e[j].k, k, m->kind)) return m->e[j].v;
         j = (j + 1) & (uint32_t)(m->cap - 1);
     }
     return NULL;
 }
 static inline bool J2CMap_has(const J2CMap *m, const void *k) {
     if (!m) return false;
-    uint32_t h = J2C_keyhash(k), j = h & (uint32_t)(m->cap - 1);
+    uint32_t h = J2C_hashk(k, m->kind), j = h & (uint32_t)(m->cap - 1);
     for (int32_t i = 0; i < m->cap; i++) {
         if (!m->e[j].used) return false;
-        if (J2C_keyeq(m->e[j].k, k)) return true;
+        if (J2C_eqk(m->e[j].k, k, m->kind)) return true;
         j = (j + 1) & (uint32_t)(m->cap - 1);
     }
     return false;
@@ -430,10 +518,10 @@ static inline bool J2CMap_has(const J2CMap *m, const void *k) {
 static inline int32_t J2CMap_size(const J2CMap *m) { return m ? m->n : 0; }
 static inline void J2CMap_remove(J2CMap *m, const void *k) {
     if (!m) return;
-    uint32_t h = J2C_keyhash(k), j = h & (uint32_t)(m->cap - 1);
+    uint32_t h = J2C_hashk(k, m->kind), j = h & (uint32_t)(m->cap - 1);
     for (int32_t i = 0; i < m->cap; i++) {
         if (!m->e[j].used) return;
-        if (J2C_keyeq(m->e[j].k, k)) {
+        if (J2C_eqk(m->e[j].k, k, m->kind)) {
             /* remocao com realocacao do cluster: so marcar vazio quebrava a busca das chaves seguintes (sondagem linear) */
             m->e[j].used = false; m->e[j].v = NULL; m->e[j].k = NULL; m->n--;
             uint32_t q = (j + 1) & (uint32_t)(m->cap - 1);

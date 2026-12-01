@@ -35,7 +35,7 @@ bool CompilerSpriteData_Init(CompilerSpriteData *self, GlobalWork * gw, int32_t 
                 J2C_ex_pop(&j2c_tf1);
                 return j2c_return_3;
             }
-            J2C_TODO("Arrays.sort");
+            J2C_sortPtrs((void **)(files), (int32_t)J2C_ALEN(files), (J2CCmpFn)CompilerSpriteData_anon1_compare, (void *)CompilerSpriteData_anon1_new(self), J2C_K_STR);
             Method * loadTextureMethod = 0;
             J2C_TODO("metodo de objeto externo", "Method.setAccessible");
             for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {

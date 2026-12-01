@@ -24,7 +24,7 @@ Slice *Slice_new(Bitmap * bmp, int32_t * caps, float fixedScale, ColorFilter * f
     return self;
 }
 
-/* parcial: 9 TODO */
+/* parcial: 1 TODO */
 void Slice_draw(Slice *self, Canvas * cv) {
     Rect * b = J2C_TODO("metodo desconhecido", "getBounds");
     if (((Rect_width(b) <= 0) || (Rect_height(b) <= 0))) {
@@ -53,8 +53,8 @@ void Slice_draw(Slice *self, Canvas * cv) {
     }
     int32_t * sx = J2C_ARRLIT(int32_t, 4, 0, self->capL, (w - self->capR), w);
     int32_t * sy = J2C_ARRLIT(int32_t, 4, 0, ((self->fixedScale > 0.0f) ? self->capT : 0), ((self->fixedScale > 0.0f) ? (h - self->capB) : h), h);
-    int32_t * dx = J2C_ARRLIT(int32_t, 4, J2C_TODO("campo de objeto externo", "Rect.left"), (J2C_TODO("campo de objeto externo", "Rect.left") + l), ((intptr_t)(J2C_TODO("campo de objeto externo", "Rect.right")) - (intptr_t)(r)), J2C_TODO("campo de objeto externo", "Rect.right"));
-    int32_t * dy = J2C_ARRLIT(int32_t, 4, J2C_TODO("campo de objeto externo", "Rect.top"), (J2C_TODO("campo de objeto externo", "Rect.top") + t), ((intptr_t)(J2C_TODO("campo de objeto externo", "Rect.bottom")) - (intptr_t)(bt)), J2C_TODO("campo de objeto externo", "Rect.bottom"));
+    int32_t * dx = J2C_ARRLIT(int32_t, 4, b->left, (b->left + l), (b->right - r), b->right);
+    int32_t * dy = J2C_ARRLIT(int32_t, 4, b->top, (b->top + t), (b->bottom - bt), b->bottom);
     for (int32_t iy = 0; (iy < 3); (iy++)) {
         {
         for (int32_t ix = 0; (ix < 3); (ix++)) {

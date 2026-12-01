@@ -14,82 +14,82 @@ StoryMode_anon1_anon1 *StoryMode_anon1_anon1_new(StoryMode_anon1 *j2c_outer) {
     return self;
 }
 
-/* parcial: 87 TODO */
+/* parcial: 1 TODO */
 void StoryMode_anon1_anon1_run(StoryMode_anon1_anon1 *self) {
-    if (((J2C_TODO("campo desconhecido", "storyDialog") != NULL) && J2C_TODO("metodo de objeto sem tipo", "isShowing"))) {
+    if (((StoryMode_storyDialog != NULL) && Dialog_isShowing(StoryMode_storyDialog))) {
         {
-        J2C_TODO("metodo de objeto sem tipo", "dismiss");
+        Dialog_dismiss(StoryMode_storyDialog);
         }
     }
-    (J2C_TODO("campo desconhecido", "storyDialog") = NULL);
+    (StoryMode_storyDialog = NULL);
     int32_t diff = self->j2c_outer->difficulty;
     StoryRepository_loadMenu();
     CharacterStory * cs = NULL;
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    (cs = ((CharacterStory *)(J2CMap_get(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)(self->j2c_outer->charId))))), ((const void *)(self->j2c_outer->difficulty))))));
+    (cs = ((CharacterStory *)(J2CMap_get(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)&(int32_t){(int32_t)(self->j2c_outer->charId)})))), ((const void *)&(int32_t){(int32_t)(self->j2c_outer->difficulty)})))));
     if (((cs == NULL) || (cs->menu == NULL))) {
         {
-        (cs = ((CharacterStory *)(J2CMap_get(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)(self->j2c_outer->charId))))), ((const void *)(3))))));
+        (cs = ((CharacterStory *)(J2CMap_get(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)&(int32_t){(int32_t)(self->j2c_outer->charId)})))), ((const void *)&(int32_t){(int32_t)(3)})))));
         (diff = 3);
         }
     }
     if (((cs == NULL) || (cs->menu == NULL))) {
         {
-        (J2C_TODO("campo desconhecido", "pauseGame") = false);
+        (StoryMode_pauseGame = false);
         return;
         }
     }
     Context * ctx = Utility_activ;
-    if ((J2C_TODO("campo desconhecido", "storyDialog") == NULL)) {
+    if ((StoryMode_storyDialog == NULL)) {
         {
-        (J2C_TODO("campo desconhecido", "storyDialog") = Dialog_newTheme(ctx, J2C_TODO("campo de objeto sem tipo", "Theme_Black_NoTitleBar_Fullscreen")));
+        (StoryMode_storyDialog = Dialog_newTheme(ctx, 0));
         FrameLayout * root = FrameLayout_new();
-        (J2C_TODO("campo desconhecido", "imageView") = ImageView_new());
-        J2C_TODO("metodo de objeto sem tipo", "setScaleType");
-        ViewGroup_addView(root, J2C_TODO("campo desconhecido", "imageView"), J2C_TODO("new de classe externa", "LayoutParams"));
-        (J2C_TODO("campo desconhecido", "charFrameImage") = ImageView_new());
-        J2C_TODO("metodo de objeto sem tipo", "setScaleType");
-        ViewGroup_addView(root, J2C_TODO("campo desconhecido", "charFrameImage"), J2C_TODO("new de classe externa", "LayoutParams"));
-        (J2C_TODO("campo desconhecido", "charFrameImage2") = ImageView_new());
-        J2C_TODO("metodo de objeto sem tipo", "setScaleType");
-        ViewGroup_addView(root, J2C_TODO("campo desconhecido", "charFrameImage2"), J2C_TODO("new de classe externa", "LayoutParams"));
-        (J2C_TODO("campo desconhecido", "dialogText") = TextView_new(ctx));
-        J2C_TODO("metodo de objeto sem tipo", "setTextColor");
-        J2C_TODO("metodo de objeto sem tipo", "setTextSize");
-        J2C_TODO("metodo de objeto sem tipo", "setPadding");
-        J2C_TODO("metodo de objeto sem tipo", "setGravity");
-        LayoutParams * textParams = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = (Gravity_BOTTOM | Gravity_CENTER_HORIZONTAL));
-        ViewGroup_addView(root, J2C_TODO("campo desconhecido", "dialogText"), textParams);
-        (J2C_TODO("campo desconhecido", "carouselView") = SagaCarouselView_new(ctx));
-        LayoutParams * carouselParams = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = (Gravity_CENTER_VERTICAL | Gravity_CENTER_HORIZONTAL));
-        ViewGroup_addView(root, J2C_TODO("campo desconhecido", "carouselView"), carouselParams);
-        J2C_TODO("metodo de objeto sem tipo", "setContentView");
-        StoryMode_installMenuBackHandler(J2C_TODO("campo desconhecido", "storyDialog"));
+        (StoryMode_imageView = ImageView_new());
+        ImageView_setScaleType(StoryMode_imageView, 0);
+        ViewGroup_addView(root, StoryMode_imageView, LayoutParams_newA(-1, -1));
+        (StoryMode_charFrameImage = ImageView_new());
+        ImageView_setScaleType(StoryMode_charFrameImage, 0);
+        ViewGroup_addView(root, StoryMode_charFrameImage, LayoutParams_newA(-1, -1));
+        (StoryMode_charFrameImage2 = ImageView_new());
+        ImageView_setScaleType(StoryMode_charFrameImage2, 0);
+        ViewGroup_addView(root, StoryMode_charFrameImage2, LayoutParams_newA(-1, -1));
+        (StoryMode_dialogText = TextView_new(ctx));
+        TextView_setTextColor(StoryMode_dialogText, 0xFFFFFFFF);
+        TextView_setTextSize(StoryMode_dialogText, 18);
+        View_setPadding(StoryMode_dialogText, 40, 60, 40, 60);
+        TextView_setGravity(StoryMode_dialogText, (Gravity_TOP | Gravity_LEFT));
+        LayoutParams * textParams = LayoutParams_newA(-1, -2);
+        (textParams->gravity = (Gravity_BOTTOM | Gravity_CENTER_HORIZONTAL));
+        ViewGroup_addView(root, StoryMode_dialogText, textParams);
+        (StoryMode_carouselView = SagaCarouselView_new(ctx));
+        LayoutParams * carouselParams = LayoutParams_newA(-1, StoryMode_dp(250));
+        (carouselParams->gravity = (Gravity_CENTER_VERTICAL | Gravity_CENTER_HORIZONTAL));
+        ViewGroup_addView(root, StoryMode_carouselView, carouselParams);
+        Dialog_setContentView(StoryMode_storyDialog, root);
+        StoryMode_installMenuBackHandler(StoryMode_storyDialog);
         }
     }
-    StoryMode_setMedia(J2C_TODO("campo desconhecido", "imageView"), J2C_concat("Config/", cs->menu->bg), true);
+    StoryMode_setMedia(StoryMode_imageView, J2C_concat("Config/", cs->menu->bg), true);
     if (((cs->menu->frame != NULL) && (!Str_isEmpty(cs->menu->frame)))) {
         {
-        StoryMode_setMedia(J2C_TODO("campo desconhecido", "charFrameImage"), J2C_concat("Config/", Str_trim(Str_split(cs->menu->frame, "\\|")[0])), true);
-        J2C_TODO("metodo de objeto sem tipo", "setVisibility");
-        J2C_TODO("metodo de objeto sem tipo", "setVisibility");
+        StoryMode_setMedia(StoryMode_charFrameImage, J2C_concat("Config/", Str_trim(Str_split(cs->menu->frame, "\\|")[0])), true);
+        View_setVisibility(StoryMode_charFrameImage, 0);
+        View_setVisibility(StoryMode_charFrameImage2, 0);
         }
     }
-    J2C_TODO("metodo de objeto sem tipo", "setText");
+    TextView_setText(StoryMode_dialogText, ((cs->menu->text != NULL) ? cs->menu->text : ""));
     if (((cs->menu->mouthpack != NULL) && (!Str_isEmpty(cs->menu->mouthpack)))) {
         {
         TalkingTextPlayer_play(((cs->menu->text != NULL) ? cs->menu->text : ""), J2C_concat("Config/", cs->menu->mouthpack));
         }
     }
     int32_t diff2 = diff;
-    J2C_TODO("metodo de objeto sem tipo", "setSagas");
-    J2C_TODO("metodo de objeto sem tipo", "setOnSagaClickListener");
-    if ((!J2C_TODO("metodo de objeto sem tipo", "isShowing"))) {
-        J2C_TODO("metodo de objeto sem tipo", "show");
+    SagaCarouselView_setSagas(StoryMode_carouselView, cs->sagas);
+    SagaCarouselView_setOnSagaClickListener(StoryMode_carouselView, StoryMode_anon1_anon1_anon1_new(self, diff2));
+    if ((!Dialog_isShowing(StoryMode_storyDialog))) {
+        Dialog_show(StoryMode_storyDialog);
     }
-    StoryMode_applyFullscreenDialog(J2C_TODO("campo desconhecido", "storyDialog"));
-    (J2C_TODO("campo desconhecido", "isVisible") = true);
+    StoryMode_applyFullscreenDialog(StoryMode_storyDialog);
+    (StoryMode_isVisible = true);
 }
 

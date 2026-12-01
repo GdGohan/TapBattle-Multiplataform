@@ -15,9 +15,9 @@ ImageLoader_anon2_anon1 *ImageLoader_anon2_anon1_new(ImageLoader_anon2 *j2c_oute
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void ImageLoader_anon2_anon1_run(ImageLoader_anon2_anon1 *self) {
-    if ((!J2C_TODO("campo desconhecido", "closed"))) {
+    if ((!self->j2c_outer->j2c_outer->closed)) {
         j2c_virt_onLoaded_2((void *)(self->j2c_outer->cb), self->j2c_outer->f, self->b);
     }
 }

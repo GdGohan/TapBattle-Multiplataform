@@ -26,9 +26,124 @@ bool GLTex_prepare(GLTexImage *o, const void *pixels, int w, int h, GLenum fmt) 
   }
   o->data = d; o->w = tw; o->h = th; o->pw = pw; o->ph = ph; return true;
 }
-void GLTex_free(GLTexImage *t) { free(t->data); memset(t, 0, sizeof *t); }
+void GLTex_free(GLTexImage *t) { free(t->data); free(t->idx); free(t->clut); memset(t, 0, sizeof *t); }
 
-typedef struct { bool used; GLTexImage img; void *h; bool linear, repeat; TileGrid *grid; } Tex;
+/* ---------- compactacao de texturas: recorte + paleta de 8 bits ----------
+ * O jogo carrega personagens com centenas de PNGs (char01 = 233 imagens, ~95 MB em RGBA4444 no PSP, que tem ~40 MB uteis):
+ * o malloc falhava e o PSP dava "Invalid Memory Access" ao comecar a batalha. Duas reducoes sem mudar o jogo:
+ *   1. Recorte: guarda so a caixa dos pixels com alfa > 0 (+1 px de margem). O UV do jogo e relativo a imagem inteira; submit()
+ *      corrige com escala+deslocamento (Tex.su/sv/ou/ov), entao nada muda para quem desenha.
+ *   2. CLUT8: imagens grandes com transparencia (sprites) viram 1 byte/pixel + paleta (median-cut sobre RGBA4444), a metade do
+ *      RGBA4444. Imagens opacas (fundos, arte do titulo) ficam em 4444 sem perda, enquanto couber no orcamento.
+ * So roda se o backend declarar `compact` (PSP e o host de teste). */
+static int pow2_min8(int v) { int p = 8; while (p < v) p <<= 1; return p; }
+#ifdef TCB_LOWMEM
+#define TEX_LOSSLESS_BUDGET 0u                       /* baixo consumo (PS2/Dreamcast): todo sprite/fundo grande vai para CLUT8 */
+#define TEX_CLUT_MIN_PIXELS (32 * 32)
+#else
+#define TEX_LOSSLESS_BUDGET (14u * 1024u * 1024u)   /* ate aqui, texturas opacas ficam em 4444; alem, tudo grande vira CLUT8 */
+#define TEX_CLUT_MIN_PIXELS (128 * 128)
+#endif
+static size_t g_texBytes;                           /* estimativa do que as texturas ocupam no backend */
+
+typedef struct { uint16_t key; uint32_t cnt; } QCol;
+static int g_qch;
+static int q_cmp(const void *a, const void *b) {
+  return (int)(((const QCol *)a)->key >> (g_qch * 4) & 15) - (int)(((const QCol *)b)->key >> (g_qch * 4) & 15);
+}
+static inline uint16_t q_key(uint32_t c) {      /* ABGR8888 -> chave 4444: a<<12 | b<<8 | g<<4 | r */
+  return (uint16_t)(((c >> 28) << 12) | (((c >> 20) & 15) << 8) | (((c >> 12) & 15) << 4) | ((c >> 4) & 15));
+}
+/* Quantiza px (pw*ph ABGR8888, ja com alfa pre-multiplicado) para ate 256 cores. clut[0] e sempre o transparente exato.
+ * Devolve false (sem alocar nada) se faltar memoria. */
+static bool quantize_t8(const uint32_t *px, int pw, int ph, uint8_t **outIdx, uint32_t **outClut, int *outN) {
+  size_t n = (size_t)pw * ph;
+  uint32_t *hist = calloc(65536, sizeof *hist); uint8_t *lut = malloc(65536); uint8_t *idx = malloc(n);
+  QCol *cols = malloc(65536 * sizeof *cols); uint32_t *clut = calloc(256, sizeof *clut);
+  if (!hist || !lut || !idx || !cols || !clut) { free(hist); free(lut); free(idx); free(cols); free(clut); return false; }
+  for (size_t i = 0; i < n; i++) { uint16_t k = q_key(px[i]); if (k >> 12) hist[k]++; }
+  int nc = 0; for (int k = 1; k < 65536; k++) if (hist[k]) { cols[nc].key = (uint16_t)k; cols[nc].cnt = hist[k]; nc++; }
+  memset(lut, 0, 65536);
+  int np = 1;                                      /* entrada 0 = transparente */
+  if (nc <= 255) {
+    for (int i = 0; i < nc; i++) lut[cols[i].key] = (uint8_t)np++, clut[np - 1] = 0;   /* paleta preenchida abaixo */
+    for (int i = 0; i < nc; i++) {
+      unsigned k = cols[i].key, r = k & 15, g = (k >> 4) & 15, b = (k >> 8) & 15, a = (k >> 12) & 15;
+      clut[lut[k]] = a * 17u << 24 | b * 17u << 16 | g * 17u << 8 | r * 17u;
+    }
+  } else {
+    int lo[256], hi[256], nb = 1; lo[0] = 0; hi[0] = nc;
+    while (nb < 255) {
+      int best = -1, bscore = 0, bch = 0;           /* caixa de maior amplitude (desempate: mais pixels) */
+      for (int b = 0; b < nb; b++) {
+        if (hi[b] - lo[b] < 2) continue;
+        int mn[4] = {15, 15, 15, 15}, mx[4] = {0, 0, 0, 0};
+        for (int i = lo[b]; i < hi[b]; i++) for (int c = 0; c < 4; c++) { int v = (cols[i].key >> (c * 4)) & 15; if (v < mn[c]) mn[c] = v; if (v > mx[c]) mx[c] = v; }
+        for (int c = 0; c < 4; c++) { int sc = (mx[c] - mn[c]) * 1024 + ((hi[b] - lo[b]) > 1023 ? 1023 : (hi[b] - lo[b])); if (sc > bscore) { bscore = sc; best = b; bch = c; } }
+      }
+      if (best < 0) break;
+      g_qch = bch; qsort(cols + lo[best], (size_t)(hi[best] - lo[best]), sizeof *cols, q_cmp);
+      uint64_t tot = 0; for (int i = lo[best]; i < hi[best]; i++) tot += cols[i].cnt;
+      uint64_t acc = 0; int cut = lo[best] + 1;
+      for (int i = lo[best]; i < hi[best] - 1; i++) { acc += cols[i].cnt; cut = i + 1; if (acc * 2 >= tot) break; }
+      lo[nb] = cut; hi[nb] = hi[best]; hi[best] = cut; nb++;
+    }
+    for (int b = 0; b < nb; b++) {
+      uint64_t s[4] = {0, 0, 0, 0}, tot = 0;
+      for (int i = lo[b]; i < hi[b]; i++) { tot += cols[i].cnt; for (int c = 0; c < 4; c++) s[c] += (uint64_t)((cols[i].key >> (c * 4)) & 15) * cols[i].cnt; }
+      unsigned v[4]; for (int c = 0; c < 4; c++) v[c] = (unsigned)((s[c] + tot / 2) / tot);
+      if (v[3] == 0) v[3] = 1;                      /* so o indice 0 e totalmente transparente */
+      clut[np] = v[3] * 17u << 24 | v[2] * 17u << 16 | v[1] * 17u << 8 | v[0] * 17u;
+      for (int i = lo[b]; i < hi[b]; i++) lut[cols[i].key] = (uint8_t)np;
+      np++;
+    }
+  }
+  for (size_t i = 0; i < n; i++) { uint16_t k = q_key(px[i]); idx[i] = (k >> 12) ? lut[k] : 0; }
+  free(hist); free(lut); free(cols);
+  *outIdx = idx; *outClut = clut; *outN = np; return true;
+}
+
+/* Recorta/quantiza `img` (ABGR8888 pw*ph, w*h uteis; assume a posse de img->data). Preenche o mapa de UV do Tex.
+ * Sem efeito (devolve false) se nao compensar; nesse caso img fica como estava. */
+typedef struct { float su, sv, ou, ov; } UVMap;
+static bool tex_compact(GLTexImage *img, UVMap *uv, size_t *bytes) {
+  const int w = img->w, h = img->h;
+  uv->su = (float)w / img->pw; uv->sv = (float)h / img->ph; uv->ou = uv->ov = 0.f;
+  *bytes = (size_t)img->pw * img->ph * 2;
+  if (!g_gl_backend || !g_gl_backend->compact || !img->data || w <= 0 || h <= 0) return false;
+  int x0 = w, y0 = h, x1 = -1, y1 = -1; size_t clear = 0;
+  for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+    if (img->data[(size_t)y * img->pw + x] >> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    else clear++;
+  }
+  if (x1 < 0) return false;                         /* 100% transparente: o backend ja trata */
+  if (x0 > 0) x0--; if (y0 > 0) y0--; if (x1 < w - 1) x1++; if (y1 < h - 1) y1++;     /* 1 px de margem transparente (filtro/clamp) */
+  int cw = x1 - x0 + 1, ch = y1 - y0 + 1, pw = pow2_min8(cw), ph = pow2_min8(ch);
+  bool crop = (size_t)pw * ph < (size_t)img->pw * img->ph;
+  if (!crop) { pw = img->pw; ph = img->ph; x0 = y0 = 0; cw = w; ch = h; }
+  size_t npx = (size_t)pw * ph;
+  bool transparent = clear * 10 >= (size_t)w * h;   /* >=10% de pixels transparentes: sprite */
+  bool want8 = npx >= TEX_CLUT_MIN_PIXELS && (transparent || g_texBytes >= TEX_LOSSLESS_BUDGET);
+  if (!crop && !want8) return false;
+  uint32_t *cd = img->data;
+  if (crop) {
+    cd = calloc(npx, sizeof *cd); if (!cd) return false;
+    for (int y = 0; y < ch; y++) memcpy(cd + (size_t)y * pw, img->data + (size_t)(y0 + y) * img->pw + x0, (size_t)cw * sizeof *cd);
+  }
+  uint8_t *idx = NULL; uint32_t *clut = NULL; int nclut = 0;
+  if (want8 && quantize_t8(cd, pw, ph, &idx, &clut, &nclut)) {
+    if (crop) free(cd);
+    free(img->data); img->data = NULL; img->idx = idx; img->clut = clut; img->nclut = nclut;
+    *bytes = npx + 512;
+  } else if (crop) {
+    free(img->data); img->data = cd; *bytes = npx * 2;
+  } else return false;
+  uv->su = (float)w / pw; uv->sv = (float)h / ph; uv->ou = -(float)x0 / pw; uv->ov = -(float)y0 / ph;
+  img->w = cw; img->h = ch; img->pw = pw; img->ph = ph;
+  return true;
+}
+
+typedef struct { bool used; GLTexImage img; void *h; bool linear, repeat; TileGrid *grid; float su, sv, ou, ov; size_t bytes; } Tex;
 #define MAX_TEX 1024
 static Tex g_tex[MAX_TEX]; static GLuint g_bound;
 
@@ -44,6 +159,10 @@ static SharedTex g_shared[MAX_TEX]; static int g_nshared;
 size_t ap_tex_shared_hits;                               /* estatistica (log/teste) */
 static void tex_key(const GLTexImage *im, uint32_t *k1, uint32_t *k2) {
   uint32_t a = 2166136261u, b = 0x9E3779B9u; size_t n = (size_t)im->pw * im->ph;
+  if (im->idx) {                                       /* compactada: hash dos indices + paleta */
+    for (size_t i = 0; i < n; i++) { uint32_t v = im->idx[i]; a = (a ^ v) * 16777619u; b = (b + v) * 0x85EBCA6Bu; b ^= b >> 13; }
+    for (int i = 0; i < im->nclut; i++) { uint32_t v = im->clut[i]; a = (a ^ v) * 16777619u; b = (b + v) * 0x85EBCA6Bu; b ^= b >> 13; }
+  } else
   for (size_t i = 0; i < n; i++) { uint32_t v = im->data[i]; a = (a ^ v) * 16777619u; b = (b + v) * 0x85EBCA6Bu; b ^= b >> 13; }
   *k1 = a ^ (uint32_t)n; *k2 = b ^ ((uint32_t)im->w << 16 | (uint32_t)im->h);
 }
@@ -80,7 +199,8 @@ static void tex_release(Tex *x) {
     tex_destroy_shared(x->h);
     GLTex_free(&x->img);
   }
-  x->h = NULL;
+  if (g_texBytes >= x->bytes) g_texBytes -= x->bytes; else g_texBytes = 0;
+  x->bytes = 0; x->h = NULL;
 }
 
 /* ---------- estado ---------- */
@@ -161,8 +281,9 @@ void glTexImage2D(GLenum t, GLint lvl, GLint ifmt, GLsizei w, GLsizei h, GLint b
     return;
   }
   if (!GLTex_prepare(&x->img, px, w, h, fmt)) { S.err = 0x0505; return; }          /* GL_OUT_OF_MEMORY */
+  { UVMap uv; size_t by; tex_compact(&x->img, &uv, &by); x->su = uv.su; x->sv = uv.sv; x->ou = uv.ou; x->ov = uv.ov; x->bytes = by; g_texBytes += by; }
   x->h = tex_create_shared(&x->img);
-  if (x->h) { free(x->img.data); x->img.data = NULL; }      /* o backend ja tem a copia: poupa RAM */
+  if (x->h) { free(x->img.data); x->img.data = NULL; free(x->img.idx); x->img.idx = NULL; free(x->img.clut); x->img.clut = NULL; }   /* o backend ja tem a copia: poupa RAM */
 }
 /* Bitmap ARGB -> textura GU sem criar um buffer RGBA intermediario.
  * No caminho <=512px isso elimina uma copia completa de 4 bytes/pixel do pico de RAM.
@@ -184,10 +305,11 @@ static bool tex_image_bitmap_direct(GLenum target, GLint level, const Bitmap *bm
   }
   Tex *x = &g_tex[g_bound]; tex_release(x);
   GLTexImage image = { .data = dst, .w = bmp->width, .h = bmp->height, .pw = pw, .ph = ph };
+  { UVMap uv; size_t by; tex_compact(&image, &uv, &by); x->su = uv.su; x->sv = uv.sv; x->ou = uv.ou; x->ov = uv.ov; x->bytes = by; g_texBytes += by; }
   x->h = tex_create_shared(&image);
-  /* submit() escala os UVs por img.w/img.pw: sem isto era 0/0 = NaN e a textura saia ilegivel (bug do caminho direto). */
-  x->img = image; x->img.data = NULL; x->grid = NULL;
-  free(dst);
+  /* submit() mapeia os UVs por su/sv/ou/ov (escala + deslocamento do recorte): sem isto era 0/0 = NaN e a textura saia ilegivel. */
+  x->img = image; x->img.data = NULL; x->img.idx = NULL; x->img.clut = NULL; x->grid = NULL;
+  free(image.data); free(image.idx); free(image.clut);
   if (!x->h) S.err = 0x0505;
   return true;
 }
@@ -330,13 +452,13 @@ static void submit(GLenum mode, int count, int first, const void *indices, GLenu
     count = mode == GL_TRIANGLES ? (MAX_BATCH / 3) * 3 : mode == GL_LINES ? (MAX_BATCH / 2) * 2 : MAX_BATCH;
   }
   Tex *t = (c->textured && g_bound && g_tex[g_bound].used && (g_tex[g_bound].h || g_tex[g_bound].grid)) ? &g_tex[g_bound] : NULL;
-  float su = t && !t->grid ? (float)t->img.w / t->img.pw : 1.f, sv = t && !t->grid ? (float)t->img.h / t->img.ph : 1.f;
+  float su = t && !t->grid ? t->su : 1.f, sv = t && !t->grid ? t->sv : 1.f, ou = t && !t->grid ? t->ou : 0.f, ov = t && !t->grid ? t->ov : 0.f;
   uint32_t flat = pack(c->color);
   for (int i = 0; i < count; i++) {
     int vi = indices ? (int)read_index(indices, itype, i) : first + i; float p[4] = {0, 0, 0, 1};
     for (int k = 0; k < c->pos.size && k < 4; k++) p[k] = rd(&c->pos, vi, k);
     GLVertex *o = &g_vb[i]; GLVert_project(o, p, c->pos.size, c->mvp, S.vpX, S.vpY, S.vpW, S.vpH, g_fbH);
-    o->u = o->v = 0; if (t && c->useTexArray && c->tex.ptr) { o->u = rd(&c->tex, vi, 0) * su; o->v = rd(&c->tex, vi, 1) * sv; }
+    o->u = o->v = 0; if (t && c->useTexArray && c->tex.ptr) { o->u = rd(&c->tex, vi, 0) * su + ou; o->v = rd(&c->tex, vi, 1) * sv + ov; }
     if (c->useColArray && c->col.ptr) {
       float col[4] = {1, 1, 1, 1}; for (int k = 0; k < c->col.size && k < 4; k++) col[k] = rd(&c->col, vi, k);
       if (t) for (int k = 0; k < 4; k++) col[k] *= c->color[k];                  /* textura * (cor do vertice * cor global) */

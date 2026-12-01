@@ -14,16 +14,16 @@ WifiSearch_anon5_anon1_anon1 *WifiSearch_anon5_anon1_anon1_new(WifiSearch_anon5_
     return self;
 }
 
-/* parcial: 10 TODO */
+/* completo: 0 TODO */
 void WifiSearch_anon5_anon1_anon1_run(WifiSearch_anon5_anon1_anon1 *self) {
-    if (((J2C_TODO("campo desconhecido", "loadingDialog") != NULL) && J2C_TODO("metodo de objeto sem tipo", "isShowing"))) {
+    if (((self->j2c_outer->j2c_outer->j2c_outer->loadingDialog != NULL) && Dialog_isShowing(self->j2c_outer->j2c_outer->j2c_outer->loadingDialog))) {
         {
-        J2C_TODO("metodo de objeto sem tipo", "dismiss");
-        (J2C_TODO("campo desconhecido", "loadingDialog") = NULL);
+        Dialog_dismiss(self->j2c_outer->j2c_outer->j2c_outer->loadingDialog);
+        (self->j2c_outer->j2c_outer->j2c_outer->loadingDialog = NULL);
         }
     }
     WifiSearch_showDeviceList(self->j2c_outer->j2c_outer->j2c_outer, self->j2c_outer->devices);
-    J2C_TODO("metodo de objeto sem tipo", "setEnabled");
-    J2C_TODO("metodo de objeto sem tipo", "setEnabled");
+    View_setEnabled(self->j2c_outer->j2c_outer->j2c_outer->cancelBtn, true);
+    View_setEnabled(self->j2c_outer->j2c_outer->j2c_outer->retryBtn, true);
 }
 

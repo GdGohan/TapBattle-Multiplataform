@@ -117,7 +117,7 @@ void ImageDecoder_decode(ImageDecoder *self, int8_t * data, int32_t offset, int3
     }
 }
 
-/* parcial: 12 TODO */
+/* parcial: 10 TODO */
 void ImageDecoder_decodeAPNG(ImageDecoder *self, int8_t * data, int32_t offset, int32_t length) {
     {
         J2CExFrame j2c_tf1;
@@ -138,8 +138,8 @@ void ImageDecoder_decodeAPNG(ImageDecoder *self, int8_t * data, int32_t offset, 
             Paint * clearPaint = J2C_TODO("new de classe externa", "Paint");
             Paint_setXfermode(clearPaint, J2C_TODO("new de classe externa", "PorterDuffXfermode"), NULL);
             Paint * overPaint = J2C_TODO("new de classe externa", "Paint");
-            Options * opts = J2C_TODO("new de classe externa", "Options");
-            (J2C_TODO("campo de objeto externo", "Options.inPreferredConfig") = Bitmap_Config_ARGB_8888);
+            BitmapFactory_Options * opts = Options_new();
+            (opts->inPreferredConfig = Bitmap_Config_ARGB_8888);
             (J2C_TODO("campo de objeto externo", "Options.inScaled") = false);
             for (int32_t i = 0; (i < J2CList_size(apng->frames2)); (i++)) {
                 {

@@ -31,7 +31,7 @@ int64_t ItemdataAdapter_getItemId(ItemdataAdapter *self, int32_t i) {
     return i;
 }
 
-/* parcial: 29 TODO */
+/* parcial: 6 TODO */
 View * ItemdataAdapter_getView(ItemdataAdapter *self, int32_t i, View * view, ViewGroup * vg) {
     ViewHolder * vh;
     CatalogEntry * ce = self->data[i];
@@ -39,11 +39,11 @@ View * ItemdataAdapter_getView(ItemdataAdapter *self, int32_t i, View * view, Vi
         {
         LinearLayout * root = LinearLayout_new(self->j2c_outer);
         LinearLayout_setOrientation(root, 0);
-        View_setLayoutParams(root, J2C_TODO("new de classe externa", "LayoutParams"));
+        View_setLayoutParams(root, LayoutParams_newA(-1, -2));
         View_setPadding(root, CharStore_dp(self->j2c_outer, 4), CharStore_dp(self->j2c_outer, 3), CharStore_dp(self->j2c_outer, 4), CharStore_dp(self->j2c_outer, 3));
         LinearLayout * row = LinearLayout_new(self->j2c_outer);
         LinearLayout_setOrientation(row, 0);
-        View_setLayoutParams(row, J2C_TODO("new de classe externa", "LayoutParams"));
+        View_setLayoutParams(row, LayoutParams_newA(-1, -2));
         View_setPadding(row, CharStore_dp(self->j2c_outer, 4), CharStore_dp(self->j2c_outer, 4), CharStore_dp(self->j2c_outer, 4), CharStore_dp(self->j2c_outer, 4));
         LinearLayout_setGravity(row, Gravity_CENTER_VERTICAL);
         const char * * parts = J2C_ARRLIT(const char *, 3, "left", "center", "right");
@@ -60,24 +60,24 @@ View * ItemdataAdapter_getView(ItemdataAdapter *self, int32_t i, View * view, Vi
         View_setBackground(row, ThreePartDrawable_new(bmpLeft, bmpCenter, bmpRight));
         ImageView * icon = ImageView_new();
         View_setId(icon, 1);
-        LayoutParams * ip = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = CharStore_dp(self->j2c_outer, 4));
+        LayoutParams * ip = LayoutParams_newA(CharStore_dp(self->j2c_outer, 40), CharStore_dp(self->j2c_outer, 40));
+        (ip->ml = CharStore_dp(self->j2c_outer, 4));
         View_setLayoutParams(icon, ip);
         ViewGroup_addView(row, icon, NULL);
         TextView * name = TextView_new(self->j2c_outer);
         View_setId(name, 2);
         TextView_setTextColor(name, 4294967295);
         TextView_setTextSize(name, 14.0f);
-        LayoutParams * np = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = CharStore_dp(self->j2c_outer, 4));
+        LayoutParams * np = LayoutParams_newW(0, -2, 1.0f);
+        (np->ml = CharStore_dp(self->j2c_outer, 4));
         View_setLayoutParams(name, np);
         ViewGroup_addView(row, name, NULL);
         TextView * status = TextView_new(self->j2c_outer);
         View_setId(status, 3);
         TextView_setTextColor(status, 4294967295);
         TextView_setTextSize(status, 14.0f);
-        LayoutParams * sp = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = CharStore_dp(self->j2c_outer, 4));
+        LayoutParams * sp = LayoutParams_newA(-2, -2);
+        (sp->ml = CharStore_dp(self->j2c_outer, 4));
         View_setLayoutParams(status, sp);
         ViewGroup_addView(row, status, NULL);
         ViewGroup_addView(root, row, NULL);
@@ -90,7 +90,7 @@ View * ItemdataAdapter_getView(ItemdataAdapter *self, int32_t i, View * view, Vi
         }
     } else {
         {
-        (vh = ((ViewHolder *)(J2C_TODO("API externa sem esse metodo", "View.getTag"))));
+        (vh = ((ViewHolder *)(View_getTag(view))));
         }
     }
     LinearLayout * row = ((LinearLayout *)(((LinearLayout *)(view))));

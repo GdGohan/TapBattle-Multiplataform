@@ -16,6 +16,6 @@ GameData_anon1 *GameData_anon1_new(GameData *j2c_outer) {
 
 /* completo: 0 TODO */
 int32_t GameData_anon1_compare(GameData_anon1 *self, File * a, File * b) {
-    return J2C_TODO("String.compareToIgnoreCase");
+    return J2C_cmpStrIC(File_getName(a), File_getName(b));
 }
 

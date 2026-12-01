@@ -1,0 +1,3 @@
+Remove Color + Resize
+
+ffmpeg -vcodec libvpx -i seu_video.webm -c:v libvpx -pix_fmt yuva420p -metadata:s:v:0 alpha_mode="1" -auto-alt-ref 0 -b:v 1M -speed 4 -threads 4 -vf "chromakey=0xFF00FF:0.1:0.2,scale=960:324:flags=lanczos,format=yuva420p,premultiply=inplace=1,format=rgba"

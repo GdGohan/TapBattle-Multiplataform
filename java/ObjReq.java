@@ -1,0 +1,67 @@
+package com.gdgohan.tapbattle.apk;
+
+public class ObjReq {
+    int[] LinkData = new int[13];
+    int[] OptData = new int[4];
+    int[] Work = new int[7];
+    int acttype;
+    boolean pooled = true; // true = está na lista livre (protege contra liberar o mesmo objeto duas vezes)
+    public String dbg; // quem criou/configurou a ação (só preenchido com Config/Profile.dac)
+    int ano;
+    int apt;
+    int bx;
+    int by;
+    int[] hit = new int[50];
+    int iActPrio;
+    int iAlpha;
+    int iAlphaAdd;
+    int iGlobalAlpha;
+    int iHitNum;
+    int iLinkNum;
+    int iOffsetSprXPos;
+    int iOffsetSprXSize;
+    int iOffsetSprYPos;
+    int iOffsetSprYSize;
+    int iRotate;
+    int iRotateAdd;
+    int iSpriteFlag;
+    int[] iSpriteStatus = new int[24];
+    int iTaskPrio;
+    int iXAccel;
+    int iXSpeed;
+    int iXZoom;
+    int iXZoomAdd;
+    int iXZoomObj;
+    int iYAccel;
+    int iYSpeed;
+    int iYZoom;
+    int iYZoomAdd;
+    int iYZoomObj;
+    int img;
+    ObjReq[] lnk = new ObjReq[13];
+    int mpt;
+    ObjReq next;
+    int ox;
+    int oxAdd;
+    int oxBase;
+    int oy;
+    int oyAdd;
+    int oyBase;
+    int pal;
+    ObjReq parent;
+    int valueAnchorX = Integer.MIN_VALUE; // x ORIGINAL (16.16) pedido em CreateValueObjectB, antes de pular zeros a esquerda
+    int pat;
+    ObjReq prev;
+    int prio;
+    int se;
+    int time;
+    int timeMax;
+    int wActFlag;
+    int wObjFlag;
+    int wOptFlag;
+    int x;
+    int y;
+    int z;
+    int zoomxBase;
+    int zoomyBase;
+}

@@ -87,7 +87,7 @@ PRIM = {'int': 'int32_t', 'long': 'int64_t', 'short': 'int16_t', 'byte': 'int8_t
         'char': 'uint16_t', 'boolean': 'bool', 'double': 'double', 'float': 'float', 'void': 'void'}
 CONTAINERS = {
     'List': 'J2CList', 'ArrayList': 'J2CList', 'Collection': 'J2CList', 'Vector': 'J2CList',
-    'LinkedList': 'J2CList', 'Set': 'J2CList', 'HashSet': 'J2CList', 'LinkedHashSet': 'J2CList',
+    'LinkedList': 'J2CList', 'ArrayDeque': 'J2CList', 'Deque': 'J2CList', 'Queue': 'J2CList', 'Stack': 'J2CList', 'Set': 'J2CList', 'HashSet': 'J2CList', 'LinkedHashSet': 'J2CList',
     'Map': 'J2CMap', 'HashMap': 'J2CMap', 'Hashtable': 'J2CMap', 'LinkedHashMap': 'J2CMap',
     'Iterator': 'J2CIter', 'StringBuilder': 'J2CSB', 'StringBuffer': 'J2CSB',
 }
@@ -111,6 +111,32 @@ CLINIT_KEYS = []   # v030_1: classes com __clinit (campos static / blocos static
 REPORT = []
 CLS = OrderedDict()      # chave C -> info
 BYNAME = {}              # nome simples -> chave C
+BYNAME_ALL = {}          # nome simples -> todas as chaves (classes aninhadas homonimas: MenuKit.Entry / NewMenu.Entry)
+CUR_FILE = None          # arquivo Java em traducao: a classe homonima do mesmo arquivo tem preferencia
+
+
+def resolve_ambiguous(jt):
+    """Troca nomes simples ambiguos (classes aninhadas homonimas) pela chave da classe do arquivo em traducao."""
+    if not jt or not CUR_FILE:
+        return jt
+    def one(m):
+        n = m.group(0)
+        ks = BYNAME_ALL.get(n)
+        if ks and len(ks) > 1:
+            for k in ks:
+                if k in CLS and CLS[k].file == CUR_FILE:
+                    return k
+        return n
+    return re.sub(r'\b[A-Z]\w*\b', one, jt)
+
+
+def byname(n, default=None):
+    ks = BYNAME_ALL.get(n)
+    if ks and len(ks) > 1 and CUR_FILE:
+        for k in ks:
+            if k in CLS and CLS[k].file == CUR_FILE:
+                return k
+    return BYNAME.get(n, default)
 EXT = {}                 # (Classe, metodo) -> {'rt','params','cname'}
 EXTFIELD = {}            # (Classe, campo) -> ctype
 EXTTYPES = set()
@@ -155,7 +181,7 @@ OPTIONAL_STUB_TYPES = {
 # (o C usa Class_metodo sem heranca; aqui replicamos o "extends" do Java)
 ANDROID_PARENT = {
     'Button': 'TextView', 'EditText': 'TextView', 'ImageButton': 'ImageView', 'CheckBox': 'TextView',
-    'TextView': 'View', 'ImageView': 'View', 'SeekBar': 'View', 'ProgressBar': 'View', 'ViewGroup': 'View',
+    'TextView': 'View', 'ImageView': 'View', 'VideoView': 'View', 'SeekBar': 'View', 'ProgressBar': 'View', 'ViewGroup': 'View',
     'LinearLayout': 'ViewGroup', 'FrameLayout': 'ViewGroup', 'RelativeLayout': 'ViewGroup',
     'ScrollView': 'ViewGroup', 'HorizontalScrollView': 'ViewGroup', 'ListView': 'ViewGroup',
     'AdapterView': 'ViewGroup', 'View': None,
@@ -230,6 +256,8 @@ def ctype(t):
         c = PRIM[b]
     elif b == 'String':
         c = 'const char *'
+    elif b == 'Options':
+        c = 'BitmapFactory_Options *'      # BitmapFactory.Options
     elif b == 'AlertDialog.Builder':
         c = 'AlertDialogBuilder *'
     elif b in ('Notification.Builder', 'AudioAttributes.Builder'):
@@ -238,10 +266,10 @@ def ctype(t):
         c = CONTAINERS[b] + ' *'
     elif b in ('Object',) or b in BOXES:
         c = 'void *'
-    elif BYNAME.get(b) in CLS and CLS[BYNAME[b]].is_enum:
+    elif byname(b) in CLS and CLS[BYNAME[b]].is_enum:
         c = 'int32_t'
     else:
-        c = f'{BYNAME.get(b, b)} *'
+        c = f'{byname(b, b)} *'
     return c + (' *' * d)
 
 
@@ -268,7 +296,7 @@ def jt_of_node(t):
         s = name
         if args:
             s += '<' + ','.join(jt_of_node(a.type) or 'Object' for a in args) + '>'
-        return s + ('[]' * len(t.dimensions or []))
+        return resolve_ambiguous(s + ('[]' * len(t.dimensions or [])))
     return None
 
 
@@ -325,7 +353,7 @@ def add_class(node, outer, file):
     info = Info(key, node, simple, file)
     if outer is not None:
         outer_name = outer.name if hasattr(outer, 'name') else str(outer)
-        info.outer_key = BYNAME.get(outer_name, outer_name)
+        info.outer_key = byname(outer_name, outer_name)
         info.inner_nonstatic = 'static' not in (getattr(node, 'modifiers', None) or [])
     ext = getattr(node, 'extends', None)
     if ext is not None:
@@ -335,6 +363,7 @@ def add_class(node, outer, file):
     info.captures = []
     info.anon_super = None
     BYNAME.setdefault(simple, key)
+    BYNAME_ALL.setdefault(simple, []).append(key)
     if isinstance(node, ClassDeclaration) or isinstance(node, EnumDeclaration):
         for f in (node.fields or []):
             for d in f.declarators:
@@ -383,9 +412,21 @@ def index_java(root):
     for fp, tree in trees:
         index_anonymous(tree, fp)
     # heranca por nome simples
+    global CUR_FILE
+    for info in CLS.values():
+        CUR_FILE = info.file
+        for name, (jt, _c, st, init) in list(info.fields.items()):
+            info.fields[name] = (resolve_ambiguous(jt), _c, st, init)
+        for sigs in info.methods.values():
+            for sg in sigs:
+                sg['rt'] = resolve_ambiguous(sg.get('rt'))
+                sg['p'] = [resolve_ambiguous(x) for x in sg.get('p', [])]
+        for sg in info.ctors:
+            sg['p'] = [resolve_ambiguous(x) for x in sg.get('p', [])]
+    CUR_FILE = None
     for info in CLS.values():
         if info.extends:
-            info.extends = BYNAME.get(info.extends, info.extends)
+            info.extends = byname(info.extends, info.extends)
         # Tipos de campos podem referenciar enums ainda nao indexados.
         for name, (jt, _ct, static, init) in list(info.fields.items()):
             info.fields[name] = (jt, ctype(jt), static, init)
@@ -416,12 +457,18 @@ def index_compat_dir(incdir):
             continue
         with open(os.path.join(incdir, fn), encoding='utf-8', errors='replace') as header_file:
             txt = header_file.read()
-        for m in re.finditer(r'typedef\s+struct\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{(.*?)\}\s*([A-Za-z_][A-Za-z0-9_]*)\s*;', txt, re.S):
+        for m in re.finditer(r'typedef\s+struct\s*([A-Za-z_][A-Za-z0-9_]*)?\s*\{(.*?)\}\s*([A-Za-z_][A-Za-z0-9_]*)\s*;', txt, re.S):
             body, tname = m.group(2), m.group(3)
             EXTTYPES.add(tname)
             for line in body.split(';'):
                 line = line.strip()
                 if not line or line.startswith('/*') or line.startswith('//'):
+                    continue
+                # `int width, height, ml;` (varios campos por declaracao)
+                m3 = re.match(r'^([A-Za-z_][A-Za-z0-9_ \*]*?)\s+([A-Za-z_][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)+)$', line)
+                if m3:
+                    for nm in [x.strip() for x in m3.group(2).split(',')]:
+                        EXT_FIELD_TMP.setdefault(tname, {})[nm] = (m3.group(1).strip(), False)
                     continue
                 mm = re.match(r'^([A-Za-z_][A-Za-z0-9_ \*]*?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(\[[^\]]*\])?$', line)
                 if mm:
@@ -438,7 +485,15 @@ def index_compat_dir(incdir):
             if ps and re.search(r'void\s*\*\s*\w*$', ps[-1]):
                 CALLBACK_SIG[tm.group(2)] = (tm.group(1).strip(), ps)
         index_compat_constants(txt)
+        # varios prototipos na mesma linha (ex.: `void SeekBar_setMax(...); void SeekBar_setProgress(...);`): indexa todos
+        lines_ = []
         for line in txt.split('\n'):
+            if line.count(');') >= 2:
+                parts_ = re.split(r'(?<=\));\s+', line)
+                lines_.extend(x if x.rstrip().endswith((';', '{')) else x + ';' for x in parts_ if x.strip())
+            else:
+                lines_.append(line)
+        for line in lines_:
             mm = HDR_RE.match(line)
             if not mm:
                 continue
@@ -477,7 +532,7 @@ GLPLAIN = {}
 # `#define Classe_NOME valor` e membros de enum `Classe_NOME`. Ex.: AudioFormat_CHANNEL_OUT_MONO,
 # Paint_Style_STROKE (classe aninhada Paint.Style), Integer_MAX_VALUE, Math_PI.
 EXT_CONSTS = {}        # nome C -> tipo Java ('int', 'long', 'float', 'double', 'String', 'boolean')
-CONST_CLASSES = set()  # prefixos que funcionam como classe: 'AudioFormat', 'Paint', 'Paint_Style'
+CONST_CLASSES = {'WindowManager', 'Build'}  # prefixos que funcionam como classe: 'AudioFormat', 'Paint', 'Paint_Style'
 _CONST_NAME = re.compile(r'^([A-Z][A-Za-z0-9]*)((?:_[A-Z][a-z][A-Za-z0-9]*)*)_([A-Z][A-Z0-9_]*)$')
 
 
@@ -533,8 +588,17 @@ def index_compat_constants(txt):
                 _register_const(name, 'int')
 
 
+# nomes Java -> campo da struct da camada C
+EXT_TYPE_ALIAS = {'Options': 'BitmapFactory_Options'}   # BitmapFactory.Options
+EXT_FIELD_ALIAS = {('LayoutParams', 'leftMargin'): 'ml', ('LayoutParams', 'topMargin'): 'mt',
+                   ('LayoutParams', 'rightMargin'): 'mr', ('LayoutParams', 'bottomMargin'): 'mb'}
+
+
 def ext_field(cls, name):
+    cls = EXT_TYPE_ALIAS.get(cls, cls)
     f = EXT_FIELD_TMP.get(cls, {})
+    if (cls, name) in EXT_FIELD_ALIAS:
+        return f.get(EXT_FIELD_ALIAS[(cls, name)])
     return f.get(name)
 
 
@@ -849,7 +913,7 @@ def index_anonymous(tree, fp):
         counter[base] = counter.get(base, 0) + 1
         key = f'{base}_anon{counter[base]}'
         sup = base_of(jt_of_node(node.type) or 'Object').split('.')[-1]
-        ext = node.type if BYNAME.get(sup) in CLS else None
+        ext = node.type if byname(sup) in CLS else None
         decl = ClassDeclaration(name=key, body=node.body, modifiers=set(), annotations=[], documentation=None,
                                 type_parameters=None, extends=ext, implements=None)
         _register_anon(decl, node, outer_key, static, locs, sup, fp)
@@ -919,7 +983,7 @@ def callback_method_for(typedef, cmeth, jtype):
     """Nome do metodo Java que um callback C chama: interface do objeto, nome do setter, padrao."""
     k = len(CALLBACK_SIG.get(typedef, ('', ['']))[1]) - 1
     b = base_of(jtype or '').split('.')[-1]
-    info = CLS.get(BYNAME.get(b, b))
+    info = CLS.get(byname(b, b))
     if info is not None:
         sup = getattr(info, 'anon_super', None)
         if sup in EXT_IFACE_METHOD:
@@ -1075,7 +1139,7 @@ def _expr_ct(e, ctx):
         qualifier = getattr(e, 'qualifier', None)
         if qualifier:
             outer_name = qualifier.split('.')[-1]
-            outer_key = BYNAME.get(outer_name, outer_name)
+            outer_key = byname(outer_name, outer_name)
             info = CLS.get(ctx.cls)
             # Outer.this.campo / Outer.this.metodo(...): os seletores precisam ser aplicados
             # sobre o ponteiro da instancia externa. Antes eram descartados e
@@ -1176,6 +1240,8 @@ def binop(e, ctx):
     rc, rt = expr_ct(e.operandr, ctx)
     op = e.operator
     if op == 'instanceof':
+        if getattr(getattr(e.operandr, 'type', e.operandr), 'name', None) == 'Element' or getattr(e.operandr, 'name', None) == 'Element':
+            return f'Element_isElement((const void *)({lc}))', 'boolean'
         return f'J2C_isinst((const void *)({lc}), (int32_t)({rc}))', 'boolean'
     if op == '+':
         if lt == 'String' or rt == 'String':
@@ -1322,7 +1388,7 @@ def class_creator(e, ctx):
         return 'AlertDialogBuilder_new(NULL)', t
     if t in ('Notification.Builder', 'AudioAttributes.Builder'):
         return t_todo(ctx, 'builder Android externo', t), t
-    key = BYNAME.get(base_of(t), base_of(t))
+    key = byname(base_of(t), base_of(t))
     if e.body is None and exc_simple(base_of(t)) in EXC_PARENT and key not in CLS:
         # new IOException(msg[, causa]) -> objeto de excecao do runtime (j2c_except.h)
         conv = [expr_ct(a, ctx) for a in (e.arguments or [])]
@@ -1386,6 +1452,13 @@ def class_creator(e, ctx):
         return 'J2CMap_new()', t
     if container == 'J2CSB':
         return 'J2CSB_new()', t
+    if base_of(t) == 'RectF' and len(codes) in (0, 4):
+        return ('RectF_newv(%s)' % ', '.join(codes) if codes else 'RectF_newv(0, 0, 0, 0)'), 'RectF'
+    if base_of(t).split('.')[-1] == 'LayoutParams' and len(codes) in (2, 3):
+        # new LayoutParams(w, h[, gravity | weight]) -> LayoutParams* no heap (android_ui.h)
+        third = types[2] if len(types) > 2 else None
+        fn = 'LayoutParams_newA' if len(codes) == 2 else ('LayoutParams_newW' if third in ('float', 'double', 'Float', 'Double') or codes[2].endswith(('f', 'F')) else 'LayoutParams_newG')
+        return f'{fn}({", ".join(codes)})', 'LayoutParams'
     c = ext_new(base_of(t))
     if c:
         defaults = {'AccelerateInterpolator': '1.0f', 'DecelerateInterpolator': '1.0f',
@@ -1450,7 +1523,7 @@ def name_ct(n, ctx):
     if outer:
         return outer
     if n in BYNAME:
-        return n, ('class', BYNAME[n])
+        return n, ('class', byname(n))
     if n in BOXES:
         return n, ('class', n)
     if n in EXTTYPES or any(k[0] == n for k in EXT):
@@ -1461,17 +1534,23 @@ def name_ct(n, ctx):
 
 
 def enclosing_field(name, ctx):
+    """Campo de uma classe externa, em qualquer nivel (anonima dentro de anonima dentro da classe)."""
     info = CLS.get(ctx.cls)
-    if not info or not info.outer_key or info.outer_key not in CLS:
-        return None
-    owner, f = CLS[info.outer_key].find_field(name)
-    if not f:
-        return None
-    if f[2]:
-        return f'{owner.key}_{name}', f[0]
-    if ctx.static_ctx or not info.inner_nonstatic:
-        return None
-    return f'self->j2c_outer->{c_ident(name)}', f[0]
+    recv = 'self'
+    for _ in range(8):
+        if not info or not info.outer_key or info.outer_key not in CLS:
+            return None
+        nxt = f'{recv}->j2c_outer' if (info.inner_nonstatic and recv is not None) else None
+        owner, f = CLS[info.outer_key].find_field(name)
+        if f:
+            if f[2]:
+                return f'{owner.key}_{name}', f[0]
+            if ctx.static_ctx or nxt is None:
+                return None
+            return f'{nxt}->{c_ident(name)}', f[0]
+        info = CLS[info.outer_key]
+        recv = nxt
+    return None
 
 
 def field_ct(code, t, name, ctx):
@@ -1515,6 +1594,70 @@ def field_ct(code, t, name, ctx):
             ('MotionEvent', 'AXIS_Z'): 11, ('MotionEvent', 'AXIS_RZ'): 14,
             ('MotionEvent', 'AXIS_HAT_X'): 15, ('MotionEvent', 'AXIS_HAT_Y'): 16,
             ('InputDevice', 'SOURCE_JOYSTICK'): 0x01000010,
+            ('Build_VERSION', 'SDK_INT'): 30, ('VERSION', 'SDK_INT'): 30,
+            ('WindowManager_LayoutParams', 'FLAG_NOT_TOUCHABLE'): 16,
+            ('WindowManager_LayoutParams', 'FLAG_NOT_FOCUSABLE'): 8,
+            ('WindowManager_LayoutParams', 'FLAG_LAYOUT_NO_LIMITS'): 512,
+            ('WindowManager_LayoutParams', 'FLAG_FULLSCREEN'): 1024,
+            ('WindowManager_LayoutParams', 'FLAG_KEEP_SCREEN_ON'): 128,
+            ('WindowManager_LayoutParams', 'FLAG_DIM_BEHIND'): 2,
+            ('WindowManager_LayoutParams', 'FLAG_NOT_TOUCH_MODAL'): 32,
+            ('WindowManager_LayoutParams', 'LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES'): 1,
+            ('WindowManager_LayoutParams', 'LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT'): 0,
+            ('WindowManager_LayoutParams', 'LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS'): 3,
+            ('WindowManager.LayoutParams', 'FLAG_NOT_TOUCHABLE'): 16,
+            ('WindowManager.LayoutParams', 'FLAG_NOT_FOCUSABLE'): 8,
+            ('WindowManager.LayoutParams', 'FLAG_LAYOUT_NO_LIMITS'): 512,
+            ('WindowManager.LayoutParams', 'FLAG_FULLSCREEN'): 1024,
+            ('WindowManager.LayoutParams', 'FLAG_KEEP_SCREEN_ON'): 128,
+            ('WindowManager.LayoutParams', 'FLAG_DIM_BEHIND'): 2,
+            ('WindowManager.LayoutParams', 'FLAG_NOT_TOUCH_MODAL'): 32,
+            ('WindowManager.LayoutParams', 'LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES'): 1,
+            ('WindowManager.LayoutParams', 'LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT'): 0,
+            ('WindowManager.LayoutParams', 'LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS'): 3,
+            ('View', 'SYSTEM_UI_FLAG_LAYOUT_STABLE'): 256,
+            ('View', 'SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION'): 512,
+            ('View', 'SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN'): 1024,
+            ('View', 'SYSTEM_UI_FLAG_HIDE_NAVIGATION'): 2,
+            ('View', 'SYSTEM_UI_FLAG_FULLSCREEN'): 4,
+            ('View', 'SYSTEM_UI_FLAG_IMMERSIVE_STICKY'): 4096,
+            ('View', 'SYSTEM_UI_FLAG_IMMERSIVE'): 2048,
+            ('View', 'SYSTEM_UI_FLAG_LOW_PROFILE'): 1,
+            ('ScaleType', 'FIT_XY'): 0,
+            ('ScaleType', 'FIT_CENTER'): 1,
+            ('ScaleType', 'CENTER_CROP'): 2,
+            ('ScaleType', 'CENTER'): 3,
+            ('ScaleType', 'FIT_END'): 1,
+            ('ScaleType', 'FIT_START'): 1,
+            ('ScaleType', 'CENTER_INSIDE'): 1,
+            ('ScaleType', 'MATRIX'): 0,
+            ('ImageView_ScaleType', 'FIT_XY'): 0,
+            ('ImageView_ScaleType', 'FIT_CENTER'): 1,
+            ('ImageView_ScaleType', 'CENTER_CROP'): 2,
+            ('ImageView_ScaleType', 'CENTER'): 3,
+            ('ImageView_ScaleType', 'FIT_END'): 1,
+            ('ImageView_ScaleType', 'FIT_START'): 1,
+            ('ImageView_ScaleType', 'CENTER_INSIDE'): 1,
+            ('ImageView_ScaleType', 'MATRIX'): 0,
+            ('ImageView.ScaleType', 'FIT_XY'): 0,
+            ('ImageView.ScaleType', 'FIT_CENTER'): 1,
+            ('ImageView.ScaleType', 'CENTER_CROP'): 2,
+            ('ImageView.ScaleType', 'CENTER'): 3,
+            ('ImageView.ScaleType', 'FIT_END'): 1,
+            ('ImageView.ScaleType', 'FIT_START'): 1,
+            ('ImageView.ScaleType', 'CENTER_INSIDE'): 1,
+            ('ImageView.ScaleType', 'MATRIX'): 0,
+            ('ViewGroup_LayoutParams', 'MATCH_PARENT'): -1, ('ViewGroup_LayoutParams', 'WRAP_CONTENT'): -2,
+            ('LinearLayout_LayoutParams', 'MATCH_PARENT'): -1, ('LinearLayout_LayoutParams', 'WRAP_CONTENT'): -2,
+            ('FrameLayout_LayoutParams', 'MATCH_PARENT'): -1, ('FrameLayout_LayoutParams', 'WRAP_CONTENT'): -2,
+            ('RelativeLayout_LayoutParams', 'MATCH_PARENT'): -1, ('RelativeLayout_LayoutParams', 'WRAP_CONTENT'): -2,
+            ('ScrollView_LayoutParams', 'MATCH_PARENT'): -1, ('ScrollView_LayoutParams', 'WRAP_CONTENT'): -2,
+            ('LayoutParams', 'MATCH_PARENT'): -1, ('LayoutParams', 'WRAP_CONTENT'): -2,
+            ('ViewGroup.LayoutParams', 'MATCH_PARENT'): -1, ('ViewGroup.LayoutParams', 'WRAP_CONTENT'): -2,
+            ('LinearLayout.LayoutParams', 'MATCH_PARENT'): -1, ('LinearLayout.LayoutParams', 'WRAP_CONTENT'): -2,
+            ('FrameLayout.LayoutParams', 'MATCH_PARENT'): -1, ('FrameLayout.LayoutParams', 'WRAP_CONTENT'): -2,
+            ('RelativeLayout.LayoutParams', 'MATCH_PARENT'): -1, ('RelativeLayout.LayoutParams', 'WRAP_CONTENT'): -2,
+            ('ScrollView.LayoutParams', 'MATCH_PARENT'): -1, ('ScrollView.LayoutParams', 'WRAP_CONTENT'): -2,
         }
         if (cls, name) in android_constants:
             return str(android_constants[(cls, name)]), 'int'
@@ -1526,6 +1669,8 @@ def field_ct(code, t, name, ctx):
                 return ckey, EXT_CONSTS[ckey]
             if ckey in CONST_CLASSES:                   # classe aninhada: Paint.Style, Bitmap.Config
                 return ckey, ('class', ckey)
+            if name in ('LayoutParams', 'ScaleType', 'VERSION'):   # FrameLayout.LayoutParams.X, ImageView.ScaleType.X, Build.VERSION.X
+                return ckey, ('class', ckey)
         if cls in CLS:
             owner, f = CLS[cls].find_field(name)
             if f and f[2]:
@@ -1535,6 +1680,8 @@ def field_ct(code, t, name, ctx):
         if ef:
             return f'{cls}_{name}', None
         return t_todo(ctx, 'campo externo estatico', f'{cls}.{name}'), None
+    if (t is None or t == 'void') and name.startswith('Theme_'):
+        return '0', 'int'          # android.R.style.Theme_*: o PSP ignora o tema
     if t is None or t == 'void':
         return t_todo(ctx, 'campo de objeto sem tipo', name), None
     if t.endswith('[]'):
@@ -1551,7 +1698,8 @@ def field_ct(code, t, name, ctx):
         return t_todo(ctx, 'campo inexistente', f'{b}.{name}'), None
     ef = ext_field(b, name)
     if ef:
-        return f'{code}->{c_ident(name)}', None
+        name = EXT_FIELD_ALIAS.get((b, name), name)
+        return f'{code}->{c_ident(name)}', (ef[0] if ef[0] in ('int', 'float', 'double', 'bool', 'long') else None)
     return t_todo(ctx, 'campo de objeto externo', f'{b}.{name}'), None
 
 
@@ -1605,17 +1753,88 @@ def call_ct(e, ctx):
         return math_call(m, codes), 'double'
     if parts[0] == 'System':
         return system_call(m, codes), None
+    if parts == ['String']:
+        return string_static_call(m, codes, types, ctx)
+    if parts == ['Collections'] and m == 'sort' and codes:
+        return sort_call(codes, types, 'list'), 'void'
+    if parts == ['Arrays'] and m == 'sort' and codes:
+        return sort_call(codes, types, 'array'), 'void'
     if parts[0] in ('Arrays',):
         return arrays_call(m, codes, types), None
     if parts[-1] in BOXES:
-        return boxed_static_call(parts[-1], m, codes, ctx)
+        return boxed_static_call(parts[-1], m, codes, ctx, types)
     code, t = name_ct(parts[0], ctx)
     for p in parts[1:]:
         code, t = field_ct(code, t, p, ctx)
     return method_ct(code, t, m, codes, types, ctx)
 
 
-def boxed_static_call(cls, method, codes, ctx):
+def string_static_call(m, codes, types, ctx):
+    """String.valueOf / String.format / String.join estaticos."""
+    types = types or []
+    if m in ('valueOf', 'copyValueOf') and codes:
+        t = base_of(types[0]) if types and types[0] else ''
+        dims = dims_of(types[0]) if types and types[0] else 0
+        if dims == 1 and t == 'char':
+            return f'Str_fromCharArr({codes[0]}, 0, (int32_t)J2C_ALEN({codes[0]}))', 'String'
+        fn = {'int': 'Str_valueOfI', 'short': 'Str_valueOfI', 'byte': 'Str_valueOfI', 'long': 'Str_valueOfL',
+              'float': 'Str_valueOfF', 'double': 'Str_valueOfD', 'boolean': 'Str_valueOfB', 'char': 'Str_valueOfC'}.get(t)
+        if fn and not dims:
+            return f'{fn}({codes[0]})', 'String'
+        if t in BOXES and not dims:
+            u = {'Integer': 'J2C_unboxi', 'Short': 'J2C_unboxi', 'Byte': 'J2C_unboxi', 'Character': 'J2C_unboxi',
+                 'Long': 'J2C_unboxl', 'Float': 'J2C_unboxf', 'Double': 'J2C_unboxd', 'Boolean': 'J2C_unboxb'}[t]
+            f2 = {'Integer': 'Str_valueOfI', 'Short': 'Str_valueOfI', 'Byte': 'Str_valueOfI', 'Character': 'Str_valueOfC',
+                  'Long': 'Str_valueOfL', 'Float': 'Str_valueOfF', 'Double': 'Str_valueOfD', 'Boolean': 'Str_valueOfB'}[t]
+            return f'({codes[0]} ? {f2}({u}({codes[0]})) : "null")', 'String'
+        return f'Str_valueOfObj((const void *)({codes[0]}))', 'String'
+    if m == 'format' and codes:
+        i0 = 1 if ((types and types[0] and base_of(types[0]) == 'Locale') or (len(codes) > 1 and not codes[0].startswith('"') and codes[1].startswith('"') and not (types and types[0] == 'String'))) else 0
+        args = []
+        for c, t in zip(codes[i0 + 1:], (types[i0 + 1:] if types else []) + [None] * len(codes)):
+            b = base_of(t) if t else ''
+            if b in BOXES and not dims_of(t):
+                c = list_unbox(b, c) if b != 'Boolean' else f'(J2C_unboxb({c}) ? "true" : "false")'
+                if b in ('Integer', 'Short', 'Byte', 'Long'):
+                    c = f'(int64_t)({c})'
+            elif b in ('int', 'short', 'byte', 'long'):
+                c = f'(int64_t)({c})'
+            elif b == 'char':
+                c = f'(int)({c})'
+            elif b == 'boolean':
+                c = f'(({c}) ? "true" : "false")'
+            args.append(c)
+        return f'Str_format({codes[i0]}{"".join(", " + a for a in args)})', 'String'
+    return t_todo(ctx, 'String estatico', m), None
+
+
+def sort_call(codes, types, what):
+    """Collections.sort(list[, cmp]) / Arrays.sort(arr[, cmp]): sort estavel; comparator anonimo -> funcao da classe."""
+    types = types or []
+    t0 = types[0] if types and types[0] else ''
+    elem = (gen_args(t0)[0] if gen_args(t0) else (base_of(t0) if what == 'array' else 'Object'))
+    kind = eq_kind(elem) if elem not in ('File',) else 'J2C_K_STR'
+    cmp_fn, cmp_obj = 'NULL', 'NULL'
+    if len(codes) > 1:
+        ck = types[1] if len(types) > 1 else None
+        info = CLS.get(ck) if ck else None
+        if info:
+            owner, cands = info.find_method('compare')
+            if cands:
+                sig = pick_sig(cands, [None, None])
+                cmp_fn, cmp_obj = f'(J2CCmpFn){sym_of(owner, "compare", cands, sig)}', codes[1]
+        if cmp_fn == 'NULL':
+            return f'/* sort: comparator nao resolvido */ (void)({codes[1]})'
+    if what == 'list':
+        return f'J2CList_sortCmp({codes[0]}, {cmp_fn}, (void *){cmp_obj}, {kind})'
+    if t0 and dims_of(t0) == 1 and base_of(t0) in PRIM:
+        k = {'int': "'i'", 'long': "'l'", 'float': "'f'", 'double': "'d'", 'short': "'s'", 'byte': "'b'", 'char': "'c'"}.get(base_of(t0))
+        if k:
+            return f'J2C_sortPrim({codes[0]}, {k})'
+    return f'J2C_sortPtrs((void **)({codes[0]}), (int32_t)J2C_ALEN({codes[0]}), {cmp_fn}, (void *){cmp_obj}, {kind})'
+
+
+def boxed_static_call(cls, method, codes, ctx, types=None):
     value = codes[0] if codes else '""'
     radix = codes[1] if len(codes) > 1 else '10'
     # parseX/valueOf(String) lancam NumberFormatException como no Java (runtime j2c_except.c).
@@ -1636,12 +1855,42 @@ def boxed_static_call(cls, method, codes, ctx):
         return f'(({cast})({call})))', jt
     if cls == 'Boolean' and method == 'parseBoolean':
         return f'Str_eqIC((const char *)({value}), "true")', 'boolean'
+    if method == 'valueOf' and codes:
+        # valueOf devolve o objeto (boxed), como no Java; valueOf(String) faz o parse.
+        is_str = bool(types) and types[0] == 'String'
+        boxer = {'Integer': 'J2C_box', 'Short': 'J2C_box', 'Byte': 'J2C_box', 'Character': 'J2C_box',
+                 'Long': 'J2C_boxl', 'Float': 'J2C_boxf', 'Double': 'J2C_boxd', 'Boolean': 'J2C_boxb'}[cls]
+        if cls == 'Boolean' and is_str:
+            return f'J2C_boxb(Str_eqIC((const char *)({value}), "true"))', 'Boolean'
+        if is_str and cls in ('Integer', 'Short', 'Byte', 'Long', 'Float', 'Double'):
+            fn, _, cast = parsers[(cls, {'Integer': 'parseInt', 'Short': 'parseShort', 'Byte': 'parseByte',
+                                          'Long': 'parseLong', 'Float': 'parseFloat', 'Double': 'parseDouble'}[cls])]
+            call = f'{fn}((const char *)({value})' + (f', (int32_t)({radix})' if fn == 'J2C_parseIntRadix' else '') + ')'
+            return f'{boxer}(({cast})({call}))', cls
+        return f'{boxer}({value})', cls
     if method == 'toString' and codes:
         fmt = {'Integer': 'Str_valueOfI', 'Byte': 'Str_valueOfI', 'Short': 'Str_valueOfI',
                'Long': 'Str_valueOfL', 'Float': 'Str_valueOfF', 'Double': 'Str_valueOfD',
                'Boolean': 'Str_valueOfB'}.get(cls)
         if fmt:
             return f'{fmt}({value})', 'String'
+    statics = {
+        ('Character', 'isWhitespace'): ('J2C_isWhitespace', 'boolean'), ('Character', 'isDigit'): ('J2C_isDigit', 'boolean'),
+        ('Character', 'isLetter'): ('J2C_isLetter', 'boolean'), ('Character', 'isLetterOrDigit'): ('J2C_isLetterOrDigit', 'boolean'),
+        ('Character', 'isUpperCase'): ('J2C_isUpperCase', 'boolean'), ('Character', 'isLowerCase'): ('J2C_isLowerCase', 'boolean'),
+        ('Character', 'toLowerCase'): ('J2C_charLower', 'char'), ('Character', 'toUpperCase'): ('J2C_charUpper', 'char'),
+        ('Character', 'digit'): ('J2C_charDigit', 'int'), ('Character', 'getNumericValue'): ('J2C_charNumeric', 'int'),
+        ('Integer', 'toHexString'): ('Str_hexI', 'String'), ('Integer', 'numberOfLeadingZeros'): ('J2C_nlz', 'int'),
+        ('Integer', 'compare'): ('J2C_cmpI', 'int'), ('Long', 'compare'): ('J2C_cmpI', 'int'),
+        ('Short', 'compare'): ('J2C_cmpI', 'int'), ('Byte', 'compare'): ('J2C_cmpI', 'int'), ('Character', 'compare'): ('J2C_cmpI', 'int'),
+        ('Float', 'compare'): ('J2C_cmpD', 'int'), ('Double', 'compare'): ('J2C_cmpD', 'int'),
+        ('Double', 'isNaN'): ('J2C_isNaN', 'boolean'), ('Float', 'isNaN'): ('J2C_isNaN', 'boolean'),
+        ('Float', 'intBitsToFloat'): ('J2C_intBitsToFloat', 'float'), ('Float', 'floatToIntBits'): ('J2C_floatToIntBits', 'int'),
+        ('Double', 'longBitsToDouble'): ('J2C_longBitsToDouble', 'double'), ('Double', 'doubleToLongBits'): ('J2C_doubleToLongBits', 'long'),
+    }
+    st = statics.get((cls, method))
+    if st:
+        return f'{st[0]}({", ".join(codes)})', st[1]
     return t_todo(ctx, 'Java boxed static API', f'{cls}.{method}'), None
 
 
@@ -1708,7 +1957,7 @@ def sym_of(info, name, cands, sig):
 
 
 def runnable_parts(code, jt):
-    key = BYNAME.get(base_of(jt or ''), base_of(jt or ''))
+    key = byname(base_of(jt or ''), base_of(jt or ''))
     if key not in CLS:
         if base_of(jt or '').split('.')[-1] in ('Runnable', 'TimerTask', 'Callable') and 'Runnable' in CALLBACK_SIG:
             # variavel do tipo interface: o objeto real e decidido em tempo de execucao (despachante)
@@ -1737,8 +1986,14 @@ def method_ct(code, t, m, codes, types, ctx):
             return ext_call(c, None, codes, True, cls, m, types), jt_from_c_ret(c.get('rt'))
         return t_todo(ctx, 'API externa sem stub', f'{cls}.{m}'), None
     if t is None or t == 'void':
+        if m == 'getDisplayMetrics' and not codes:
+            return 'ap_displayMetrics()', 'DisplayMetrics'
         return t_todo(ctx, 'metodo de objeto sem tipo', m), None
     if t.endswith('[]'):
+        if m == 'clone' and not codes:
+            return f'J2C_arrcopyOf({code}, (int32_t)J2C_ALEN({code}), sizeof(*({code})))', t
+        if m == 'length' and not codes:
+            return f'J2C_ALEN({code})', 'int'
         return t_todo(ctx, 'metodo de array', m), None
     b = base_of(t)
     if exc_simple(b) in EXC_PARENT and b not in CLS:
@@ -1959,7 +2214,7 @@ def ext_call(c, code, codes, is_static, cls=None, meth=None, types=None):
             if 0 <= j < len(c['params']):
                 ptype = re.sub(r'\b[A-Za-z_]\w*\s*$', '', c['params'][j]).strip() or c['params'][j].strip()
                 b = base_of(jt or '').split('.')[-1] if jt else ''
-                is_obj = bool(jt) and (BYNAME.get(b, b) in CLS or b in EXT_IFACE_METHOD) and jt not in PRIM
+                is_obj = bool(jt) and (byname(b, b) in CLS or b in EXT_IFACE_METHOD) and jt not in PRIM
                 if ptype in CALLBACK_SIG and is_obj:
                     m, k = callback_method_for(ptype, meth, jt)
                     TRAMP_REQ[(ptype, m, k)] = True
@@ -2075,6 +2330,8 @@ def string_call(code, m, codes, types=None):
         'toLowerCase': f'Str_toLower({code})', 'trim': f'Str_trim({code})',
         'replace': f'Str_replace({code}, {a})', 'hashCode': f'Str_hashCode({code})',
         'compareTo': f'Str_compareTo({code}, {a})', 'split': f'Str_split({code}, {a})',
+        'replaceAll': f'Str_replaceAll({code}, {a})', 'replaceFirst': f'Str_replaceFirst({code}, {a})',
+        'matches': f'Str_matches({code}, {a})', 'compareToIgnoreCase': f'J2C_cmpStrIC({code}, {a})',
         'concat': f'J2C_concat({code}, {a})', 'toString': code, 'intern': code,
         'getBytes': f'Str_getBytes({code})', 'toCharArray': f'Str_toCharArray({code})',
     }
@@ -2090,6 +2347,40 @@ def list_box(elem, code):
     return {'Integer': f'J2C_box({code})', 'Short': f'J2C_box({code})', 'Byte': f'J2C_box({code})',
             'Character': f'J2C_box({code})', 'Long': f'J2C_boxl({code})', 'Float': f'J2C_boxf({code})',
             'Double': f'J2C_boxd({code})', 'Boolean': f'J2C_boxb({code})'}.get(elem, f'(void *)({code})')
+
+
+EQ_KIND = {'String': 'J2C_K_STR', 'Integer': 'J2C_K_INT', 'Short': 'J2C_K_INT', 'Byte': 'J2C_K_INT',
+           'Character': 'J2C_K_INT', 'Long': 'J2C_K_LONG', 'Float': 'J2C_K_FLOAT', 'Double': 'J2C_K_DOUBLE',
+           'Boolean': 'J2C_K_BOOL'}
+BOX_CTYPE = {'Integer': 'int32_t', 'Short': 'int32_t', 'Byte': 'int32_t', 'Character': 'int32_t',
+             'Long': 'int64_t', 'Float': 'float', 'Double': 'double', 'Boolean': 'bool'}
+SET_CLASSES = {'Set', 'HashSet', 'LinkedHashSet'}
+
+
+def eq_kind(t):
+    """Como comparar elementos/chaves de List/Set/Map<t>: conteudo para String/Integer/..., ponteiro para o resto."""
+    return EQ_KIND.get(base_of(t) if t else '', 'J2C_K_PTR')
+
+
+def is_boxed_t(t):
+    return bool(t) and base_of(t) in BOXES
+
+
+def box_arg(elem, code, argt):
+    """Valor guardado numa colecao de `elem` (Integer, Long...). O que ja e Integer/Long/... nao e embrulhado de novo
+    (antes `list.add(Integer.valueOf(x))` virava J2C_box(J2C_box(x)))."""
+    if elem in BOXES and is_boxed_t(argt):
+        return code
+    return list_box(elem, code)
+
+
+def lookup_arg(elem, code, argt):
+    """Argumento de busca (contains/get/remove/containsKey): primitivo vira ponteiro para um temporario
+    (compound literal), sem alocar; ja objeto passa como esta."""
+    if elem in BOXES and (argt in PRIM_BOX):
+        ct = BOX_CTYPE[elem]
+        return f'((const void *)&({ct}){{({ct})({code})}})'
+    return f'((const void *)({code}))'
 
 
 def note_type(jt):
@@ -2130,35 +2421,49 @@ def container_call(code, t, m, codes, types, ctx):
     if c == 'J2CList':
         elem = ga[0] if ga else 'Object'
         mp = {
-            'add': f'J2CList_add({code}, {list_box(elem, codes[0] if codes else "0")})',
+            'add': (f'J2CList_addUniqueK({code}, {box_arg(elem, codes[0] if codes else "0", types[0] if types else None)}, {eq_kind(elem)})'
+                    if b in SET_CLASSES else
+                    f'J2CList_add({code}, {box_arg(elem, codes[0] if codes else "0", types[0] if types else None)})'),
             'addAll': f'J2CList_addAll({code}, {codes[0] if codes else "NULL"})',
             'size': f'J2CList_size({code})', 'isEmpty': f'(J2CList_size({code}) == 0)',
             'clear': f'J2CList_clear({code})', 'get': (list_unbox(elem, f'J2CList_get({code}, {codes[0] if codes else "0"})') if elem in BOXES else f'(({ctype(elem)})(J2CList_get({code}, {codes[0] if codes else "0"})))'),
-            'remove': f'J2CList_removeObj({code}, (void *)({codes[0] if codes else "NULL"}))',
-            'contains': f'J2CList_contains({code}, (void *)({codes[0] if codes else "NULL"}))',
-            'indexOf': f'J2CList_indexOf({code}, (void *)({codes[0] if codes else "NULL"}))',
-            'set': f'J2CList_set({code}, {codes[0] if codes else "0"}, (void *)({codes[1] if len(codes) > 1 else "NULL"}))',
+            'remove': f'J2CList_removeObjK({code}, {lookup_arg(elem, codes[0] if codes else "NULL", types[0] if types else None)}, {eq_kind(elem)})',
+            'contains': f'J2CList_containsK({code}, {lookup_arg(elem, codes[0] if codes else "NULL", types[0] if types else None)}, {eq_kind(elem)})',
+            'indexOf': f'J2CList_indexOfK({code}, {lookup_arg(elem, codes[0] if codes else "NULL", types[0] if types else None)}, {eq_kind(elem)})',
+            'set': f'J2CList_set({code}, {codes[0] if codes else "0"}, (void *)({box_arg(elem, codes[1], types[1] if len(types) > 1 else None) if len(codes) > 1 else "NULL"}))',
             'iterator': f'J2CList_iter({code})',
+            'poll': f'J2CList_pollFirst({code})', 'pollFirst': f'J2CList_pollFirst({code})', 'removeFirst': f'J2CList_pollFirst({code})', 'pop': f'J2CList_pollFirst({code})',
+            'peek': f'J2CList_peekFirst({code})', 'peekFirst': f'J2CList_peekFirst({code})', 'getFirst': f'J2CList_peekFirst({code})', 'element': f'J2CList_peekFirst({code})',
+            'pollLast': f'J2CList_pollLast({code})', 'removeLast': f'J2CList_pollLast({code})', 'peekLast': f'J2CList_peekLast({code})', 'getLast': f'J2CList_peekLast({code})',
+            'push': f'J2CList_addAt({code}, 0, {box_arg(elem, codes[0] if codes else "0", types[0] if types else None)})', 'addFirst': f'J2CList_addAt({code}, 0, {box_arg(elem, codes[0] if codes else "0", types[0] if types else None)})',
+            'addLast': f'J2CList_add({code}, {box_arg(elem, codes[0] if codes else "0", types[0] if types else None)})', 'offer': f'J2CList_add({code}, {box_arg(elem, codes[0] if codes else "0", types[0] if types else None)})', 'offerLast': f'J2CList_add({code}, {box_arg(elem, codes[0] if codes else "0", types[0] if types else None)})',
             'toArray': f'J2CList_toArray({code})',
         }
         if m == 'remove' and types and types[0] in ('int', 'short'):
             return f'J2CList_removeAt({code}, {codes[0]})', elem
         if m == 'add' and len(codes) == 2:
-            return f'J2CList_addAt({code}, {codes[0]}, (void *)({codes[1]}))', 'void'
+            return f'J2CList_addAt({code}, {codes[0]}, (void *)({box_arg(elem, codes[1], types[1] if len(types) > 1 else None)}))', 'void'
         # get de List<Double> ja sai desembrulhado (list_unbox): o tipo e o primitivo
         ret = (BOX_PRIM.get(elem, elem) if elem in BOXES else elem) if m == 'get' else ('void' if m in ('add', 'clear', 'set', 'addAll') else 'int')
-        if m in ('isEmpty', 'contains'):
+        if m in ('poll', 'pollFirst', 'removeFirst', 'pop', 'peek', 'peekFirst', 'getFirst', 'element', 'pollLast', 'removeLast', 'peekLast', 'getLast'):
+            ret = elem
+        if m in ('push', 'addFirst', 'addLast', 'offer', 'offerLast'):
+            ret = 'void'
+        if m == 'add' and b in SET_CLASSES:
+            ret = 'boolean'
+        if m in ('isEmpty', 'contains', 'remove') and not (m == 'remove' and types and types[0] in ('int', 'short')):
             ret = 'boolean'
         translated = mp.get(m)
         return (translated if translated is not None else todo(f'{b}.{m}')), ret
     if c == 'J2CMap':
         k = ga[0] if ga else 'Object'
         v = ga[1] if len(ga) > 1 else 'Object'
-        key = f'((const void *)({codes[0]}))' if codes else 'NULL'
-        if base_of(k) == 'String' and codes:
-            key = f'((const void *)({codes[0]}))'
+        key = lookup_arg(k, codes[0], types[0] if types else None) if codes else 'NULL'
+        kk = eq_kind(k)
+        pkey = f'((const void *)({box_arg(k, codes[0], types[0] if types else None)}))' if codes else 'NULL'
+        pval = box_arg(v, codes[1], types[1] if len(types) > 1 else None) if len(codes) > 1 else 'NULL'
         mp = {
-            'put': f'J2CMap_put({code}, {key}, (void *)({codes[1] if len(codes) > 1 else "NULL"}))',
+            'put': f'J2CMap_putK({code}, {pkey}, (void *)({pval}), {kk})',
             'get': f'(({ctype(v)})(J2CMap_get({code}, {key})))',
             'containsKey': f'J2CMap_has({code}, {key})',
             'remove': f'J2CMap_remove({code}, {key})',
@@ -2494,7 +2799,7 @@ def switch_case_code(lb, switch_type, ctx):
     if isinstance(lb, (MemberReference, str)):
         name = lb.member if isinstance(lb, MemberReference) else lb.split('.')[-1]
         qualifier = lb.qualifier if isinstance(lb, MemberReference) else (lb.rsplit('.', 1)[0] if '.' in lb else '')
-        enum_key = BYNAME.get(base_of(switch_type or ''))
+        enum_key = byname(base_of(switch_type or ''))
         if enum_key in CLS and CLS[enum_key].is_enum:
             owner, f = CLS[enum_key].find_field(name)
             if f and f[2] and isinstance(f[3], int):
@@ -2502,7 +2807,7 @@ def switch_case_code(lb, switch_type, ctx):
         candidates = []
         if qualifier:
             q = qualifier.split('.')[-1]
-            key = BYNAME.get(q, q)
+            key = byname(q, q)
             if key in CLS:
                 candidates.append(CLS[key])
         candidates.append(CLS[ctx.cls])
@@ -2658,6 +2963,8 @@ def class_header_name(key):
 
 
 def gen_class(info, outdir):
+    global CUR_FILE
+    CUR_FILE = info.file
     key = info.key
     fields = info.all_fields()
     root = info.extends is None

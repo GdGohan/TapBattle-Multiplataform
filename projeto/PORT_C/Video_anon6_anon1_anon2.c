@@ -16,15 +16,15 @@ Video_anon6_anon1_anon2 *Video_anon6_anon1_anon2_new(Video_anon6_anon1 *j2c_oute
     return self;
 }
 
-/* parcial: 4 TODO */
+/* completo: 0 TODO */
 bool Video_anon6_anon1_anon2_onTouch(Video_anon6_anon1_anon2 *self, View * v, MotionEvent * event) {
     if ((MotionEvent_getAction(event) == 0)) {
         {
-        if (J2C_TODO("metodo de objeto externo", "VideoView.isPlaying")) {
+        if (VideoView_isPlaying(self->videoView)) {
             {
-            J2C_TODO("metodo de objeto externo", "VideoView.stopPlayback");
-            J2C_TODO("metodo de objeto externo", "VideoView.setVisibility");
-            if ((J2C_TODO("API externa sem esse metodo", "RelativeLayout.getVisibility") == 0)) {
+            VideoView_stopPlayback(self->videoView);
+            VideoView_setVisibility(self->videoView, 8);
+            if ((View_getVisibility(self->myLayout) == 0)) {
                 {
                 ViewGroup * parent = ((ViewGroup *)(View_getParent(self->myLayout)));
                 if ((parent != NULL)) {

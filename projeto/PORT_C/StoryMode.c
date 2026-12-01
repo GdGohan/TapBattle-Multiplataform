@@ -57,7 +57,7 @@ StoryMode *StoryMode_new(void) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void StoryMode_loadScript(int32_t i, int32_t difficulty) {
     Saga * keepSaga = StoryMode_currentSaga;
     Episode * keepEp = StoryMode_currentEp;
@@ -92,7 +92,7 @@ void StoryMode_loadScript(int32_t i, int32_t difficulty) {
         J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
         if (setjmp(j2c_tf2.jb) == 0) {
             InputStream * is = Utility_getFileIn__0("Config/StoryMode.ini");
-            BufferedReader * br = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader"));
+            BufferedReader * br = BufferedReader_new(InputStreamReader_new(is, NULL));
             const char * volatile line = NULL;
             StoryCharacter * volatile currentCharacter = NULL;
             StoryFrame * volatile currentFrame = NULL;
@@ -125,13 +125,13 @@ void StoryMode_loadScript(int32_t i, int32_t difficulty) {
                     const char * num = Str_sub2(line, 5, (Str_len(line) - 1));
                     int32_t charNum = ((int32_t)(J2C_parseIntRadix((const char *)(num), (int32_t)(10))));
                     (currentCharacter = StoryCharacter_new());
-                    J2CMap_put(StoryMode_storyMap, ((const void *)(charNum)), (void *)(currentCharacter));
+                    J2CMap_putK(StoryMode_storyMap, ((const void *)(J2C_box(charNum))), (void *)((void *)(currentCharacter)), J2C_K_INT);
                     (currentFrame = NULL);
                     (inCharSection = true);
                     }
                 } else if ((currentCharacter != NULL)) {
                     {
-                    if (J2C_TODO("String.matches")) {
+                    if (Str_matches(line, "\\[\\d+\\]")) {
                         {
                         (currentFrame = StoryFrame_new());
                         J2CList_add(currentCharacter->frames, (void *)(currentFrame));
@@ -223,17 +223,17 @@ void StoryMode_loadScript(int32_t i, int32_t difficulty) {
     StoryMode_applySelection();
 }
 
-/* parcial: 9 TODO */
+/* completo: 0 TODO */
 void StoryMode_applyTouchMode(Dialog * d, bool passThrough) {
-    Window * w = J2C_TODO("API externa sem esse metodo", "Dialog.getWindow");
+    Window * w = Dialog_getWindow(d);
     if ((w == NULL)) {
         return;
     }
-    int32_t f = ((intptr_t)(J2C_TODO("campo de objeto sem tipo", "FLAG_NOT_TOUCHABLE")) | (intptr_t)(J2C_TODO("campo de objeto sem tipo", "FLAG_NOT_FOCUSABLE")));
+    int32_t f = (16 | 8);
     if (passThrough) {
-        J2C_TODO("metodo de objeto externo", "Window.addFlags");
+        Window_addFlags(w, f);
     } else {
-        J2C_TODO("metodo de objeto externo", "Window.clearFlags");
+        Window_clearFlags(w, f);
     }
 }
 
@@ -293,20 +293,20 @@ void StoryMode_onMenuBack(void) {
     }
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void StoryMode_installMenuBackHandler(Dialog * d) {
     Dialog_setCancelable(d, false);
-    J2C_TODO("API externa sem esse metodo", "Dialog.setOnKeyListener");
+    Dialog_setOnKeyListener(d, (OnDialogKeyCb)j2c_tramp_OnDialogKeyCb_onKey_3, (void *)(StoryMode_anon3_new()));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void StoryMode_hideMenuSagas(void) {
     StoryMode_stopAllAnimations();
     StoryMode_stopAudio();
     (StoryMode_pauseGame = false);
     (StoryMode_isVisible = false);
-    if (((StoryMode_storyDialog != NULL) && J2C_TODO("API externa sem esse metodo", "Dialog.isShowing"))) {
-        j2c_virt_dismiss_0((void *)(StoryMode_storyDialog));
+    if (((StoryMode_storyDialog != NULL) && Dialog_isShowing(StoryMode_storyDialog))) {
+        Dialog_dismiss(StoryMode_storyDialog);
     }
 }
 
@@ -338,7 +338,7 @@ int32_t StoryMode_parseIntSafe(const char * v, int32_t def) {
         static const int32_t j2c_tc1[] = { J2C_EX_Exception };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
-            int32_t j2c_return_2 = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10))));
+            int32_t j2c_return_2 = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(v), "\\s+", "")), (int32_t)(10))));
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_2;
             J2C_ex_pop(&j2c_tf1);
@@ -355,7 +355,7 @@ int32_t StoryMode_parseIntSafe(const char * v, int32_t def) {
 
 /* completo: 0 TODO */
 StoryFrame * StoryMode_frameAt(int32_t idx) {
-    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(StoryMode_charId)))));
+    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)}))));
     if ((((ch == NULL) || (idx < 0)) || (idx >= J2CList_size(ch->frames)))) {
         return NULL;
     }
@@ -369,14 +369,14 @@ int32_t StoryMode_rangeFrom(void) {
 
 /* completo: 0 TODO */
 int32_t StoryMode_rangeTo(void) {
-    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(StoryMode_charId)))));
+    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)}))));
     int32_t n = ((ch == NULL) ? 0 : J2CList_size(ch->frames));
     return ((StoryMode_storyEnd > 0) ? fmin(StoryMode_storyEnd, n) : n);
 }
 
 /* completo: 0 TODO */
 void StoryMode_applySelection(void) {
-    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(StoryMode_charId)))));
+    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)}))));
     Episode * e = StoryMode_selEp;
     Saga * sg = StoryMode_selSaga;
     int32_t fights = (-1);
@@ -431,7 +431,7 @@ int32_t StoryMode_resolveDialogs(int32_t startIdx) {
     if (((StoryMode_selSaga != NULL) && (StoryMode_selSaga->dialogs != (-1)))) {
         return StoryMode_selSaga->dialogs;
     }
-    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(StoryMode_charId)))));
+    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)}))));
     if (((ch != NULL) && (ch->dialogs != (-1)))) {
         return ch->dialogs;
     }
@@ -454,7 +454,7 @@ J2CList * StoryMode_collectTriggers(void) {
 
 /* completo: 0 TODO */
 bool StoryMode_showBattleDialog(int32_t startFrame, int32_t count) {
-    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(StoryMode_charId)))));
+    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)}))));
     int32_t idx = (startFrame - 1);
     if ((((ch == NULL) || (idx < 0)) || (idx >= J2CList_size(ch->frames)))) {
         return false;
@@ -489,7 +489,7 @@ bool StoryMode_hasEpilogue(void) {
 
 /* completo: 0 TODO */
 int32_t StoryMode_getPlayer(int32_t charId) {
-    if ((!J2CMap_has(StoryMode_storyMap, ((const void *)(charId))))) {
+    if ((!J2CMap_has(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(charId)})))) {
         return (-1);
     }
     {
@@ -500,7 +500,7 @@ int32_t StoryMode_getPlayer(int32_t charId) {
             int32_t volatile i = (-1);
             for (int32_t i2 = (StoryMode_storyStart - 1); (i2 < StoryMode_storyEnd); (i2++)) {
                 {
-                const char * str = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(charId)))))->frames, i2)))->player;
+                const char * str = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(charId)}))))->frames, i2)))->player;
                 if (((str != NULL) && (!Str_isEmpty(str)))) {
                     (i = ((int32_t)(J2C_parseIntRadix((const char *)(str), (int32_t)(10)))));
                 }
@@ -523,7 +523,7 @@ int32_t StoryMode_getPlayer(int32_t charId) {
 
 /* completo: 0 TODO */
 int32_t StoryMode_getCpu(int32_t charId) {
-    if ((!J2CMap_has(StoryMode_storyMap, ((const void *)(charId))))) {
+    if ((!J2CMap_has(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(charId)})))) {
         return (-1);
     }
     {
@@ -534,7 +534,7 @@ int32_t StoryMode_getCpu(int32_t charId) {
             int32_t volatile i = (-1);
             for (int32_t i2 = (StoryMode_storyStart - 1); (i2 < StoryMode_storyEnd); (i2++)) {
                 {
-                StoryFrame * f = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(charId)))))->frames, i2)));
+                StoryFrame * f = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(charId)}))))->frames, i2)));
                 if (((f->cpu != NULL) && (!Str_isEmpty(f->cpu)))) {
                     (i = ((int32_t)(J2C_parseIntRadix((const char *)(f->cpu), (int32_t)(10)))));
                 } else if ((f->boss != (-1))) {
@@ -562,7 +562,7 @@ int32_t StoryMode_getCpu(int32_t charId) {
 
 /* completo: 0 TODO */
 int32_t StoryMode_getBack(int32_t charId) {
-    if ((!J2CMap_has(StoryMode_storyMap, ((const void *)(charId))))) {
+    if ((!J2CMap_has(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(charId)})))) {
         return (-1);
     }
     {
@@ -573,7 +573,7 @@ int32_t StoryMode_getBack(int32_t charId) {
             int32_t volatile i = (-1);
             for (int32_t i2 = (StoryMode_storyStart - 1); (i2 < StoryMode_storyEnd); (i2++)) {
                 {
-                const char * str = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(charId)))))->frames, i2)))->back;
+                const char * str = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(charId)}))))->frames, i2)))->back;
                 if (((str != NULL) && (!Str_isEmpty(str)))) {
                     (i = ((int32_t)(J2C_parseIntRadix((const char *)(str), (int32_t)(10)))));
                 }
@@ -613,7 +613,7 @@ void StoryMode_pauseGameplay(bool z, int32_t i) {
         (StoryMode_pauseGame = true);
     } else if ((i >= 0)) {
         {
-        StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(StoryMode_charId)))));
+        StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)}))));
         if (((ch != NULL) && (i < J2CList_size(ch->frames)))) {
             {
             (StoryMode_pauseGame = ((StoryFrame *)(J2CList_get(ch->frames, i)))->triggerp);
@@ -642,7 +642,7 @@ void StoryMode_stopTriggerTimer(void) {
 
 /* completo: 0 TODO */
 void StoryMode_showAt(int32_t startIndex) {
-    if ((!J2CMap_has(StoryMode_storyMap, ((const void *)(StoryMode_charId))))) {
+    if ((!J2CMap_has(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)})))) {
         {
         (StoryMode_pauseGame = false);
         return;
@@ -655,7 +655,7 @@ void StoryMode_showAt(int32_t startIndex) {
 
 /* completo: 0 TODO */
 void StoryMode_next(void) {
-    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(StoryMode_currentChar)))));
+    StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_currentChar)}))));
     if ((ch == NULL)) {
         return;
     }
@@ -706,59 +706,59 @@ void StoryMode_next(void) {
     StoryMode_showFrame();
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void StoryMode_hide(void) {
     StoryMode_stopTriggerTimer();
     StoryMode_stopAllAnimations();
     StoryMode_stopAudio();
     (StoryMode_pauseGame = false);
-    if (((StoryMode_storyDialog != NULL) && J2C_TODO("API externa sem esse metodo", "Dialog.isShowing"))) {
+    if (((StoryMode_storyDialog != NULL) && Dialog_isShowing(StoryMode_storyDialog))) {
         {
-        j2c_virt_dismiss_0((void *)(StoryMode_storyDialog));
+        Dialog_dismiss(StoryMode_storyDialog);
         }
     }
     (StoryMode_isVisible = false);
 }
 
-/* parcial: 48 TODO */
+/* parcial: 5 TODO */
 void StoryMode_createDialogLayout(void) {
     Context * context = Utility_activ;
-    (StoryMode_w = ((intptr_t)(J2C_TODO("campo de objeto sem tipo", "widthPixels")) / (intptr_t)(2)));
-    (StoryMode_h = ((intptr_t)(J2C_TODO("campo de objeto sem tipo", "heightPixels")) / (intptr_t)(3)));
-    (StoryMode_storyDialog = Dialog_newTheme(context, J2C_TODO("campo de objeto sem tipo", "Theme_Black_NoTitleBar_Fullscreen")));
-    Window * window = J2C_TODO("API externa sem esse metodo", "Dialog.getWindow");
+    (StoryMode_w = (ap_displayMetrics()->widthPixels / 2));
+    (StoryMode_h = (ap_displayMetrics()->heightPixels / 3));
+    (StoryMode_storyDialog = Dialog_newTheme(context, 0));
+    Window * window = Dialog_getWindow(StoryMode_storyDialog);
     if ((window != NULL)) {
         {
-        J2C_TODO("metodo de objeto externo", "Window.setBackgroundDrawableResource");
+        Window_setBackgroundDrawableResource(window, J2C_TODO("campo de objeto sem tipo", "transparent"));
         }
     }
     FrameLayout * root = FrameLayout_new();
     View_setBackgroundColor(root, 0x00000000);
     (StoryMode_imageView = ImageView_new());
-    ImageView_setScaleType(StoryMode_imageView, J2C_TODO("campo de objeto sem tipo", "FIT_CENTER"));
-    (StoryMode_videoView = J2C_TODO("new de classe externa", "VideoView"));
-    J2C_TODO("metodo de objeto externo", "VideoView.setVisibility");
+    ImageView_setScaleType(StoryMode_imageView, 1);
+    (StoryMode_videoView = VideoView_new());
+    VideoView_setVisibility(StoryMode_videoView, 8);
     (StoryMode_dialogContainer = FrameLayout_new());
     (StoryMode_dialogImage = ImageView_new());
     ImageView_setAdjustViewBounds(StoryMode_dialogImage, true);
-    ImageView_setScaleType(StoryMode_dialogImage, J2C_TODO("campo de objeto sem tipo", "FIT_XY"));
+    ImageView_setScaleType(StoryMode_dialogImage, 0);
     (StoryMode_dialogText = TextView_new(context));
     TextView_setTextColor(StoryMode_dialogText, 0xFFFFFFFF);
     TextView_setTextSize(StoryMode_dialogText, 18);
     View_setPadding(StoryMode_dialogText, Utility_storyTextPadding(0), Utility_storyTextPadding(1), Utility_storyTextPadding(2), Utility_storyTextPadding(3));
     TextView_setGravity(StoryMode_dialogText, (Gravity_TOP | Gravity_LEFT));
-    ViewGroup_addView(StoryMode_dialogContainer, StoryMode_dialogImage, J2C_TODO("new de classe externa", "LayoutParams"));
-    LayoutParams * textParams = J2C_TODO("new de classe externa", "LayoutParams");
-    (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = (Gravity_TOP | Gravity_LEFT));
+    ViewGroup_addView(StoryMode_dialogContainer, StoryMode_dialogImage, LayoutParams_newA(-1, -2));
+    LayoutParams * textParams = LayoutParams_newA(-1, -2);
+    (textParams->gravity = (Gravity_TOP | Gravity_LEFT));
     ViewGroup_addView(StoryMode_dialogContainer, StoryMode_dialogText, textParams);
-    ViewGroup_addView(root, StoryMode_imageView, J2C_TODO("new de classe externa", "LayoutParams"));
-    ViewGroup_addView(root, StoryMode_videoView, J2C_TODO("new de classe externa", "LayoutParams"));
-    ViewGroup_addView(root, StoryMode_dialogContainer, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(root, StoryMode_imageView, LayoutParams_newA(-1, -1));
+    ViewGroup_addView(root, StoryMode_videoView, LayoutParams_newG(-1, -1, Gravity_CENTER));
+    ViewGroup_addView(root, StoryMode_dialogContainer, LayoutParams_newG(StoryMode_w, StoryMode_h, (Gravity_BOTTOM | Gravity_CENTER_HORIZONTAL)));
     (StoryMode_charFrameImage = ImageView_new());
     ImageView_setAdjustViewBounds(StoryMode_charFrameImage, true);
-    ImageView_setScaleType(StoryMode_charFrameImage, J2C_TODO("campo de objeto sem tipo", "FIT_CENTER"));
-    LayoutParams * charParams = J2C_TODO("new de classe externa", "LayoutParams");
-    (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = (Gravity_TOP | Gravity_CENTER_HORIZONTAL));
+    ImageView_setScaleType(StoryMode_charFrameImage, 1);
+    LayoutParams * charParams = LayoutParams_newA(-2, -2);
+    (charParams->gravity = (Gravity_TOP | Gravity_CENTER_HORIZONTAL));
     View_setLayoutParams(StoryMode_charFrameImage, charParams);
     ViewGroup_addView(root, StoryMode_charFrameImage, NULL);
     View_setOnClickListener(root, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(StoryMode_anon6_new()));
@@ -766,28 +766,28 @@ void StoryMode_createDialogLayout(void) {
     Dialog_setCancelable(StoryMode_storyDialog, false);
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t StoryMode_dp(int32_t v) {
-    return ((int32_t)(((intptr_t)(v) * (intptr_t)(J2C_TODO("campo de objeto sem tipo", "density")))));
+    return ((int32_t)((v * ap_displayMetrics()->density)));
 }
 
-/* parcial: 21 TODO */
+/* parcial: 2 TODO */
 void StoryMode_showFrame(void) {
-    StoryFrame * f = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(StoryMode_currentChar)))))->frames, StoryMode_currentIndex)));
+    StoryFrame * f = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_currentChar)}))))->frames, StoryMode_currentIndex)));
     TextView_setText(StoryMode_dialogText, ((f->dialog != NULL) ? f->dialog : ""));
     if (((f->frame != NULL) && Str_endsWith(f->frame, ".mp4"))) {
         {
         StoryMode_stopAnimation(StoryMode_imageView);
         View_setVisibility(StoryMode_imageView, 8);
         SoundEffect_stopBgm(SoundEffect_getInstance());
-        J2C_TODO("metodo de objeto externo", "VideoView.setVisibility");
-        J2C_TODO("metodo de objeto externo", "VideoView.setVideoPath");
-        j2c_virt_start_0((void *)(StoryMode_videoView));
+        VideoView_setVisibility(StoryMode_videoView, 0);
+        VideoView_setVideoPath(StoryMode_videoView, File_getAbsolutePath(Utility_getFile(J2C_concat("Config/", f->frame))));
+        VideoView_start(StoryMode_videoView);
         }
     } else {
         {
-        J2C_TODO("metodo de objeto externo", "VideoView.stopPlayback");
-        J2C_TODO("metodo de objeto externo", "VideoView.setVisibility");
+        VideoView_stopPlayback(StoryMode_videoView);
+        VideoView_setVisibility(StoryMode_videoView, 8);
         View_setVisibility(StoryMode_imageView, 0);
         StoryMode_setMedia(StoryMode_imageView, J2C_concat("Config/", f->frame), false);
         }
@@ -798,11 +798,11 @@ void StoryMode_showFrame(void) {
     if ((f->dialogImage != NULL)) {
         {
         (db = StoryMode_setMedia(StoryMode_dialogImage, J2C_concat("Config/", f->dialogImage), false));
-        LayoutParams * lp = ((LayoutParams *)(J2C_TODO("API externa sem esse metodo", "FrameLayout.getLayoutParams")));
+        LayoutParams * lp = ((LayoutParams *)(View_getLayoutParams(StoryMode_dialogContainer)));
         (dw = ((Bitmap_getWidth(db) * StoryMode_w) / StoryMode_h));
         (dh = ((Bitmap_getHeight(db) * StoryMode_w) / StoryMode_h));
-        (J2C_TODO("campo de objeto externo", "LayoutParams.width") = dw);
-        (J2C_TODO("campo de objeto externo", "LayoutParams.height") = dh);
+        (lp->width = dw);
+        (lp->height = dh);
         View_setLayoutParams(StoryMode_dialogContainer, lp);
         }
     } else {
@@ -824,7 +824,7 @@ void StoryMode_showFrame(void) {
                 static const int32_t j2c_tc1[] = { J2C_EX_Exception };
                 J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
                 if (setjmp(j2c_tf1.jb) == 0) {
-                    (d = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10)))));
+                    (d = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(parts[2]), "\\s+", "")), (int32_t)(10)))));
                     J2C_ex_pop(&j2c_tf1);
                 } else {
                     void *j2c_te1 = j2c_tf1.exc;
@@ -840,27 +840,27 @@ void StoryMode_showFrame(void) {
         if ((bm != NULL)) {
             {
             View_setVisibility(StoryMode_charFrameImage, 0);
-            LayoutParams * lp = ((LayoutParams *)(J2C_TODO("API externa sem esse metodo", "ImageView.getLayoutParams")));
-            (J2C_TODO("campo de objeto externo", "LayoutParams.width") = (((Bitmap_getWidth(bm) * StoryMode_w) / StoryMode_h) - dw));
-            (J2C_TODO("campo de objeto externo", "LayoutParams.height") = (((Bitmap_getHeight(bm) * StoryMode_w) / StoryMode_h) - dh));
+            LayoutParams * lp = ((LayoutParams *)(View_getLayoutParams(StoryMode_charFrameImage)));
+            (lp->width = (((Bitmap_getWidth(bm) * StoryMode_w) / StoryMode_h) - dw));
+            (lp->height = (((Bitmap_getHeight(bm) * StoryMode_w) / StoryMode_h) - dh));
             if (Str_eqIC(pos, "left")) {
                 {
-                (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = ((((intptr_t)(J2C_TODO("campo de objeto externo", "LayoutParams.width")) - (intptr_t)(dw)) / 3) + d));
+                (lp->ml = (((lp->width - dw) / 3) + d));
                 }
             } else if (Str_eqIC(pos, "right")) {
                 {
-                (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = ((((intptr_t)(dw) - (intptr_t)(J2C_TODO("campo de objeto externo", "LayoutParams.width"))) / 3) + d));
+                (lp->ml = (((dw - lp->width) / 3) + d));
                 }
             } else if (Str_eqIC(pos, "center")) {
                 {
-                (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = (0 + d));
+                (lp->ml = (0 + d));
                 }
             }
             int32_t top = J2C_TODO("API externa sem esse metodo", "FrameLayout.getTop");
             if ((top > 0)) {
-                (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = ((intptr_t)(top) - (intptr_t)(J2C_TODO("campo de objeto externo", "LayoutParams.height"))));
+                (lp->mt = (top - lp->height));
             } else {
-                (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = ((intptr_t)(((StoryMode_h * 3) - dh)) - (intptr_t)(J2C_TODO("campo de objeto externo", "LayoutParams.height"))));
+                (lp->mt = (((StoryMode_h * 3) - dh) - lp->height));
             }
             View_setLayoutParams(StoryMode_charFrameImage, lp);
             }
@@ -880,7 +880,7 @@ void StoryMode_showFrame(void) {
     StoryMode_startMusic(f->pa, (((float)((TCBManajer_ConfigData[3] & 255))) / 100.0f), StoryMode_audio, f->paloop);
     if (((StoryMode_battleLimit >= 0) && StoryMode_nonBlockingTrigger)) {
         {
-        StoryFrame * currentFrame = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)(StoryMode_currentChar)))))->frames, StoryMode_currentIndex)));
+        StoryFrame * currentFrame = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_currentChar)}))))->frames, StoryMode_currentIndex)));
         StoryMode_startTriggerTimer(currentFrame->duration);
         }
     }
@@ -1044,7 +1044,7 @@ Bitmap * StoryMode_setMedia(ImageView * view, const char * name, bool keepIfMiss
     if ((decoder != NULL)) {
         {
         FrameAnimator * a = FrameAnimator_new(view, decoder);
-        J2CMap_put(StoryMode_animators, ((const void *)(view)), (void *)(a));
+        J2CMap_putK(StoryMode_animators, ((const void *)((void *)(view))), (void *)((void *)(a)), J2C_K_PTR);
         FrameAnimator_start(a);
         }
     }
@@ -1061,22 +1061,22 @@ Bitmap * StoryMode_loadBitmap(const char * name) {
     return BitmapFactory_decodeStream(is, NULL);
 }
 
-/* parcial: 28 TODO */
+/* completo: 0 TODO */
 void StoryMode_applyFullscreenDialog(Dialog * dialog) {
-    Window * window = J2C_TODO("API externa sem esse metodo", "Dialog.getWindow");
+    Window * window = Dialog_getWindow(dialog);
     if ((window == NULL)) {
         return;
     }
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 28)) {
+    if ((30 >= 28)) {
         {
-        J2C_TODO("metodo de objeto externo", "Window.setFlags");
-        LayoutParams * lp = J2C_TODO("metodo de objeto externo", "Window.getAttributes");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.layoutInDisplayCutoutMode") = J2C_TODO("campo de objeto sem tipo", "LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES"));
-        J2C_TODO("metodo de objeto externo", "Window.setAttributes");
+        Window_setFlags(window, 512, 512);
+        LayoutParams * lp = Window_getAttributes(window);
+        (lp->layoutInDisplayCutoutMode = 1);
+        Window_setAttributes(window, lp);
         }
     }
-    J2C_TODO("metodo de objeto externo", "Window.addFlags");
-    J2C_TODO("metodo de objeto sem tipo", "setSystemUiVisibility");
+    Window_addFlags(window, 1024);
+    View_setSystemUiVisibility(Window_getDecorView(window), (((((256 | 512) | 1024) | 2) | 4) | 4096));
 }
 
 void StoryMode__clinit(void) {

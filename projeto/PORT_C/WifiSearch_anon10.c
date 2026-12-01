@@ -16,12 +16,12 @@ WifiSearch_anon10 *WifiSearch_anon10_new(WifiSearch *j2c_outer, EditText * j2c_c
     return self;
 }
 
-/* parcial: 6 TODO */
+/* parcial: 2 TODO */
 void WifiSearch_anon10_onClick(WifiSearch_anon10 *self, DialogInterface * dialog, int32_t which) {
-    const char * text = J2C_TODO("metodo de objeto sem tipo", "toString");
-    const char * port = J2C_TODO("metodo de objeto sem tipo", "toString");
+    const char * text = TextView_getText(self->input);
+    const char * port = TextView_getText(self->inputNumero);
     const char * ip = (((text == NULL) || Str_isEmpty(text)) ? WifiSearch_ServerOnline : Str_trim(text));
-    (WifiSearch_portInt = ((((port == NULL) || Str_isEmpty(port)) || (!J2C_TODO("String.matches"))) ? WifiSearch_portInt : ((int32_t)(J2C_parseIntRadix((const char *)(port), (int32_t)(10))))));
+    (WifiSearch_portInt = ((((port == NULL) || Str_isEmpty(port)) || (!Str_matches(port, "\\d+"))) ? WifiSearch_portInt : ((int32_t)(J2C_parseIntRadix((const char *)(port), (int32_t)(10))))));
     if (((ip == NULL) || Str_isEmpty(ip))) {
         {
         (self->j2c_outer->bDeviceSearch = false);

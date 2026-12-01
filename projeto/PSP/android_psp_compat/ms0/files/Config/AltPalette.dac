@@ -1,0 +1,6 @@
+BACK00: Evening
+BACK00: Night
+
+CHAR00: test
+CHAR00: test2
+ CHAR09 //Not having a definition allows transformations to load the palette of the previous character.

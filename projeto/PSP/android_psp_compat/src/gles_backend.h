@@ -14,6 +14,7 @@ typedef struct {
   void (*tex_destroy)(void *h);
   void (*tex_bind)(void *h, bool linear, bool repeat);               /* NULL = sem textura */
   void (*draw)(GLenum mode, const GLVertex *v, int n, bool textured);
+  bool compact;                                                      /* aceita texturas recortadas e com paleta (idx/clut) */
 } GLBackend;
 extern const GLBackend *g_gl_backend;
 const GLBackend *gles_backend_gu(void);       /* gles_psp.c (so no PSP) */

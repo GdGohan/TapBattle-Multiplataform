@@ -14,10 +14,10 @@ OnlineSearch_anon10_anon1 *OnlineSearch_anon10_anon1_new(OnlineSearch_anon10 *j2
     return self;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 void OnlineSearch_anon10_anon1_run(OnlineSearch_anon10_anon1 *self) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    J2C_TODO("metodo de objeto sem tipo", "dismiss");
+    Dialog_dismiss(self->j2c_outer->j2c_outer->progress);
     Toast_show(Toast_makeText(self, "Failed to connect.", 1));
     J2C_TODO("metodo desconhecido", "finish");
 }

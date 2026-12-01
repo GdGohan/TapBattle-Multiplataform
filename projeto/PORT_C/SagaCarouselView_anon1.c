@@ -15,7 +15,7 @@ SagaCarouselView_anon1 *SagaCarouselView_anon1_new(SagaCarouselView *j2c_outer, 
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int32_t SagaCarouselView_anon1_compare(SagaCarouselView_anon1 *self, void * a, void * b) {
     float diffA = (J2C_unboxi(a) - self->j2c_outer->offset);
     float diffB = (J2C_unboxi(b) - self->j2c_outer->offset);
@@ -29,6 +29,6 @@ int32_t SagaCarouselView_anon1_compare(SagaCarouselView_anon1 *self, void * a, v
     }
     float distA = fabs(diffA);
     float distB = fabs(diffB);
-    return J2C_TODO("Java boxed static API", "Float.compare");
+    return J2C_cmpD(distB, distA);
 }
 

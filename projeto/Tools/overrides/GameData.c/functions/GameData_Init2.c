@@ -15,7 +15,16 @@ bool GameData_Init2(GameData *self, GlobalWork * globalWork, const char * str, i
         File_mkdirs(file);
         }
     }
-    /* J2C_REVIEW: try/catch aproximado */
+    /* Caminho em fluxo (RAM baixa): .pac simples, sem o compilador de dump. */
+    if (!(Utility_Dump() && (!AndroidData_privatem))) {
+        FILE * fp = GameData_openPacStream(str);
+        if (fp) {
+            int rc = GameData_initStream(self, globalWork, fp, i, i2);
+            fclose(fp);
+            if (rc >= 0) return rc == 1;
+        }
+    }
+    /* Caminho antigo: le o arquivo inteiro (zip, criptografado, dump). */
     int8_t * bytes = GameData_readPacBytes(self, str);
     if ((Utility_Dump() && (!AndroidData_privatem))) {
         {
@@ -31,5 +40,4 @@ bool GameData_Init2(GameData *self, GlobalWork * globalWork, const char * str, i
         J2C_arrfree(bytes);
         return ok;
     }
-    J2C_TODO("try/catch não traduzido", "Throwable");
 }

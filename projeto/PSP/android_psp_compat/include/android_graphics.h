@@ -1,5 +1,8 @@
 #ifndef ANDROID_GRAPHICS_H
 #define ANDROID_GRAPHICS_H
+#include <stdlib.h>
+#include <stdint.h>
+#include <stdbool.h>
 /* android.graphics.* e android.opengl.Matrix. Pixels sao ARGB_8888 (0xAARRGGBB),
  * alfa NAO pre-multiplicado (o blend do PSP/GU tambem e "straight alpha"). */
 
@@ -31,6 +34,7 @@ typedef struct { float x, y; } PointF;
 static inline int   Rect_width(const Rect *r)   { return r->right - r->left; }
 static inline int   Rect_height(const Rect *r)  { return r->bottom - r->top; }
 static inline void  Rect_set(Rect *r, int l, int t, int rr, int b) { r->left=l; r->top=t; r->right=rr; r->bottom=b; }
+static inline RectF *RectF_newv(float l, float t, float r, float bt) { RectF *p = (RectF *)calloc(1, sizeof *p); if (p) { p->left = l; p->top = t; p->right = r; p->bottom = bt; } return p; }   /* new RectF(l,t,r,b) */
 static inline float RectF_width(const RectF *r)  { return r->right - r->left; }
 static inline float RectF_height(const RectF *r) { return r->bottom - r->top; }
 static inline float RectF_centerX(const RectF *r){ return (r->left + r->right) * 0.5f; }
@@ -76,6 +80,7 @@ typedef struct {
 void    BitmapFactory_Options_init(BitmapFactory_Options *o);
 /* PNG/JPEG/BMP/GIF(1o frame)/TGA via stb_image. Retorna NULL em falha
  * (ou quando inJustDecodeBounds=true; nesse caso outWidth/outHeight sao preenchidos). */
+static inline BitmapFactory_Options *Options_new(void) { return (BitmapFactory_Options *)calloc(1, sizeof(BitmapFactory_Options)); }   /* new BitmapFactory.Options() */
 Bitmap *BitmapFactory_decodeFile(const char *path, BitmapFactory_Options *o);
 Bitmap *BitmapFactory_decodeByteArray(const uint8_t *data, int offset, int length, BitmapFactory_Options *o);
 Bitmap *BitmapFactory_decodeStream(FILE *f, BitmapFactory_Options *o);

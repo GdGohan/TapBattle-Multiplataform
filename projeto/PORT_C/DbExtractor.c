@@ -172,6 +172,6 @@ void DbExtractor_saveSlice(int8_t * data, int32_t off, int32_t len, File * out) 
 
 /* completo: 0 TODO */
 const char * DbExtractor_sanitize(const char * s) {
-    return J2C_TODO("String.replaceAll");
+    return Str_replaceAll(s, "[\\\\/:*?\"<>|]", "_");
 }
 

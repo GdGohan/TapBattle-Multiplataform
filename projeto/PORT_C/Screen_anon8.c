@@ -15,7 +15,7 @@ Screen_anon8 *Screen_anon8_new(Screen *j2c_outer, Track * j2c_cap_t) {
     return self;
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 void Screen_anon8_onSeekComplete(Screen_anon8 *self, MediaPlayer * mp) {
     if ((((mp != self->j2c_outer->player) || self->j2c_outer->done) || self->j2c_outer->previewing)) {
         return;
@@ -24,6 +24,6 @@ void Screen_anon8_onSeekComplete(Screen_anon8 *self, MediaPlayer * mp) {
     (self->j2c_outer->previewing = true);
     Screen_setStatus(self->j2c_outer, J2C_concat(MenuKit_tr("Previewing: ", "Ouvindo: "), self->t->name));
     J2C_TODO("metodo inexistente", "TrackAdapter.notifyDataSetChanged");
-    Handler_postDelayed(MenuKit_ui(), (Runnable)j2c_tramp_Runnable_run_0, self->j2c_outer->tick, (int64_t)(J2C_TODO("campo desconhecido", "TICK_MS")));
+    Handler_postDelayed(MenuKit_ui(), (Runnable)j2c_tramp_Runnable_run_0, self->j2c_outer->tick, (int64_t)(MusicMenu_TICK_MS));
 }
 

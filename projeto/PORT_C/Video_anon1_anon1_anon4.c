@@ -15,9 +15,9 @@ Video_anon1_anon1_anon4 *Video_anon1_anon1_anon4_new(Video_anon1_anon1 *j2c_oute
     return self;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void Video_anon1_anon1_anon4_onCompletion(Video_anon1_anon1_anon4 *self, MediaPlayer * vp) {
-    if ((J2C_TODO("API externa sem esse metodo", "RelativeLayout.getVisibility") == 0)) {
+    if ((View_getVisibility(self->myLayout) == 0)) {
         {
         ViewGroup * parent = ((ViewGroup *)(View_getParent(self->myLayout)));
         if ((parent != NULL)) {
@@ -27,6 +27,6 @@ void Video_anon1_anon1_anon4_onCompletion(Video_anon1_anon1_anon4 *self, MediaPl
         }
         }
     }
-    (J2C_TODO("campo desconhecido", "dialogshow") = false);
+    (Video_dialogshow = false);
 }
 

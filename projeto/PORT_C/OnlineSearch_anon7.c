@@ -15,9 +15,9 @@ OnlineSearch_anon7 *OnlineSearch_anon7_new(OnlineSearch *j2c_outer, EditText * j
     return self;
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void OnlineSearch_anon7_onClick(OnlineSearch_anon7 *self, DialogInterface * dialog, int32_t which) {
-    const char * nick = J2C_TODO("metodo de objeto sem tipo", "trim");
+    const char * nick = Str_trim(TextView_getText(self->input));
     if ((Str_len(nick) < 3)) {
         {
         Toast_show(Toast_makeText(self->j2c_outer, "Nicknames must have at least 3 letters.", 0));

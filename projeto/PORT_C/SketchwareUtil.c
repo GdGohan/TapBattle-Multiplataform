@@ -74,9 +74,9 @@ void SketchwareUtil_CustomToastWithIcon(Context * context, const char * str, int
     Toast_show(makeText);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void SketchwareUtil_sortListMap(J2CList * arrayList, const char * str, bool z, bool z2) {
-    J2C_TODO("metodo de objeto sem tipo", "sort");
+    J2CList_sortCmp(arrayList, (J2CCmpFn)Sk_compare, (void *)Sk_new(z, str, z2), J2C_K_PTR);
 }
 
 /* parcial: 9 TODO */
@@ -185,7 +185,7 @@ int32_t SketchwareUtil_getRandom(int32_t i, int32_t i2) {
     return (J2C_TODO("metodo de objeto externo", "Random.nextInt") + i);
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 J2CList * SketchwareUtil_getCheckedItemPositionsToArray(ListView * listView) {
     J2CList * arrayList = J2CList_new();
     SparseBooleanArray * checkedItemPositions = J2C_TODO("API externa sem esse metodo", "ListView.getCheckedItemPositions");
@@ -193,7 +193,7 @@ J2CList * SketchwareUtil_getCheckedItemPositionsToArray(ListView * listView) {
         {
         if (SparseBooleanArray_valueAt(checkedItemPositions, i)) {
             {
-            J2CList_add(arrayList, J2C_boxd(J2C_TODO("Java boxed static API", "Double.valueOf")));
+            J2CList_add(arrayList, J2C_boxd(SparseBooleanArray_keyAt(checkedItemPositions, i)));
             }
         }
         }
@@ -201,19 +201,19 @@ J2CList * SketchwareUtil_getCheckedItemPositionsToArray(ListView * listView) {
     return arrayList;
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 float SketchwareUtil_getDip(Context * context, int32_t i) {
-    return TypedValue_applyDimension(1, i, J2C_TODO("metodo de objeto sem tipo", "getDisplayMetrics"));
+    return TypedValue_applyDimension(1, i, ap_displayMetrics());
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t SketchwareUtil_getDisplayWidthPixels(Context * context) {
-    return J2C_TODO("campo de objeto sem tipo", "widthPixels");
+    return ap_displayMetrics()->widthPixels;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t SketchwareUtil_getDisplayHeightPixels(Context * context) {
-    return J2C_TODO("campo de objeto sem tipo", "heightPixels");
+    return ap_displayMetrics()->heightPixels;
 }
 
 /* parcial: 2 TODO */

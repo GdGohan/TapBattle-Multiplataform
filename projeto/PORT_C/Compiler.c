@@ -248,7 +248,7 @@ GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pa
     }
 }
 
-/* parcial: 4 TODO */
+/* parcial: 2 TODO */
 GameData * Compiler_loadFromProjectFolder(Compiler *self, GlobalWork * gw, const char * name, int32_t cnvType, int32_t loadFilter) {
     (self->NAME = J2C_strkeep(name));
     GameData_Dispose(self, gw);
@@ -270,7 +270,7 @@ GameData * Compiler_loadFromProjectFolder(Compiler *self, GlobalWork * gw, const
                 {
                 int32_t tablePos = ((i << 4) + 2);
                 int32_t type = (((((pacHeader[(tablePos + 8)] & 255) << 24) | ((pacHeader[(tablePos + 9)] & 255) << 16)) | ((pacHeader[(tablePos + 10)] & 255) << 8)) | (pacHeader[(tablePos + 11)] & 255));
-                const char * idx = J2C_TODO("metodo de objeto sem tipo", "format");
+                const char * idx = Str_format("%03d", (int64_t)(i));
                 if ((type == Compiler_TYPE_SPR)) {
                     {
                     if (((loadFilter & 32) == 0)) {

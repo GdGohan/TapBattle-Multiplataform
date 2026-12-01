@@ -1,0 +1,13 @@
+useShadow=true
+// ShadowMode=blob (elipse no chao) | reflection (reflexo antigo, so com paleta)
+ShadowMode=blob
+// Tamanho da elipse no chao (px logicos 480x320), opacidade 0..255 e deslocamento vertical
+ShadowWidth=64
+ShadowHeight=16
+ShadowAlpha=110
+ShadowYOffset=0
+// Altura (px) em que a sombra chega ao tamanho minimo (% do normal) quando o lutador pula/voa
+ShadowFadeDist=120
+ShadowMinScale=40
+// Imagem propria (opcional; PNG com transparencia) no lugar da elipse gerada
+// ShadowImage=Config/shadow.png

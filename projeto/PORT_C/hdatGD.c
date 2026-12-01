@@ -274,12 +274,12 @@ int8_t * hdatGD_processBuild(const char * block, int32_t xsize, int32_t ysize, E
     return NULL;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatGD_exHDAT3(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $IA_COMPORTAMENTO:{\n");
     for (int32_t linha = 0; (linha < ysize); (linha++)) {
         {
-        const char * nome = ((hdatGD_HDAT3_NOMES[linha] != NULL) ? hdatGD_HDAT3_NOMES[linha] : J2C_concat(J2C_concat("L", Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "format")))), "_DESCONHECIDO"));
+        const char * nome = ((hdatGD_HDAT3_NOMES[linha] != NULL) ? hdatGD_HDAT3_NOMES[linha] : J2C_concat(J2C_concat("L", Str_format("%02d", (int64_t)(linha))), "_DESCONHECIDO"));
         BufferedWriter_write(w, J2C_concat(J2C_concat("         $", nome), ": ["));
         for (int32_t col = 0; (col < hdatGD_HDAT3_COLS); (col++)) {
             {
@@ -294,12 +294,12 @@ void hdatGD_exHDAT3(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ys
     BufferedWriter_write(w, "      },\n");
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 int8_t * hdatGD_bdHDAT3(const char * block, ErrorReporter * reporter) {
     int8_t * data = J2C_NEWARR(int8_t, (20 * hdatGD_HDAT3_COLS));
     for (int32_t linha = 0; (linha < 20); (linha++)) {
         {
-        const char * nome = ((hdatGD_HDAT3_NOMES[linha] != NULL) ? hdatGD_HDAT3_NOMES[linha] : J2C_concat(J2C_concat("L", Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "format")))), "_DESCONHECIDO"));
+        const char * nome = ((hdatGD_HDAT3_NOMES[linha] != NULL) ? hdatGD_HDAT3_NOMES[linha] : J2C_concat(J2C_concat("L", Str_format("%02d", (int64_t)(linha))), "_DESCONHECIDO"));
         hdatGD_fillByteRow(block, J2C_concat("$", nome), data, (linha * hdatGD_HDAT3_COLS), hdatGD_HDAT3_COLS, 3, reporter);
         }
     }
@@ -328,7 +328,7 @@ int8_t * hdatGD_bdHDAT43(const char * block, ErrorReporter * reporter) {
     return ByteArrayOutputStream_toByteArray(baos);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatGD_exHDAT50(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $FORMACAO:{\n");
     for (int32_t linha = 0; (linha < ysize); (linha++)) {
@@ -345,7 +345,7 @@ void hdatGD_exHDAT50(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t y
         BufferedWriter_write(w, J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("         $LINHA_", Str_valueOfI((int32_t)(linha))), ": {$TABELA_EFEITO: "), Str_valueOfI((int32_t)(cardId))), ", $TIPO_REQUISITO: "), Str_valueOfI((int32_t)(tipoRequisito))), ", $REQ_AFINIDADE: ["), Str_valueOfI((int32_t)(reqAfin0))), ", "), Str_valueOfI((int32_t)(reqAfin1))), ", "), Str_valueOfI((int32_t)(reqAfin2))), "]"), ", $CARTAS_EXIGIDAS: ["));
         for (int32_t i = 0; (i < 8); (i++)) {
             {
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI((data[((base + 5) + i)] & 0xFF)));
             if ((i < 7)) {
                 BufferedWriter_write(w, ", ");
             }
@@ -558,7 +558,7 @@ int8_t * hdatGD_bdHDAT146(const char * block, ErrorReporter * reporter) {
     return data;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatGD_exHDAT147(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $DIFICULDADE_DISPUTA:{\n");
     for (int32_t linha = 0; (linha < ysize); (linha++)) {
@@ -569,7 +569,7 @@ void hdatGD_exHDAT147(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
         for (int32_t col = 0; (col < hdatGD_HDAT147_COLS); (col++)) {
             {
             int32_t val = (((base + col) < J2C_ALEN(data)) ? (data[(base + col)] & 0xFF) : 0);
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI(val));
             if ((col < (hdatGD_HDAT147_COLS - 1))) {
                 BufferedWriter_write(w, ", ");
             }
@@ -593,7 +593,7 @@ int8_t * hdatGD_bdHDAT147(const char * block, ErrorReporter * reporter) {
     return data;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatGD_exHDAT148(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $PADROES_BONUS_PUSH:{\n");
     for (int32_t linha = 0; (linha < ysize); (linha++)) {
@@ -605,7 +605,7 @@ void hdatGD_exHDAT148(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
         BufferedWriter_write(w, J2C_concat(J2C_concat("         $PADRAO_", Str_valueOfI((int32_t)(linha))), ": ["));
         for (int32_t col = 0; (col < hdatGD_HDAT148_COLS); (col++)) {
             {
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI((data[(base + col)] & 0xFF)));
             if ((col < (hdatGD_HDAT148_COLS - 1))) {
                 BufferedWriter_write(w, ", ");
             }
@@ -871,7 +871,7 @@ int8_t * hdatGD_bdHDAT156(const char * block, ErrorReporter * reporter) {
     return data;
 }
 
-/* parcial: 4 TODO */
+/* completo: 0 TODO */
 void hdatGD_exHDAT157(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $DECKS_CPU:{\n");
     for (int32_t linha = 0; (linha < ysize); (linha++)) {
@@ -883,7 +883,7 @@ void hdatGD_exHDAT157(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
         BufferedWriter_write(w, J2C_concat(J2C_concat("         $DECK_", Str_valueOfI((int32_t)(linha))), ": {$CARTAS: ["));
         for (int32_t i = 0; (i < hdatGD_HDAT157_CARTAS_POR_DECK); (i++)) {
             {
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI(hdatGD_readShortAt(data, base, i)));
             if ((i < (hdatGD_HDAT157_CARTAS_POR_DECK - 1))) {
                 BufferedWriter_write(w, ", ");
             }
@@ -892,7 +892,7 @@ void hdatGD_exHDAT157(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
         BufferedWriter_write(w, "], $NIVEIS: [");
         for (int32_t i = 0; (i < hdatGD_HDAT157_CARTAS_POR_DECK); (i++)) {
             {
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI(hdatGD_readShortAt(data, base, (hdatGD_HDAT157_CARTAS_POR_DECK + i))));
             if ((i < (hdatGD_HDAT157_CARTAS_POR_DECK - 1))) {
                 BufferedWriter_write(w, ", ");
             }
@@ -1107,7 +1107,7 @@ int8_t * hdatGD_bdHDAT163(const char * block, ErrorReporter * reporter) {
     return ByteArrayOutputStream_toByteArray(baos);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatGD_exHDAT164(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $ESFERAS_INICIAIS:{\n");
     for (int32_t linha = 0; (linha < ysize); (linha++)) {
@@ -1119,7 +1119,7 @@ void hdatGD_exHDAT164(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
         BufferedWriter_write(w, J2C_concat(J2C_concat("         $ROUND_", Str_valueOfI((int32_t)(linha))), ": ["));
         for (int32_t col = 0; (col < hdatGD_HDAT164_COLS); (col++)) {
             {
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI((data[(base + col)] & 0xFF)));
             if ((col < (hdatGD_HDAT164_COLS - 1))) {
                 BufferedWriter_write(w, ", ");
             }
@@ -1358,12 +1358,12 @@ int8_t * hdatGD_bdHDAT51_134(const char * block, int32_t xsize, int32_t ysize, E
     return data;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 const char * hdatGD_nomeAtributo(int32_t k) {
-    return (((k < J2C_ALEN(hdatGD_HDATCARTAS_NOMES)) && (hdatGD_HDATCARTAS_NOMES[k] != NULL)) ? hdatGD_HDATCARTAS_NOMES[k] : J2C_concat("ATR_", Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "format")))));
+    return (((k < J2C_ALEN(hdatGD_HDATCARTAS_NOMES)) && (hdatGD_HDATCARTAS_NOMES[k] != NULL)) ? hdatGD_HDATCARTAS_NOMES[k] : J2C_concat("ATR_", Str_format("%02d", (int64_t)(k))));
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 bool hdatGD_exHDATCartas(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize, int32_t cardId) {
     if (((xsize <= 0) || (ysize <= 0))) {
         return false;
@@ -1387,7 +1387,7 @@ bool hdatGD_exHDATCartas(BufferedWriter * w, int8_t * data, int32_t xsize, int32
         BufferedWriter_write(w, J2C_concat(J2C_concat("         $", hdatGD_nomeAtributo(k)), ": ["));
         for (int32_t nivel = 0; (nivel < xsize); (nivel++)) {
             {
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI(hdatGD_readShortAtByteOffset(data, ((xsize * k) + (nivel * 2)))));
             if ((nivel < (xsize - 1))) {
                 BufferedWriter_write(w, ", ");
             }
@@ -1400,7 +1400,7 @@ bool hdatGD_exHDATCartas(BufferedWriter * w, int8_t * data, int32_t xsize, int32
     return true;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 int8_t * hdatGD_bdHDATCartas(const char * block, int32_t xsize, int32_t ysize, ErrorReporter * reporter) {
     int32_t niveis = ((xsize > 0) ? xsize : hdatGD_HDATCARTAS_NIVEIS_PADRAO);
     int32_t linhas;
@@ -1418,7 +1418,7 @@ int8_t * hdatGD_bdHDATCartas(const char * block, int32_t xsize, int32_t ysize, E
         bool achou = Matcher_find(m);
         if (((!achou) && (!Str_startsWith(nome, "ATR_")))) {
             {
-            (m = Pattern_matcher(Pattern_compile(J2C_concat(J2C_concat("\\$ATR_", Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "format")))), ":\\s*\\[([^\\]]*)\\]")), block));
+            (m = Pattern_matcher(Pattern_compile(J2C_concat(J2C_concat("\\$ATR_", Str_format("%02d", (int64_t)(k))), ":\\s*\\[([^\\]]*)\\]")), block));
             (achou = Matcher_find(m));
             }
         }

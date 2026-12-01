@@ -1,0 +1,47 @@
+#!/bin/sh
+# Monta o projeto Gradle do APK a partir do android-project do SDL2 e compila (debug).
+#   platforms/android/assemble.sh <pasta com as fontes do SDL2> <saida> [abis]
+# Ex.: platforms/android/assemble.sh /tmp/SDL2-2.30.9 /tmp/apk "arm64-v8a armeabi-v7a x86_64"
+# FF_ROOT=<pasta de build_ffmpeg_android.sh>: liga o FFmpeg estatico (mp4 no VideoView). Precisa de: JDK 17, Android SDK (ANDROID_HOME) e NDK (ANDROID_NDK_HOME). Os dados do jogo (assets/, font.ttf) NAO vao no
+# APK: copie para /storage/emulated/0/TapBattle/ (ver TCB_DEFAULT_ROOT abaixo).
+set -eu
+SDL="$1"; OUT="$2"; ABIS="${3:-arm64-v8a armeabi-v7a x86_64}"
+HERE="$(cd "$(dirname "$0")" && pwd)"; PROJ="$(cd "$HERE/../.." && pwd)"
+COMPAT="$PROJ/PSP/android_psp_compat"; PORTC="$PROJ/PORT_C"
+rm -rf "$OUT"; mkdir -p "$OUT"; cp -r "$SDL/android-project/." "$OUT/"
+mkdir -p "$OUT/app/jni/SDL" "$OUT/app/jni/src"
+cp -r "$SDL/include" "$SDL/src" "$SDL/Android.mk" "$SDL/CMakeLists.txt" "$OUT/app/jni/SDL/" 2>/dev/null || cp -r "$SDL/include" "$SDL/src" "$SDL/Android.mk" "$OUT/app/jni/SDL/"
+# Android.mk do jogo: camada de compatibilidade (sem os pontos de entrada/PSPSDK) + PORT_C
+{
+  echo 'LOCAL_PATH := $(call my-dir)'
+  echo 'include $(CLEAR_VARS)'
+  echo 'LOCAL_MODULE := main'
+  echo 'SDL_PATH := ../SDL'
+  echo "LOCAL_C_INCLUDES := \$(LOCAL_PATH)/\$(SDL_PATH)/include $COMPAT/include $COMPAT/third_party $COMPAT/src $PORTC $PORTC/include"
+  echo 'LOCAL_CFLAGS := -std=gnu99 -O2 -w -D_GNU_SOURCE -DAP_SDL -DTCB_DEFAULT_ROOT=\"/storage/emulated/0/TapBattle\"'
+  echo -n 'LOCAL_SRC_FILES :='
+  for f in "$COMPAT"/src/*.c; do
+    case "$(basename "$f")" in demo_main.c|game_main.c|platform_psp.c|platform_net_psp.c|platform_osk_psp.c) continue;; esac
+    echo " \\"; echo -n "  $f"
+  done
+  for f in "$PORTC"/*.c; do case "$f" in *'$'*) continue;; esac; echo " \\"; echo -n "  $f"; done
+  echo
+  if [ -n "${FF_ROOT:-}" ]; then      # FFmpeg estatico por ABI (build_ffmpeg_android.sh): entra no .so, nada a instalar
+    echo "ifneq (\$(wildcard $FF_ROOT/\$(TARGET_ARCH_ABI)/lib/libavcodec.a),)"
+    echo "LOCAL_CFLAGS += -DTCB_FFMPEG"
+    echo "LOCAL_C_INCLUDES += $FF_ROOT/\$(TARGET_ARCH_ABI)/include"
+    echo "LOCAL_LDLIBS += $FF_ROOT/\$(TARGET_ARCH_ABI)/lib/libavformat.a $FF_ROOT/\$(TARGET_ARCH_ABI)/lib/libavcodec.a $FF_ROOT/\$(TARGET_ARCH_ABI)/lib/libswscale.a $FF_ROOT/\$(TARGET_ARCH_ABI)/lib/libswresample.a $FF_ROOT/\$(TARGET_ARCH_ABI)/lib/libavutil.a"
+    echo "endif"
+  fi
+  echo 'LOCAL_SHARED_LIBRARIES := SDL2'
+  echo 'LOCAL_LDLIBS := -lGLESv1_CM -lGLESv2 -llog -landroid -lm'
+  echo 'include $(BUILD_SHARED_LIBRARY)'
+} > "$OUT/app/jni/src/Android.mk"
+printf 'APP_ABI := %s\nAPP_PLATFORM := android-21\nAPP_STL := none\n' "$ABIS" > "$OUT/app/jni/Application.mk"
+# identidade do app e icones
+M="$OUT/app/src/main/AndroidManifest.xml"
+sed -i 's/org.libsdl.app/com.gdgohan.tapbattle.port/g; s/android:label="[^"]*"/android:label="Tap Battle"/' "$M" "$OUT/app/build.gradle" 2>/dev/null || true
+sed -i 's/android:screenOrientation="[^"]*"/android:screenOrientation="sensorLandscape"/' "$M" 2>/dev/null || true
+for d in "$HERE"/res/mipmap-*; do cp -r "$d" "$OUT/app/src/main/res/" ; done
+( cd "$OUT" && chmod +x gradlew && ./gradlew --no-daemon assembleDebug )
+find "$OUT/app/build/outputs/apk" -name '*.apk' -print

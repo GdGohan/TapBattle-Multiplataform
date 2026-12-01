@@ -30,7 +30,7 @@ void Screen_loadTracks(Screen *self) {
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(MenuKit_readEntries(AndroidData_getFile(self->ctx, "Config/AudioSND.dac"), "$SND_")); j2c_iNone++) {
         Entry * e = (Entry *)J2CList_get(MenuKit_readEntries(AndroidData_getFile(self->ctx, "Config/AudioSND.dac"), "$SND_"), j2c_iNone);
         {
-        if ((!J2CList_add(seen, (void *)(J2C_strkeep(e->key))))) {
+        if ((!J2CList_addUniqueK(seen, (void *)(J2C_strkeep(e->key)), J2C_K_STR))) {
             continue;
         }
         J2CList_add(self->tracks, (void *)(Track_new(e->key, e->label, Screen_trackExists(self, e->key))));
@@ -109,28 +109,28 @@ void Screen_show(Screen *self) {
     }
 }
 
-/* parcial: 49 TODO */
+/* parcial: 5 TODO */
 void Screen_build(Screen *self, FrameLayout * root) {
     (self->backdrop = Backdrop_new(self->ctx, root));
     MenuKit_addFx__1(self->ctx, root, (J2CList_size(self->gallery) == 0));
     View * dim = View_new();
     View_setBackgroundColor(dim, 0x66000000);
-    ViewGroup_addView(root, dim, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(root, dim, LayoutParams_newA(-1, -1));
     FrameLayout * ui = FrameLayout_new();
     View_setPadding(ui, MenuKit_dp(self->ctx, 28), MenuKit_dp(self->ctx, 16), MenuKit_dp(self->ctx, 28), MenuKit_dp(self->ctx, 16));
-    ViewGroup_addView(root, ui, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(root, ui, LayoutParams_newA(-1, -1));
     LinearLayout * panel = LinearLayout_new(self->ctx);
     LinearLayout_setOrientation(panel, 1);
     View_setBackground(panel, MenuKit_panelBackground(self->ctx));
     View_setPadding(panel, MenuKit_dp(self->ctx, 26), MenuKit_dp(self->ctx, 14), MenuKit_dp(self->ctx, 20), MenuKit_dp(self->ctx, 12));
-    ViewGroup_addView(ui, panel, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(ui, panel, LayoutParams_newG(MenuKit_dp(self->ctx, 400), -1, Gravity_LEFT));
     const char * * stepNames = PreBattle_steps;
     ViewGroup_addView(panel, MenuKit_banner__1(self->ctx, ((stepNames != NULL) ? J2C_concat(J2C_concat(J2C_concat(MenuKit_tr("Step ", "Etapa "), Str_valueOfI((int32_t)((PreBattle_stepIndex + 1)))), "/"), Str_valueOfI((int32_t)(J2C_ALEN(stepNames)))) : MenuKit_tr("Battle", "Batalha")), MenuKit_tr("Music", "Música")), NULL);
     View * stepsView = MenuKit_stepBar(self->ctx, stepNames, PreBattle_stepIndex);
     if ((stepsView != NULL)) {
         {
-        LayoutParams * sl = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = MenuKit_dp(self->ctx, 6));
+        LayoutParams * sl = LayoutParams_newA(-2, -2);
+        (sl->mt = MenuKit_dp(self->ctx, 6));
         ViewGroup_addView(panel, stepsView, sl);
         }
     }
@@ -141,38 +141,38 @@ void Screen_build(Screen *self, FrameLayout * root) {
     ListView_setDivider(self->list, NULL, NULL);
     J2C_TODO("API externa sem esse metodo", "ListView.setDividerHeight");
     J2C_TODO("API externa sem esse metodo", "ListView.setSelector");
-    J2C_TODO("API externa sem esse metodo", "ListView.setFocusable");
+    View_setFocusable(self->list, false);
     J2C_TODO("API externa sem esse metodo", "ListView.setOverScrollMode");
     (self->adapter = TrackAdapter_new(self));
     ListView_setAdapter(self->list, self->adapter);
     ListView_setOnItemClickListener(self->list, (OnItemClickCb)j2c_tramp_OnItemClickCb_onItemClick_3, (void *)(Screen_anon3_new(self)));
-    ViewGroup_addView(panel, self->list, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(panel, self->list, LayoutParams_newW(-1, 0, 1.0f));
     FrameLayout * bar = FrameLayout_new();
     View_setBackgroundColor(bar, 0x33FFFFFF);
     (self->progress = View_new());
     View_setBackgroundColor(self->progress, MenuKit_BLUE);
     View_setPivotX(self->progress, 0.0f);
     View_setScaleX(self->progress, 0.0f);
-    ViewGroup_addView(bar, self->progress, J2C_TODO("new de classe externa", "LayoutParams"));
-    LayoutParams * barLp = J2C_TODO("new de classe externa", "LayoutParams");
-    (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = MenuKit_dp(self->ctx, 8));
+    ViewGroup_addView(bar, self->progress, LayoutParams_newA(-1, -1));
+    LayoutParams * barLp = LayoutParams_newA(-1, MenuKit_dp(self->ctx, 3));
+    (barLp->mt = MenuKit_dp(self->ctx, 8));
     ViewGroup_addView(panel, bar, barLp);
     (self->status = MenuKit_label(self->ctx, "", 13, 0xCCFFFFFF, false));
     View_setPadding(self->status, 0, MenuKit_dp(self->ctx, 6), 0, 0);
     TextView_setSingleLine(self->status, true);
     ViewGroup_addView(panel, self->status, NULL);
     TextView * close = MenuKit_pill(self->ctx, MenuKit_tr("Keep default", "Manter padrão"), Screen_anon4_new(self));
-    ViewGroup_addView(ui, close, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(ui, close, LayoutParams_newG(-2, -2, (Gravity_TOP | Gravity_RIGHT)));
     if ((J2CList_size(self->gallery) > 1)) {
         {
         LinearLayout * arrows = LinearLayout_new(self->ctx);
         LinearLayout_setOrientation(arrows, 0);
         int32_t b = MenuKit_dp(self->ctx, 64);
-        LayoutParams * lp = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = MenuKit_dp(self->ctx, 10));
+        LayoutParams * lp = LayoutParams_newA(b, b);
+        (lp->ml = MenuKit_dp(self->ctx, 10));
         ViewGroup_addView(arrows, MenuKit_arrowButton(self->ctx, false, Screen_anon5_new(self)), lp);
         ViewGroup_addView(arrows, MenuKit_arrowButton(self->ctx, true, Screen_anon6_new(self)), lp);
-        ViewGroup_addView(ui, arrows, J2C_TODO("new de classe externa", "LayoutParams"));
+        ViewGroup_addView(ui, arrows, LayoutParams_newG(-2, -2, (Gravity_BOTTOM | Gravity_RIGHT)));
         }
     }
     Screen_setStatus(self, MenuKit_tr("Select a track", "Escolha uma faixa"));
@@ -523,7 +523,7 @@ void Screen_showGalleryFor(Screen *self, Track * t) {
     if ((f == NULL)) {
         return;
     }
-    int32_t at = J2CList_indexOf(self->gallery, (void *)(f));
+    int32_t at = J2CList_indexOfK(self->gallery, ((const void *)(f)), J2C_K_PTR);
     if ((at >= 0)) {
         (self->galleryIndex = at);
     }

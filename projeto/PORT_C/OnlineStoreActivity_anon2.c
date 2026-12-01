@@ -14,7 +14,7 @@ OnlineStoreActivity_anon2 *OnlineStoreActivity_anon2_new(OnlineStoreActivity *j2
     return self;
 }
 
-/* parcial: 5 TODO */
+/* parcial: 3 TODO */
 void OnlineStoreActivity_anon2_run(OnlineStoreActivity_anon2 *self) {
     {
         J2CExFrame j2c_tf1;
@@ -46,11 +46,11 @@ void OnlineStoreActivity_anon2_run(OnlineStoreActivity_anon2 *self) {
                 URL * u = J2C_TODO("new de classe externa", "URL");
                 HttpURLConnection * conn = ((HttpURLConnection *)(J2C_TODO("metodo de objeto externo", "URL.openConnection")));
                 InputStream * iniStream = J2C_TODO("metodo de objeto externo", "HttpURLConnection.getInputStream");
-                (reader = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader")));
+                (reader = BufferedReader_new(InputStreamReader_new(iniStream, NULL)));
                 }
             } else {
                 {
-                (reader = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader")));
+                (reader = BufferedReader_new(InputStreamReader_new(filein, NULL)));
                 }
             }
             J2CSB * sb = J2CSB_new();

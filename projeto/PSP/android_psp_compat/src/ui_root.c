@@ -17,7 +17,7 @@ static bool interactive(const View *v) { return v->clickable || v->onTouch || v-
 
 typedef struct Dialog Dialog;
 struct Dialog {
-  UiRoot *root; View *content; bool showing, cancelable, outside, autoFree; void (*onDismiss)(Dialog *, void *); void *dismissUser; int x, y;
+  UiRoot *root; View *content; bool showing, cancelable, outside, autoFree; void (*onDismiss)(Dialog *, void *); void *dismissUser; int x, y; OnDialogKeyCb onKey; void *keyUser;
   struct { DialogClickCb cb; void *user; int which; Dialog *d; } btn[4]; ArrayAdapter *items; View *msgView;
 };
 struct UiRoot {
@@ -151,7 +151,7 @@ bool UiRoot_dispatchKey(UiRoot *r, const KeyEvent *e) {
       move_focus(r, dir); ui_dirty(); return true;
     }
     if (act) { r->showFocus = true; if (!f) { move_focus(r, 1); return true; } if (f->kind != VK_LIST && f->enabled) { f->pressed = true; ui_dirty(); } return true; }
-    if (k == KeyEvent_KEYCODE_BUTTON_B || k == KeyEvent_KEYCODE_BACK || k == KeyEvent_KEYCODE_ESCAPE) { if (r->ndlg) { Dialog *d = r->dlg[r->ndlg - 1]; if (d->cancelable) Dialog_dismiss(d); return true; } return false; }
+    if (k == KeyEvent_KEYCODE_BUTTON_B || k == KeyEvent_KEYCODE_BACK || k == KeyEvent_KEYCODE_ESCAPE) { if (r->ndlg) { Dialog *d = r->dlg[r->ndlg - 1]; if (d->onKey) { KeyEvent kd = { KeyEvent_ACTION_DOWN, KeyEvent_KEYCODE_BACK, 0 }, ku = { KeyEvent_ACTION_UP, KeyEvent_KEYCODE_BACK, 0 }; bool c1 = d->onKey(d, KeyEvent_KEYCODE_BACK, &kd, d->keyUser), c2 = d->onKey(d, KeyEvent_KEYCODE_BACK, &ku, d->keyUser); if (c1 || c2) return true; } if (d->cancelable) Dialog_dismiss(d); return true; } return false; }
     return false;
   }
   if (e->action == KeyEvent_ACTION_UP && act && f && f->enabled) {
@@ -165,6 +165,7 @@ bool UiRoot_dispatchKey(UiRoot *r, const KeyEvent *e) {
 /* ======================= Dialog / AlertDialog ======================= */
 Dialog *Dialog_new(UiRoot *r) { Dialog *d = calloc(1, sizeof *d); if (d) { d->root = r; d->cancelable = true; d->outside = true; } return d; }
 void Dialog_setContentView(Dialog *d, View *c) { if (d->content && d->content != c) View_free(d->content); d->content = c; if (c) c->parent = NULL; ui_relayout(); }
+void Dialog_setOnKeyListener(Dialog *d, OnDialogKeyCb cb, void *user) { if (d) { d->onKey = cb; d->keyUser = user; } }
 void Dialog_setCancelable(Dialog *d, bool c) { d->cancelable = c; } void Dialog_setCanceledOnTouchOutside(Dialog *d, bool c) { d->outside = c; }
 void Dialog_setOnDismissListener(Dialog *d, void (*cb)(Dialog *, void *), void *u) { d->onDismiss = cb; d->dismissUser = u; }
 bool Dialog_isShowing(const Dialog *d) { return d->showing; }

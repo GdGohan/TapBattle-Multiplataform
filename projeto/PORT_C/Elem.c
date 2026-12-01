@@ -49,24 +49,24 @@ Elem *Elem_new(void) {
     return self;
 }
 
-/* parcial: 10 TODO */
+/* completo: 0 TODO */
 void Elem_collect(Elem *self, J2CList * out) {
-    if ((J2C_TODO("campo inexistente", "Entry.tex") != NULL)) {
-        J2CList_add(out, (void *)(J2C_TODO("campo inexistente", "Entry.tex")));
+    if ((self->img->tex != NULL)) {
+        J2CList_add(out, (void *)(self->img->tex));
     }
-    if (((self->cur != NULL) && (J2C_TODO("campo inexistente", "Entry.tex") != NULL))) {
-        J2CList_add(out, (void *)(J2C_TODO("campo inexistente", "Entry.tex")));
+    if (((self->cur != NULL) && (self->cur->tex != NULL))) {
+        J2CList_add(out, (void *)(self->cur->tex));
     }
-    if (((self->prev != NULL) && (J2C_TODO("campo inexistente", "Entry.tex") != NULL))) {
-        J2CList_add(out, (void *)(J2C_TODO("campo inexistente", "Entry.tex")));
+    if (((self->prev != NULL) && (self->prev->tex != NULL))) {
+        J2CList_add(out, (void *)(self->prev->tex));
     }
     if ((self->txt != NULL)) {
         J2CList_add(out, (void *)(self->txt));
     }
-    (J2C_TODO("campo inexistente", "Entry.tex") = NULL);
-    (J2C_TODO("campo inexistente", "Entry.data") = NULL);
-    (J2C_TODO("campo inexistente", "Entry.retryAt") = 0LL);
-    (J2C_TODO("campo inexistente", "Entry.missing") = false);
+    (self->img->tex = NULL);
+    (self->img->data = NULL);
+    (self->img->retryAt = 0LL);
+    (self->img->missing = false);
     (self->cur = NULL);
     (self->prev = NULL);
     (self->curId = (-1));

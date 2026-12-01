@@ -22,7 +22,7 @@ Bitmap * MenuSkin_bitmap(Context * c, const char * name) {
     if ((b == NULL)) {
         {
         (b = MenuSkin_load(c, name));
-        J2CMap_put(MenuSkin_CACHE, ((const void *)(J2C_strkeep(name))), (void *)(((b == NULL) ? MenuSkin_MISSING : b)));
+        J2CMap_putK(MenuSkin_CACHE, ((const void *)((void *)(J2C_strkeep(name)))), (void *)((void *)(((b == NULL) ? MenuSkin_MISSING : b))), J2C_K_STR);
         }
     }
     return ((b == MenuSkin_MISSING) ? NULL : b);

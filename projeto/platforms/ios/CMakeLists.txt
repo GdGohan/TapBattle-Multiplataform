@@ -1,0 +1,26 @@
+# iOS: .app sem assinatura (SDL2 compilado junto, estatico) com CMake + Xcode.
+#   cmake -S projeto/platforms/ios -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
+#         -DSDL2_SRC=/caminho/SDL2-2.30.9
+#   cmake --build build-ios --config Release -- CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+# Os dados do jogo (assets/, font.ttf) ficam na pasta Documents do app (iTunes/Arquivos); TCB_DEFAULT_ROOT nao e usado.
+cmake_minimum_required(VERSION 3.16)
+project(TapBattle C)
+include(../common.cmake)
+if(NOT SDL2_SRC)
+  message(FATAL_ERROR "Defina -DSDL2_SRC=<fontes do SDL2>")
+endif()
+set(SDL_STATIC ON CACHE BOOL "" FORCE)
+set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+set(SDL_TEST OFF CACHE BOOL "" FORCE)
+add_subdirectory(${SDL2_SRC} sdl2 EXCLUDE_FROM_ALL)
+add_executable(tapbattle MACOSX_BUNDLE ${TCB_SOURCES})
+target_include_directories(tapbattle PRIVATE ${TCB_INCLUDES} ${SDL2_SRC}/include)
+target_compile_options(tapbattle PRIVATE ${TCB_CFLAGS})
+target_link_libraries(tapbattle PRIVATE SDL2-static SDL2main ${TCB_FF_LIBS} m)
+set_target_properties(tapbattle PROPERTIES
+  MACOSX_BUNDLE_BUNDLE_NAME "Tap Battle"
+  MACOSX_BUNDLE_GUI_IDENTIFIER "com.gdgohan.tapbattle.port"
+  MACOSX_BUNDLE_SHORT_VERSION_STRING "1.0"
+  MACOSX_BUNDLE_BUNDLE_VERSION "1"
+  XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
+  XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2")

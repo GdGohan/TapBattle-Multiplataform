@@ -264,7 +264,7 @@ bool OnlineManajer_isServer(OnlineManajer *self) {
     return self->isServer;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void OnlineManajer_setData(OnlineManajer *self, int8_t * data) {
     if (((data == NULL) || (J2C_ALEN(data) == 0))) {
         return;
@@ -274,7 +274,7 @@ void OnlineManajer_setData(OnlineManajer *self, int8_t * data) {
         {
         OutputStream_writeArray(self->out, data);
         OutputStream_flush(self->out);
-        (self->lastSent = J2C_TODO("metodo de array", "clone"));
+        (self->lastSent = J2C_arrcopyOf(data, (int32_t)J2C_ALEN(data), sizeof(*(data))));
         }
     }
 }

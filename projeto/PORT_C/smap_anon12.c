@@ -22,8 +22,8 @@ void smap_anon12_onProgressChanged(smap_anon12 *self, SeekBar * seekBar, int32_t
 void smap_anon12_onStartTrackingTouch(smap_anon12 *self, SeekBar * seekBar) {
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void smap_anon12_onStopTrackingTouch(smap_anon12 *self, SeekBar * seekBar) {
-    MediaPlayer_seekTo(self->j2c_outer->mp, J2C_TODO("API externa sem esse metodo", "SeekBar.getProgress"));
+    MediaPlayer_seekTo(self->j2c_outer->mp, SeekBar_getProgress(self->j2c_outer->seekbar1));
 }
 

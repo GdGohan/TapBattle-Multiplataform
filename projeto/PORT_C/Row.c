@@ -16,10 +16,10 @@ void Row___init(Row *self, Context * c) {
     TextView_setShadowLayer(self->sub, 0, 0, 0, 0);
     ViewGroup_addView(texts, self->title, NULL);
     ViewGroup_addView(texts, self->sub, NULL);
-    ViewGroup_addView(self->view, texts, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(self->view, texts, LayoutParams_newW(0, -2, 1.0f));
     (self->eq = EqView_new(c));
     J2C_TODO("metodo inexistente", "EqView.setVisibility");
-    ViewGroup_addView(self->view, self->eq, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(self->view, self->eq, LayoutParams_newA(MenuKit_dp(c, 26), MenuKit_dp(c, 22)));
 }
 
 Row *Row_new(Context * c) {

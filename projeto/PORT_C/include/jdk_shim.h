@@ -26,6 +26,7 @@
 #include "java_lang.h"
 #include "ext_libs.h"
 #include "j2c_except.h"      /* FileNotFoundException etc. (Tools/templates/j2c_except.h) */
+#include "jdk_xml.h"         /* DocumentBuilder/Element/NodeList (Tools/templates/j2c_xml.c) */
 #ifdef __PSP__
 #include <pspnet.h>
 #include <pspnet_inet.h>
@@ -266,6 +267,9 @@ typedef struct FileWriter { FILE *fp; } FileWriter;
 typedef struct FileReader { FILE *fp; } FileReader;
 
 static inline BufferedReader *BufferedReader_new(InputStream *s) { BufferedReader *r = (BufferedReader *)calloc(1, sizeof(BufferedReader)); r->fp = s ? s->fp : NULL; return r; }
+/* new InputStreamReader(is[, charset]): o BufferedReader do shim le direto do InputStream (UTF-8) */
+#include <stdarg.h>
+static inline InputStream *InputStreamReader_new(InputStream *s, ...) { return s; }
 static inline BufferedReader *BufferedReader_newReader(void *reader, int bufferSize) { (void)bufferSize; return BufferedReader_new((InputStream *)reader); }
 static inline BufferedReader *BufferedReader_newFile(const File *f) { BufferedReader *r = (BufferedReader *)calloc(1, sizeof(BufferedReader)); r->fp = fopen(f ? f->path : "", "rb"); return r; }
 static inline BufferedReader *BufferedReader_newFileReader(FileReader *reader) { BufferedReader *r = (BufferedReader *)calloc(1, sizeof(BufferedReader)); r->fp = reader ? reader->fp : NULL; r->owned_source = reader; return r; }

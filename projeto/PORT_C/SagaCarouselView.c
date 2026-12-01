@@ -44,7 +44,7 @@ void SagaCarouselView_setOnEpisodeClickListener(SagaCarouselView *self, OnEpisod
     (self->episodeListener = l);
 }
 
-/* parcial: 12 TODO */
+/* parcial: 2 TODO */
 void SagaCarouselView_setSagas(SagaCarouselView *self, J2CList * sagas) {
     (self->sagas = sagas);
     J2C_TODO("metodo desconhecido", "removeAllViews");
@@ -53,20 +53,20 @@ void SagaCarouselView_setSagas(SagaCarouselView *self, J2CList * sagas) {
         {
         Saga * saga = ((Saga *)(J2CList_get(sagas, i)));
         FrameLayout * container = FrameLayout_new();
-        LayoutParams * lp = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = Gravity_CENTER);
+        LayoutParams * lp = LayoutParams_newA(SagaCarouselView_dp(self, 220), SagaCarouselView_dp(self, 220));
+        (lp->gravity = Gravity_CENTER);
         View_setLayoutParams(container, lp);
         ImageView * iv = ImageView_new();
         ImageView_setImageBitmap(iv, SagaCarouselView_load(self, saga->image));
-        ImageView_setScaleType(iv, J2C_TODO("campo de objeto sem tipo", "FIT_CENTER"));
-        View_setLayoutParams(iv, J2C_TODO("new de classe externa", "LayoutParams"));
+        ImageView_setScaleType(iv, 1);
+        View_setLayoutParams(iv, LayoutParams_newA(-1, -1));
         TextView * tv = TextView_new(Utility_activ);
         TextView_setText(tv, saga->name);
         TextView_setTextColor(tv, 4294967295);
         TextView_setTextSize(tv, 18);
         TextView_setGravity(tv, Gravity_CENTER);
         TextView_setShadowLayer(tv, 8.0f, 0.0f, 0.0f, 4278190080);
-        View_setLayoutParams(tv, J2C_TODO("new de classe externa", "LayoutParams"));
+        View_setLayoutParams(tv, LayoutParams_newA(-1, -1));
         ViewGroup_addView(container, iv, NULL);
         ViewGroup_addView(container, tv, NULL);
         View_setOnClickListener(container, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(SagaCarouselView_anon2_new(self, sagas)));
@@ -75,7 +75,7 @@ void SagaCarouselView_setSagas(SagaCarouselView *self, J2CList * sagas) {
     }
 }
 
-/* parcial: 12 TODO */
+/* parcial: 2 TODO */
 void SagaCarouselView_setEpisodes(SagaCarouselView *self, J2CList * episodes) {
     (self->episodes = episodes);
     J2C_TODO("metodo desconhecido", "removeAllViews");
@@ -84,20 +84,20 @@ void SagaCarouselView_setEpisodes(SagaCarouselView *self, J2CList * episodes) {
         {
         Episode * ep = ((Episode *)(J2CList_get(episodes, i)));
         FrameLayout * container = FrameLayout_new();
-        LayoutParams * lp = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = Gravity_CENTER);
+        LayoutParams * lp = LayoutParams_newA(SagaCarouselView_dp(self, 220), SagaCarouselView_dp(self, 220));
+        (lp->gravity = Gravity_CENTER);
         View_setLayoutParams(container, lp);
         ImageView * iv = ImageView_new();
         ImageView_setImageBitmap(iv, SagaCarouselView_load(self, ep->image));
-        ImageView_setScaleType(iv, J2C_TODO("campo de objeto sem tipo", "FIT_CENTER"));
-        View_setLayoutParams(iv, J2C_TODO("new de classe externa", "LayoutParams"));
+        ImageView_setScaleType(iv, 1);
+        View_setLayoutParams(iv, LayoutParams_newA(-1, -1));
         TextView * tv = TextView_new(Utility_activ);
         TextView_setText(tv, ep->name);
         TextView_setTextColor(tv, 4294967295);
         TextView_setTextSize(tv, 18);
         TextView_setGravity(tv, Gravity_CENTER);
         TextView_setShadowLayer(tv, 8.0f, 0.0f, 0.0f, 4278190080);
-        View_setLayoutParams(tv, J2C_TODO("new de classe externa", "LayoutParams"));
+        View_setLayoutParams(tv, LayoutParams_newA(-1, -1));
         ViewGroup_addView(container, iv, NULL);
         ViewGroup_addView(container, tv, NULL);
         View_setOnClickListener(container, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(SagaCarouselView_anon3_new(self, episodes)));
@@ -106,7 +106,7 @@ void SagaCarouselView_setEpisodes(SagaCarouselView *self, J2CList * episodes) {
     }
 }
 
-/* parcial: 11 TODO */
+/* parcial: 9 TODO */
 void SagaCarouselView_dispatchDraw(SagaCarouselView *self, Canvas * canvas) {
     float centerX = (J2C_TODO("metodo desconhecido", "getWidth") / 2.0f);
     float centerY = (J2C_TODO("metodo desconhecido", "getHeight") / 2.0f);
@@ -139,11 +139,11 @@ void SagaCarouselView_dispatchDraw(SagaCarouselView *self, Canvas * canvas) {
         View_setRotationY(v, ((i - self->offset) * 30.0f));
         J2C_TODO("API externa sem esse metodo", "View.setCameraDistance");
         View_setX(v, ((centerX + x) - (View_getMeasuredWidth(v) / 2.0f)));
-        j2c_virt_setY_1((void *)(v), ((centerY - y) - (J2C_TODO("API externa sem esse metodo", "View.getMeasuredHeight") / 2.0f)));
+        View_setY(v, ((centerY - y) - (J2C_TODO("API externa sem esse metodo", "View.getMeasuredHeight") / 2.0f)));
         View_setPivotX(v, (View_getMeasuredWidth(v) / 2.0f));
-        J2C_TODO("API externa sem esse metodo", "View.setPivotY");
+        View_setPivotY(v, (J2C_TODO("API externa sem esse metodo", "View.getMeasuredHeight") / 2.0f));
         View_setScaleX(v, scale);
-        J2C_TODO("API externa sem esse metodo", "View.setScaleY");
+        View_setScaleY(v, scale);
         View_setAlpha(v, alpha);
         }
     }
@@ -197,8 +197,8 @@ Bitmap * SagaCarouselView_load(SagaCarouselView *self, const char * p) {
     return BitmapFactory_decodeStream(is, NULL);
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t SagaCarouselView_dp(SagaCarouselView *self, int32_t v) {
-    return ((int32_t)(((intptr_t)(v) * (intptr_t)(J2C_TODO("campo de objeto sem tipo", "density")))));
+    return ((int32_t)((v * ap_displayMetrics()->density)));
 }
 

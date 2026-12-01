@@ -1,5 +1,6 @@
 #ifndef ANDROID_SYSTEM_H
 #define ANDROID_SYSTEM_H
+#include <stdlib.h>
 /* Servicos de sistema do Android usados pelo java, e acesso a arquivos.
  * No PSP nao ha armazenamento com escopo (SAF/MediaStore/ContentResolver): tudo vira caminho direto em ms0:/. */
 
@@ -17,6 +18,9 @@
 typedef struct { int widthPixels, heightPixels; float density, scaledDensity, xdpi, ydpi; int densityDpi; } DisplayMetrics;
 void  Display_configure(int w, int h, float density);        /* padrao 480x272, density 1.0 (o jogo foi feito para dp de celular: ajuste!) */
 void  Context_getDisplayMetrics(Context *c, DisplayMetrics *out);   /* getResources().getDisplayMetrics() */
+/* new DisplayMetrics(): ja vem com a tela real (getRealMetrics/getMetrics(dm) do Java so preenchem isto) */
+static inline DisplayMetrics *DisplayMetrics_new(void) { DisplayMetrics *m = (DisplayMetrics *)calloc(1, sizeof *m); if (m) Context_getDisplayMetrics(NULL, m); return m; }
+static inline DisplayMetrics *ap_displayMetrics(void) { static DisplayMetrics dm; static int init; if (!init) { Context_getDisplayMetrics(NULL, &dm); init = 1; } return &dm; }   /* getDisplayMetrics() como objeto */
 #define TypedValue_COMPLEX_UNIT_PX 0
 #define TypedValue_COMPLEX_UNIT_DIP 1
 #define TypedValue_COMPLEX_UNIT_SP 2

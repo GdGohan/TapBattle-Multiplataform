@@ -85,7 +85,7 @@ void Video_loadImages(const char * n, Context * context) {
         File * * imageFiles = File_listFiles(folder);
         if ((imageFiles != NULL)) {
             {
-            J2C_TODO("Arrays.sort");
+            J2C_sortPtrs((void **)(imageFiles), (int32_t)J2C_ALEN(imageFiles), NULL, (void *)NULL, J2C_K_STR);
             for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(imageFiles); j2c_iNone++) {
                 File * imageFile = imageFiles[j2c_iNone];
                 {

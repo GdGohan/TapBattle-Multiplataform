@@ -79,7 +79,7 @@ void FormCache_remember__1(int32_t slot, int32_t ch, const char * sub, GameData 
     }
     const char * k = FormCache_key(slot, ch, sub);
     if ((!J2CMap_has(FormCache_map, ((const void *)(k))))) {
-        J2CMap_put(FormCache_map, ((const void *)(J2C_strkeep(k))), (void *)(gd));
+        J2CMap_putK(FormCache_map, ((const void *)((void *)(J2C_strkeep(k)))), (void *)((void *)(gd)), J2C_K_STR);
     }
 }
 
@@ -162,22 +162,22 @@ void FormCache_beginRebuild(GlobalWork * gw, TCBManajer * t, int32_t p1, int32_t
     }
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void FormCache_addPending(int32_t slot, int32_t base) {
     if ((base < 0)) {
         return;
     }
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(CharT_formNodesFor(base)); j2c_iNone++) {
         Form * form = (Form *)J2CList_get(CharT_formNodesFor(base), j2c_iNone);
-        J2CList_add(FormCache_pend, (void *)(J2C_ARRLIT(void *, 2, J2C_TODO("Java boxed static API", "Integer.valueOf"), form)));
+        J2CList_add(FormCache_pend, (void *)(J2C_ARRLIT(void *, 2, J2C_box(slot), form)));
     }
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(TeamMode_membersExcept((slot - 3), base)); j2c_iNone++) {
         void * c = (void *)J2CList_get(TeamMode_membersExcept((slot - 3), base), j2c_iNone);
         {
-        J2CList_add(FormCache_pend, (void *)(J2C_ARRLIT(void *, 2, J2C_TODO("Java boxed static API", "Integer.valueOf"), Form_new(J2C_unbox_i(c), NULL))));
+        J2CList_add(FormCache_pend, (void *)(J2C_ARRLIT(void *, 2, J2C_box(slot), Form_new(J2C_unbox_i(c), NULL))));
         for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(CharT_formNodesFor(J2C_unbox_i(c))); j2c_iNone++) {
             Form * form = (Form *)J2CList_get(CharT_formNodesFor(J2C_unbox_i(c)), j2c_iNone);
-            J2CList_add(FormCache_pend, (void *)(J2C_ARRLIT(void *, 2, J2C_TODO("Java boxed static API", "Integer.valueOf"), form)));
+            J2CList_add(FormCache_pend, (void *)(J2C_ARRLIT(void *, 2, J2C_box(slot), form)));
         }
         }
     }
@@ -226,7 +226,7 @@ void FormCache_loadOne(GlobalWork * gw, TCBManajer * t, int32_t slot, Form * for
     }
     GameData * gd = TCBManajer_initGameData__1(t, gw, form->ch, form->sub, slot);
     if (((gd != NULL) && (GameData_getData(gd, 0) != NULL))) {
-        J2CMap_put(FormCache_map, ((const void *)(J2C_strkeep(k))), (void *)(gd));
+        J2CMap_putK(FormCache_map, ((const void *)((void *)(J2C_strkeep(k)))), (void *)((void *)(gd)), J2C_K_STR);
     } else {
         LogUtil_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat("FormCache: falhou ao carregar forma ", ((const char *)(form))), " (slot "), Str_valueOfI((int32_t)(slot))), ")"));
     }
@@ -246,7 +246,7 @@ void FormCache_load(GlobalWork * gw, TCBManajer * t, int32_t slot, int32_t base)
         }
         GameData * gd = TCBManajer_initGameData__1(t, gw, form->ch, form->sub, slot);
         if (((gd != NULL) && (GameData_getData(gd, 0) != NULL))) {
-            J2CMap_put(FormCache_map, ((const void *)(J2C_strkeep(k))), (void *)(gd));
+            J2CMap_putK(FormCache_map, ((const void *)((void *)(J2C_strkeep(k)))), (void *)((void *)(gd)), J2C_K_STR);
         } else {
             LogUtil_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat("FormCache: falhou ao carregar forma ", ((const char *)(form))), " (slot "), Str_valueOfI((int32_t)(slot))), ")"));
         }
@@ -254,23 +254,23 @@ void FormCache_load(GlobalWork * gw, TCBManajer * t, int32_t slot, int32_t base)
     }
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 J2CList * FormCache_closure(int32_t base, J2CList * edges) {
     J2CList * out = J2CList_new();
-    ArrayDeque * q = ArrayDeque_new();
+    J2CList * q = J2CList_new();
     J2CList * seen = J2CList_new();
-    J2CList_add(seen, J2C_box(base));
-    J2C_TODO("API externa sem esse metodo", "ArrayDeque.add");
-    while ((!ArrayDeque_isEmpty(q))) {
+    J2CList_addUniqueK(seen, J2C_box(base), J2C_K_INT);
+    J2CList_add(q, J2C_box(base));
+    while ((!(J2CList_size(q) == 0))) {
         {
-        int32_t a = J2C_TODO("API externa sem esse metodo", "ArrayDeque.poll");
+        int32_t a = J2CList_pollFirst(q);
         for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(edges); j2c_iNone++) {
             int32_t * e = (int32_t *)J2CList_get(edges, j2c_iNone);
             {
-            if (((e[0] == a) && J2CList_add(seen, J2C_box(e[1])))) {
+            if (((e[0] == a) && J2CList_addUniqueK(seen, J2C_box(e[1]), J2C_K_INT))) {
                 {
-                J2CList_add(out, J2C_box(e[1]));
-                J2C_TODO("API externa sem esse metodo", "ArrayDeque.add");
+                J2CList_addUniqueK(out, J2C_box(e[1]), J2C_K_INT);
+                J2CList_add(q, J2C_box(e[1]));
                 }
             }
             }

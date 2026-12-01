@@ -18,7 +18,7 @@ XMLBattleAnimationEngine_anon9 *XMLBattleAnimationEngine_anon9_new(AnimEvent * j
     return self;
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 void XMLBattleAnimationEngine_anon9_run(XMLBattleAnimationEngine_anon9 *self) {
     float refWidth = XMLBattleAnimationEngine_baseWidth;
     float refHeight = XMLBattleAnimationEngine_baseHeight;
@@ -31,11 +31,11 @@ void XMLBattleAnimationEngine_anon9_run(XMLBattleAnimationEngine_anon9 *self) {
     float endX = ((XMLBattleAnimationEngine_offsetX + (logicalEndX * XMLBattleAnimationEngine_scaleXFactor)) - (View_getWidthWithUnused(self->iv, NULL) / 2.0f));
     float endY = ((XMLBattleAnimationEngine_offsetY + (logicalEndY * XMLBattleAnimationEngine_scaleYFactor)) - (j2c_virt_getHeight_0((void *)(self->iv)) / 2.0f));
     View_setX(self->iv, startX);
-    j2c_virt_setY_1((void *)(self->iv), startY);
+    View_setY(self->iv, startY);
     View_setVisibility(self->iv, 0);
     if ((XMLBattleAnimationEngine_exclusiveFrames && (!self->e->keep))) {
         {
-        ImageView * prev = J2CMap_put(XMLBattleAnimationEngine_lastView, ((const void *)(J2C_strkeep(self->key))), (void *)(self->iv));
+        ImageView * prev = J2CMap_putK(XMLBattleAnimationEngine_lastView, ((const void *)((void *)(J2C_strkeep(self->key)))), (void *)((void *)(self->iv)), J2C_K_STR);
         if ((((prev != NULL) && (prev != self->iv)) && (View_getParent(prev) == self->layer))) {
             {
             View_clearAnimation(prev);
@@ -48,7 +48,7 @@ void XMLBattleAnimationEngine_anon9_run(XMLBattleAnimationEngine_anon9 *self) {
     Animation_setDuration(translate, self->e->duration);
     Animation_setFillAfter(translate, self->e->keep);
     Animation_setInterpolator(translate, XMLBattleAnimationEngine_getLegacyInterpolator(self->e->interpolator));
-    AlphaAnimation * alpha = AlphaAnimation_new(J2C_TODO("API externa sem esse metodo", "ImageView.getAlpha"), self->e->alpha);
+    AlphaAnimation * alpha = AlphaAnimation_new(View_getAlpha(self->iv), self->e->alpha);
     Animation_setDuration(alpha, self->e->duration);
     Animation_setFillAfter(alpha, self->e->keep);
     Animation_setInterpolator(alpha, XMLBattleAnimationEngine_getLegacyInterpolator(self->e->interpolator));

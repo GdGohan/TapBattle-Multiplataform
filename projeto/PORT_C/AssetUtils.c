@@ -13,7 +13,7 @@ AssetUtils *AssetUtils_new(void) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 const char * AssetUtils_loadFirstLineFromAsset(Context * context, const char * filename) {
     const char * volatile firstLine = NULL;
     {
@@ -21,7 +21,7 @@ const char * AssetUtils_loadFirstLineFromAsset(Context * context, const char * f
         static const int32_t j2c_tc1[] = { J2C_EX_IOException };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
-            BufferedReader * reader = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader"));
+            BufferedReader * reader = BufferedReader_new(InputStreamReader_new(AssetManager_openIS(Context_getAssets(context), filename), NULL));
             (firstLine = BufferedReader_readLine(reader));
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);

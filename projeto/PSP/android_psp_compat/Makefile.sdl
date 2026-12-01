@@ -11,6 +11,10 @@ SDL_CFLAGS ?= $(shell sdl2-config --cflags)
 SDL_LIBS ?= $(shell sdl2-config --libs)
 LDX ?=
 CF_X ?=
+# macOS: referencias fracas (weak) a funcoes so do PSP (ap_plat_log_flush em j2c_memory.c) precisam de -U no ld do Apple.
+ifeq ($(shell uname -s),Darwin)
+LDX += -Wl,-U,_ap_plat_log_flush -Wl,-U,_ap_plat_log
+endif
 ifeq ($(MINGW),1)
 OUT = tcb_sdl.exe
 OBJD = sdlw_obj
@@ -32,6 +36,21 @@ SDL_LIBS = -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=67108864 -pthrea
            $(if $(ASSETS_DIR),--preload-file $(ASSETS_DIR)@/assets) $(if $(FONT),--preload-file $(FONT)@/font.ttf)
 # ASSETS_DIR/FONT: dados do jogo embutidos no .data (opcional; sem eles o build so confere a compilacao)
 CF_X += -pthread
+endif
+# FFmpeg (mp4 do VideoView/Story mode), de dois jeitos:
+#   FF_PREFIX=/pasta   FFmpeg minimo ESTATICO feito por platforms/ffmpeg/build_ffmpeg.sh (entra no binario: nada a instalar)
+#   FFMPEG=1           FFmpeg do sistema via pkg-config (so para desenvolvimento)
+ifneq ($(FF_PREFIX),)
+FF_EXTRA_LIBS ?= $(if $(filter 1,$(MINGW)),-lbcrypt,)
+CF_X += -DTCB_FFMPEG -I$(FF_PREFIX)/include
+LDX += -L$(FF_PREFIX)/lib -lavformat -lavcodec -lswscale -lswresample -lavutil $(FF_EXTRA_LIBS)
+else ifeq ($(FFMPEG),1)
+CF_X += -DTCB_FFMPEG $(shell pkg-config --cflags libavformat libavcodec libswscale libswresample libavutil)
+LDX += $(shell pkg-config --libs libavformat libavcodec libswscale libswresample libavutil)
+endif
+# LOWMEM=1: modo de baixo consumo (texturas CLUT8 sempre, sem cache de .pac grande); para PS2/Dreamcast.
+ifeq ($(LOWMEM),1)
+CF_X += -DTCB_LOWMEM
 endif
 CF = $(CF_X) -std=gnu99 $(OPT) -w -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -D_GNU_SOURCE -DAP_SDL \
      -Iinclude -Ithird_party -Isrc -I../../PORT_C -I../../PORT_C/include $(SDL_CFLAGS)

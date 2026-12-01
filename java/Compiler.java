@@ -1,0 +1,339 @@
+package com.zue.gd.util;
+
+import java.io.*;
+import java.util.*;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import com.gdgohan.tapbattle.apk.*;
+
+public class Compiler extends GameData {
+
+    public static String MainPath;
+    public static String sufix = "/Dump";
+    
+    private static final int TYPE_PNG = 0x706E6700;
+    private static final int TYPE_ACT = 0x61637400;
+    private static final int TYPE_BIN = 0x62696E00;
+    private static final int TYPE_CNV = 0x636E7600;
+    private static final int TYPE_DAC = 0x64616300;
+    private static final int TYPE_SPR = 0x73707200;
+    private static final int TYPE_WAV = 0x77617600;
+
+    /**
+     * Espera o arquivo PAC ser extraído e liberado pelo sistema de arquivos.
+     */
+    private void waitForExtraction(String pacName) {
+        File pacFile = new File(MainPath, pacName + ".pac");
+        int attempts = 0;
+        long lastSize = -1;
+        
+        // 1. Primeiro, espera o arquivo pelo menos aparecer (mínimo de 1 byte)
+        while (!pacFile.exists() || pacFile.length() == 0) {
+            if (attempts >= 50) return; // Timeout de 5s se nem criar o arquivo
+            try { Thread.sleep(100); } catch (Exception e) {}
+            attempts++;
+        }
+    
+        // 2. Agora, espera o tamanho do arquivo parar de mudar (Estabilidade)
+        attempts = 0;
+        while (attempts < 30) { // Tenta por mais 3 segundos
+            long currentSize = pacFile.length();
+            
+            // Se o tamanho atual for igual ao da última checagem e maior que 0
+            if (currentSize > 0 && currentSize == lastSize) {
+                // O arquivo parou de crescer. Vamos dar um fôlego extra e liberar.
+                try { Thread.sleep(200); } catch (Exception e) {}
+                return; 
+            }
+            
+            lastSize = currentSize;
+            try { Thread.sleep(100); } catch (Exception e) {}
+            attempts++;
+        }
+    }
+
+    public boolean startCompile(GlobalWork gw, TCBManajer tm, int slot, int i) {
+        return startCompile(gw, tm, slot, i, null);
+    }
+    
+    public boolean startCompile(GlobalWork gw, TCBManajer tm, int slot, int i, byte[] src) {
+        if (MainPath == null) MainPath = AndroidData.getFile(Utility.activ, "").getAbsolutePath();
+        Utility.getFolder(sufix);
+        try {
+            int[] idList = tm.IDList;
+            int[] loadData = tm.LoadData;
+            int[] loadFilter = tm.LoadFilter;
+            GameData chrGameData = tm.ChrGameData[slot];
+
+            String pacName = tm.GetResName2(gw, idList[slot], loadData[slot]);
+            if (pacName == null) return false;
+
+            File projectFolder = new File(MainPath + sufix, pacName);
+
+            // 1. Garantir que a pasta exista (Extrair se necessário)
+            if (!projectFolder.exists()) {
+                PacExtractor.extract(sufix, MainPath, pacName + ".pac", src);
+                waitForExtraction(pacName); // Espera o PAC estar íntegro no disco
+                // IMPORTANTE: Após extrair o PAC, a pasta do projeto é criada.
+                // Mas os arquivos lá dentro podem precisar de build/limpeza inicial.
+            } else {
+                // Dump no formato antigo? Faz backup e converte para o formato novo.
+                DumpMigrator.migrateIfNeeded(projectFolder, pacName);
+                // Se a pasta já existia, limpamos arquivos temporários antigos
+                cleanProjectFolder(MainPath + sufix, pacName);
+            }
+
+            // 2. COMPILAR SEMPRE (Independente se acabou de extrair ou se já existia)
+            // Isso garante que os .txt virão .bin/.cnv para o loadFromProjectFolder funcionar
+            PacBuilder.build(projectFolder.getAbsolutePath());
+
+            // 3. Carregamento para a memória
+            if (pacName.equalsIgnoreCase("gamedata") || pacName.equalsIgnoreCase("text00")) {
+                return true;
+            }
+
+            return chrGameData.InitFromFolder(gw, projectFolder, i);
+
+            //GameData result = this.loadFromProjectFolder(gw, pacName, 2, loadFilter[slot]);
+            /*if (result != null) {
+                chrGameData[slot] = result;
+                return true;
+            }*/
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+    
+    /**
+     * Compila/carrega uma SUBCHAR no modo Dump sem alterar os demais arquivos do PAC.
+     * Procura primeiro sub.zip e, na ausência deste, a pasta sub/.
+     */
+    public boolean startCompileSub(GlobalWork gw, TCBManajer tm, GameData target, int slot, String sub, int i, byte[] src) {
+        if (MainPath == null) MainPath = AndroidData.getFile(Utility.activ, "").getAbsolutePath();
+        Utility.getFolder(sufix);
+        try {
+            String pacName = tm.GetResName2(gw, tm.IDList[slot], tm.LoadData[slot]);
+            if (pacName == null) return false;
+
+            File projectFolder = new File(MainPath + sufix, pacName);
+            if (!projectFolder.exists()) {
+                PacExtractor.extract(sufix, MainPath, pacName + ".pac", src);
+                waitForExtraction(pacName);
+            } else {
+                DumpMigrator.migrateIfNeeded(projectFolder, pacName);   // converte (com backup) se for formato antigo
+            }
+
+            File zipFile = null;
+            File subFolder = null;
+            File[] children = projectFolder.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    String name = child.getName().toLowerCase(Locale.ROOT);
+                    if (child.isFile() && name.equals(sub.toLowerCase(Locale.ROOT) + ".zip")) zipFile = child;
+                    else if (child.isDirectory() && name.equals(sub.toLowerCase(Locale.ROOT))) subFolder = child;
+                }
+            }
+
+            if (zipFile != null) {
+                byte[] zip;
+                try (FileInputStream in = new FileInputStream(zipFile)) {
+                    zip = Utility.getBytes(in);
+                }
+                return target.InitFromZip(gw, zip, i, pacName, null);
+            }
+            if (subFolder != null) {
+                PacBuilder.build(subFolder.getAbsolutePath());
+                return target.InitFromFolder(gw, subFolder, i);
+            }
+            LogUtil.log("startCompileSub: " + sub + " (.zip ou pasta) não encontrado em " + projectFolder);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public GameData loadSpecial(GlobalWork gw, String pacName, int cnvType, int loadFilter) {
+      if (MainPath == null) MainPath = AndroidData.getFile(Utility.activ, "").getAbsolutePath();
+      Utility.getFolder(sufix);
+      try {
+        File projectFolder = new File(MainPath + sufix, pacName);
+        
+        if (!projectFolder.exists()) {
+            PacExtractor.extract(sufix, MainPath, pacName + ".pac", null);
+            waitForExtraction(pacName); // Aguarda a conclusão física no disco
+        } else {
+            DumpMigrator.migrateIfNeeded(projectFolder, pacName);   // converte (com backup) se for formato antigo
+            cleanProjectFolder(MainPath + sufix, pacName);
+            PacBuilder.build(projectFolder.getAbsolutePath());
+        }
+        
+        this.InitFromFolder(gw, projectFolder, cnvType);
+        return this;
+        //return this.loadFromProjectFolder(gw, pacName, cnvType, loadFilter);
+        
+      } catch (Exception e) {
+        e.printStackTrace();
+        return null;
+      }
+    }
+
+        private GameData loadFromProjectFolder(GlobalWork gw, String name, int cnvType, int loadFilter) {
+        this.NAME = name;
+        this.Dispose(gw);
+        
+        File folder = new File(MainPath + sufix, name);
+        File pacFile = new File(MainPath, name + ".pac");
+        
+        if (!folder.exists() || !pacFile.exists()) return null;
+
+        try {
+            byte[] pacHeader = readHeader(pacFile, (int) pacFile.length());
+            int dataCount = (pacHeader[0] & 255) | ((pacHeader[1] & 255) << 8);
+
+            Method decodeMethod = GameData.class.getDeclaredMethod("decodeData", 
+                GlobalWork.class, byte[].class, int.class, int.class, int.class, int.class, int.class);
+            decodeMethod.setAccessible(true);
+
+            for (int i = 0; i < dataCount; i++) {
+                int tablePos = (i << 4) + 2;
+                int type = ((pacHeader[tablePos + 8] & 255) << 24) | 
+                           ((pacHeader[tablePos + 9] & 255) << 16) | 
+                           ((pacHeader[tablePos + 10] & 255) << 8) | 
+                           (pacHeader[tablePos + 11] & 255);
+                
+                String idx = String.format("%03d", i);
+
+                // TRATAMENTO ESPECIAL PARA SPR
+                if (type == TYPE_SPR) {
+                    if ((loadFilter & 32) == 0) {
+                        if (this.sprite != null) {
+                            this.sprite.Dispose(gw);
+                        }
+                        // Instancia nossa classe que lê da pasta extraída
+                        String sprPath = new File(folder, idx + ".spr").getAbsolutePath();
+                        this.sprite = new CompilerSpriteData(sprPath);
+                        this.sprite.Init(gw, 0, (byte[]) null); 
+                    }
+                } else {
+                    // FLUXO NORMAL PARA PNG, BIN, ACT, etc.
+                    byte[] fileData = getFileBytesByType(folder, idx, type);
+                    if (fileData != null) {
+                        decodeMethod.invoke(this, gw, fileData, 0, fileData.length, type, cnvType, loadFilter);
+                    }
+                }
+            }
+            return this;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private byte[] getFileBytesByType(File folder, String idx, int type) throws IOException {
+        File file = null;
+        switch (type) {
+            case TYPE_PNG: file = new File(folder, idx + ".png"); break;
+            case TYPE_WAV: file = new File(folder, idx + ".wav"); break;
+            case TYPE_ACT: file = new File(folder, idx + ".act"); break;
+            case TYPE_BIN: file = new File(folder, idx + ".bin"); break;
+            case TYPE_CNV: file = new File(folder, idx + ".cnv"); break;
+            case TYPE_DAC: file = new File(folder, idx + ".dac"); break;
+            case TYPE_SPR: 
+                // Para o SPR, o arquivo binário principal fica dentro da subpasta
+                file = new File(new File(folder, idx + ".spr"), idx + ".bin"); 
+                break;
+        }
+        return (file != null && file.exists()) ? readFullFile(file) : null;
+    }
+
+
+    private Object getReflectedField(Object obj, String fieldName) throws Exception {
+        Field f = obj.getClass().getDeclaredField(fieldName);
+        f.setAccessible(true);
+        return f.get(obj);
+    }
+
+    /**
+     * Apaga só os binários que o build vai regenerar a partir de um .txt existente
+     * (000.dac quando há 000.dac.txt etc.). A versão antiga montava o nome pelo índice
+     * do bloco na tabela do .pac, mas o extrator grava BIN/CNV/DAC/ACT/SPR sempre como
+     * "000" — apagava o arquivo errado (inclusive .act cru). Agora usa a lógica correta
+     * do PacBuilder.
+     */
+    public void cleanProjectFolder(String path, String pacName) {
+        String folderName = pacName.toLowerCase().endsWith(".pac") ? pacName.substring(0, pacName.length() - 4) : pacName;
+        PacBuilder.cleanProjectFolder(new File(path, folderName));
+    }
+
+    private byte[] readFullFile(File f) throws IOException {
+        byte[] b = new byte[(int) f.length()];
+        try (FileInputStream in = new FileInputStream(f)) { in.read(b); }
+        return b;
+    }
+
+    private byte[] readHeader(File f, int size) throws IOException {
+        try (FileInputStream in = new FileInputStream(f)) {
+            byte[] b = new byte[Math.min(size, (int)f.length())];
+            in.read(b); return b;
+        }
+    }
+    
+        // Classe customizada para ignorar o Sub-PAC e ler os arquivos da pasta
+        public static class CompilerSpriteData extends SpriteData {
+        private String folderPath;
+
+        public CompilerSpriteData(String path) {
+            super();
+            this.folderPath = path;
+        }
+
+        @Override
+        public boolean Init(GlobalWork gw, int off, byte[] src) {
+            try {
+                Clear(gw);
+                File sprFolder = new File(this.folderPath);
+                if (!sprFolder.exists()) return false;
+
+                File[] files = sprFolder.listFiles();
+                if (files == null) return false;
+                Arrays.sort(files, new Comparator<File>() {
+                    @Override public int compare(File a, File b) {
+                        return a.getName().compareTo(b.getName());
+                    }
+                });
+
+                // Prepara o acesso ao método loadTexture via Reflection
+                Method loadTextureMethod = AndroidGLTexture.class.getDeclaredMethod("loadTexture", 
+                    javax.microedition.khronos.opengles.GL10.class, byte[].class, int.class, int.class, boolean.class);
+                loadTextureMethod.setAccessible(true);
+
+                for (File f : files) {
+                    String name = f.getName().toLowerCase();
+                    byte[] fData = null;
+                    
+                    // Lendo o arquivo
+                    try (FileInputStream in = new FileInputStream(f)) {
+                        fData = new byte[(int) f.length()];
+                        in.read(fData);
+                    }
+
+                    if (name.endsWith(".png")) {
+                        AndroidGLTexture tex = new AndroidGLTexture();
+                        // Invocação via Reflection para ignorar a restrição de visibilidade
+                        boolean success = (boolean) loadTextureMethod.invoke(tex, gw.gl, fData, 0, fData.length, true);
+                        if (success) {
+                            this._imageList.add(tex);
+                        }
+                    } else if (name.endsWith(".bin")) {
+                        this.pData[0] = fData;
+                    }
+                }
+                return true;
+            } catch (Exception e) {
+                e.printStackTrace();
+                return false;
+            }
+        }
+    }
+}

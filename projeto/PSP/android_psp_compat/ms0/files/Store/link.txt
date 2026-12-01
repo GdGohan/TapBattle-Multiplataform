@@ -1,0 +1,2 @@
+//To test a local ini (in DebugMode2 only): Online/OnlineStoreExample.ini
+https://github.com/GdGohan/TapUtilPlus/raw/refs/heads/main/CHARS/OnlineStoreExample.ini

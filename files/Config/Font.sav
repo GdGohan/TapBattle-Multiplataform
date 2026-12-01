@@ -1,0 +1,12 @@
+//Custom Font: 0=Default, 1=Custom Font, 2=Bitmap Font, 3=MONOSPACE Font, 4=Original Font
+FONT:0
+FILE:font/font0.png
+W:12
+H:12
+C:22
+CHARACTERS:!“”#$%&’()*+¸-./…~•`°♪—◇◆⬜⎡⎦[¥]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz^çÁáÃãÀàÂâÊêÉéÈèÌìÎîÍíÒòÔôÕÓóÚúÙùÛûÇ
+FILE:font/font1.png
+W:12
+H:12
+C:22
+CHARACTERS:!"#$%&'()*+,-./0123456789:;<=>?@⎡⎦[¥]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz^ÁáÃãÀàÂâÊêÉéÈèÌìÎîÍíÒòÔôÕÓóÚúÙùÛû

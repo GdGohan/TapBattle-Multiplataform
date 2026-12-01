@@ -140,7 +140,7 @@ void SprExtractor_processZipAsSpr(const char * index, int8_t * src, int32_t data
                 int8_t * fileBytes = ByteArrayOutputStream_toByteArray(baos);
                 const char * name = File_getName(File_new(J2C_TODO("metodo de objeto externo", "ZipEntry.getName")));
                 const char * ext = PacExtractor_getFileExtension(name);
-                const char * fileIdx = J2C_TODO("String.replaceFirst");
+                const char * fileIdx = Str_replaceFirst(name, J2C_concat(J2C_concat("\\.", ext), "$"), "");
                 if (Str_eq(ext, "bin")) {
                     {
                     J2CList_add(pendingBin, (void *)(fileBytes));
@@ -175,7 +175,7 @@ void SprExtractor_processZipAsSpr(const char * index, int8_t * src, int32_t data
     }
 }
 
-/* parcial: 3 TODO */
+/* parcial: 2 TODO */
 int8_t * SprExtractor_sprBinExtractor(int8_t * seg, File * sprDir) {
     int32_t movieCount = SprExtractor_readShortLE(seg, 0);
     ByteArrayOutputStream * baos = ByteArrayOutputStream_new();
@@ -244,7 +244,7 @@ int8_t * SprExtractor_sprBinExtractor(int8_t * seg, File * sprDir) {
                     while ((rotDelta < (-180))) {
                         (rotDelta += 360);
                     }
-                    double unwrappedRot = (J2C_TODO("Java boxed static API", "Double.isNaN") ? normalizedRot : (prevRotByLayer[layer] + rotDelta));
+                    double unwrappedRot = (J2C_isNaN(prevRotByLayer[layer]) ? normalizedRot : (prevRotByLayer[layer] + rotDelta));
                     (ts->rot = unwrappedRot);
                     (prevRotByLayer[layer] = unwrappedRot);
                     (ts->cropX = uv[0]);
@@ -275,7 +275,7 @@ int8_t * SprExtractor_sprBinExtractor(int8_t * seg, File * sprDir) {
     return ByteArrayOutputStream_toByteArray(baos);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 double * SprExtractor_extractQuadGeometry(int16_t * vt, double prevRot) {
     double p0x = vt[0];
     double p0y = vt[1];
@@ -311,7 +311,7 @@ double * SprExtractor_extractQuadGeometry(int16_t * vt, double prevRot) {
             double rot = (measuredAngle - baseAngle);
             (rot = fmod((fmod(rot, 360) + 360), 360));
             double score;
-            if (J2C_TODO("Java boxed static API", "Double.isNaN")) {
+            if (J2C_isNaN(prevRot)) {
                 {
                 (score = SprExtractor_angleDiff(rot, 0));
                 }
@@ -545,8 +545,8 @@ int32_t * SprExtractor_getImageDims(int32_t imgIndex, File * sprDir, J2CMap * ca
     if ((imgIndex < 0)) {
         return NULL;
     }
-    if (J2CMap_has(cache, ((const void *)(imgIndex)))) {
-        return ((int32_t *)(J2CMap_get(cache, ((const void *)(imgIndex)))));
+    if (J2CMap_has(cache, ((const void *)&(int32_t){(int32_t)(imgIndex)}))) {
+        return ((int32_t *)(J2CMap_get(cache, ((const void *)&(int32_t){(int32_t)(imgIndex)}))));
     }
     const char * idx = SprExtractor_idx3(imgIndex);
     int32_t * dims = NULL;
@@ -565,7 +565,7 @@ int32_t * SprExtractor_getImageDims(int32_t imgIndex, File * sprDir, J2CMap * ca
         }
         }
     }
-    J2CMap_put(cache, ((const void *)(imgIndex)), (void *)(dims));
+    J2CMap_putK(cache, ((const void *)(J2C_box(imgIndex))), (void *)((void *)(dims)), J2C_K_INT);
     return dims;
 }
 
@@ -596,15 +596,15 @@ int32_t * SprExtractor_readPngDims(File * f) {
     return J2C_ARRLIT(int32_t, 2, width, height);
 }
 
-/* parcial: 10 TODO */
+/* parcial: 4 TODO */
 int32_t * SprExtractor_readWebpDims(File * f) {
-    Options * opts = J2C_TODO("new de classe externa", "Options");
-    (J2C_TODO("campo de objeto externo", "Options.inJustDecodeBounds") = true);
+    BitmapFactory_Options * opts = Options_new();
+    (opts->inJustDecodeBounds = true);
     J2C_TODO("metodo de objeto sem tipo", "decodeFile");
-    if (((J2C_TODO("campo de objeto externo", "Options.outWidth") <= 0) || (J2C_TODO("campo de objeto externo", "Options.outHeight") <= 0))) {
+    if (((opts->outWidth <= 0) || (opts->outHeight <= 0))) {
         return NULL;
     }
-    return J2C_ARRLIT(int32_t, 2, J2C_TODO("campo de objeto externo", "Options.outWidth"), J2C_TODO("campo de objeto externo", "Options.outHeight"));
+    return J2C_ARRLIT(int32_t, 2, opts->outWidth, opts->outHeight);
 }
 
 /* completo: 0 TODO */

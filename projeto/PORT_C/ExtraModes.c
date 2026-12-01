@@ -248,11 +248,11 @@ int32_t ExtraModes_dp(Context * c, float v) {
     return ((int32_t)((((intptr_t)(v) * (intptr_t)(J2C_TODO("campo de objeto sem tipo", "density"))) + 0.5f)));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void ExtraModes_closeDialog(void) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    if (((ExtraModes_dialog != NULL) && J2C_TODO("API externa sem esse metodo", "Dialog.isShowing"))) {
-        j2c_virt_dismiss_0((void *)(ExtraModes_dialog));
+    if (((ExtraModes_dialog != NULL) && Dialog_isShowing(ExtraModes_dialog))) {
+        Dialog_dismiss(ExtraModes_dialog);
     }
     (ExtraModes_dialog = NULL);
 }
@@ -269,11 +269,11 @@ void ExtraModes_cancel(void) {
     ExtraModes_done();
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 Dialog * ExtraModes_newDialog(Context * ctx) {
-    Dialog * d = Dialog_newTheme(ctx, J2C_TODO("campo de objeto sem tipo", "Theme_Black_NoTitleBar_Fullscreen"));
+    Dialog * d = Dialog_newTheme(ctx, 0);
     Dialog_setCancelable(d, false);
-    J2C_TODO("API externa sem esse metodo", "Dialog.setOnKeyListener");
+    Dialog_setOnKeyListener(d, (OnDialogKeyCb)j2c_tramp_OnDialogKeyCb_onKey_3, (void *)(ExtraModes_anon1_new()));
     return d;
 }
 
@@ -286,27 +286,27 @@ void ExtraModes_onBack(void) {
     }
 }
 
-/* parcial: 10 TODO */
+/* parcial: 1 TODO */
 Bitmap * ExtraModes_loadBitmap(const char * path) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     File * f = Utility_getFile(path);
     if ((!File_exists(f))) {
         return NULL;
     }
-    DisplayMetrics * dm = J2C_TODO("metodo de objeto sem tipo", "getDisplayMetrics");
-    Options * o = J2C_TODO("new de classe externa", "Options");
-    (J2C_TODO("campo de objeto externo", "Options.inJustDecodeBounds") = true);
+    DisplayMetrics * dm = ap_displayMetrics();
+    BitmapFactory_Options * o = Options_new();
+    (o->inJustDecodeBounds = true);
     BitmapFactory_decodeFile(File_getAbsolutePath(f), o);
     int32_t sample = 1;
-    while (((((intptr_t)(J2C_TODO("campo de objeto externo", "Options.outWidth")) / (intptr_t)((sample * 2))) >= J2C_TODO("campo de objeto externo", "DisplayMetrics.widthPixels")) && (((intptr_t)(J2C_TODO("campo de objeto externo", "Options.outHeight")) / (intptr_t)((sample * 2))) >= J2C_TODO("campo de objeto externo", "DisplayMetrics.heightPixels")))) {
+    while ((((o->outWidth / (sample * 2)) >= dm->widthPixels) && ((o->outHeight / (sample * 2)) >= dm->heightPixels))) {
         (sample *= 2);
     }
-    (o = J2C_TODO("new de classe externa", "Options"));
-    (J2C_TODO("campo de objeto externo", "Options.inSampleSize") = sample);
+    (o = Options_new());
+    (o->inSampleSize = sample);
     return BitmapFactory_decodeFile(File_getAbsolutePath(f), o);
 }
 
-/* parcial: 9 TODO */
+/* parcial: 2 TODO */
 FrameLayout * ExtraModes_newRoot__0(Context * ctx, const char * bgPath) {
     FrameLayout * root = FrameLayout_new();
     GradientDrawable * bg = GradientDrawable_new();
@@ -315,9 +315,9 @@ FrameLayout * ExtraModes_newRoot__0(Context * ctx, const char * bgPath) {
     if ((b != NULL)) {
         {
         ImageView * iv = ImageView_new();
-        ImageView_setScaleType(iv, J2C_TODO("campo de objeto sem tipo", "CENTER_CROP"));
+        ImageView_setScaleType(iv, 2);
         ImageView_setImageBitmap(iv, b);
-        ViewGroup_addView(root, iv, J2C_TODO("new de classe externa", "LayoutParams"));
+        ViewGroup_addView(root, iv, LayoutParams_newA(-1, -1));
         }
     }
     return root;
@@ -354,11 +354,11 @@ TextView * ExtraModes_button(Context * ctx, const char * t, Runnable * action) {
     return b;
 }
 
-/* parcial: 7 TODO */
+/* completo: 0 TODO */
 LayoutParams * ExtraModes_lp(Context * ctx, int32_t wDp, int32_t topDp) {
-    LayoutParams * p = J2C_TODO("new de classe externa", "LayoutParams");
-    (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = ExtraModes_dp(ctx, topDp));
-    (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = Gravity_CENTER_HORIZONTAL);
+    LayoutParams * p = LayoutParams_newA(((wDp <= 0) ? -1 : ExtraModes_dp(ctx, wDp)), -2);
+    (p->mt = ExtraModes_dp(ctx, topDp));
+    (p->gravity = Gravity_CENTER_HORIZONTAL);
     return p;
 }
 
@@ -373,7 +373,7 @@ void ExtraModes_setContent(Context * ctx, View * content) {
     Dialog_setContentView(ExtraModes_dialog, content);
 }
 
-/* parcial: 10 TODO */
+/* completo: 0 TODO */
 View * ExtraModes_menuLayout(Context * ctx, const char * title, J2CList * buttons) {
     FrameLayout * root = ExtraModes_newRoot__0(ctx, "Config/Modes/bg.png");
     ScrollView * sv = ScrollView_new(ctx);
@@ -386,8 +386,8 @@ View * ExtraModes_menuLayout(Context * ctx, const char * title, J2CList * button
         TextView * b = (TextView *)J2CList_get(buttons, j2c_iNone);
         ViewGroup_addView(col, b, ExtraModes_lp(ctx, 320, 12));
     }
-    ViewGroup_addView(sv, col, J2C_TODO("new de classe externa", "LayoutParams"));
-    LayoutParams * fp = J2C_TODO("new de classe externa", "LayoutParams");
+    ViewGroup_addView(sv, col, LayoutParams_newA(-1, -2));
+    LayoutParams * fp = LayoutParams_newA(-1, -1);
     ViewGroup_addView(root, sv, fp);
     return root;
 }
@@ -403,7 +403,7 @@ void ExtraModes_showModeMenu(void) {
     (ExtraModes_pauseGame = true);
     (ExtraModes_cancelled = false);
     ExtraModes_reset();
-    ExtraModes_ui(J2C_TODO("classe anonima", "Runnable"));
+    ExtraModes_ui((Runnable *)ExtraModes_anon3_new());
 }
 
 /* completo: 0 TODO */
@@ -775,10 +775,10 @@ void ExtraModes_showFightCard(int32_t stage) {
     }
     (ExtraModes_pauseGame = true);
     (ExtraModes_cancelled = false);
-    ExtraModes_ui(J2C_TODO("classe anonima", "Runnable"));
+    ExtraModes_ui((Runnable *)ExtraModes_anon12_new(stage));
 }
 
-/* parcial: 17 TODO */
+/* completo: 0 TODO */
 void ExtraModes_buildFightCard(int32_t stage) {
     Context * ctx = Utility_activ;
     (ExtraModes_backAction = NULL);
@@ -805,8 +805,8 @@ void ExtraModes_buildFightCard(int32_t stage) {
     if ((ExtraModes_mode == ExtraModes_TOURNAMENT)) {
         {
         TournamentBracketView * v = TournamentBracketView_new(ctx, ExtraModes_tRounds, ExtraModes_slots, ExtraModes_aiWin, ExtraModes_playerSlot, stage);
-        LayoutParams * p = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = ExtraModes_dp(ctx, 6));
+        LayoutParams * p = LayoutParams_newW(-1, 0, 1.0f);
+        (p->mt = ExtraModes_dp(ctx, 6));
         ViewGroup_addView(col, v, p);
         }
     } else {
@@ -824,7 +824,7 @@ void ExtraModes_buildFightCard(int32_t stage) {
             }
             }
         }
-        LayoutParams * p = J2C_TODO("new de classe externa", "LayoutParams");
+        LayoutParams * p = LayoutParams_newW(-1, 0, 1.0f);
         TextView * tv = ExtraModes_label(ctx, info, 18, 4294967295, false);
         ViewGroup_addView(col, tv, p);
         }
@@ -834,13 +834,13 @@ void ExtraModes_buildFightCard(int32_t stage) {
     LinearLayout_setGravity(row, Gravity_CENTER);
     TextView * fight = ExtraModes_button(ctx, ExtraModes_tr("Lutar!", "Fight!"), ExtraModes_anon13_new());
     TextView * quit = ExtraModes_button(ctx, ExtraModes_tr("Sair", "Quit"), ExtraModes_anon14_new());
-    LayoutParams * bp = J2C_TODO("new de classe externa", "LayoutParams");
-    (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = ExtraModes_dp(ctx, 8));
-    (J2C_TODO("campo de objeto externo", "LayoutParams.rightMargin") = ExtraModes_dp(ctx, 8));
+    LayoutParams * bp = LayoutParams_newA(ExtraModes_dp(ctx, 150), -2);
+    (bp->ml = ExtraModes_dp(ctx, 8));
+    (bp->mr = ExtraModes_dp(ctx, 8));
     ViewGroup_addView(row, quit, bp);
     ViewGroup_addView(row, fight, bp);
     ViewGroup_addView(col, row, ExtraModes_lp(ctx, 0, 6));
-    ViewGroup_addView(root, col, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(root, col, LayoutParams_newA(-1, -1));
     ExtraModes_setContent(ctx, root);
 }
 
@@ -936,7 +936,7 @@ bool ExtraModes_showIntro(void) {
     (ExtraModes_pauseGame = true);
     (ExtraModes_slideIdx = 0);
     const char * bgm = music;
-    ExtraModes_ui(J2C_TODO("classe anonima", "Runnable"));
+    ExtraModes_ui((Runnable *)ExtraModes_anon15_new(bgm));
     return true;
 }
 
@@ -1019,7 +1019,7 @@ void ExtraModes_nextSlide(void) {
     }
 }
 
-/* parcial: 44 TODO */
+/* parcial: 1 TODO */
 void ExtraModes_showSlide(void) {
     Context * ctx = Utility_activ;
     if ((ExtraModes_uiHandler == NULL)) {
@@ -1028,22 +1028,22 @@ void ExtraModes_showSlide(void) {
     Slide * s = ((Slide *)(J2CList_get(ExtraModes_slides, ExtraModes_slideIdx)));
     FrameLayout * root = FrameLayout_new();
     View_setBackgroundColor(root, 0xFF020812);
-    DisplayMetrics * dm = J2C_TODO("metodo de objeto sem tipo", "getDisplayMetrics");
-    int32_t sw = J2C_TODO("campo de objeto externo", "DisplayMetrics.widthPixels");
-    int32_t sh = J2C_TODO("campo de objeto externo", "DisplayMetrics.heightPixels");
-    LayoutParams * full = J2C_TODO("new de classe externa", "LayoutParams");
+    DisplayMetrics * dm = ap_displayMetrics();
+    int32_t sw = dm->widthPixels;
+    int32_t sh = dm->heightPixels;
+    LayoutParams * full = LayoutParams_newA(-1, -1);
     bool hasVideo = false;
     if ((Str_len(s->video) > 0)) {
         {
         File * vf = Utility_getFile(s->video);
         if (File_exists(vf)) {
             {
-            VideoView * vv = J2C_TODO("new de classe externa", "VideoView");
-            J2C_TODO("metodo de objeto externo", "VideoView.setVideoPath");
-            J2C_TODO("metodo de objeto externo", "VideoView.setOnCompletionListener");
-            J2C_TODO("metodo de objeto externo", "VideoView.setOnErrorListener");
-            ViewGroup_addView(root, vv, J2C_TODO("new de classe externa", "LayoutParams"));
-            j2c_virt_start_0((void *)(vv));
+            VideoView * vv = VideoView_new();
+            VideoView_setVideoPath(vv, File_getAbsolutePath(vf));
+            VideoView_setOnCompletionListener(vv, (MediaPlayer_Listener)j2c_tramp_MediaPlayer_Listener_onCompletion_1, (void *)(ExtraModes_anon16_new()));
+            VideoView_setOnErrorListener(vv, (MediaPlayer_ErrorListener)j2c_tramp_MediaPlayer_ErrorListener_onError_3, (void *)(ExtraModes_anon17_new()));
+            ViewGroup_addView(root, vv, LayoutParams_newG(-1, -1, Gravity_CENTER));
+            VideoView_start(vv);
             (hasVideo = true);
             }
         }
@@ -1058,7 +1058,7 @@ void ExtraModes_showSlide(void) {
             if ((bmp != NULL)) {
                 {
                 ImageView * iv = ImageView_new();
-                ImageView_setScaleType(iv, J2C_TODO("campo de objeto sem tipo", "FIT_XY"));
+                ImageView_setScaleType(iv, 0);
                 ImageView_setImageBitmap(iv, bmp);
                 ViewGroup_addView(root, iv, full);
                 }
@@ -1073,7 +1073,7 @@ void ExtraModes_showSlide(void) {
         RectF * hole = NULL;
         if ((s->target != NULL)) {
             {
-            (hole = J2C_TODO("new de classe externa", "RectF"));
+            (hole = RectF_newv(((s->target[0] / 100.0f) * sw), ((s->target[1] / 100.0f) * sh), (((s->target[0] + s->target[2]) / 100.0f) * sw), (((s->target[1] + s->target[3]) / 100.0f) * sh)));
             }
         }
         TextView * * bubbleRef = J2C_NEWARR(TextView *, 1);
@@ -1093,10 +1093,10 @@ void ExtraModes_showSlide(void) {
                 if ((cb != NULL)) {
                     {
                     ImageView * civ = ImageView_new();
-                    ImageView_setScaleType(civ, J2C_TODO("campo de objeto sem tipo", "FIT_END"));
+                    ImageView_setScaleType(civ, 1);
                     ImageView_setAdjustViewBounds(civ, true);
                     ImageView_setImageBitmap(civ, cb);
-                    LayoutParams * cp = J2C_TODO("new de classe externa", "LayoutParams");
+                    LayoutParams * cp = LayoutParams_newG(charW, ((int32_t)((sh * 0.75f))), (Gravity_BOTTOM | (left ? Gravity_LEFT : Gravity_RIGHT)));
                     ViewGroup_addView(root, civ, cp);
                     (hasChar = true);
                     }
@@ -1118,12 +1118,12 @@ void ExtraModes_showSlide(void) {
             View_setPadding(bubble, ExtraModes_dp(ctx, 14), ExtraModes_dp(ctx, 10), ExtraModes_dp(ctx, 14), ExtraModes_dp(ctx, 10));
             int32_t margin = (hasChar ? (charW + ExtraModes_dp(ctx, 8)) : ExtraModes_dp(ctx, 12));
             bool bottom = ((hole == NULL) || (RectF_centerY(hole) < (sh * 0.5f)));
-            LayoutParams * bp = J2C_TODO("new de classe externa", "LayoutParams");
-            (J2C_TODO("campo de objeto externo", "LayoutParams.leftMargin") = (left ? margin : ExtraModes_dp(ctx, 12)));
-            (J2C_TODO("campo de objeto externo", "LayoutParams.rightMargin") = (left ? ExtraModes_dp(ctx, 12) : margin));
-            (J2C_TODO("campo de objeto externo", "LayoutParams.topMargin") = ExtraModes_dp(ctx, 16));
-            (J2C_TODO("campo de objeto externo", "LayoutParams.bottomMargin") = ExtraModes_dp(ctx, 16));
-            J2C_TODO("API externa sem esse metodo", "TextView.setMaxWidth");
+            LayoutParams * bp = LayoutParams_newG(-2, -2, ((bottom ? Gravity_BOTTOM : Gravity_TOP) | (left ? Gravity_LEFT : Gravity_RIGHT)));
+            (bp->ml = (left ? margin : ExtraModes_dp(ctx, 12)));
+            (bp->mr = (left ? ExtraModes_dp(ctx, 12) : margin));
+            (bp->mt = ExtraModes_dp(ctx, 16));
+            (bp->mb = ExtraModes_dp(ctx, 16));
+            TextView_setMaxWidth(bubble, ((int32_t)(((sw - margin) - ExtraModes_dp(ctx, 24)))));
             ViewGroup_addView(root, bubble, bp);
             (bubbleRef[0] = bubble);
             }
@@ -1131,14 +1131,14 @@ void ExtraModes_showSlide(void) {
         TextView * cnt = ExtraModes_label(ctx, J2C_concat(J2C_concat(J2C_concat(Str_valueOfI((int32_t)((ExtraModes_slideIdx + 1))), "/"), Str_valueOfI((int32_t)(J2CList_size(ExtraModes_slides)))), ((s->tap && (hole != NULL)) ? J2C_concat("  ", ExtraModes_tr("(toque na área destacada)", "(tap the highlighted area)")) : "")), 12, 4294967295, false);
         View_setBackgroundColor(cnt, 0x88000000);
         View_setPadding(cnt, ExtraModes_dp(ctx, 10), ExtraModes_dp(ctx, 4), ExtraModes_dp(ctx, 10), ExtraModes_dp(ctx, 4));
-        ViewGroup_addView(root, cnt, J2C_TODO("new de classe externa", "LayoutParams"));
+        ViewGroup_addView(root, cnt, LayoutParams_newG(-2, -2, (Gravity_TOP | Gravity_LEFT)));
         }
     }
     TextView * skip = ExtraModes_label(ctx, ExtraModes_tr("Pular", "Skip"), 14, 4294967295, true);
     View_setBackgroundColor(skip, 0x88000000);
     View_setPadding(skip, ExtraModes_dp(ctx, 12), ExtraModes_dp(ctx, 6), ExtraModes_dp(ctx, 12), ExtraModes_dp(ctx, 6));
     View_setOnClickListener(skip, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(ExtraModes_anon20_new()));
-    ViewGroup_addView(root, skip, J2C_TODO("new de classe externa", "LayoutParams"));
+    ViewGroup_addView(root, skip, LayoutParams_newG(-2, -2, (Gravity_TOP | Gravity_RIGHT)));
     if (hasVideo) {
         View_setOnClickListener(root, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(advance));
     }

@@ -16,11 +16,11 @@ DebugMenu_anon7 *DebugMenu_anon7_new(EditText * j2c_cap_input, EditText * j2c_ca
     return self;
 }
 
-/* parcial: 7 TODO */
+/* completo: 0 TODO */
 void DebugMenu_anon7_onClick(DebugMenu_anon7 *self, View * v) {
-    const char * txt = J2C_TODO("metodo de objeto sem tipo", "toString");
-    const char * txt2 = J2C_TODO("metodo de objeto sem tipo", "toString");
-    const char * * xmlIn = J2C_TODO("metodo de objeto sem tipo", "split");
+    const char * txt = TextView_getText(self->input);
+    const char * txt2 = TextView_getText(self->input2);
+    const char * * xmlIn = Str_split(TextView_getText(self->xml), "\\|");
     if (((xmlIn != NULL) && (J2C_ALEN(xmlIn) == 3))) {
         {
         {

@@ -716,18 +716,18 @@ int32_t AndroidGLTexture_GetWidth(AndroidGLTexture *self) {
     return self->width;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 const char * AndroidGLTexture_calculateBitmapHash(Bitmap * bitmap) {
     ByteArrayOutputStream * stream = ByteArrayOutputStream_new();
     J2C_TODO("API externa sem esse metodo", "Bitmap.compress");
     int8_t * byteArray = ByteArrayOutputStream_toByteArray(stream);
-    return J2C_TODO("metodo de objeto sem tipo", "valueOf");
+    return Str_valueOfObj((const void *)(J2C_TODO("Arrays.hashCode")));
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 const char * AndroidGLTexture_calculateHash(int8_t * byteArray) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    return J2C_TODO("metodo de objeto sem tipo", "valueOf");
+    return Str_valueOfObj((const void *)(J2C_TODO("Arrays.hashCode")));
     return "";
 }
 

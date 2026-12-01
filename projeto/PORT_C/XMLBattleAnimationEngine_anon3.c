@@ -13,11 +13,11 @@ XMLBattleAnimationEngine_anon3 *XMLBattleAnimationEngine_anon3_new(void) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void XMLBattleAnimationEngine_anon3_onClick(XMLBattleAnimationEngine_anon3 *self, View * v) {
-    if (((XMLBattleAnimationEngine_dialog != NULL) && J2C_TODO("API externa sem esse metodo", "Dialog.isShowing"))) {
+    if (((XMLBattleAnimationEngine_dialog != NULL) && Dialog_isShowing(XMLBattleAnimationEngine_dialog))) {
         {
-        j2c_virt_dismiss_0((void *)(XMLBattleAnimationEngine_dialog));
+        Dialog_dismiss(XMLBattleAnimationEngine_dialog);
         }
     }
     (XMLBattleAnimationEngine_animationShow = false);

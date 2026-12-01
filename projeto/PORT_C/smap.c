@@ -78,7 +78,7 @@ void smap__MediaPSet(smap *self) {
 void smap__MediaPlayer(smap *self) {
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 J2CList * smap_getCheckedItemPositionsToArray(smap *self, ListView * listView) {
     J2CList * arrayList = J2CList_new();
     SparseBooleanArray * checkedItemPositions = J2C_TODO("API externa sem esse metodo", "ListView.getCheckedItemPositions");
@@ -86,7 +86,7 @@ J2CList * smap_getCheckedItemPositionsToArray(smap *self, ListView * listView) {
         {
         if (SparseBooleanArray_valueAt(checkedItemPositions, i)) {
             {
-            J2CList_add(arrayList, J2C_boxd(J2C_TODO("Java boxed static API", "Double.valueOf")));
+            J2CList_add(arrayList, J2C_boxd(((double)(SparseBooleanArray_keyAt(checkedItemPositions, i)))));
             }
         }
         }
@@ -94,19 +94,19 @@ J2CList * smap_getCheckedItemPositionsToArray(smap *self, ListView * listView) {
     return arrayList;
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 float smap_getDip(smap *self, int32_t i) {
-    return TypedValue_applyDimension(1, ((float)(i)), J2C_TODO("metodo de objeto sem tipo", "getDisplayMetrics"));
+    return TypedValue_applyDimension(1, ((float)(i)), ap_displayMetrics());
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t smap_getDisplayHeightPixels(smap *self) {
-    return J2C_TODO("campo de objeto sem tipo", "heightPixels");
+    return ap_displayMetrics()->heightPixels;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 int32_t smap_getDisplayWidthPixels(smap *self) {
-    return J2C_TODO("campo de objeto sem tipo", "widthPixels");
+    return ap_displayMetrics()->widthPixels;
 }
 
 /* completo: 0 TODO */
@@ -136,14 +136,14 @@ void smap_onCreate(smap *self, Bundle * bundle) {
     smap_initializeLogic(self);
 }
 
-/* parcial: 7 TODO */
+/* parcial: 5 TODO */
 void smap_onStop(smap *self) {
     J2C_TODO("super sem base traduzida");
     if (self->song5) {
         {
         (self->song5 = false);
         MediaPlayer_pause(self->mp);
-        J2C_TODO("API externa sem esse metodo", "SeekBar.setProgress");
+        SeekBar_setProgress(self->seekbar1, 0);
         return;
         }
     }
@@ -187,7 +187,7 @@ void smap_onStop(smap *self) {
     (self->mp = MediaPlayer_create(J2C_TODO("metodo desconhecido", "getApplicationContext"), Uri_fromFile(File_new(File_getAbsolutePath(file)))));
     MediaPlayer_start(self->mp);
     MediaPlayer_reset(self->mp);
-    J2C_TODO("API externa sem esse metodo", "SeekBar.setProgress");
+    SeekBar_setProgress(self->seekbar1, 0);
 }
 
 /* parcial: 1 TODO */

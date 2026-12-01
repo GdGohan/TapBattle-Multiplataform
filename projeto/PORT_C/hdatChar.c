@@ -292,7 +292,7 @@ int8_t * hdatChar_bdHDAT0(const char * block, ErrorReporter * reporter) {
     return data;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatChar_exHDAT1(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $REGENERACAO_KI:{\n");
     for (int32_t i = 0; (i < 4); (i++)) {
@@ -300,7 +300,7 @@ void hdatChar_exHDAT1(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
         int32_t base = (i * 2);
         int32_t div = ((base < J2C_ALEN(data)) ? (data[base] & 0xFF) : 1);
         int32_t bon = (((base + 1) < J2C_ALEN(data)) ? (data[(base + 1)] & 0xFF) : 0);
-        const char * value = ((div == 100) ? J2C_TODO("metodo de objeto sem tipo", "valueOf") : J2C_concat(J2C_concat(Str_valueOfI((int32_t)(bon)), "/"), Str_valueOfI((int32_t)(div))));
+        const char * value = ((div == 100) ? Str_valueOfI(bon) : J2C_concat(J2C_concat(Str_valueOfI((int32_t)(bon)), "/"), Str_valueOfI((int32_t)(div))));
         BufferedWriter_write(w, J2C_concat(J2C_concat(J2C_concat(J2C_concat("         ", hdatChar_REGEN_LABELS[i]), ": "), value), ",\n"));
         }
     }
@@ -620,7 +620,7 @@ int8_t * hdatChar_bdHDAT4(const char * block, int32_t xsize, ErrorReporter * rep
     return ByteArrayOutputStream_toByteArray(out);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatChar_exHDAT5(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $PONTUACAO_POR_GOLPE:{\n");
     BufferedWriter_write(w, "      // Pontos adicionados ao placar ao acertar com cada animação especial.\n");
@@ -630,7 +630,7 @@ void hdatChar_exHDAT5(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
         {
         int32_t ptr = (i * 2);
         int32_t value = (((ptr + 1) < J2C_ALEN(data)) ? ((data[ptr] & 0xFF) | ((data[(ptr + 1)] & 0xFF) << 8)) : 0);
-        BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "format"));
+        BufferedWriter_write(w, Str_format("         $ANO_%d: %d,\n", (int64_t)((i + 27)), (int64_t)(value)));
         }
     }
     BufferedWriter_write(w, "      },\n");
@@ -750,7 +750,7 @@ int8_t * hdatChar_bdHDAT6(const char * block, int32_t xsize, ErrorReporter * rep
     return ByteArrayOutputStream_toByteArray(baos);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatChar_exHDAT13(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $ROTEIRO_CUTSCENE:{\n");
     BufferedWriter_write(w, "         // Ativado por hitbox flag=20. O 3º valor da hitbox (COORDS) é o índice do evento.\n");
@@ -779,7 +779,7 @@ void hdatChar_exHDAT13(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t
         int32_t camMode = hdatChar_readS16(data, (ptr + 10));
         int32_t travarVit = hdatChar_readS16(data, (ptr + 12));
         int32_t mapEvt = hdatChar_readS16(data, (ptr + 14));
-        BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "format"));
+        BufferedWriter_write(w, Str_format("         $EVT_%02d: { $ALVO:%d, $DURACAO:%d, $Z_LAYER:%d, $ANIM_ID:%d, $ANIM_FLIP:%d, $CAM_MODE:%d, $TRAVAR_VIT:%d, $FLAG:%d },\n", (int64_t)(i), (int64_t)(alvo), (int64_t)(duracao), (int64_t)(zLayer), (int64_t)(animId), (int64_t)(animFlip), (int64_t)(camMode), (int64_t)(travarVit), (int64_t)(mapEvt)));
         }
     }
     BufferedWriter_write(w, "      },\n");
@@ -881,16 +881,16 @@ int8_t * hdatChar_bdHDATDano(const char * block, ErrorReporter * reporter) {
     return ByteArrayOutputStream_toByteArray(baos);
 }
 
-/* parcial: 4 TODO */
+/* completo: 0 TODO */
 void hdatChar_exHDAT34(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $DISPUTA_DE_PODER:{\n");
     BufferedWriter_write(w, "         // A disputa começa quando este personagem está na animação gatilho e o oponente está\n");
     BufferedWriter_write(w, "         // a 240 px ou mais, parado/andando (ANO 0-12 ou 81) e com ki >= 100. Ver #HELP/binChar.md.\n\n");
     int32_t anim = ((J2C_ALEN(data) > 0) ? (data[0] & 0xFF) : 0);
     int32_t cena = ((J2C_ALEN(data) > 1) ? (data[1] & 0xFF) : 0);
-    BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "format"));
+    BufferedWriter_write(w, Str_format("         $ANIM_GATILHO: %d,\n", (int64_t)(anim)));
     BufferedWriter_write(w, "         // Animação que ativa a disputa (ex: pose de carregamento do especial).\n\n");
-    BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "format"));
+    BufferedWriter_write(w, Str_format("         $TEM_CUTSCENE: %d,\n", (int64_t)(cena)));
     BufferedWriter_write(w, "         // 0 = mostra a imagem final (ANO 280 do vencedor) por 90 frames; diferente de 0 = pula a imagem.\n");
     BufferedWriter_write(w, "         // Vale também para o fim da cena do golpe Extreme.\n");
     BufferedWriter_write(w, "      },\n");
@@ -910,7 +910,7 @@ int8_t * hdatChar_bdHDAT34(const char * block, int32_t xsize, int32_t ysize, Err
     return data;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatChar_exHDAT35(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $DANO_DE_EVENTOS_CUTSCENE:{\n");
     BufferedWriter_write(w, "         // $DANO: valor base antes dos multiplicadores de ATK/DEF. $ANIM: animação do evento (0=nenhuma).\n\n");
@@ -923,7 +923,7 @@ void hdatChar_exHDAT35(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t
         }
         int32_t dano = hdatChar_readShortU(data, (ptr + 0));
         int32_t anim = hdatChar_readShortU(data, (ptr + 2));
-        BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "format"));
+        BufferedWriter_write(w, Str_format("         $LINHA_%d: { $DANO:%d, $ANIM:%d },\n", (int64_t)(i), (int64_t)(dano), (int64_t)(anim)));
         }
     }
     BufferedWriter_write(w, "      },\n");
@@ -960,7 +960,7 @@ int8_t * hdatChar_bdHDAT35(const char * block, int32_t xsize, int32_t ysize, Err
     return data;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatChar_exHDAT36(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $SISTEMA_DE_VOZES:{\n");
     BufferedWriter_write(w, "         // ID do som tocado em cada situação.\n");
@@ -969,7 +969,7 @@ void hdatChar_exHDAT36(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t
         {
         int32_t ptr = (i * xsize);
         int32_t val = ((ptr < J2C_ALEN(data)) ? (data[ptr] & 0xFF) : 0);
-        BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "format"));
+        BufferedWriter_write(w, Str_format("         %-26s %d,\n", J2C_concat(hdatChar_VOZ_CAMPOS[i], ":"), (int64_t)(val)));
         }
     }
     BufferedWriter_write(w, "      },\n");
@@ -1057,7 +1057,7 @@ int8_t * hdatChar_bdHDAT39(const char * block, ErrorReporter * reporter) {
     return data;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatChar_exHDAT40(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $PROGRESSAO_CAMPANHA:{\n");
     BufferedWriter_write(w, "      // Índices de personagem (valor - 1 = ID real). 0 = slot vazio.\n\n");
@@ -1069,7 +1069,7 @@ void hdatChar_exHDAT40(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t
             {
             int32_t idx = ((row * xsize) + col);
             int32_t v = ((idx < J2C_ALEN(data)) ? (data[idx] & 0xFF) : 0);
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI(v));
             if ((col < (xsize - 1))) {
                 BufferedWriter_write(w, ", ");
             }
@@ -1086,7 +1086,7 @@ int8_t * hdatChar_bdHDAT40(const char * block, int32_t xsize, int32_t ysize, Err
     return hdatChar_buildIndexedRows(block, xsize, ysize, hdatChar_CAMPANHA_NOMES, 40, reporter);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void hdatChar_exHDAT41(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t ysize) {
     BufferedWriter_write(w, "      $PERSONAGENS_DESBLOQUEAVEIS:{\n");
     BufferedWriter_write(w, "      // Personagens desbloqueados ao vencer o arcade. Valor = ID + 1. 0 = fim.\n\n");
@@ -1098,7 +1098,7 @@ void hdatChar_exHDAT41(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t
         for (int32_t col = 0; (col < xsize); (col++)) {
             {
             int32_t v = (((ptr + col) < J2C_ALEN(data)) ? (data[(ptr + col)] & 0xFF) : 0);
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI(v));
             if ((col < (xsize - 1))) {
                 BufferedWriter_write(w, ", ");
             }

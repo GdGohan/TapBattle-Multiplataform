@@ -55,7 +55,7 @@ WebmAlpha * WebmAlpha_scan(int8_t * d, int32_t off, int32_t len) {
     return WebmAlpha_scanImpl(d, off, (off + len));
 }
 
-/* parcial: 20 TODO */
+/* parcial: 17 TODO */
 WebmAlpha * WebmAlpha_scanImpl(int8_t * d, int32_t pos, int32_t end) {
     int64_t scaleNs = 1000000LL;
     int64_t clusterTc = 0;
@@ -82,7 +82,7 @@ WebmAlpha * WebmAlpha_scanImpl(int8_t * d, int32_t pos, int32_t end) {
         if ((b == 0)) {
             break;
         }
-        int32_t idLen = (((intptr_t)(J2C_TODO("Java boxed static API", "Integer.numberOfLeadingZeros")) - (intptr_t)(24)) + 1);
+        int32_t idLen = ((J2C_nlz(b) - 24) + 1);
         if (((idLen > 4) || ((pos + idLen) >= end))) {
             break;
         }
@@ -95,7 +95,7 @@ WebmAlpha * WebmAlpha_scanImpl(int8_t * d, int32_t pos, int32_t end) {
         if ((s0 == 0)) {
             break;
         }
-        int32_t sLen = (((intptr_t)(J2C_TODO("Java boxed static API", "Integer.numberOfLeadingZeros")) - (intptr_t)(24)) + 1);
+        int32_t sLen = ((J2C_nlz(s0) - 24) + 1);
         if (((sp + sLen) > end)) {
             break;
         }
@@ -191,7 +191,7 @@ WebmAlpha * WebmAlpha_scanImpl(int8_t * d, int32_t pos, int32_t end) {
             if ((t0 == 0)) {
                 break;
             }
-            int32_t tl = (((intptr_t)(J2C_TODO("Java boxed static API", "Integer.numberOfLeadingZeros")) - (intptr_t)(24)) + 1);
+            int32_t tl = ((J2C_nlz(t0) - 24) + 1);
             if (((tl + 3) > sz)) {
                 break;
             }

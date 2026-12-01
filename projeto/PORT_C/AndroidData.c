@@ -111,9 +111,9 @@ bool AndroidData_isAndroidTV(Context * context) {
     return false;
 }
 
-/* parcial: 4 TODO */
+/* parcial: 2 TODO */
 void AndroidData_verificarArquivos(AndroidData *self) {
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= J2C_TODO("campo de objeto sem tipo", "R"))) {
+    if ((30 >= J2C_TODO("campo de objeto sem tipo", "R"))) {
         {
         if ((self->uriPermitida == NULL)) {
             {

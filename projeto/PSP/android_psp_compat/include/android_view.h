@@ -17,6 +17,9 @@ enum {
   KeyEvent_KEYCODE_ESCAPE = 111
 };
 typedef struct { int action; int keyCode; int repeatCount; } KeyEvent;
+static inline int KeyEvent_getAction(const KeyEvent *e) { return e ? e->action : 0; }
+static inline int KeyEvent_getKeyCode(const KeyEvent *e) { return e ? e->keyCode : 0; }
+static inline int KeyEvent_getRepeatCount(const KeyEvent *e) { return e ? e->repeatCount : 0; }
 
 /* ---- android.view.MotionEvent ---- */
 enum {

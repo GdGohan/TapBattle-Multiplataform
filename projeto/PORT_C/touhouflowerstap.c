@@ -218,10 +218,10 @@ void touhouflowerstap_onLowMemory(touhouflowerstap *self) {
     }
 }
 
-/* parcial: 8 TODO */
+/* parcial: 6 TODO */
 void touhouflowerstap_onPause(touhouflowerstap *self) {
     Intent * intent = J2C_TODO("new de classe externa", "Intent");
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= J2C_TODO("campo de objeto sem tipo", "O"))) {
+    if ((30 >= J2C_TODO("campo de objeto sem tipo", "O"))) {
         {
         J2C_TODO("metodo desconhecido", "startForegroundService");
         }
@@ -278,7 +278,7 @@ void touhouflowerstap_onStop(touhouflowerstap *self) {
     (touhouflowerstap_pause = true);
 }
 
-/* parcial: 31 TODO */
+/* parcial: 26 TODO */
 void touhouflowerstap_onCreate(touhouflowerstap *self, Bundle * bundle) {
     J2C_TODO("super sem base traduzida");
     (Utility_activ = self);
@@ -316,13 +316,13 @@ void touhouflowerstap_onCreate(touhouflowerstap *self, Bundle * bundle) {
     J2C_TODO("metodo desconhecido", "requestWindowFeature");
     J2C_TODO("metodo de objeto sem tipo", "addFlags");
     J2C_TODO("metodo de objeto sem tipo", "addFlags");
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 19)) {
+    if ((30 >= 19)) {
         {
         J2C_TODO("metodo de objeto sem tipo", "setFlags");
         J2C_TODO("metodo de objeto sem tipo", "setSystemUiVisibility");
         }
     }
-    if ((J2C_TODO("campo de objeto sem tipo", "SDK_INT") >= 28)) {
+    if ((30 >= 28)) {
         {
         if (Utility_useCutout()) {
             (J2C_TODO("campo de objeto sem tipo", "layoutInDisplayCutoutMode") = 1);

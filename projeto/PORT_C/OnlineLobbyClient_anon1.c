@@ -16,7 +16,7 @@ OnlineLobbyClient_anon1 *OnlineLobbyClient_anon1_new(OnlineLobbyClient *j2c_oute
     return self;
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 void OnlineLobbyClient_anon1_run(OnlineLobbyClient_anon1 *self) {
     {
         J2CExFrame j2c_tf1;
@@ -25,7 +25,7 @@ void OnlineLobbyClient_anon1_run(OnlineLobbyClient_anon1 *self) {
         if (setjmp(j2c_tf1.jb) == 0) {
             (self->j2c_outer->lobbySocket = Socket_new());
             J2C_TODO("API externa sem esse metodo", "Socket.setSoTimeout");
-            (self->j2c_outer->reader = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader")));
+            (self->j2c_outer->reader = BufferedReader_new(InputStreamReader_new(Socket_getInputStream(self->j2c_outer->lobbySocket), "UTF-8")));
             (self->j2c_outer->writer = Socket_getOutputStream(self->j2c_outer->lobbySocket));
             (self->j2c_outer->running = true);
             J2CList_clear(self->j2c_outer->onlinePlayers);

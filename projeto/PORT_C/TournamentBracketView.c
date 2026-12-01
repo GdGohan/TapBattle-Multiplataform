@@ -34,8 +34,8 @@ TournamentBracketView *TournamentBracketView_new(Context * c, int32_t rounds, in
 
 /* parcial: 3 TODO */
 Bitmap * TournamentBracketView_icon(TournamentBracketView *self, int32_t id) {
-    Bitmap * volatile b = ((Bitmap *)(J2CMap_get(self->icons, ((const void *)(id)))));
-    if (((b != NULL) || J2CMap_has(self->icons, ((const void *)(id))))) {
+    Bitmap * volatile b = ((Bitmap *)(J2CMap_get(self->icons, ((const void *)&(int32_t){(int32_t)(id)}))));
+    if (((b != NULL) || J2CMap_has(self->icons, ((const void *)&(int32_t){(int32_t)(id)})))) {
         return b;
     }
     const char * name = J2C_concat(J2C_concat(J2C_concat("Store/char", ((id < 10) ? "0" : "")), Str_valueOfI((int32_t)(id))), ".png");
@@ -71,7 +71,7 @@ Bitmap * TournamentBracketView_icon(TournamentBracketView *self, int32_t id) {
             }
         }
     }
-    J2CMap_put(self->icons, ((const void *)(id)), (void *)(b));
+    J2CMap_putK(self->icons, ((const void *)(J2C_box(id))), (void *)((void *)(b)), J2C_K_INT);
     return b;
 }
 
@@ -96,7 +96,7 @@ float TournamentBracketView_nodeY(TournamentBracketView *self, int32_t level, in
     return ((bi + 0.5f) * (h / perSide));
 }
 
-/* parcial: 11 TODO */
+/* parcial: 3 TODO */
 void TournamentBracketView_onDraw(TournamentBracketView *self, Canvas * cv) {
     J2C_TODO("super sem base traduzida");
     float w = J2C_TODO("metodo desconhecido", "getWidth");
@@ -153,7 +153,7 @@ void TournamentBracketView_onDraw(TournamentBracketView *self, Canvas * cv) {
             if ((L == self->rounds)) {
                 (half *= 1.15f);
             }
-            RectF * r = J2C_TODO("new de classe externa", "RectF");
+            RectF * r = RectF_newv((x - half), (y - half), (x + half), (y + half));
             Bitmap * frame = ((mine && (self->slotPlayer != NULL)) ? self->slotPlayer : self->slotNormal);
             Paint_setStyle(self->fill, Paint_Style_FILL);
             Paint_setColor(self->fill, 0xFF0B2A4A);
@@ -175,7 +175,7 @@ void TournamentBracketView_onDraw(TournamentBracketView *self, Canvas * cv) {
                 } else {
                     {
                     Paint_setAlpha(self->text, (beaten ? 110 : 255));
-                    Canvas_drawText(cv, J2C_TODO("metodo de objeto sem tipo", "valueOf"), x, (y + (Paint_getTextSize(self->text) / 3.0f)), self->text);
+                    Canvas_drawText(cv, Str_valueOfI(id), x, (y + (Paint_getTextSize(self->text) / 3.0f)), self->text);
                     }
                 }
                 }
@@ -189,7 +189,7 @@ void TournamentBracketView_onDraw(TournamentBracketView *self, Canvas * cv) {
             if ((current && (self->slotCurrent != NULL))) {
                 {
                 float g = (box * 0.08f);
-                Canvas_drawBitmapRect(cv, self->slotCurrent, NULL, J2C_TODO("new de classe externa", "RectF"), NULL);
+                Canvas_drawBitmapRect(cv, self->slotCurrent, NULL, RectF_newv((r->left - g), (r->top - g), (r->right + g), (r->bottom + g)), NULL);
                 }
             } else if (((frame == NULL) || current)) {
                 {

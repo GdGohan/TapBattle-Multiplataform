@@ -14,11 +14,11 @@ XMLBattleAnimationEngine_anon9_anon1_anon1 *XMLBattleAnimationEngine_anon9_anon1
     return self;
 }
 
-/* parcial: 10 TODO */
+/* completo: 0 TODO */
 void XMLBattleAnimationEngine_anon9_anon1_anon1_run(XMLBattleAnimationEngine_anon9_anon1_anon1 *self) {
-    J2C_TODO("metodo de objeto sem tipo", "removeView");
-    if ((J2C_TODO("metodo de objeto sem tipo", "get") == J2C_TODO("campo desconhecido", "iv"))) {
-        J2C_TODO("metodo de objeto sem tipo", "remove");
+    ViewGroup_removeView(self->j2c_outer->j2c_outer->layer, self->j2c_outer->j2c_outer->iv);
+    if ((((ImageView *)(J2CMap_get(XMLBattleAnimationEngine_lastView, ((const void *)(self->j2c_outer->j2c_outer->key))))) == self->j2c_outer->j2c_outer->iv)) {
+        J2CMap_remove(XMLBattleAnimationEngine_lastView, ((const void *)(self->j2c_outer->j2c_outer->key)));
     }
 }
 

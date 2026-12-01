@@ -28,7 +28,7 @@ void BluetoothSearch_anon2_handleMessage(BluetoothSearch_anon2 *self, Message * 
         bool unused = (self->j2c_outer->bRegisterReceiver = false);
         }
     }
-    j2c_virt_dismiss_0((void *)(self->j2c_outer->loadingDialog));
+    Dialog_dismiss(self->j2c_outer->loadingDialog);
     View_setEnabled(self->j2c_outer->cancelBtn, true);
     View_setEnabled(self->j2c_outer->retryBtn, true);
     ListView * listView = ((ListView *)(J2C_TODO("metodo inexistente", "BluetoothSearch.findViewById")));

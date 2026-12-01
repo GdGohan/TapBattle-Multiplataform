@@ -36,7 +36,7 @@ Bitmap * PacSpriteReader_getSpriteForSlot(int32_t slot, int32_t sprIndex, int32_
         if ((J2CMap_size(PacSpriteReader_cache) > 6)) {
             J2CMap_clear(PacSpriteReader_cache);
         }
-        J2CMap_put(PacSpriteReader_cache, ((const void *)(J2C_strkeep(key))), (void *)(d));
+        J2CMap_putK(PacSpriteReader_cache, ((const void *)((void *)(J2C_strkeep(key)))), (void *)((void *)(d)), J2C_K_STR);
         }
     }
     return PacSpriteReader_crop(d, sprIndex, ano, pat);
@@ -49,7 +49,7 @@ Bitmap * PacSpriteReader_getSpriteForPac(const char * pacName, int32_t sprIndex,
     if ((d == NULL)) {
         {
         int8_t * raw = Utility_readDataRaw(Utility_activ, J2C_concat(pacName, ".pac"));
-        bool isChar = J2C_TODO("String.matches");
+        bool isChar = Str_matches(pacName, "(?i).*char\\d+$");
         (d = PacSpriteReader_parsePac(raw, isChar));
         if (((d == NULL) || ((d->cnv == NULL) && (d->dumpSprites == NULL)))) {
             (d = PacSpriteReader_fromDump(J2C_concat(pacName, ".pac"), d));
@@ -60,7 +60,7 @@ Bitmap * PacSpriteReader_getSpriteForPac(const char * pacName, int32_t sprIndex,
         if ((J2CMap_size(PacSpriteReader_cache) > 6)) {
             J2CMap_clear(PacSpriteReader_cache);
         }
-        J2CMap_put(PacSpriteReader_cache, ((const void *)(J2C_strkeep(key))), (void *)(d));
+        J2CMap_putK(PacSpriteReader_cache, ((const void *)((void *)(J2C_strkeep(key)))), (void *)((void *)(d)), J2C_K_STR);
         }
     }
     return PacSpriteReader_crop(d, sprIndex, ano, pat);
@@ -190,7 +190,7 @@ int32_t PacSpriteReader_imgOfAno(int8_t * dac, int32_t ano, int32_t pat) {
     return PacSpriteReader_s16le(dac, off);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int8_t * PacSpriteReader_decrypt(int8_t * bytes) {
     int8_t * marker = Str_getBytes("gdgohan");
     if (((bytes == NULL) || (!GameData_startsWith(bytes, marker)))) {
@@ -202,7 +202,7 @@ int8_t * PacSpriteReader_decrypt(int8_t * bytes) {
     if ((GameData_key2 == NULL)) {
         (GameData_key2 = GameData_hexStringToByteArray("7A7565206D6F64736D6F6473"));
     }
-    (bytes = J2C_TODO("metodo de array", "clone"));
+    (bytes = J2C_arrcopyOf(bytes, (int32_t)J2C_ALEN(bytes), sizeof(*(bytes))));
     for (int32_t i = 0; (i < J2C_ALEN(bytes)); (i++)) {
         {
         if ((bytes[i] == 1)) {
@@ -274,7 +274,7 @@ void PacSpriteReader_parseTable(int8_t * src, PacData * d) {
     }
 }
 
-/* parcial: 15 TODO */
+/* parcial: 13 TODO */
 void PacSpriteReader_parseZip(int8_t * zip, PacData * d) {
     J2CList * names = J2CList_new();
     J2CMap * data = J2CMap_new();
@@ -298,7 +298,7 @@ void PacSpriteReader_parseZip(int8_t * zip, PacData * d) {
                     ByteArrayOutputStream_write(bo, buf, 0, n);
                 }
                 J2CList_add(names, (void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName")));
-                J2CMap_put(data, ((const void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName"))), (void *)(ByteArrayOutputStream_toByteArray(bo)));
+                J2CMap_putK(data, ((const void *)((void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName")))), (void *)((void *)(ByteArrayOutputStream_toByteArray(bo))), J2C_K_STR);
                 }
             }
             J2C_ex_pop(&j2c_tf1);
@@ -314,7 +314,7 @@ void PacSpriteReader_parseZip(int8_t * zip, PacData * d) {
             j2c_virt_close_0((void *)(zis));
         }
     }
-    J2C_TODO("metodo de objeto sem tipo", "sort");
+    J2CList_sortCmp(names, (J2CCmpFn)PacSpriteReader_anon1_compare, (void *)PacSpriteReader_anon1_new(), J2C_K_STR);
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(names); j2c_iNone++) {
         const char * en = (const char *)J2CList_get(names, j2c_iNone);
         {

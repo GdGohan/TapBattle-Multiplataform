@@ -14,10 +14,10 @@ OnlineStoreActivity_anon6_anon1_anon1 *OnlineStoreActivity_anon6_anon1_anon1_new
     return self;
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void OnlineStoreActivity_anon6_anon1_anon1_run(OnlineStoreActivity_anon6_anon1_anon1 *self) {
-    if ((J2C_TODO("campo desconhecido", "callback") != NULL)) {
-        J2C_TODO("metodo de objeto sem tipo", "onResult");
+    if ((self->j2c_outer->j2c_outer->callback != NULL)) {
+        j2c_virt_onResult_1((void *)(self->j2c_outer->j2c_outer->callback), true);
     }
 }
 

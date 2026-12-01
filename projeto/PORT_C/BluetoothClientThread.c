@@ -68,7 +68,7 @@ const char * BluetoothClientThread_doInBackground(BluetoothClientThread *self, V
 /* parcial: 1 TODO */
 void BluetoothClientThread_onCancelled(BluetoothClientThread *self) {
     J2C_TODO("super sem base traduzida");
-    j2c_virt_dismiss_0((void *)(self->j2c_outer->loadingDialog));
+    Dialog_dismiss(self->j2c_outer->loadingDialog);
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     if ((self->clientSocket != NULL)) {
         {
@@ -82,7 +82,7 @@ void BluetoothClientThread_onCancelled(BluetoothClientThread *self) {
 /* parcial: 1 TODO */
 void BluetoothClientThread_onPostExecute(BluetoothClientThread *self, const char * str) {
     J2C_TODO("super sem base traduzida");
-    j2c_virt_dismiss_0((void *)(self->j2c_outer->loadingDialog));
+    Dialog_dismiss(self->j2c_outer->loadingDialog);
     if (Str_eq(str, "ok")) {
         {
         BluetoothSearch_killBluetooth__1(self->j2c_outer, (-1));

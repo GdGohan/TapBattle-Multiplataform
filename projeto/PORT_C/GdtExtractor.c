@@ -30,7 +30,7 @@ void GdtExtractor_process(const char * pacName, const char * index, int8_t * src
     }
 }
 
-/* parcial: 9 TODO */
+/* parcial: 7 TODO */
 const char * GdtExtractor_extractGdtStream(int8_t * data) {
     J2CSB * out = J2CSB_new();
     if ((J2C_ALEN(data) < 8)) {

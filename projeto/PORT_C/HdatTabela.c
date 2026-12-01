@@ -18,7 +18,7 @@ const char * HdatTabela_rotulo(const char * * nomes, int32_t linha) {
     return ((((nomes != NULL) && (linha < J2C_ALEN(nomes))) && (nomes[linha] != NULL)) ? nomes[linha] : J2C_concat("LINHA_", Str_valueOfI((int32_t)(linha))));
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 bool HdatTabela_escrever(BufferedWriter * w, const char * tag, const char * * doc, int8_t * data, int32_t xsize, int32_t ysize, bool shorts, const char * * nomes) {
     int32_t cel = (shorts ? 2 : 1);
     if (((((xsize <= 0) || (ysize <= 0)) || (data == NULL)) || (J2C_ALEN(data) != ((xsize * ysize) * cel)))) {
@@ -41,7 +41,7 @@ bool HdatTabela_escrever(BufferedWriter * w, const char * tag, const char * * do
             {
             int32_t p = (((l * xsize) + c) * cel);
             int32_t v = (shorts ? ((int16_t)(((data[p] & 0xFF) | ((data[(p + 1)] & 0xFF) << 8)))) : (data[p] & 0xFF));
-            BufferedWriter_write(w, J2C_TODO("metodo de objeto sem tipo", "valueOf"));
+            BufferedWriter_write(w, Str_valueOfI(v));
             if ((c < (xsize - 1))) {
                 BufferedWriter_write(w, ", ");
             }

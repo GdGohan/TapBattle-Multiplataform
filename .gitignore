@@ -10,7 +10,7 @@ projeto/ASSETS/apk/assets/
 
 # Dados gerados pelo jogo no PC
 cache/
-files/
+# files/
 
 # Builds
 projeto/PSP/android_psp_compat/*.o

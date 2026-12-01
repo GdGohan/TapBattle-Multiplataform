@@ -14,9 +14,9 @@ LoadingOverlay_anon1_anon1 *LoadingOverlay_anon1_anon1_new(LoadingOverlay_anon1 
     return self;
 }
 
-/* parcial: 20 TODO */
+/* parcial: 4 TODO */
 void LoadingOverlay_anon1_anon1_run(LoadingOverlay_anon1_anon1 *self) {
-    if ((!J2C_TODO("campo desconhecido", "wanted"))) {
+    if ((!LoadingOverlay_wanted)) {
         return;
     }
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
@@ -25,20 +25,20 @@ void LoadingOverlay_anon1_anon1_run(LoadingOverlay_anon1_anon1 *self) {
         return;
     }
     Activity * act = ((Activity *)(c));
-    if ((J2C_TODO("campo desconhecido", "inst") == NULL)) {
+    if ((LoadingOverlay_inst == NULL)) {
         {
-        LayoutParams * params = J2C_TODO("new de classe externa", "LayoutParams");
-        (J2C_TODO("campo de objeto externo", "LayoutParams.gravity") = Gravity_CENTER);
-        (J2C_TODO("campo desconhecido", "inst") = LoadingOverlay_new(act));
+        LayoutParams * params = LayoutParams_newA(-1, -1);
+        (params->gravity = Gravity_CENTER);
+        (LoadingOverlay_inst = LoadingOverlay_new(act));
         J2C_TODO("metodo de objeto externo", "Activity.addContentView");
         }
     }
-    Data * nd = J2C_TODO("campo desconhecido", "pending");
-    (J2C_TODO("campo desconhecido", "pending") = NULL);
+    Data * nd = LoadingOverlay_pending;
+    (LoadingOverlay_pending = NULL);
     if ((nd != NULL)) {
-        J2C_TODO("metodo de objeto sem tipo", "set");
+        LoadingOverlay_set(LoadingOverlay_inst, nd);
     }
-    J2C_TODO("metodo de objeto sem tipo", "setVisibility");
-    J2C_TODO("metodo de objeto sem tipo", "invalidate");
+    J2C_TODO("metodo inexistente", "LoadingOverlay.setVisibility");
+    J2C_TODO("metodo inexistente", "LoadingOverlay.invalidate");
 }
 

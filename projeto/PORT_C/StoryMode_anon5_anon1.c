@@ -14,21 +14,21 @@ StoryMode_anon5_anon1 *StoryMode_anon5_anon1_new(StoryMode_anon5 *j2c_outer) {
     return self;
 }
 
-/* parcial: 12 TODO */
+/* completo: 0 TODO */
 void StoryMode_anon5_anon1_run(StoryMode_anon5_anon1 *self) {
-    (J2C_TODO("campo desconhecido", "currentChar") = J2C_TODO("campo desconhecido", "charId"));
-    if ((J2C_TODO("campo desconhecido", "storyDialog") == NULL)) {
+    (StoryMode_currentChar = StoryMode_charId);
+    if ((StoryMode_storyDialog == NULL)) {
         {
         StoryMode_createDialogLayout();
         }
     }
-    StoryMode_applyTouchMode(J2C_TODO("campo desconhecido", "storyDialog"), J2C_TODO("campo desconhecido", "nonBlockingTrigger"));
-    J2C_TODO("metodo de objeto sem tipo", "show");
-    StoryMode_applyFullscreenDialog(J2C_TODO("campo desconhecido", "storyDialog"));
-    (J2C_TODO("campo desconhecido", "isVisible") = true);
-    (J2C_TODO("campo desconhecido", "currentIndex") = self->j2c_outer->startIndex);
-    (J2C_TODO("campo desconhecido", "currentDialog") = (-1));
-    (J2C_TODO("campo desconhecido", "currentDialogLimit") = (-1));
+    StoryMode_applyTouchMode(StoryMode_storyDialog, StoryMode_nonBlockingTrigger);
+    Dialog_show(StoryMode_storyDialog);
+    StoryMode_applyFullscreenDialog(StoryMode_storyDialog);
+    (StoryMode_isVisible = true);
+    (StoryMode_currentIndex = self->j2c_outer->startIndex);
+    (StoryMode_currentDialog = (-1));
+    (StoryMode_currentDialogLimit = (-1));
     StoryMode_next();
 }
 

@@ -251,20 +251,20 @@ WavInfo * SoundEffect_parseWav(SoundEffect *self, int8_t * d) {
     return w;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 int32_t SoundEffect_readSample16(int8_t * d, int32_t i, WavInfo * w) {
     if ((w->fmt == 3)) {
         {
         double v;
         if ((w->bits == 32)) {
             {
-            (v = J2C_TODO("Java boxed static API", "Float.intBitsToFloat"));
+            (v = J2C_intBitsToFloat(SoundEffect_le32(d, i)));
             }
         } else {
             {
             int64_t lo = (SoundEffect_le32(d, i) & 0xFFFFFFFF);
             int64_t hi = (SoundEffect_le32(d, (i + 4)) & 0xFFFFFFFF);
-            (v = J2C_TODO("Java boxed static API", "Double.longBitsToDouble"));
+            (v = J2C_longBitsToDouble(((hi << 32) | lo)));
             }
         }
         if ((v > 1.0)) {
@@ -818,11 +818,11 @@ void SoundEffect_refreshAudioDac(SoundEffect *self) {
     (self->audioDacStamp = (File_isFile(file) ? File_lastModified(file) : (-1LL)));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void SoundEffect_readAudioDacAndPlay(SoundEffect *self, int32_t i, MediaPlayer * mp2, float f, int32_t intValue) {
     SoundEffect_refreshAudioDac(self);
     bool hit;
-    (hit = J2CList_contains(self->seMpSet, (void *)(J2C_TODO("Java boxed static API", "Integer.valueOf"))));
+    (hit = J2CList_containsK(self->seMpSet, ((const void *)(J2C_box(i))), J2C_K_INT));
     if (((!hit) || (mp2 == NULL))) {
         return;
     }
@@ -939,9 +939,9 @@ void SoundEffect_playSE(SoundEffect *self, int32_t i, float f) {
     SoundEffect_MPControlNonStatic(self, i);
     (SoundEffect_SEBG = i);
     SoundEffect_MPControlNonStaticBGSE(self, SoundEffect_BGSE, SoundEffect_SEBG);
-    if ((((self->intValue != i) && J2CMap_has(self->soundPoolMap, ((const void *)(i)))) && (self->soundPool != NULL))) {
+    if ((((self->intValue != i) && J2CMap_has(self->soundPoolMap, ((const void *)&(int32_t){(int32_t)(i)}))) && (self->soundPool != NULL))) {
         {
-        (self->play_id = SoundPool_play(self->soundPool, J2C_unbox_i(((void *)(J2CMap_get(self->soundPoolMap, ((const void *)(i)))))), f, f, 1, 0, 1.0f));
+        (self->play_id = SoundPool_play(self->soundPool, J2C_unbox_i(((void *)(J2CMap_get(self->soundPoolMap, ((const void *)&(int32_t){(int32_t)(i)}))))), f, f, 1, 0, 1.0f));
         }
     }
     SoundEffect_refreshAudioDac(self);
@@ -994,7 +994,7 @@ void SoundEffect_waitVideoPause(SoundEffect *self) {
     }
 }
 
-/* parcial: 10 TODO */
+/* completo: 0 TODO */
 void SoundEffect_MPControlNonStaticSlow(SoundEffect *self, int32_t i) {
     {
         J2CExFrame j2c_tf1;
@@ -1002,7 +1002,7 @@ void SoundEffect_MPControlNonStaticSlow(SoundEffect *self, int32_t i) {
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             const char * filePath = File_getAbsolutePath(AndroidData_getFile(Utility_activ, "Config/Video.dac"));
-            BufferedReader * bufferedReader = BufferedReader_newFileReader(FileReader_new(J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+            BufferedReader * bufferedReader = BufferedReader_newFileReader(FileReader_new(Str_valueOfObj((const void *)(filePath))));
             if ((bufferedReader != NULL)) {
                 {
                 while (true) {
@@ -1012,10 +1012,10 @@ void SoundEffect_MPControlNonStaticSlow(SoundEffect *self, int32_t i) {
                         {
                         break;
                         }
-                    } else if ((Str_startsWith(readLine, "SEPV:") && j2c_virt_equals_1((void *)(J2C_TODO("String.replaceAll")), J2C_TODO("metodo de objeto sem tipo", "valueOf")))) {
+                    } else if ((Str_startsWith(readLine, "SEPV:") && j2c_virt_equals_1((void *)(Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "SEPV:")[1], "PLAYER:")[0]), "\\s+", "")), Str_valueOfI(i)))) {
                         {
-                        int32_t parseInt = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10))));
-                        if ((Str_contains(readLine, "STOPBGM:") && j2c_virt_equals_1((void *)(J2C_TODO("String.replaceAll")), J2C_TODO("metodo de objeto sem tipo", "valueOf")))) {
+                        int32_t parseInt = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "TIME:")[1], "PAUSE:")[0]), "\\s+", "")), (int32_t)(10))));
+                        if ((Str_contains(readLine, "STOPBGM:") && j2c_virt_equals_1((void *)(Str_replaceAll(Str_trim(Str_split(readLine, "STOPBGM:")[1]), "\\s+", "")), Str_valueOfI(1)))) {
                             {
                             if (((self->mp != NULL) && MediaPlayer_isPlaying(self->mp))) {
                                 {
@@ -1031,13 +1031,13 @@ void SoundEffect_MPControlNonStaticSlow(SoundEffect *self, int32_t i) {
                         }
                         if (Str_contains(readLine, "PAUSE:")) {
                             {
-                            const char * replaceAll = J2C_TODO("String.replaceAll");
-                            if (Str_eq(replaceAll, J2C_TODO("metodo de objeto sem tipo", "valueOf"))) {
+                            const char * replaceAll = Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "PAUSE:")[1], "STOPBGM:")[0]), "\\s+", "");
+                            if (Str_eq(replaceAll, Str_valueOfI(1))) {
                                 {
                                 (Video_pausegm = true);
                                 }
                             }
-                            if (Str_eq(replaceAll, J2C_TODO("metodo de objeto sem tipo", "valueOf"))) {
+                            if (Str_eq(replaceAll, Str_valueOfI(3))) {
                                 {
                                 (Video_pausegm = true);
                                 }
@@ -1196,7 +1196,7 @@ void SoundEffect_MPControlNonStaticBG(SoundEffect *self, const char * str) {
     }
 }
 
-/* parcial: 8 TODO */
+/* completo: 0 TODO */
 void SoundEffect_MPControlNonStaticBGSlow(SoundEffect *self, const char * str) {
     {
         J2CExFrame j2c_tf1;
@@ -1204,7 +1204,7 @@ void SoundEffect_MPControlNonStaticBGSlow(SoundEffect *self, const char * str) {
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             const char * filePath = File_getAbsolutePath(AndroidData_getFile(Utility_activ, "Config/Video.dac"));
-            BufferedReader * bufferedReader = BufferedReader_newFileReader(FileReader_new(J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+            BufferedReader * bufferedReader = BufferedReader_newFileReader(FileReader_new(Str_valueOfObj((const void *)(filePath))));
             if ((bufferedReader != NULL)) {
                 {
                 while (true) {
@@ -1214,10 +1214,10 @@ void SoundEffect_MPControlNonStaticBGSlow(SoundEffect *self, const char * str) {
                         {
                         break;
                         }
-                    } else if ((Str_startsWith(readLine, "BGPV:") && j2c_virt_equals_1((void *)(J2C_TODO("String.replaceAll")), str))) {
+                    } else if ((Str_startsWith(readLine, "BGPV:") && j2c_virt_equals_1((void *)(Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "BGPV:")[1], "PLAYER:")[0]), "\\s+", "")), str))) {
                         {
-                        int32_t parseInt = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10))));
-                        if ((Str_contains(readLine, "STOPBGM:") && j2c_virt_equals_1((void *)(J2C_TODO("String.replaceAll")), J2C_TODO("metodo de objeto sem tipo", "valueOf")))) {
+                        int32_t parseInt = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "TIME:")[1], "PAUSE:")[0]), "\\s+", "")), (int32_t)(10))));
+                        if ((Str_contains(readLine, "STOPBGM:") && j2c_virt_equals_1((void *)(Str_replaceAll(Str_trim(Str_split(readLine, "STOPBGM:")[1]), "\\s+", "")), Str_valueOfI(1)))) {
                             {
                             if (((self->mp != NULL) && MediaPlayer_isPlaying(self->mp))) {
                                 {
@@ -1233,13 +1233,13 @@ void SoundEffect_MPControlNonStaticBGSlow(SoundEffect *self, const char * str) {
                         }
                         if (Str_contains(readLine, "PAUSE:")) {
                             {
-                            const char * replaceAll = J2C_TODO("String.replaceAll");
-                            if (Str_eq(replaceAll, J2C_TODO("metodo de objeto sem tipo", "valueOf"))) {
+                            const char * replaceAll = Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "PAUSE:")[1], "STOPBGM:")[0]), "\\s+", "");
+                            if (Str_eq(replaceAll, Str_valueOfI(1))) {
                                 {
                                 (Video_pausegm = true);
                                 }
                             }
-                            if (Str_eq(replaceAll, J2C_TODO("metodo de objeto sem tipo", "valueOf"))) {
+                            if (Str_eq(replaceAll, Str_valueOfI(3))) {
                                 {
                                 (Video_pausegm = true);
                                 }
@@ -1288,7 +1288,7 @@ void SoundEffect_MPControlNonStaticBGSE(SoundEffect *self, const char * str, int
     }
 }
 
-/* parcial: 10 TODO */
+/* completo: 0 TODO */
 void SoundEffect_MPControlNonStaticBGSESlow(SoundEffect *self, const char * str, int32_t i) {
     {
         J2CExFrame j2c_tf1;
@@ -1296,7 +1296,7 @@ void SoundEffect_MPControlNonStaticBGSESlow(SoundEffect *self, const char * str,
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             const char * filePath = File_getAbsolutePath(AndroidData_getFile(Utility_activ, "Config/Video.dac"));
-            BufferedReader * bufferedReader = BufferedReader_newFileReader(FileReader_new(J2C_TODO("metodo de objeto sem tipo", "valueOf")));
+            BufferedReader * bufferedReader = BufferedReader_newFileReader(FileReader_new(Str_valueOfObj((const void *)(filePath))));
             if ((bufferedReader != NULL)) {
                 {
                 while (true) {
@@ -1308,12 +1308,12 @@ void SoundEffect_MPControlNonStaticBGSESlow(SoundEffect *self, const char * str,
                         }
                     } else if (Str_startsWith(readLine, "BGPV:")) {
                         {
-                        const char * replaceAll = J2C_TODO("String.replaceAll");
-                        const char * replaceAll2 = J2C_TODO("String.replaceAll");
-                        if ((Str_eq(replaceAll, str) && Str_eq(replaceAll2, J2C_TODO("metodo de objeto sem tipo", "valueOf")))) {
+                        const char * replaceAll = Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "BGPV:")[1], "SEPV:")[0]), "\\s+", "");
+                        const char * replaceAll2 = Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "SEPV:")[1], "PLAYER:")[0]), "\\s+", "");
+                        if ((Str_eq(replaceAll, str) && Str_eq(replaceAll2, Str_valueOfI(i)))) {
                             {
-                            int32_t parseInt = ((int32_t)(J2C_parseIntRadix((const char *)(J2C_TODO("String.replaceAll")), (int32_t)(10))));
-                            if ((Str_contains(readLine, "STOPBGM:") && j2c_virt_equals_1((void *)(J2C_TODO("String.replaceAll")), J2C_TODO("metodo de objeto sem tipo", "valueOf")))) {
+                            int32_t parseInt = ((int32_t)(J2C_parseIntRadix((const char *)(Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "TIME:")[1], "PAUSE:")[0]), "\\s+", "")), (int32_t)(10))));
+                            if ((Str_contains(readLine, "STOPBGM:") && j2c_virt_equals_1((void *)(Str_replaceAll(Str_trim(Str_split(readLine, "STOPBGM:")[1]), "\\s+", "")), Str_valueOfI(1)))) {
                                 {
                                 if (((self->mp != NULL) && MediaPlayer_isPlaying(self->mp))) {
                                     {
@@ -1329,13 +1329,13 @@ void SoundEffect_MPControlNonStaticBGSESlow(SoundEffect *self, const char * str,
                             }
                             if (Str_contains(readLine, "PAUSE:")) {
                                 {
-                                const char * replaceAll3 = J2C_TODO("String.replaceAll");
-                                if (Str_eq(replaceAll3, J2C_TODO("metodo de objeto sem tipo", "valueOf"))) {
+                                const char * replaceAll3 = Str_replaceAll(Str_trim(Str_split(Str_split(readLine, "PAUSE:")[1], "STOPBGM:")[0]), "\\s+", "");
+                                if (Str_eq(replaceAll3, Str_valueOfI(1))) {
                                     {
                                     (Video_pausegm = true);
                                     }
                                 }
-                                if (Str_eq(replaceAll3, J2C_TODO("metodo de objeto sem tipo", "valueOf"))) {
+                                if (Str_eq(replaceAll3, Str_valueOfI(3))) {
                                     {
                                     (Video_pausegm = true);
                                     }

@@ -6,5 +6,5 @@ void ExtraModes_showFightCard(int32_t stage) {
     }
     (ExtraModes_pauseGame = true);
     (ExtraModes_cancelled = false);
-    ExtraModes_ui(J2C_TODO("classe anonima", "Runnable"));
+    ExtraModes_ui((Runnable *)ExtraModes_anon12_new(stage));
 }

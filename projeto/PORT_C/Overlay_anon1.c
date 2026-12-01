@@ -15,12 +15,12 @@ Overlay_anon1 *Overlay_anon1_new(Overlay *j2c_outer, Nav * j2c_cap_nav) {
     return self;
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 bool Overlay_anon1_onKey(Overlay_anon1 *self, View * v, int32_t keyCode, KeyEvent * e) {
     if ((((keyCode == KeyEvent_KEYCODE_VOLUME_UP) || (keyCode == KeyEvent_KEYCODE_VOLUME_DOWN)) || (keyCode == KeyEvent_KEYCODE_VOLUME_MUTE))) {
         return false;
     }
-    if ((J2C_TODO("metodo de objeto externo", "KeyEvent.getAction") == KeyEvent_ACTION_UP)) {
+    if ((KeyEvent_getAction(e) == KeyEvent_ACTION_UP)) {
         {
         /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
         GamepadInput_onKeyUp(Utility_gamepad, keyCode, e);
@@ -30,7 +30,7 @@ bool Overlay_anon1_onKey(Overlay_anon1 *self, View * v, int32_t keyCode, KeyEven
         return true;
         }
     }
-    if ((J2C_TODO("metodo de objeto externo", "KeyEvent.getAction") != KeyEvent_ACTION_DOWN)) {
+    if ((KeyEvent_getAction(e) != KeyEvent_ACTION_DOWN)) {
         return true;
     }
     switch (keyCode) {
@@ -52,7 +52,7 @@ bool Overlay_anon1_onKey(Overlay_anon1 *self, View * v, int32_t keyCode, KeyEven
     case KeyEvent_KEYCODE_ENTER:
     case KeyEvent_KEYCODE_NUMPAD_ENTER:
     case KeyEvent_KEYCODE_BUTTON_A:
-        if ((J2C_TODO("metodo de objeto externo", "KeyEvent.getRepeatCount") == 0)) {
+        if ((KeyEvent_getRepeatCount(e) == 0)) {
             j2c_virt_onConfirm_0((void *)(self->nav));
         }
         break;

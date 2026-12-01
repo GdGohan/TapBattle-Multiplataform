@@ -41,7 +41,7 @@ void TalkingTextPlayer_loadMouthPack(const char * pack) {
         if (Str_endsWith(name, ".wav")) {
             {
             const char * key = Str_sub2(name, 0, (Str_len(name) - 4));
-            J2CMap_put(TalkingTextPlayer_soundFiles, ((const void *)(J2C_strkeep(key))), (void *)(f));
+            J2CMap_putK(TalkingTextPlayer_soundFiles, ((const void *)((void *)(J2C_strkeep(key)))), (void *)((void *)(f)), J2C_K_STR);
             }
         }
         }

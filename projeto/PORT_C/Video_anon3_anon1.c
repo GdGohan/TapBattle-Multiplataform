@@ -14,10 +14,10 @@ Video_anon3_anon1 *Video_anon3_anon1_new(Video_anon3 *j2c_outer) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void Video_anon3_anon1_run(Video_anon3_anon1 *self) {
-    j2c_virt_dismiss_0((void *)(self->j2c_outer->dialog));
-    (J2C_TODO("campo desconhecido", "dialogshow") = false);
+    Dialog_dismiss(self->j2c_outer->dialog);
+    (Video_dialogshow = false);
     (SoundEffect_BGSE = "");
     (SoundEffect_SEBG = (-1));
 }

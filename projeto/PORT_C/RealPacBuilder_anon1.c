@@ -15,6 +15,6 @@ RealPacBuilder_anon1 *RealPacBuilder_anon1_new(void) {
 
 /* completo: 0 TODO */
 int32_t RealPacBuilder_anon1_compare(RealPacBuilder_anon1 *self, File * a, File * b) {
-    return J2C_TODO("String.compareToIgnoreCase");
+    return J2C_cmpStrIC(File_getName(a), File_getName(b));
 }
 

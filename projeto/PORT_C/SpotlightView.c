@@ -44,7 +44,7 @@ void SpotlightView_onDetachedFromWindow(SpotlightView *self) {
     }
 }
 
-/* parcial: 7 TODO */
+/* parcial: 2 TODO */
 void SpotlightView_onDraw(SpotlightView *self, Canvas * cv) {
     if ((self->hole == NULL)) {
         return;
@@ -54,7 +54,7 @@ void SpotlightView_onDraw(SpotlightView *self, Canvas * cv) {
     Canvas_saveLayer(cv, 0, 0, w, h, NULL);
     Canvas_drawRect(cv, 0, 0, w, h, self->dim);
     float grow = (self->phase * 6.0f);
-    RectF * r = J2C_TODO("new de classe externa", "RectF");
+    RectF * r = RectF_newv((self->hole->left - grow), (self->hole->top - grow), (self->hole->right + grow), (self->hole->bottom + grow));
     Canvas_drawRoundRect(cv, r, 14, 14, self->clear);
     Canvas_restore(cv);
     Paint_setStrokeWidth(self->border, (3.0f + (self->phase * 3.0f)));

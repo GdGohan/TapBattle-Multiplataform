@@ -15,7 +15,7 @@ void AlphaDecoder___init(AlphaDecoder *self, WebmAlpha * idx, int8_t * data) {
     (self->cacheArr = (self->cacheMode ? J2C_NEWARR(Frame *, (idx->count + 16)) : NULL));
     Log_i(AlphaDecoder_TAG, J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("alpha ", Str_valueOfI((int32_t)(idx->width))), "x"), Str_valueOfI((int32_t)(idx->height))), " frames="), Str_valueOfI((int32_t)(idx->count))), " modo="), (self->cacheMode ? "cache" : "streaming")));
     for (int32_t i = 0; (i < AlphaDecoder_POOL); (i++)) {
-        J2C_TODO("API externa sem esse metodo", "ArrayDeque.add");
+        J2CList_add(self->free, (void *)(Frame_new()));
     }
 }
 
@@ -28,8 +28,8 @@ AlphaDecoder *AlphaDecoder_new(WebmAlpha * idx, int8_t * data) {
     self->lastIdx = (-1);
     self->restartGen = 0;
     self->lock = J2C_TODO("new de classe externa", "Object");
-    self->ready = ArrayDeque_new();
-    self->free = ArrayDeque_new();
+    self->ready = J2CList_new();
+    self->free = J2CList_new();
     self->curLoop = 0;
     self->lastPosUs = (-1);
     AlphaDecoder___init(self, idx, data);
@@ -186,7 +186,7 @@ void AlphaDecoder_run(AlphaDecoder *self) {
                 }
                 if ((cur == NULL)) {
                     {
-                    (cur = ArrayDeque_pollFirst(self->free));
+                    (cur = J2CList_pollFirst(self->free));
                     if ((cur == NULL)) {
                         {
                         /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
@@ -223,9 +223,9 @@ void AlphaDecoder_run(AlphaDecoder *self) {
                     if (ok) {
                         {
                         if ((seenGen == self->restartGen)) {
-                            ArrayDeque_addLast(self->ready, cur);
+                            J2CList_add(self->ready, (void *)(cur));
                         } else {
-                            ArrayDeque_addLast(self->free, cur);
+                            J2CList_add(self->free, (void *)(cur));
                         }
                         J2C_TODO("metodo de objeto externo", "Object.notifyAll");
                         (cur = NULL);
@@ -517,7 +517,7 @@ void AlphaDecoder_runCache(AlphaDecoder *self) {
     }
 }
 
-/* parcial: 11 TODO */
+/* parcial: 9 TODO */
 bool AlphaDecoder_fill(AlphaDecoder *self, Frame * f, int32_t outIndex, int64_t taggedPts) {
     Image * img = J2C_TODO("metodo de objeto externo", "MediaCodec.getOutputImage");
     if ((img == NULL)) {
@@ -554,7 +554,7 @@ bool AlphaDecoder_fill(AlphaDecoder *self, Frame * f, int32_t outIndex, int64_t 
             ByteBuffer_clear(dst);
             for (int32_t y = 0; (y < h); (y++)) {
                 {
-                int32_t row = (((intptr_t)((J2C_TODO("campo de objeto externo", "Rect.top") + y)) * (intptr_t)(rs)) + ((intptr_t)(J2C_TODO("campo de objeto externo", "Rect.left")) * (intptr_t)(ps)));
+                int32_t row = (((crop->top + y) * rs) + (crop->left * ps));
                 if ((ps == 1)) {
                     {
                     ByteBuffer_clear(src);
@@ -611,7 +611,7 @@ bool AlphaDecoder_awaitFirstFrame(AlphaDecoder *self, int64_t timeoutMs) {
         return (self->cacheCount > 0);
         }
     }
-    while (((ArrayDeque_isEmpty(self->ready) && (!self->failed)) && (!self->stop))) {
+    while ((((J2CList_size(self->ready) == 0) && (!self->failed)) && (!self->stop))) {
         {
         int64_t left = ((intptr_t)(until) - (intptr_t)(J2C_millis()));
         if ((left <= 0)) {
@@ -621,10 +621,10 @@ bool AlphaDecoder_awaitFirstFrame(AlphaDecoder *self, int64_t timeoutMs) {
         J2C_TODO("metodo de objeto externo", "Object.wait");
         }
     }
-    return (!ArrayDeque_isEmpty(self->ready));
+    return (!(J2CList_size(self->ready) == 0));
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 Frame * AlphaDecoder_pick(AlphaDecoder *self, int64_t posUs, int64_t toleranceUs) {
     if (self->cacheMode) {
         {
@@ -665,7 +665,7 @@ Frame * AlphaDecoder_pick(AlphaDecoder *self, int64_t posUs, int64_t toleranceUs
     Frame * chosen = NULL;
     for (; ; ) {
         {
-        Frame * h = J2C_TODO("API externa sem esse metodo", "ArrayDeque.peekFirst");
+        Frame * h = J2CList_peekFirst(self->ready);
         if ((h == NULL)) {
             break;
         }
@@ -673,9 +673,9 @@ Frame * AlphaDecoder_pick(AlphaDecoder *self, int64_t posUs, int64_t toleranceUs
         if ((!take)) {
             break;
         }
-        ArrayDeque_pollFirst(self->ready);
+        J2CList_pollFirst(self->ready);
         if ((chosen != NULL)) {
-            ArrayDeque_addLast(self->free, chosen);
+            J2CList_add(self->free, (void *)(chosen));
         }
         (chosen = h);
         }
@@ -694,8 +694,8 @@ void AlphaDecoder_restart(AlphaDecoder *self) {
     }
     (self->restartGen++);
     Frame * f;
-    while (((f = ArrayDeque_pollFirst(self->ready)) != NULL)) {
-        ArrayDeque_addLast(self->free, f);
+    while (((f = J2CList_pollFirst(self->ready)) != NULL)) {
+        J2CList_add(self->free, (void *)(f));
     }
     J2C_TODO("metodo de objeto externo", "Object.notifyAll");
     (self->curLoop = 0);
@@ -749,7 +749,7 @@ int32_t AlphaDecoder_indexAt(AlphaDecoder *self, int64_t posUs) {
     return best;
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 Frame * AlphaDecoder_pickAbs(AlphaDecoder *self, int64_t target) {
     if (self->cacheMode) {
         {
@@ -771,13 +771,13 @@ Frame * AlphaDecoder_pickAbs(AlphaDecoder *self, int64_t target) {
     Frame * chosen = NULL;
     while (true) {
         {
-        Frame * h = J2C_TODO("API externa sem esse metodo", "ArrayDeque.peekFirst");
+        Frame * h = J2CList_peekFirst(self->ready);
         if (((h == NULL) || (h->abs > target))) {
             break;
         }
-        ArrayDeque_pollFirst(self->ready);
+        J2CList_pollFirst(self->ready);
         if ((chosen != NULL)) {
-            ArrayDeque_addLast(self->free, chosen);
+            J2CList_add(self->free, (void *)(chosen));
         }
         (chosen = h);
         }
@@ -793,7 +793,7 @@ void AlphaDecoder_recycle(AlphaDecoder *self, Frame * f) {
     if (((f == NULL) || f->cached)) {
         return;
     }
-    ArrayDeque_addLast(self->free, f);
+    J2CList_add(self->free, (void *)(f));
     J2C_TODO("metodo de objeto externo", "Object.notifyAll");
 }
 

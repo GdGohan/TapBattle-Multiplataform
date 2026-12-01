@@ -69,6 +69,7 @@ jobs:
           python3 -m pip install --user javalang==0.13.0
 
       - name: PORT_C reproduzivel pelo j2c.py
+        if: hashFiles('java/**') != ''   # sem a pasta java/ (fontes do jogo) no repositorio, nao ha o que regenerar
         run: |
           python3 projeto/Tools/regen_port.py --out /tmp/regen
           python3 projeto/Tools/port_drift.py projeto/PORT_C /tmp/regen
@@ -101,14 +102,28 @@ jobs:
 
       - name: mingw-w64 (i686) + SDL2 2.30.9
         run: |
-          sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686
+          sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 xz-utils
           curl -L -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-devel-2.30.9-mingw.tar.gz
           tar -xzf /tmp/sdl.tgz -C /tmp
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff
+          key: ffmpeg-windows-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do .exe)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg.sh /tmp/ff --enable-cross-compile --target-os=mingw32 --arch=i686 \
+             --cross-prefix=i686-w64-mingw32- || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
 
       - name: Compilar tcb_sdl.exe
         working-directory: projeto/PSP/android_psp_compat
         run: |
-          make -f Makefile.sdl MINGW=1 CC=i686-w64-mingw32-gcc SDL2=/tmp/SDL2-2.30.9/i686-w64-mingw32 -j"$(nproc)"
+          make -f Makefile.sdl MINGW=1 CC=i686-w64-mingw32-gcc SDL2=/tmp/SDL2-2.30.9/i686-w64-mingw32 \
+               $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(nproc)"
           cp /tmp/SDL2-2.30.9/i686-w64-mingw32/bin/SDL2.dll .
 
       - uses: actions/upload-artifact@v4
@@ -124,11 +139,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev xz-utils
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff
+          key: ffmpeg-linux-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg.sh /tmp/ff || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
 
       - name: Compilar tcb_sdl (x86_64)
         working-directory: projeto/PSP/android_psp_compat
-        run: make -f Makefile.sdl -j"$(nproc)"
+        run: make -f Makefile.sdl $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -143,9 +169,20 @@ jobs:
 
       - run: brew install sdl2
 
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff
+          key: ffmpeg-macos-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg.sh /tmp/ff || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
+
       - name: Compilar tcb_sdl (arm64)
         working-directory: projeto/PSP/android_psp_compat
-        run: make -f Makefile.sdl CC=clang -j"$(sysctl -n hw.ncpu)"
+        run: make -f Makefile.sdl CC=clang $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(sysctl -n hw.ncpu)"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -235,10 +272,23 @@ jobs:
           test -f "$VITASDK/arm-vita-eabi/include/SDL2/SDL.h" || vdpm sdl2
           test -f "$VITASDK/arm-vita-eabi/include/SDL2/SDL.h"
           ls "$VITASDK/arm-vita-eabi/lib/libSDL2.a"
+          (apk add --no-cache xz curl 2>/dev/null || apt-get install -y xz-utils curl 2>/dev/null) || true
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-vita
+          key: ffmpeg-vita-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-vita arm-vita-eabi- arm cortex-a9 || echo "::warning::FFmpeg nao compilou para vita; o VideoView vai pular os videos"
 
       - name: Compilar tapbattle.vpk
         run: |
-          cmake -S projeto/platforms/vita -B build-vita
+          cmake -S projeto/platforms/vita -B build-vita $( [ -f /tmp/ff-vita/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-vita )
           cmake --build build-vita -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
@@ -253,13 +303,229 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compilar tapbattle.nro
+      - name: Dependencias
         run: |
           dkp-pacman -S --noconfirm --needed switch-sdl2
-          cmake -S projeto/platforms/switch -B build-switch -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake
+          command -v curl >/dev/null || dkp-pacman -S --noconfirm --needed curl
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-switch
+          key: ffmpeg-switch-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-switch aarch64-none-elf- aarch64 cortex-a57 || echo "::warning::FFmpeg nao compilou para switch; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/switch -B build-switch -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake $( [ -f /tmp/ff-switch/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-switch )
           cmake --build build-switch -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-Switch
           path: build-switch/tapbattle.nro
+
+  # ---------------- plataformas adicionais (todas experimentais: continue-on-error) ----------------
+  # Mesmo backend dos PCs (sdl_main.c + gles_soft.c). Cada uma usa o SDK/SDL2 da propria plataforma; ver projeto/platforms/<plataforma>.
+
+  android:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: SDL2 (fontes) e NDK
+        run: |
+          sudo apt-get install -y xz-utils
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-android
+          key: ffmpeg-android-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico por ABI (mp4 dentro do .so)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg_android.sh "$ANDROID_NDK_LATEST_HOME" /tmp/ff-android "arm64-v8a armeabi-v7a x86_64" || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
+
+      - name: Montar e compilar o APK (debug)
+        run: FF_ROOT=/tmp/ff-android sh projeto/platforms/android/assemble.sh /tmp/SDL2-2.30.9 /tmp/apk "arm64-v8a armeabi-v7a x86_64"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Android-APK
+          path: /tmp/apk/app/build/outputs/apk/**/*.apk
+
+  ios:
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDL2 (fontes)
+        run: |
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-ios
+          key: ffmpeg-ios-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do app)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg_ios.sh /tmp/ff-ios || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
+
+      - name: Configurar (Xcode, iOS)
+        run: |
+          cmake -S projeto/platforms/ios -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS \
+                -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DSDL2_SRC=/tmp/SDL2-2.30.9 -DFF_PREFIX=/tmp/ff-ios
+
+      - name: Compilar sem assinatura
+        run: |
+          cmake --build build-ios --config Release -- CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          mkdir -p Payload
+          cp -R build-ios/Release-iphoneos/tapbattle.app Payload/
+          zip -qr TapBattle-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-iOS-unsigned
+          path: TapBattle-unsigned.ipa
+
+  wiiu:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: devkitpro/devkitppc:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed wut wiiu-sdl2 wiiu-cmake
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-wiiu
+          key: ffmpeg-wiiu-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-wiiu powerpc-eabi- ppc || echo "::warning::FFmpeg nao compilou para wiiu; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/wiiu -B build-wiiu -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/WiiU.cmake $( [ -f /tmp/ff-wiiu/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-wiiu )
+          cmake --build build-wiiu -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-WiiU
+          path: |
+            build-wiiu/*.rpx
+            build-wiiu/*.wuhb
+
+  n3ds:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed 3ds-sdl2 3ds-cmake
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-3ds
+          key: ffmpeg-3ds-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-3ds arm-none-eabi- arm mpcore || echo "::warning::FFmpeg nao compilou para 3ds; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/3ds -B build-3ds -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake $( [ -f /tmp/ff-3ds/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-3ds )
+          cmake --build build-3ds -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-3DS
+          path: build-3ds/*.3dsx
+
+  ps2:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: ps2dev/ps2dev:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          apk add --no-cache cmake make git curl xz
+          ps2-packman update || true
+          ps2-packman install sdl2 || ps2-packman install SDL2 || true
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-ps2
+          key: ffmpeg-ps2-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-ps2 mips64r5900el-ps2-elf- mips r5900 || echo "::warning::FFmpeg nao compilou para ps2; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/ps2 -B build-ps2 -DCMAKE_TOOLCHAIN_FILE=$PS2DEV/share/ps2dev.cmake -DTCB_LOWMEM=ON $( [ -f /tmp/ff-ps2/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-ps2 )
+          cmake --build build-ps2 -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-PS2
+          path: build-ps2/*.elf
+
+  dreamcast:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: kazade/dreamcast-sdk:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar tapbattle.elf (KallistiOS, SDL 1.2 + baixo consumo)
+        run: |
+          . /opt/toolchains/dc/kos/environ.sh
+          make -C projeto/platforms/dreamcast -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Dreamcast
+          path: projeto/platforms/dreamcast/*.elf

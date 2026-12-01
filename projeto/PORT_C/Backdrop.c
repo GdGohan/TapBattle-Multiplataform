@@ -17,11 +17,11 @@ Backdrop *Backdrop_new(Context * c, FrameLayout * parent) {
     return self;
 }
 
-/* parcial: 7 TODO */
+/* completo: 0 TODO */
 ImageView * Backdrop_fullImage(Context * c) {
     ImageView * v = ImageView_new();
-    ImageView_setScaleType(v, J2C_TODO("campo de objeto sem tipo", "CENTER_CROP"));
-    View_setLayoutParams(v, J2C_TODO("new de classe externa", "LayoutParams"));
+    ImageView_setScaleType(v, 2);
+    View_setLayoutParams(v, LayoutParams_newA(-1, -1));
     return v;
 }
 

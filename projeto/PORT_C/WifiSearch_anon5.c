@@ -14,12 +14,12 @@ WifiSearch_anon5 *WifiSearch_anon5_new(WifiSearch *j2c_outer) {
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void WifiSearch_anon5_onIPSelected(WifiSearch_anon5 *self, InetAddress * inetAddress) {
     if ((inetAddress == NULL)) {
         {
-        if (J2C_TODO("API externa sem esse metodo", "ProgressDialog.isShowing")) {
-            j2c_virt_dismiss_0((void *)(self->j2c_outer->loadingDialog));
+        if (Dialog_isShowing(self->j2c_outer->loadingDialog)) {
+            Dialog_dismiss(self->j2c_outer->loadingDialog);
         }
         Toast_show(Toast_makeText(self->j2c_outer, "No IP selected", 0));
         return;

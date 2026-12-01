@@ -1,0 +1,20 @@
+# 1. Ver o que mudou
+git status
+
+# 2. Adicionar os arquivos alterados
+git add -A
+
+# 3. Conferir o que vai ser commitado
+git status
+
+# 4. Criar o commit
+git commit -m "Update"
+
+# 5. Buscar as alterações remotas (sem mexer nos seus arquivos)
+git fetch origin
+
+# 6. Reaplicar seu commit por cima do origin/main
+git pull --rebase origin main
+
+# 7. Enviar
+git push -u origin main
