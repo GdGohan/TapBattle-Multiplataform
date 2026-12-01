@@ -81,6 +81,25 @@ static void taps_fire(int frame) {
 #ifdef HOST_WINDOW
 #include "win_layer.h"
 #endif
+/* HOST_WATCHDOG=N: se nenhum quadro terminar em N segundos, para no depurador (rodar dentro do gdb e ler
+ * "thread apply all bt") ou, fora dele, aborta. Para achar travamentos. */
+static volatile int g_wdFrame;
+static void watchdog(void *arg) {
+  int secs = (int)(intptr_t)arg, last = -1, still = 0;
+  for (;;) {
+    ap_plat_sleep_ms(1000);
+    if (g_wdFrame != last) { last = g_wdFrame; still = 0; continue; }
+    if (++still >= secs) {
+      fprintf(stderr, "[host] watchdog: quadro %d parado ha %d s\n", last, still); fflush(stderr);
+#if defined(__i386__) || defined(__x86_64__)
+      __asm__ volatile("int3");
+#else
+      abort();
+#endif
+      still = 0;
+    }
+  }
+}
 int main(void) {
   const char *root = getenv("HOST_ROOT") ? getenv("HOST_ROOT") : "./ms0";
 #ifdef HOST_WINDOW
@@ -181,7 +200,9 @@ int main(void) {
   CreateThread(NULL, 0, audio_thr, NULL, 0, NULL);
   LARGE_INTEGER qf, qn, qlast; QueryPerformanceFrequency(&qf); QueryPerformanceCounter(&qlast); int fpsN = 0; LARGE_INTEGER qfps = qlast;
 #endif
+  if (getenv("HOST_WATCHDOG")) ap_plat_thread_start(watchdog, (void *)(intptr_t)atoi(getenv("HOST_WATCHDOG")), 0);
   for (int f = 0; f < frames; f++) {
+    g_wdFrame = f;
     long d0 = g_draws, t0 = g_tris;
     if (getenv("HOST_MEMSTAT") && every > 0 && (f % every) == 0) J2C_mem_report("quadro");
     g_traceThisFrame = getenv("HOST_TRACE_GL") && atoi(getenv("HOST_TRACE_GL")) == f;

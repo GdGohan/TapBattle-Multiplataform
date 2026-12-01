@@ -1,5 +1,5 @@
 {
- "total": 2839,
+ "total": 2838,
  "by_reason": {
   "metodo de objeto externo": 406,
   "new de classe externa": 283,
@@ -13,7 +13,7 @@
   "super sem base traduzida": 68,
   "metodo desconhecido": 226,
   "campo desconhecido": 94,
-  "try/catch não traduzido": 107,
+  "try/catch não traduzido": 106,
   "Map.entrySet": 2,
   "metodo inexistente": 96,
   "finally só no fluxo normal": 5,
@@ -209,7 +209,7 @@
   "SketchwareUtil.c": 33,
   "Slant.c": 12,
   "Slice.c": 13,
-  "SoundEffect.c": 44,
+  "SoundEffect.c": 43,
   "SoundEffect_anon2_anon1.c": 3,
   "SoundEffect_anon4_anon1.c": 2,
   "SpotlightView.c": 9,

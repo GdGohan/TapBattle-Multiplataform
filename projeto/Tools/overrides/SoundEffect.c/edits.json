@@ -1,0 +1,21 @@
+{
+ "prelude": "/* Port: liberacao dos PCM dos efeitos/vozes (o Java contava com o GC).\n * SoundEffect_releaseAudio zerava wave[i] e os PCM16 de todas as vozes dos personagens ficavam perdidos a cada\n * SoundLoad (no PSP o heap esgotava e toPcm16 gravava num array NULL). wave[i] e sempre uma copia propria\n * (toPcm16 / J2C_arrcopyRange / array vazio; o ramo que guardaria o bArr do GameData e codigo morto: ext_o_a e\n * GlobalH_isPriv sao false), entao pode ser liberado. Uma voz pode estar copiando o PCM para o AudioTrack nesse\n * instante (thread audioThread): esse array fica pendente e a propria voz o libera ao terminar. */\n#define SE_VOICES 3\n#define SE_PENDING_MAX 64\nstatic int8_t *se_busy[SE_VOICES];          /* PCM que cada voz esta escrevendo agora (sob ap_plat_audio_lock) */\nstatic int8_t *se_pending[SE_PENDING_MAX];  /* liberados pelo jogo enquanto uma voz os usava */\nstatic int se_npending;\nstatic bool se_in_use(const int8_t *p) { for (int i = 0; i < SE_VOICES; i++) if (se_busy[i] == p) return true; return false; }\n/* chamar com ap_plat_audio_lock */\nstatic void se_release_pcm(int8_t *p) {\n    if (!p) return;\n    if (!se_in_use(p)) { J2C_arrfree(p); return; }\n    for (int i = 0; i < se_npending; i++) if (se_pending[i] == p) return;\n    if (se_npending < SE_PENDING_MAX) se_pending[se_npending++] = p;   /* cheio: vaza (seguro) em vez de liberar em uso */\n}\n/* chamar com ap_plat_audio_lock, depois que a voz deixou de usar p */\nstatic void se_collect_pending(int8_t *p) {\n    if (!p || se_in_use(p)) return;\n    for (int i = 0; i < se_npending; i++) if (se_pending[i] == p) {\n        J2C_arrfree(p); se_pending[i] = se_pending[--se_npending]; return;\n    }\n}\n",
+ "replace": [
+  [
+   "    int8_t * out = J2C_NEWARR(int8_t, ((frames * oc) * 2));\n",
+   "    int8_t * out = J2C_NEWARR(int8_t, ((frames * oc) * 2));\n    if ((out == NULL)) return NULL;   /* port: sem memoria (no Java, OutOfMemoryError); ap_oom_report ja registrou */\n"
+  ],
+  [
+   "                    (self->wave[idx] = SoundEffect_toPcm16(self, bArr, w, oc));\n",
+   "                    (self->wave[idx] = SoundEffect_toPcm16(self, bArr, w, oc));\n                    if ((self->wave[idx] == NULL)) {   /* port: sem memoria para o PCM: mesmo retorno do catch do Java */\n                        Log_e(SoundEffect_TAG, \"loadAudioTrack: sem memoria para o PCM\");\n                        J2C_arrfree(oc); J2C_mem_free(w);\n                        J2C_ex_pop(&j2c_tf1);\n                        return (-1);\n                    }\n"
+  ],
+  [
+   "                    (self->waveCh[idx] = oc[0]);\n",
+   "                    (self->waveCh[idx] = oc[0]);\n                    J2C_arrfree(oc);   /* port: temporario (o Java contava com o GC) */\n"
+  ],
+  [
+   "                    (self->wave[idx] = J2C_NEWARR(int8_t, 0));\n                    }\n                }\n",
+   "                    (self->wave[idx] = J2C_NEWARR(int8_t, 0));\n                    }\n                }\n                J2C_mem_free(w);   /* port: WavInfo temporario (o Java contava com o GC) */\n"
+  ]
+ ]
+}

@@ -29,7 +29,7 @@ build() { # build <nome> <fonte>
 }
 fail=0
 run() { echo "== $*"; "$@" || { echo "!! FALHOU: $*"; fail=$((fail+1)); }; }
-want="${*:-mixer voice audiotrack except}"
+want="${*:-mixer voice audiotrack except sfxmem}"
 for t in $want; do
   case "$t" in
     mixer)
@@ -41,6 +41,9 @@ for t in $want; do
     except)
       build test_except test/test_except.c || { fail=$((fail+1)); continue; }
       run ./test_except$EXE ;;
+    sfxmem)
+      build test_sfx_mem test/test_sfx_mem.c || { fail=$((fail+1)); continue; }
+      run ./test_sfx_mem$EXE ;;
     voice)
       build test_voice test/test_voice.c || { fail=$((fail+1)); continue; }
       run ./test_voice$EXE "$ASSETS" ;;

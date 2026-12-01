@@ -284,10 +284,12 @@ static inline const char *Str_dup(const char *s) { return s ? J2C_mem_strdup(s) 
  * entao a copia e direta. Aloca com malloc (a string sobrevive; o anel J2C_strslot seria sobrescrito). */
 static inline const char *Str_fromBytesRange(const int8_t *b, int32_t off, int32_t n) {
     int32_t len = (int32_t)J2C_ALEN(b);
-    if (!b || off < 0 || off > len) return J2C_mem_strdup("");
+    if (!b || off < 0 || off > len) return "";
     if (n < 0) n = 0; if (n > len - off) n = len - off;
-    char *d = (char *)J2C_mem_malloc((size_t)n + 1);
-    if (!d) return "";
+    /* String temporaria como as demais (J2C_stralloc: arena do quadro na thread principal; quem guarda em campo ou
+     * colecao recebe J2C_strkeep do tradutor). Antes era J2C_mem_malloc permanente: cada new String(byte[]) vazava
+     * (ex.: os ids de chunk "RIFF"/"fmt " em SoundEffect.parseWav, a cada som carregado). */
+    char *d = J2C_stralloc((size_t)n + 1);
     memcpy(d, b + off, (size_t)n); d[n] = 0;
     return d;
 }
@@ -300,10 +302,9 @@ const char *J2C_decodeUtf8OrSjis(const int8_t *b);
 /* new String(char[]) / new String(char[], off, n) */
 static inline const char *Str_fromCharArr(const uint16_t *cs, int32_t off, int32_t n) {
     int32_t len = (int32_t)J2C_ALEN(cs);
-    if (!cs || off < 0 || off > len) return J2C_mem_strdup("");
+    if (!cs || off < 0 || off > len) return "";
     if (n < 0) n = 0; if (n > len - off) n = len - off;
-    char *d = (char *)J2C_mem_malloc((size_t)n + 1);
-    if (!d) return "";
+    char *d = J2C_stralloc((size_t)n + 1);             /* temporaria (ver Str_fromBytesRange) */
     for (int32_t i = 0; i < n; i++) d[i] = (char)(cs[off + i] & 0xFF);
     d[n] = 0; return d;
 }

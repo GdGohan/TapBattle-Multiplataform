@@ -20,8 +20,19 @@ int64_t ap_plat_free_memory(void) { return 64ll << 20; }
 #if defined(__GLIBC__)
 #include <malloc.h>
 int64_t ap_plat_heap_used(void) { return (int64_t)mallinfo().uordblks; }
+#elif defined(_WIN32)
+/* Windows: memoria privada do processo (inclui heap do C e texturas); serve para comparar com o heap do PSP. */
+#include <windows.h>
+#ifndef PSAPI_VERSION
+#define PSAPI_VERSION 2          /* GetProcessMemoryInfo -> K32GetProcessMemoryInfo (kernel32, sem -lpsapi) */
+#endif
+#include <psapi.h>
+int64_t ap_plat_heap_used(void) {
+  PROCESS_MEMORY_COUNTERS_EX pm; pm.cb = sizeof pm;
+  return GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS *)&pm, sizeof pm) ? (int64_t)pm.PrivateUsage : -1;
+}
 #else
-int64_t ap_plat_heap_used(void) { return -1; }   /* macOS/mingw/consoles: sem mallinfo portavel */
+int64_t ap_plat_heap_used(void) { return -1; }   /* macOS/consoles: sem mallinfo portavel */
 #endif
 void ap_plat_exit(void) { exit(0); }
 void ap_plat_sleep_ms(int ms) { struct timespec t = { ms / 1000, (long)(ms % 1000) * 1000000L }; nanosleep(&t, NULL); }

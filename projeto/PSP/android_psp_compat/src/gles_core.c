@@ -32,6 +32,44 @@ typedef struct { bool used; GLTexImage img; void *h; bool linear, repeat; TileGr
 #define MAX_TEX 1024
 static Tex g_tex[MAX_TEX]; static GLuint g_bound;
 
+/* ---------- texturas identicas compartilhadas ----------
+ * O jogo carrega o mesmo recurso em varios slots (ex.: card000 nos slots 6..13 do baralho padrao do Treinamento):
+ * cada slot cria a sua textura GL com os mesmos pixels. No Android isso ia para a memoria da GPU; no PSP cada copia
+ * custa 512 KB-1 MB do heap de 52 MB e foi o que esgotou a memoria (Invalid Memory Access em SoundEffect_toPcm16).
+ * Aqui ids GL diferentes com pixels identicos usam o MESMO handle do backend, com contagem de referencias.
+ * Seguro porque a camada nao tem glTexSubImage2D: uma textura nunca muda depois de criada (reenviar = tex_release +
+ * criar outra), e filtro/repeticao ficam no Tex de cada id. Chave: tamanho + duas somas de 32 bits sobre os pixels. */
+typedef struct { void *h; uint32_t k1, k2; int w, h_, pw, ph, refs; } SharedTex;
+static SharedTex g_shared[MAX_TEX]; static int g_nshared;
+size_t ap_tex_shared_hits;                               /* estatistica (log/teste) */
+static void tex_key(const GLTexImage *im, uint32_t *k1, uint32_t *k2) {
+  uint32_t a = 2166136261u, b = 0x9E3779B9u; size_t n = (size_t)im->pw * im->ph;
+  for (size_t i = 0; i < n; i++) { uint32_t v = im->data[i]; a = (a ^ v) * 16777619u; b = (b + v) * 0x85EBCA6Bu; b ^= b >> 13; }
+  *k1 = a ^ (uint32_t)n; *k2 = b ^ ((uint32_t)im->w << 16 | (uint32_t)im->h);
+}
+/* Cria (ou reaproveita) o handle do backend para a imagem; NULL se o backend falhar. */
+static void *tex_create_shared(const GLTexImage *im) {
+  if (!g_gl_backend) return NULL;
+  uint32_t k1, k2; tex_key(im, &k1, &k2);
+  for (int i = 0; i < g_nshared; i++) {
+    SharedTex *s = &g_shared[i];
+    if (s->k1 == k1 && s->k2 == k2 && s->w == im->w && s->h_ == im->h && s->pw == im->pw && s->ph == im->ph) {
+      s->refs++; ap_tex_shared_hits++; return s->h;
+    }
+  }
+  PROF_BEGIN(PROF_TEX); void *h = g_gl_backend->tex_create(im); PROF_END(PROF_TEX); ap_prof_ntex++;
+  if (h && g_nshared < MAX_TEX) g_shared[g_nshared++] = (SharedTex){ h, k1, k2, im->w, im->h, im->pw, im->ph, 1 };
+  return h;
+}
+static void tex_destroy_shared(void *h) {
+  if (!h || !g_gl_backend) return;
+  for (int i = 0; i < g_nshared; i++) if (g_shared[i].h == h) {
+    if (--g_shared[i].refs > 0) return;
+    g_shared[i] = g_shared[--g_nshared]; break;
+  }
+  g_gl_backend->tex_destroy(h);
+}
+
 /* libera uma textura: simples (handle + copia) ou em tiles (um handle por tile) */
 static void tex_release(Tex *x) {
   if (x->grid) {
@@ -39,7 +77,7 @@ static void tex_release(Tex *x) {
       if (x->grid->tiles[i].h && g_gl_backend) g_gl_backend->tex_destroy(x->grid->tiles[i].h);
     TileGrid_free(x->grid); free(x->grid); x->grid = NULL;
   } else {
-    if (x->h && g_gl_backend) g_gl_backend->tex_destroy(x->h);
+    tex_destroy_shared(x->h);
     GLTex_free(&x->img);
   }
   x->h = NULL;
@@ -123,7 +161,7 @@ void glTexImage2D(GLenum t, GLint lvl, GLint ifmt, GLsizei w, GLsizei h, GLint b
     return;
   }
   if (!GLTex_prepare(&x->img, px, w, h, fmt)) { S.err = 0x0505; return; }          /* GL_OUT_OF_MEMORY */
-  PROF_BEGIN(PROF_TEX); x->h = g_gl_backend ? g_gl_backend->tex_create(&x->img) : NULL; PROF_END(PROF_TEX); ap_prof_ntex++;
+  x->h = tex_create_shared(&x->img);
   if (x->h) { free(x->img.data); x->img.data = NULL; }      /* o backend ja tem a copia: poupa RAM */
 }
 /* Bitmap ARGB -> textura GU sem criar um buffer RGBA intermediario.
@@ -146,7 +184,7 @@ static bool tex_image_bitmap_direct(GLenum target, GLint level, const Bitmap *bm
   }
   Tex *x = &g_tex[g_bound]; tex_release(x);
   GLTexImage image = { .data = dst, .w = bmp->width, .h = bmp->height, .pw = pw, .ph = ph };
-  PROF_BEGIN(PROF_TEX); x->h = g_gl_backend ? g_gl_backend->tex_create(&image) : NULL; PROF_END(PROF_TEX); ap_prof_ntex++;
+  x->h = tex_create_shared(&image);
   /* submit() escala os UVs por img.w/img.pw: sem isto era 0/0 = NaN e a textura saia ilegivel (bug do caminho direto). */
   x->img = image; x->img.data = NULL; x->grid = NULL;
   free(dst);

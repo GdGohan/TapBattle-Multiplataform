@@ -50,14 +50,36 @@ static uint32_t pad_bit(Uint8 b) {
     default: return 0;
   }
 }
-/* janela -> coordenadas 480x272 (com barras de proporcao) */
-static bool to_game(int wx, int wy, float *x, float *y) {
-  int ww, wh; SDL_GetRendererOutputSize(g_ren, &ww, &wh);
-  int vw = ww, vh = ww * GS_H / GS_W; if (vh > wh) { vh = wh; vw = wh * GS_W / GS_H; }
-  int ox = (ww - vw) / 2, oy = (wh - vh) / 2;
-  float fx = (float)(wx - ox) * GS_W / vw, fy = (float)(wy - oy) * GS_H / vh;
+/* Coordenadas do jogo (480x272). Com SDL_RenderSetLogicalSize o SDL ja entrega os eventos de MOUSE convertidos
+ * para a resolucao logica (descontando as barras de proporcao); antes eles eram convertidos de novo e, numa janela
+ * 960x544, o clique caia na metade da posicao (o titulo aceitava, os botoes dos menus nao). Os eventos de DEDO vem
+ * normalizados (0..1) em relacao a janela: estes sim passam por SDL_RenderWindowToLogical. */
+static void clamp_game(float fx, float fy, float *x, float *y) {
   *x = fx < 0 ? 0 : fx > GS_W - 1 ? GS_W - 1 : fx; *y = fy < 0 ? 0 : fy > GS_H - 1 ? GS_H - 1 : fy;
-  return true;
+}
+static void finger_to_game(float nx, float ny, float *x, float *y) {
+  int ww, wh; SDL_GetWindowSize(g_win, &ww, &wh); float lx, ly;
+  SDL_RenderWindowToLogical(g_ren, (int)(nx * ww), (int)(ny * wh), &lx, &ly); clamp_game(lx, ly, x, y);
+}
+/* Teste: TCB_CLICK="quadro:x:y;..." injeta cliques do mouse em PIXELS DA JANELA pela fila do SDL (SDL_PushEvent
+ * passa pelo mesmo filtro que converte para coordenadas logicas), segurando 3 quadros. */
+typedef struct { int f, x, y; } ClickStep;
+static ClickStep g_clicks[64]; static int g_nclicks = -1;
+static void clicks_fire(int frame) {
+  if (g_nclicks < 0) {
+    g_nclicks = 0; const char *e = getenv("TCB_CLICK"); if (!e) return;
+    char buf[2048]; snprintf(buf, sizeof buf, "%s", e);
+    for (char *st = strtok(buf, ";"); st && g_nclicks < 64; st = strtok(NULL, ";")) {
+      ClickStep c; if (sscanf(st, "%d:%d:%d", &c.f, &c.x, &c.y) == 3) g_clicks[g_nclicks++] = c;
+    }
+  }
+  for (int i = 0; i < g_nclicks; i++) {
+    int type = frame == g_clicks[i].f ? SDL_MOUSEBUTTONDOWN : frame == g_clicks[i].f + 3 ? SDL_MOUSEBUTTONUP : 0;
+    if (!type) continue;
+    SDL_Event ev; memset(&ev, 0, sizeof ev); ev.type = type; ev.button.windowID = SDL_GetWindowID(g_win);
+    ev.button.button = SDL_BUTTON_LEFT; ev.button.state = type == SDL_MOUSEBUTTONDOWN ? SDL_PRESSED : SDL_RELEASED;
+    ev.button.clicks = 1; ev.button.x = g_clicks[i].x; ev.button.y = g_clicks[i].y; SDL_PushEvent(&ev);
+  }
 }
 static void shot(void) {
   char p[512]; snprintf(p, sizeof p, "%s/f%05d.ppm", g_shotDir, g_frame);
@@ -78,13 +100,13 @@ static void events(void) {
       case SDL_CONTROLLERBUTTONDOWN: g_padBtns |= pad_bit(e.cbutton.button); break;
       case SDL_CONTROLLERBUTTONUP: g_padBtns &= ~pad_bit(e.cbutton.button); break;
       case SDL_MOUSEBUTTONDOWN: if (e.button.which == SDL_TOUCH_MOUSEID) break;
-        g_mouseDown = true; to_game(e.button.x, e.button.y, &x, &y); TCB_touch(MotionEvent_ACTION_DOWN, x, y); break;
+        g_mouseDown = true; clamp_game((float)e.button.x, (float)e.button.y, &x, &y); TCB_touch(MotionEvent_ACTION_DOWN, x, y); break;
       case SDL_MOUSEMOTION: if (!g_mouseDown || e.motion.which == SDL_TOUCH_MOUSEID) break;
-        to_game(e.motion.x, e.motion.y, &x, &y); TCB_touch(MotionEvent_ACTION_MOVE, x, y); break;
+        clamp_game((float)e.motion.x, (float)e.motion.y, &x, &y); TCB_touch(MotionEvent_ACTION_MOVE, x, y); break;
       case SDL_MOUSEBUTTONUP: if (e.button.which == SDL_TOUCH_MOUSEID || !g_mouseDown) break;
-        g_mouseDown = false; to_game(e.button.x, e.button.y, &x, &y); TCB_touch(MotionEvent_ACTION_UP, x, y); break;
+        g_mouseDown = false; clamp_game((float)e.button.x, (float)e.button.y, &x, &y); TCB_touch(MotionEvent_ACTION_UP, x, y); break;
       case SDL_FINGERDOWN: case SDL_FINGERMOTION: case SDL_FINGERUP: {   /* toque real (celular, Switch, Vita) */
-        int ww, wh; SDL_GetRendererOutputSize(g_ren, &ww, &wh); to_game((int)(e.tfinger.x * ww), (int)(e.tfinger.y * wh), &x, &y);
+        finger_to_game(e.tfinger.x, e.tfinger.y, &x, &y);
         TCB_touch(e.type == SDL_FINGERDOWN ? MotionEvent_ACTION_DOWN : e.type == SDL_FINGERUP ? MotionEvent_ACTION_UP : MotionEvent_ACTION_MOVE, x, y);
         break; }
       default: break;
@@ -98,6 +120,7 @@ static void events(void) {
 }
 
 static void frame(void) {
+  clicks_fire(g_frame);
   events();
   TCB_frame(g_hasTouch);
   SDL_UpdateTexture(g_tex, NULL, gles_soft_framebuffer(), GS_W * 4);

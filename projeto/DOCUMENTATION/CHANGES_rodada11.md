@@ -232,3 +232,46 @@ os pontos pendentes de dentro dele aparecem. O grupo "classe anônima" zerou.
 * Ícone: `platforms/windows/tcb.rc` + `tcb.ico`, compilado com `windres` no link.
 * Ícones de todas as plataformas agora vêm de `projeto/ASSETS/main_icon.png` (`Tools/make_platform_assets.py
   --icon`); fundos/splash continuam do `PIC1.PNG`. O PSP mantém o `ICON0.PNG` (faixa 144x80 do XMB).
+
+## 13. Crash de áudio no PPSSPP, toque no tcb_sdl.exe e Treinamento congelado
+### PSP: "Invalid Memory Access" (escrita de 1 byte em 0x3E8) em SoundEffect_toPcm16, 49 s de jogo
+* Causa real: **heap esgotado**. O log do jogo (agora na pasta do EBOOT) mostra `heap usado` subindo de 14 MB a
+  50 MB e `[J2C-MEM] OOM pedido=92792 livre=65536`; `J2C_NEWARR` devolveu NULL e `toPcm16` gravou em `out[1000]`
+  (0x3E8). Os `BitmapFactory: no SOI` logo antes eram o mesmo problema: o PNG das cartas não decodificava por falta
+  de `malloc` (o stb_image relata o erro do último decodificador tentado). No PC não há nenhum.
+* De onde vinha a memória (medido no harness, mesmo percurso, formato de textura do PSP):
+  1. **Texturas duplicadas**: o Treinamento carrega `card000` nos slots 6..13 (baralho padrão), 8 texturas iguais de
+     ~1 MB. `gles_core.c` agora compartilha o handle do backend entre ids GL com pixels idênticos (contagem de
+     referências; seguro porque a camada não tem `glTexSubImage2D`: textura não muda depois de criada). Texturas no
+     ponto do crash: **33,1 MB → 22,9 MB**; recarregar `card000` nos 8 slots passou de +8 MB para +0.
+  2. **PCM dos efeitos/vozes nunca liberado**: `SoundEffect.releaseAudio` só zerava `wave[i]` (o Java tinha GC); cada
+     `SoundLoad` perdia os PCM16 das vozes dos dois personagens. Agora libera; um PCM que uma voz está copiando para o
+     AudioTrack naquele instante fica pendente e a própria voz o libera ao terminar (marcação sob
+     `ap_plat_audio_lock`). Também liberados os temporários `WavInfo`/`oc` de `loadAudioTrack`.
+  3. **`new String(byte[])`/`new String(char[])`** (`Str_fromBytesRange`/`Str_fromCharArr`) alocavam memória
+     permanente; agora usam `J2C_stralloc` como as demais Strings temporárias (arena do quadro + `J2C_strkeep` do
+     tradutor ao guardar).
+* Sem memória mesmo assim: `toPcm16` devolve NULL e `loadAudioTrack` sai pelo mesmo retorno do `catch` do Java (-1;
+  `SoundLoadImpl` descarta os sons), em vez de escrever em NULL. No Java seria `OutOfMemoryError`.
+* Teste novo `test/test_sfx_mem.c` (`Tools/test_pc.sh sfxmem`): libera PCM; 1.200 cargas/liberações sem crescer;
+  PCM em uso não é liberado antes da voz terminar; texturas iguais → 1 handle, liberado só na última referência.
+
+### tcb_sdl.exe: toques não funcionavam depois do título
+* `SDL_RenderSetLogicalSize` já entrega o mouse em coordenadas 480x272 e `to_game` convertia de novo: na janela
+  960x544 o clique caía na metade da posição (o título aceita toque em qualquer lugar; os botões não). Mouse agora usa
+  as coordenadas do SDL direto; dedo (normalizado) passa por `SDL_RenderWindowToLogical`.
+* `TCB_CLICK="quadro:x:y;..."` injeta cliques pela fila do SDL (mesmo filtro dos eventos reais). Verificado:
+  clique em (680,376) da janela abre o Treinamento.
+
+### Treinamento (playmode 2) congelava (PC e PSP)
+* `TCBManajer.loadMenu` caso 4 chama `TeamMode.showSizeMenu()` e espera `ExtraModes.pauseGame` cair
+  (`for (mshow2...) Thread.sleep(10)`). O menu é um Dialog do Android que o port não desenha; ninguém chamava
+  `ExtraModes.done()` e a thread do jogo dormia para sempre (pilha obtida com o watchdog novo do harness:
+  `HOST_WATCHDOG=N` + gdb). Override `TeamMode_showSizeMenu`: sem UI, o mesmo que tocar "1 vs 1" (mesma solução já
+  usada em `ExtraModes_showModeMenu`). Vale também para o Modo de Equipe (caso 1).
+* Pendente: `StoryMode.showMenuSagas` tem a mesma espera, mas só é usado com `Config/StoryMode.ini` contendo
+  `UseStory=true` (não existe por padrão).
+
+### Outros
+* `port_overrides.py apply` não duplica mais o `prelude` se for rodado duas vezes na mesma árvore.
+* `ap_plat_heap_used()` no Windows = memória privada do processo (comparável ao log do PSP).

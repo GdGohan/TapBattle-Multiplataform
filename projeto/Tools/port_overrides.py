@@ -99,7 +99,7 @@ def apply_file(path, odir):
         if old not in txt:
             raise SystemExit(f'override: trecho nao encontrado em {os.path.basename(path)}: {old[:80]!r}')
         txt = txt.replace(old, new, 1)
-    if edits.get('prelude'):
+    if edits.get('prelude') and edits['prelude'].rstrip('\n') not in txt:   # idempotente (apply repetido)
         anchor = '#include "j2c_all.h"\n'
         i = txt.find(anchor)
         if i < 0:
