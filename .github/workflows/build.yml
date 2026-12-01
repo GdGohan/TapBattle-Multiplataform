@@ -13,6 +13,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      assets_zip_url:
+        description: "Link direto para um .zip com a pasta assets (e opcionalmente font.ttf) para o HTML5"
+        required: false
+        default: ""
 
 jobs:
   psp:
@@ -151,19 +156,42 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     container: emscripten/emsdk:3.1.64
+    env:
+      ASSETS_ZIP_URL: ${{ github.event.inputs.assets_zip_url }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Compilar tcb.html (sem dados; ASSETS_DIR/FONT embutem o jogo)
         working-directory: projeto/PSP/android_psp_compat
         run: emmake make -f Makefile.sdl EMSCRIPTEN=1 -j"$(nproc)"
+        
+      - name: Baixar e preparar assets.zip
+        if: env.ASSETS_ZIP_URL != ''
+        run: |
+          echo "::add-mask::$ASSETS_ZIP_URL"
+          apt-get update && apt-get install -y unzip
+          curl -fL --retry 3 -o /tmp/assets.zip "$ASSETS_ZIP_URL"
+          mkdir -p /tmp/game && unzip -q /tmp/assets.zip -d /tmp/game
+          if [ -d /tmp/game/assets ]; then G=/tmp/game; else mkdir /tmp/g2 && mv /tmp/game /tmp/g2/assets && G=/tmp/g2; fi  
+          test -f "$G/assets/gamedata.pac"
+          echo "GAME_DIR=$G" >> "$GITHUB_ENV"
 
+      - name: Gerar tcb.data + tcb_data.js
+        if: env.GAME_DIR != ''
+        run: |
+          OUT="$GITHUB_WORKSPACE/projeto/PSP/android_psp_compat"
+          cd "$GAME_DIR"
+          EXTRA=""; [ -f font.ttf ] && EXTRA="font.ttf@/font.ttf"
+          python3 "$EMSDK/upstream/emscripten/tools/file_packager.py" "$OUT/tcb.data" \
+            --preload assets@/assets $EXTRA --js-output="$OUT/tcb_data.js" --use-preload-cache
+            
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-HTML5
           path: |
             projeto/PSP/android_psp_compat/tcb.html
             projeto/PSP/android_psp_compat/tcb.js
+            projeto/PSP/android_psp_compat/tcb.data
             projeto/PSP/android_psp_compat/tcb.wasm
 
   vita:
