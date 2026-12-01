@@ -49,7 +49,7 @@ bool TCB_boot(const char *root) {
   ARR(TCBManajer__screenoffect_frame, 6); ARR(TCBManajer__screeneffect, 6);
   touhouflowerstap_pspCreate(g_activity);
   ARR(TCBManajer_CreatedAct, 31); ARR(TCBManajer_LoadFilter, 31); ARR(TCBManajer_iReqSEBuf, 5);
-  TCBManajer_Init((TCBManajer *)g_view->glRenderer->tm, g_gw);
+  if (!TCBManajer_Init((TCBManajer *)g_view->glRenderer->tm, g_gw)) { Log_e("boot", "TCBManajer_Init falhou (gamedata.pac/text00.pac)"); return false; }
   AndroidGLView_setGlobalWork(g_view, g_gw);
   g_activity->gw = g_gw; g_activity->context = ctx; g_activity->mGLSurfaceView = g_view;
   Input_init(&g_in, 480, 272);

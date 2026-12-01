@@ -58,11 +58,11 @@ void TCBManajer_SetLoad(TCBManajer *self, GlobalWork * var1, bool var2) {
                 }
                 if ((!GameData_Init__1(self->ChrGameData[var3], var1, var5, 2, TCBManajer_LoadFilter[var3]))) {
                     {
-                    Log_ef("SetLoad", "falhou slot %d: %s (heap usado %d KB)", var3, var5 ? var5 : "(null)", (int)(mallinfo().uordblks >> 10));
+                    Log_ef("SetLoad", "falhou slot %d: %s (heap usado %d KB)", var3, var5 ? var5 : "(null)", (int)(ap_plat_heap_used() >> 10));
                     (TCBManajer_bDLError = true);
                     }
                 } else {
-                    Log_if("SetLoad", "slot %d: %s (heap usado %d KB)", var3, var5 ? var5 : "(null)", (int)(mallinfo().uordblks >> 10));
+                    Log_if("SetLoad", "slot %d: %s (heap usado %d KB)", var3, var5 ? var5 : "(null)", (int)(ap_plat_heap_used() >> 10));
                 }
                 (TCBManajer_LoadFilter[var3] = 0);
                 }

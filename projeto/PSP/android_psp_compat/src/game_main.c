@@ -3,6 +3,7 @@
 #include <pspiofilemgr.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "android_psp.h"
 #include "j2c_all.h"
 #include "ap_prof.h"
@@ -38,18 +39,54 @@ static void on_motion(const MotionEvent *e, void *user) {
     if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e);
 }
 
-int main(void) {
+static bool dir_exists(const char *p) { SceUID d = sceIoDopen(p); if (d < 0) return false; sceIoDclose(d); return true; }
+static bool file_exists(const char *p) { SceIoStat st; return sceIoGetstat(p, &st) >= 0; }
+
+/* Pasta do jogo = pasta do EBOOT.PBP (argv[0]) quando ela tem assets/: funciona com outro nome em PSP/GAME/ e no
+ * PPSSPP com o EBOOT aberto fora do memstick (la o argv[0] e "umd0:/EBOOT.PBP"). Senao, ms0:/PSP/GAME/TCB. */
+static void pick_game_root(int argc, char **argv) {
+    char dir[256], a[300];
+    if (argc > 0 && argv && argv[0] && strchr(argv[0], ':')) {
+        snprintf(dir, sizeof dir, "%s", argv[0]);
+        char *s = strrchr(dir, '/');
+        if (s) *s = 0; else { s = strchr(dir, ':'); if (s) s[1] = 0; }
+        size_t n = strlen(dir); if (n > 1 && dir[n - 1] == '/') dir[n - 1] = 0;
+        snprintf(a, sizeof a, "%s/assets", dir);
+        if (dir_exists(a)) ap_plat_set_game_root(dir);
+    }
+    Log_ef("boot", "EBOOT: %s | pasta do jogo: %s", (argc > 0 && argv && argv[0]) ? argv[0] : "?", ap_plat_game_root());
+}
+
+/* Dados obrigatorios: sem eles o jogo le estruturas vazias (no PPSSPP: "Invalid Memory Access" em InitTicket). */
+static void check_game_data(const char *root) {
+    static const char *const need[] = { "assets/gamedata.pac", "assets/text00.pac" };
+    char p[300], msg[700]; int miss = 0; msg[0] = 0;
+    for (size_t i = 0; i < sizeof need / sizeof *need; i++) {
+        snprintf(p, sizeof p, "%s/%s", root, need[i]);
+        if (!file_exists(p)) { size_t k = strlen(msg); snprintf(msg + k, sizeof msg - k, "   %s\n", need[i]); miss++; }
+    }
+    if (!miss) return;
+    char full[1100];
+    snprintf(full, sizeof full, " Dados do jogo nao encontrados em\n   %s/\n\n Faltando:\n%s\n"
+             " Copie a pasta assets/ e o font.ttf para a mesma pasta\n do EBOOT.PBP (ex.: ms0:/PSP/GAME/TCB/).", root, msg);
+    ap_plat_fatal(full);
+}
+
+int main(int argc, char **argv) {
     if (!AndroidPSP_init()) { sceKernelExitGame(); return 1; }
+    pick_game_root(argc, argv);
+    const char *root = ap_plat_game_root();
+    check_game_data(root);           /* antes do GU: ap_plat_fatal usa a tela de depuracao */
     /* Java executa os inicializadores estáticos antes de qualquer construtor.
      * Controller__clinit zera o singleton; Controller_new o recria depois. */
     /* Fonte com japones (os textos do jogo sao Shift_JIS): font.ttf na pasta do jogo. */
-    Typeface_loadDefaultFrom("ms0:/PSP/GAME/TCB");
+    Typeface_loadDefaultFrom(root);
     J2C_str_set_main_thread();       /* arena de Strings temporarias desta thread (j2c_strings.c) */
     j2c_clinit_all();
     Display_configure(480, 272, 1.0f);
     if (!GLES_init(480, 272)) { Log_e("game", "GLES_init falhou"); sceKernelExitGame(); return 1; }
 
-    Context *ctx = Context_new("ms0:/PSP/GAME/TCB", "com.gdgohan.tapbattle");
+    Context *ctx = Context_new(root, "com.gdgohan.tapbattle");
     g_activity = touhouflowerstap_new();
     g_gw = GlobalWork_new();
     g_gw->context = ctx;
@@ -87,7 +124,10 @@ int main(void) {
     if (TCBManajer_LoadFilter == NULL) TCBManajer_LoadFilter = J2C_NEWARR(int32_t, 31);
     if (TCBManajer_iReqSEBuf == NULL) TCBManajer_iReqSEBuf = J2C_NEWARR(int32_t, 5);
     Log_e("boot", "before TCBManajer_Init");
-    TCBManajer_Init((TCBManajer *)g_view->glRenderer->tm, g_gw);
+    if (!TCBManajer_Init((TCBManajer *)g_view->glRenderer->tm, g_gw)) {
+        GLES_shutdown();             /* libera o GU para a tela de depuracao */
+        ap_plat_fatal(" Falha ao carregar os dados do jogo (assets/gamedata.pac,\n text00.pac). Arquivos corrompidos ou memoria insuficiente.\n Detalhes em log.txt.");
+    }
     Log_e("boot", "after TCBManajer_Init");
     AndroidGLView_setGlobalWork(g_view, g_gw);
     g_activity->gw = g_gw;
@@ -112,7 +152,7 @@ int main(void) {
     /* Depuracao no PPSSPP: se existir emushot.txt (um numero de quadro), pede ao emulador
      * uma captura nesse quadro (devctl "kemulator:" 0x20). Numa PSP real o devctl falha e nada acontece. */
     int shotFrame = -1;
-    { FILE *sf = fopen("ms0:/PSP/GAME/TCB/emushot.txt", "r"); if (sf) { if (fscanf(sf, "%d", &shotFrame) != 1) shotFrame = -1; fclose(sf); } }
+    { char sp[300]; snprintf(sp, sizeof sp, "%s/emushot.txt", root); FILE *sf = fopen(sp, "r"); if (sf) { if (fscanf(sf, "%d", &shotFrame) != 1) shotFrame = -1; fclose(sf); } }
     int traceFrames = 0;
     for (;;) {
         bool trace = traceFrames < 3;

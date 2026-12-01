@@ -34,6 +34,10 @@ void     ap_plat_log(int level, const char *tag, const char *msg);
 int64_t  ap_plat_ticks_ms(void);
 void     ap_plat_sleep_ms(int ms);
 int64_t  ap_plat_free_memory(void);   /* bytes livres (maior bloco) */
+const char *ap_plat_game_root(void);           /* PSP: pasta do jogo (assets/, font.ttf, log.txt) */
+void     ap_plat_set_game_root(const char *dir);
+void     ap_plat_fatal(const char *msg);          /* PSP: mostra a mensagem, espera START e sai (nao retorna) */
+int64_t  ap_plat_heap_used(void);     /* bytes em uso no heap do malloc (-1 se a plataforma nao informa) */
 void     ap_plat_exit(void);          /* sai do jogo */
 void     ap_plat_lock(void);      /* mutex global recursivo (Handler, Looper, atomicos, log) */
 void     ap_plat_unlock(void);

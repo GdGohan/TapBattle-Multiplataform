@@ -25,6 +25,9 @@ jobs:
           make -j"$(nproc)" NO_FIXUP_IMPORTS=0 2>&1 | tee build_psp.log
           test -f EBOOT.PBP
           ls -la EBOOT.PBP
+          # Mapa de simbolos: o PPSSPP mostra "z_un_XXXXXXXX [TCB PSP.text+OFF]"; OFF = endereco no TCB_PSP.map.
+          psp-nm -n -S TCB_PSP.elf > TCB_PSP.map
+          head -3 TCB_PSP.map
       - name: Avisos do psp-gcc (resumo)
         if: always()
         working-directory: projeto/PSP/android_psp_compat
@@ -35,6 +38,11 @@ jobs:
           path: |
             projeto/PSP/android_psp_compat/EBOOT.PBP
             projeto/PSP/android_psp_compat/build_psp.log
+<<<<<<< Updated upstream
+=======
+            projeto/PSP/android_psp_compat/TCB_PSP.map
+            projeto/PSP/android_psp_compat/TCB_PSP.elf
+>>>>>>> Stashed changes
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -140,6 +148,12 @@ jobs:
     container: vitasdk/vitasdk:latest
     steps:
       - uses: actions/checkout@v4
+      - name: SDL2 do vitasdk
+        run: |
+          # A imagem vitasdk/vitasdk traz os pacotes do vdpm; se faltar o SDL2, instala o do proprio vitasdk.
+          test -f "$VITASDK/arm-vita-eabi/include/SDL2/SDL.h" || vdpm sdl2
+          test -f "$VITASDK/arm-vita-eabi/include/SDL2/SDL.h"
+          ls "$VITASDK/arm-vita-eabi/lib/libSDL2.a"
       - name: Compilar tapbattle.vpk
         run: |
           cmake -S projeto/platforms/vita -B build-vita
@@ -155,7 +169,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compilar tapbattle.nro
         run: |
+<<<<<<< Updated upstream
           dkp-pacman -S --noconfirm --needed switch-sdl2 || true
+=======
+          dkp-pacman -S --noconfirm --needed switch-sdl2
+>>>>>>> Stashed changes
           cmake -S projeto/platforms/switch -B build-switch -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake
           cmake --build build-switch -j"$(nproc)"
       - uses: actions/upload-artifact@v4

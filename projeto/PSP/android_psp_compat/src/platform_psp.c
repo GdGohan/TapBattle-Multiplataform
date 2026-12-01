@@ -27,9 +27,15 @@ static char g_logbuf[LOGBUF_SZ]; static int g_logn; static uint64_t g_logLastFlu
  * de audio perdia o prazo (estalos/chiado a cada ~500 ms). */
 static char g_logout[LOGBUF_SZ];
 static SceLwMutexWorkarea g_logio; static int g_logio_ok;
+/* Pasta do jogo (assets/, font.ttf, log.txt...). Padrao ms0:/PSP/GAME/TCB; game_main.c troca pela pasta do EBOOT
+ * (argv[0]) quando ela tem assets/ (outra pasta em GAME/, ou "umd0:" quando o PPSSPP abre um EBOOT fora do memstick). */
+static char g_root[256] = "ms0:/PSP/GAME/TCB";
+const char *ap_plat_game_root(void) { return g_root; }
+void ap_plat_set_game_root(const char *dir) { if (dir && *dir) snprintf(g_root, sizeof g_root, "%s", dir); }
 static void log_write_out(const char *buf, int n) {
   if (n <= 0) return;
-  FILE *f = fopen("ms0:/PSP/GAME/TCB/log.txt", "ab"); if (f) { fwrite(buf, 1, (size_t)n, f); fclose(f); }
+  char path[300]; snprintf(path, sizeof path, "%s/log.txt", g_root);
+  FILE *f = fopen(path, "ab"); if (f) { fwrite(buf, 1, (size_t)n, f); fclose(f); }
 }
 static void log_flush_locked(void) {        /* so no caminho de buffer cheio (raro): grava sob a trava */
   if (!g_logn) return;
@@ -56,8 +62,25 @@ void ap_plat_log(int level, const char *tag, const char *msg) {
   ap_plat_unlock();
 }
 bool ap_plat_has_touch(void) { return false; }
+
+/* Erro fatal antes do jogo comecar (ex.: dados ausentes): grava o log e mostra a mensagem na tela de
+ * depuracao do PSPSDK (texto ASCII) ate o jogador apertar START. Melhor que seguir e ler ponteiro nulo.
+ * Chamar com o GU desligado (antes de GLES_init ou depois de GLES_shutdown). */
+#include <pspdisplay.h>
+void ap_plat_fatal(const char *msg) {
+  ap_plat_log(LOG_ERROR, "fatal", msg ? msg : "(erro)");
+  ap_plat_log_flush();
+  pspDebugScreenInit();                     /* quem chama ja desligou o GU (GLES_shutdown) ou ainda nao o ligou */
+  pspDebugScreenSetBackColor(0xFF402000); pspDebugScreenSetTextColor(0xFFFFFFFF); pspDebugScreenClear();
+  pspDebugScreenPrintf("\n Tap Battle\n\n%s\n\n Pressione START para sair.\n", msg ? msg : "");
+  sceCtrlSetSamplingCycle(0); sceCtrlSetSamplingMode(PSP_CTRL_MODE_ANALOG);
+  SceCtrlData pad;
+  for (;;) { sceCtrlReadBufferPositive(&pad, 1); if (pad.Buttons & PSP_CTRL_START) break; sceDisplayWaitVblankStart(); }
+  sceKernelExitGame();
+}
 int64_t ap_plat_ticks_ms(void) { return (int64_t)(sceKernelGetSystemTimeWide() / 1000); }
 int64_t ap_plat_free_memory(void) { return (int64_t)sceKernelMaxFreeMemSize(); }
+int64_t ap_plat_heap_used(void) { return (int64_t)mallinfo().uordblks; }
 void ap_plat_exit(void) { sceKernelExitGame(); }
 void ap_plat_sleep_ms(int ms) { sceKernelDelayThread((SceUInt)ms * 1000); }
 /* PSPSDK expoe mutex como LwMutex (workarea fornecida pelo chamador). */
@@ -96,12 +119,12 @@ static int exit_cb(int a, int b, void *c) { (void)a; (void)b; (void)c; g_running
 static int cb_thread(SceSize args, void *argp) { (void)args; (void)argp; int id = sceKernelCreateCallback("exit_cb", exit_cb, NULL); sceKernelRegisterExitCallback(id); sceKernelSleepThreadCB(); return 0; }
 
 /* ---- entrada ---- */
-/* Entrada por script (depuracao no PPSSPP): se existir ms0:/PSP/GAME/TCB/pad.txt, le uma linha no formato do host
+/* Entrada por script (depuracao no PPSSPP): se existir <pasta do jogo>/pad.txt, le uma linha no formato do host
  * ("560-566:CROSS;640-646:CROSS;800-810:LX200+CROSS") e injeta esses botoes por intervalo de quadros. Sem o arquivo, nada muda. */
 typedef struct { int a, b; uint32_t btn; int lx, ly; } PadStep;
 static PadStep g_steps[128]; static int g_nsteps = -1, g_padFrame;
 static void pad_parse(void) {
-  g_nsteps = 0; static char buf[2048]; FILE *f = fopen("ms0:/PSP/GAME/TCB/pad.txt", "r"); if (!f) return;
+  g_nsteps = 0; static char buf[2048]; char path[300]; snprintf(path, sizeof path, "%s/pad.txt", g_root); FILE *f = fopen(path, "r"); if (!f) return;
   size_t n = fread(buf, 1, sizeof buf - 1, f); fclose(f); buf[n] = 0; for (char *q = buf; *q; q++) if (*q == '\n' || *q == '\r') *q = 0;
   static const struct { const char *n; uint32_t b; } N[] = { {"CROSS", AP_PAD_CROSS}, {"CIRCLE", AP_PAD_CIRCLE}, {"SQUARE", AP_PAD_SQUARE}, {"TRIANGLE", AP_PAD_TRIANGLE},
     {"START", AP_PAD_START}, {"SELECT", AP_PAD_SELECT}, {"UP", AP_PAD_UP}, {"DOWN", AP_PAD_DOWN}, {"LEFT", AP_PAD_LEFT}, {"RIGHT", AP_PAD_RIGHT}, {"L", AP_PAD_L}, {"R", AP_PAD_R} };

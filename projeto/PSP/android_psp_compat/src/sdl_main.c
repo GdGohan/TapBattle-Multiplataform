@@ -145,7 +145,25 @@ int main(int argc, char **argv) {
   if (!dev) fprintf(stderr, "sem audio: %s\n", SDL_GetError());
 
   g_gl_backend = gles_backend_soft();
-  if (!AndroidPSP_init() || !TCB_boot(root)) { fprintf(stderr, "falha ao iniciar o jogo (root=%s)\n", root); return 1; }
+  /* Sem os dados o jogo le estruturas vazias e cai (mesmo caso do "Invalid Memory Access" no PPSSPP): avisa e sai. */
+  char need[1024]; snprintf(need, sizeof need, "%s/assets/gamedata.pac", root);
+  FILE *probe = fopen(need, "rb");
+  if (!probe) {
+    char msg[1400];
+    snprintf(msg, sizeof msg, "Dados do jogo nao encontrados:\n%s\n\nCopie a pasta assets/ e o font.ttf para a pasta do jogo "
+             "(ou defina TCB_ROOT).", need);
+    fprintf(stderr, "%s\n", msg);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tap Battle", msg, g_win);
+    return 1;
+  }
+  fclose(probe);
+  if (!AndroidPSP_init() || !TCB_boot(root)) {
+    char msg[1200];
+    snprintf(msg, sizeof msg, "Falha ao iniciar o jogo (pasta: %s).\nArquivos de dados corrompidos ou memoria insuficiente.", root);
+    fprintf(stderr, "%s\n", msg);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tap Battle", msg, g_win);
+    return 1;
+  }
   if (dev) SDL_PauseAudioDevice(dev, 0);
 #ifdef __EMSCRIPTEN__
   emscripten_set_main_loop(frame, 60, 1);

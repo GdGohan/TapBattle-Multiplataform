@@ -7,7 +7,6 @@ assets/**/*.ogg
 assets/**/*.mp3
 assets/Audios/
 projeto/ASSETS/apk/assets/
-font.ttf
 
 # Dados gerados pelo jogo no PC
 cache/
@@ -43,3 +42,4 @@ projeto/PSP/android_psp_compat/tcb.js
 projeto/PSP/android_psp_compat/tcb.wasm
 projeto/PORT_C/*.d
 build-*/
+projeto/PSP/android_psp_compat/TCB_PSP.map

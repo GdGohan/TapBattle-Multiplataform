@@ -17,7 +17,11 @@ OBJD = sdlw_obj
 SDL_CFLAGS = -I$(SDL2)/include/SDL2 -Dmain=SDL_main
 SDL_LIBS = -L$(SDL2)/lib -lmingw32 -lSDL2main -lSDL2
 CF_X += -include include/ap_win_compat.h
-LDX += -lws2_32 -mwindows
+# Estatico: so o SDL2.dll acompanha o .exe (sem libwinpthread-1.dll/libgcc_s_dw2-1.dll do MinGW).
+LDX += -lws2_32 -mwindows -static-libgcc -Wl,-Bstatic -lpthread -Wl,-Bdynamic
+# Icone do executavel (gerado de projeto/ASSETS/main_icon.png por Tools/make_platform_assets.py)
+WINDRES ?= $(if $(filter %gcc,$(CC)),$(patsubst %gcc,%windres,$(CC)),windres)
+RES = $(OBJD)/tcb_icon.o
 endif
 ifeq ($(EMSCRIPTEN),1)
 CC = emcc
@@ -32,11 +36,15 @@ endif
 CF = $(CF_X) -std=gnu99 $(OPT) -w -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -D_GNU_SOURCE -DAP_SDL \
      -Iinclude -Ithird_party -Isrc -I../../PORT_C -I../../PORT_C/include $(SDL_CFLAGS)
 PORT = $(foreach f,$(wildcard ../../PORT_C/*.c),$(if $(findstring $$,$(f)),,$(f)))
-SRC = $(filter-out src/demo_main.c src/game_main.c,$(wildcard src/*.c))
+# Exclusivos do PSP (PSPSDK) e pontos de entrada do PSP ficam fora; mesma selecao de ../../platforms/common.cmake.
+PSP_ONLY = src/demo_main.c src/game_main.c src/platform_psp.c src/platform_net_psp.c src/platform_osk_psp.c
+SRC = $(filter-out $(PSP_ONLY),$(wildcard src/*.c))
 OBJ = $(patsubst %.c,$(OBJD)/%.o,$(notdir $(SRC) $(PORT)))
 VPATH = src ../../PORT_C
-$(OUT): $(OBJ)
-	$(CC) $(CF) $(OBJ) -o $@ $(SDL_LIBS) -lm -lpthread $(LDX)
+$(OUT): $(OBJ) $(RES)
+	$(CC) $(CF) $(OBJ) $(RES) -o $@ $(SDL_LIBS) -lm $(if $(filter 1,$(MINGW)),,-lpthread) $(LDX)
+$(OBJD)/tcb_icon.o: ../../platforms/windows/tcb.rc ../../platforms/windows/tcb.ico | $(OBJD)
+	$(WINDRES) -I../../platforms/windows $< -O coff -o $@
 $(OBJD)/%.o: %.c | $(OBJD)
 	$(CC) $(CF) -MMD -MP -c $< -o $@
 $(OBJD):

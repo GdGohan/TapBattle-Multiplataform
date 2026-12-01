@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Gera as pastas de recursos por plataforma (icone, splash/fundo) a partir das imagens do pacote PSP.
+"""Gera as pastas de recursos por plataforma (icone, splash/fundo).
 
-    make_platform_assets.py [--src ASSETS/PSP_PACKAGE] [--out platforms]
+    make_platform_assets.py [--icon ASSETS/main_icon.png] [--src ASSETS/PSP_PACKAGE] [--out platforms]
 
-Fontes: ICON0.PNG (icone do XMB, 144x80) e PIC1.PNG (fundo do XMB, 480x272). As imagens geradas sao
-EXEMPLOS no formato/tamanho certo de cada plataforma; troque pelas definitivas mantendo nome e tamanho.
+Fontes: o icone de todas as plataformas e ASSETS/main_icon.png (quadrado); os fundos/splash usam PIC1.PNG do pacote
+PSP (480x272). O PSP continua com o ICON0.PNG proprio (faixa 144x80 do XMB, formato diferente).
 Cada pasta tem um README.md com as exigencias do formato.
 """
 import os
@@ -26,6 +26,14 @@ def fit(img, w, h, bg=(0, 0, 0, 0)):
     return out
 
 
+def banner(icon, bg, w, h):
+    """Retangulo w x h: fundo (PIC1) com o icone centralizado na altura toda."""
+    base = cover(bg, w, h)
+    ic = fit(icon, h, h)
+    base.alpha_composite(ic, ((w - ic.width) // 2, (h - ic.height) // 2))
+    return base
+
+
 def cover(img, w, h):
     """Preenche w x h (corta o excesso), para fundos/splash."""
     im = img.convert('RGBA')
@@ -36,10 +44,10 @@ def cover(img, w, h):
 
 
 def square_icon(icon, bg, n):
-    """Icone quadrado: fundo (PIC1 cortado) + ICON0 centralizado."""
+    """Icone quadrado n x n: main_icon.png redimensionado (sobre o fundo, caso tenha transparencia)."""
     base = cover(bg, n, n)
-    ic = fit(icon, int(n * 0.92), int(n * 0.92))
-    base.paste(ic, ((n - ic.width) // 2, (n - ic.height) // 2), ic)
+    ic = cover(icon, n, n)
+    base.alpha_composite(ic)
     return base
 
 
@@ -53,7 +61,7 @@ Usa os arquivos de `projeto/ASSETS/PSP_PACKAGE` (o Makefile do PSP os embute no 
     'vita': ([
         ('sce_sys/icon0.png', lambda i, b: square_icon(i, b, 128), 'P'),
         ('sce_sys/livearea/contents/bg.png', lambda i, b: cover(b, 840, 500), 'P'),
-        ('sce_sys/livearea/contents/startup.png', lambda i, b: fit(i, 280, 158, (0, 0, 0, 255)), 'P'),
+        ('sce_sys/livearea/contents/startup.png', lambda i, b: banner(i, b, 280, 158), 'P'),
         ('sce_sys/pic0.png', lambda i, b: cover(b, 960, 544), 'P'),
     ], """# PS Vita (VPK, vitasdk + SDL2)
 * `sce_sys/icon0.png` 128x128, **PNG indexado (8 bits)** — exigencia do LiveArea.
@@ -91,7 +99,7 @@ Usa os arquivos de `projeto/ASSETS/PSP_PACKAGE` (o Makefile do PSP os embute no 
     'windows': ([
         ('tcb.ico', lambda i, b: square_icon(i, b, 256), 'ICO'),
     ], """# Windows (tcb_pc.exe GDI ou tcb_sdl.exe SDL2)
-* `tcb.ico` com 16..256 px (o `res/tcb.rc` da camada embute `res/tcb.ico`).
+* `tcb.ico` com 16..256 px; `tcb.rc` embute o icone no `tcb_sdl.exe` (Makefile.sdl MINGW=1, via windres).
 """),
     'linux': ([
         ('tapbattle.png', lambda i, b: square_icon(i, b, 256), 'PNG'),
@@ -118,7 +126,8 @@ def main():
     a = sys.argv[1:]
     src = a[a.index('--src') + 1] if '--src' in a else os.path.join(ROOT, 'ASSETS', 'PSP_PACKAGE')
     out = a[a.index('--out') + 1] if '--out' in a else os.path.join(ROOT, 'platforms')
-    icon = Image.open(os.path.join(src, 'ICON0.PNG'))
+    icon_path = a[a.index('--icon') + 1] if '--icon' in a else os.path.join(ROOT, 'ASSETS', 'main_icon.png')
+    icon = Image.open(icon_path)
     bg = Image.open(os.path.join(src, 'PIC1.PNG'))
     n = 0
     for plat, (files, readme) in SPECS.items():

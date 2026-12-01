@@ -31,3 +31,15 @@ A camada cobre só `android.*` (e `javax.microedition.khronos`/GLES). Ainda prec
 * Toque: o PSP não tem; o cursor do controle do jogo (`WhiteBallController`) substitui o toque nos menus.
 * Continuam sem equivalente: Bluetooth, WebView, SAF/MediaStore/DocumentsContract, Activity/Service/Notification,
   MediaCodec (vídeo WebM), FBO (`offscreen`).
+## JavaME (Nokia S40, MIDP 2.1) — fora do pipeline C, possível como projeto à parte
+* O pipeline deste repositório gera **C** (Java → j2c.py → PORT_C → camada compat); um aparelho JavaME só executa
+  bytecode CLDC/MIDP, então nenhum binário daqui roda nele. O caminho seria outro: adaptar o **Java original** a
+  MIDP (trocar a camada Android por `javax.microedition.lcdui`/`Canvas`, MMAPI, JSR-75), não traduzir para C.
+* RAM: um S40 com 64 MB de RAM total não dá 64 MB ao MIDlet. O limite que importa é o **heap Java do MIDlet**, que o
+  firmware fixa por modelo (bem abaixo da RAM total); conferir na especificação do aparelho-alvo. Medido no PC:
+  heap do jogo traduzido ~5,3 MB vivos / 7,4 MB de pico no título, **mais** as texturas decodificadas (cartas,
+  personagens, fundos) — no PSP o menu ocupa ~33 MB somando tudo.
+* Outras barreiras do MIDP 2.1 no S40: sem OpenGL ES (desenho 2D por software; `drawRegion` só gira em 90° e espelha,
+  sem escala livre), áudio sem OGG (converter para MP3/AAC/AMR), tela típica 240x320, e os 92 MB de `assets/` teriam
+  de ficar no cartão de memória (JSR-75 FileConnection), não no JAR.
+* Conclusão: só como versão reduzida (texturas menores, menos cenas carregadas) e com uma camada MIDP escrita à mão.

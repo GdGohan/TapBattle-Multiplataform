@@ -1,7 +1,6 @@
 /* j2c v4: TCBManajer */
 #include "j2c_all.h"
 #include "ap_prof.h"
-#include <malloc.h>
 static bool TCBManajer_gamepadInputActive;
 static void TCBManajer_GameInner(TCBManajer *self, GlobalWork * var1, int32_t var2);
 /* Port PSP: pula a descarga inicial e as consultas HTTP do boot (caso 60). */
@@ -40362,11 +40361,11 @@ void TCBManajer_SetLoad(TCBManajer *self, GlobalWork * var1, bool var2) {
                 }
                 if ((!GameData_Init__1(self->ChrGameData[var3], var1, var5, 2, TCBManajer_LoadFilter[var3]))) {
                     {
-                    Log_ef("SetLoad", "falhou slot %d: %s (heap usado %d KB)", var3, var5 ? var5 : "(null)", (int)(mallinfo().uordblks >> 10));
+                    Log_ef("SetLoad", "falhou slot %d: %s (heap usado %d KB)", var3, var5 ? var5 : "(null)", (int)(ap_plat_heap_used() >> 10));
                     (TCBManajer_bDLError = true);
                     }
                 } else {
-                    Log_if("SetLoad", "slot %d: %s (heap usado %d KB)", var3, var5 ? var5 : "(null)", (int)(mallinfo().uordblks >> 10));
+                    Log_if("SetLoad", "slot %d: %s (heap usado %d KB)", var3, var5 ? var5 : "(null)", (int)(ap_plat_heap_used() >> 10));
                 }
                 (TCBManajer_LoadFilter[var3] = 0);
                 }

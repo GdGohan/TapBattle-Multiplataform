@@ -175,7 +175,7 @@ os pontos pendentes de dentro dele aparecem. O grupo "classe anônima" zerou.
   `SDL_VIDEODRIVER=dummy`: título animado, ~43 fps só com o rasterizador por software).
 * **Não testado**: Linux/macOS 64 bits (o código traduzido foi validado só em 32 bits), HTML5 (pthreads/ASYNCIFY),
   Vita, Switch, Wii U (big-endian, camada não auditada), Android e iOS (sem CI; ver `platforms/*/README.md`).
-* Fora de alcance (registrado): PS1 (2 MB RAM), DS (4 MB), Xbox Classic (toolchain fechada), JavaME (não roda C);
+* Fora de alcance (registrado): PS1 (2 MB RAM), DS (4 MB), Xbox Classic (toolchain fechada), JavaME (não executa C; seria uma adaptação do Java original a MIDP — ver UNSUPPORTED.md);
   o jogo precisa de ~33 MB no menu. PS2/PS3/PS4/Xbox 360/One: sem SDK público com SDL2 estável neste projeto.
 
 ### Vídeo (Video.dac → PMF)
@@ -188,3 +188,47 @@ os pontos pendentes de dentro dele aparecem. O grupo "classe anônima" zerou.
 * Diferença consciente: o Java travava a thread do jogo enquanto o vídeo tocava; aqui o vídeo avança no quadro.
 * **Não validado**: compilação psp-gcc (CI) e reprodução no PPSSPP. O `Video.dac` do pacote está vazio (0 regras), então
   é preciso um `.pmf` (`Tools/video_converter.py`) + regra para testar.
+## 12. Primeiro CI no GitHub + crash no PPSSPP (logs.txt)
+### Crash "Invalid Memory Access" (leitura de 2 bytes em 0x00002418, 2 s após o boot)
+* Causa: o EBOOT foi aberto de fora do memstick (`Documents\port\TCB`) e `ms0:/PSP/GAME/TCB` não tinha `assets/`
+  nem `font.ttf` (log do jogo: "sem ms0:/PSP/GAME/TCB/font.ttf"). Sem `gamedata.pac`, `TCBManajer_Init` devolve
+  false, mas o boot seguia; no 1º quadro `TCBManajer_InitTicket` lê `pGameData->piGameData[4620]` com
+  `piGameData == NULL` → 4620 × 2 = 0x2418 (exatamente o endereço do PPSSPP). Reproduzido no PC com uma pasta igual
+  à do memstick (segfault em `TCBManajer.c:38492`, mesma pilha: onDrawFrame → Run → Game → Game1 → InitTicket).
+* Correção (`src/game_main.c`, `src/platform_psp.c`): pasta do jogo = pasta do EBOOT (`argv[0]`) quando ela tem
+  `assets/` (outro nome em `PSP/GAME/`, ou `umd0:` quando o PPSSPP abre um EBOOT fora do memstick); senão
+  `ms0:/PSP/GAME/TCB`. O log, `pad.txt` e `emushot.txt` seguem essa pasta. Antes do jogo, confere
+  `assets/gamedata.pac`/`text00.pac`; se faltarem, ou se `TCBManajer_Init` falhar, mostra a mensagem na tela de
+  depuração do PSPSDK (`ap_plat_fatal`) e sai com START, em vez de ler ponteiro nulo.
+* SDL2 (`src/sdl_main.c`, `src/game_boot.c`): mesma checagem, com `SDL_ShowSimpleMessageBox`. Testado no PC.
+* CI: o job `psp` publica `TCB_PSP.map` (`psp-nm -n -S`) e `TCB_PSP.elf` junto do EBOOT, para traduzir os
+  endereços `TCB PSP.text+OFF` dos próximos crashes do PPSSPP em nomes de função.
+
+### sdl-macos: `sem_timedwait` não existe
+* O macOS não implementa semáforos POSIX sem nome (`sem_init` → ENOSYS; não há `sem_timedwait`). `platform_host.c`
+  agora implementa `ApSem` com `pthread_mutex` + `pthread_cond_timedwait` (prazo absoluto em CLOCK_REALTIME; dorme
+  na condição, sem espera ativa; acordadas espúrias/EINTR só repetem o laço). Vale para Linux, macOS, mingw, Vita e
+  Switch. `<semaphore.h>` removido.
+* Também quebraria no macOS: `#include <malloc.h>`/`mallinfo()` no `TCBManajer.c` (vinha do override
+  `edits.json`/`TCBManajer_SetLoad.c`). Trocado por `ap_plat_heap_used()` (PSP: `mallinfo`; glibc: `mallinfo`;
+  demais: -1). PORT_C continua reproduzível (0 divergências).
+
+### vita: `SDL.h: No such file or directory`
+* `sdl_main.c` deve mesmo compilar no Vita (o backend do Vita é o SDL2 do vitasdk: sceGxm/sceCtrl/sceTouch/sceAudio).
+  O erro era o CMake não apontar para o SDL2 do SDK: o `#include <SDL.h>` precisa de `.../include/SDL2`.
+* `platforms/common.cmake`: `tcb_find_sdl2()` procura o SDL2 **do toolchain da plataforma** (pacote CMake
+  `SDL2::SDL2-static`/`SDL2::SDL2`, senão `SDL.h` + `libSDL2.a` no `CMAKE_FIND_ROOT_PATH` do vitasdk) e falha com
+  mensagem clara se não houver. A seleção de fontes exclui `platform_psp.c`, `platform_net_psp.c`,
+  `platform_osk_psp.c`, `game_main.c`, `demo_main.c` (mesma lista no `Makefile.sdl`); `gles_psp.c`/`video_psp.c`
+  ficam porque têm o caminho não-PSP. `vita/CMakeLists.txt` usa isso e caminhos absolutos para `sce_sys`.
+* CI `vita`: passo que confere `SDL.h`/`libSDL2.a` do vitasdk (instala com `vdpm sdl2` se faltar). CI `switch`:
+  removido o `|| true` da instalação do `switch-sdl2`.
+* **Não testado aqui** (sem vitasdk/macOS no Windows): depende do próximo push.
+
+### Windows (tcb_sdl.exe)
+* "libwinpthread-1.dll inexistente": `Makefile.sdl MINGW=1` liga a winpthreads e a libgcc estaticamente
+  (`-static-libgcc -Wl,-Bstatic -lpthread -Wl,-Bdynamic`). Conferido com `objdump -p`: só importa `SDL2.dll` +
+  DLLs do Windows; roda com PATH limpo.
+* Ícone: `platforms/windows/tcb.rc` + `tcb.ico`, compilado com `windres` no link.
+* Ícones de todas as plataformas agora vêm de `projeto/ASSETS/main_icon.png` (`Tools/make_platform_assets.py
+  --icon`); fundos/splash continuam do `PIC1.PNG`. O PSP mantém o `ICON0.PNG` (faixa 144x80 do XMB).

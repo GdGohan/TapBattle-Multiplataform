@@ -4,7 +4,6 @@
 #include "android_psp.h"
 #include <time.h>
 #include <pthread.h>
-#include <semaphore.h>
 #include <stdlib.h>
 #include <errno.h>
 
@@ -18,6 +17,12 @@ int64_t ap_plat_ticks_ms(void) {
   return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 int64_t ap_plat_free_memory(void) { return 64ll << 20; }
+#if defined(__GLIBC__)
+#include <malloc.h>
+int64_t ap_plat_heap_used(void) { return (int64_t)mallinfo().uordblks; }
+#else
+int64_t ap_plat_heap_used(void) { return -1; }   /* macOS/mingw/consoles: sem mallinfo portavel */
+#endif
 void ap_plat_exit(void) { exit(0); }
 void ap_plat_sleep_ms(int ms) { struct timespec t = { ms / 1000, (long)(ms % 1000) * 1000000L }; nanosleep(&t, NULL); }
 static pthread_mutex_t g_mx;
@@ -44,15 +49,38 @@ ApThread ap_plat_thread_start(void (*fn)(void *), void *arg, int stack) {
 }
 void ap_plat_thread_join(ApThread t) { if (!t) return; pthread_join(*(pthread_t *)t, NULL); free(t); }
 uintptr_t ap_plat_thread_id(void) { return (uintptr_t)pthread_self(); }
-ApSem ap_plat_sem_create(int n) { sem_t *s = malloc(sizeof *s); if (s) sem_init(s, 0, (unsigned)n); return s; }
-bool ap_plat_sem_wait(ApSem sv, int ms) {
-  sem_t *s = sv; if (ms < 0) { while (sem_wait(s) && errno == EINTR) {} return true; }
-  struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts); ts.tv_sec += ms / 1000; ts.tv_nsec += (long)(ms % 1000) * 1000000L;
-  if (ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
-  int r; while ((r = sem_timedwait(s, &ts)) && errno == EINTR) {} return r == 0;
+/* Semaforo contador com mutex + variavel de condicao. Nao usa <semaphore.h>: o macOS nao implementa semaforos sem
+ * nome (sem_init devolve ENOSYS e sem_timedwait nao existe), e pthread_cond_timedwait existe em todas as plataformas
+ * com pthread (Linux, macOS, mingw/winpthreads, Vita, Switch, Emscripten). A espera dorme na condicao (sem consumir
+ * CPU); acordadas espurias e EINTR so repetem o laco ate o contador ficar positivo ou o prazo absoluto vencer. */
+typedef struct { pthread_mutex_t m; pthread_cond_t c; unsigned n; } HSem;
+ApSem ap_plat_sem_create(int n) {
+  HSem *s = malloc(sizeof *s); if (!s) return NULL;
+  if (pthread_mutex_init(&s->m, NULL)) { free(s); return NULL; }
+  if (pthread_cond_init(&s->c, NULL)) { pthread_mutex_destroy(&s->m); free(s); return NULL; }
+  s->n = n > 0 ? (unsigned)n : 0; return s;
 }
-void ap_plat_sem_post(ApSem s) { sem_post(s); }
-void ap_plat_sem_destroy(ApSem s) { if (s) { sem_destroy(s); free(s); } }
+bool ap_plat_sem_wait(ApSem sv, int ms) {
+  HSem *s = sv; if (!s) return false;
+  struct timespec ts;
+  if (ms >= 0) {   /* prazo absoluto em CLOCK_REALTIME (relogio padrao de pthread_cond_timedwait) */
+    clock_gettime(CLOCK_REALTIME, &ts); ts.tv_sec += ms / 1000; ts.tv_nsec += (long)(ms % 1000) * 1000000L;
+    if (ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
+  }
+  pthread_mutex_lock(&s->m);
+  while (s->n == 0) {
+    int r = ms < 0 ? pthread_cond_wait(&s->c, &s->m) : pthread_cond_timedwait(&s->c, &s->m, &ts);
+    if (r == ETIMEDOUT) break;
+  }
+  bool ok = s->n > 0; if (ok) s->n--;
+  pthread_mutex_unlock(&s->m);
+  return ok;
+}
+void ap_plat_sem_post(ApSem sv) {
+  HSem *s = sv; if (!s) return;
+  pthread_mutex_lock(&s->m); s->n++; pthread_cond_signal(&s->c); pthread_mutex_unlock(&s->m);
+}
+void ap_plat_sem_destroy(ApSem sv) { HSem *s = sv; if (s) { pthread_cond_destroy(&s->c); pthread_mutex_destroy(&s->m); free(s); } }
 static char g_osk[256]; static bool g_osk_set;
 void ap_plat_osk_test_text(const char *t) { if (t) { snprintf(g_osk, sizeof g_osk, "%s", t); g_osk_set = true; } else g_osk_set = false; }
 bool ap_plat_osk(const char *title, const char *initial, char *out, size_t n, bool numeric) {
