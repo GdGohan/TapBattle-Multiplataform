@@ -189,8 +189,24 @@ jobs:
         if: env.GAME_DIR != ''
         working-directory: projeto/PSP/android_psp_compat
         run: |
-          sed -i 's|<script[^>]*src="tcb.js"[^>]*></script>|<script src="tcb_data.js"></script>&|' tcb.html
-          grep -q 'src="tcb_data.js"' tcb.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re 
+          p = Path("tcb.html")
+          html = p.read_text(encoding="utf-8")
+          if "tcb_data.js" in html:
+              print("tcb_data.js já está referenciado.")
+          else:
+              pattern = r'<script\b[^>]*src=["\']?tcb\.js["\']?[^>]*>\s*</script>'
+              match = re.search(pattern, html, flags=re.IGNORECASE)
+              if not match:
+                  raise SystemExit("ERRO: tag do tcb.js não encontrada")
+              data_script = '<script src="tcb_data.js"></script>\n'
+              html = html[:match.start()] + data_script + html[match.start():]
+              p.write_text(html, encoding="utf-8")
+              print("tcb_data.js inserido antes de tcb.js.")
+          assert "tcb_data.js" in p.read_text(encoding="utf-8")
+          PY
           
       - uses: actions/upload-artifact@v4
         with:
