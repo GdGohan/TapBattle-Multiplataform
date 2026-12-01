@@ -198,9 +198,14 @@ jobs:
           path: |
             projeto/PSP/android_psp_compat/tcb.html
             projeto/PSP/android_psp_compat/tcb.js
-            projeto/PSP/android_psp_compat/tcb_data.wasm
-            projeto/PSP/android_psp_compat/tcb.data
             projeto/PSP/android_psp_compat/tcb.wasm
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-HTML5-DATA
+          path: | 
+            projeto/PSP/android_psp_compat/tcb.data
+            projeto/PSP/android_psp_compat/tcb_data.js
 
   vita:
     runs-on: ubuntu-latest
