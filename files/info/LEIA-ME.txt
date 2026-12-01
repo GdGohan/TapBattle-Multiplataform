@@ -1,0 +1,65 @@
+AUDIO / TEXTO / FUNDO DA SELECAO
+
+1) WAV de qualquer bit/canal (SoundEffect.java)
+   - Aceita PCM 8/16/24/32 bits e float 32/64 bits, 1..N canais (mais de 2 viram estereo), qualquer taxa,
+     cabecalho WAVE_FORMAT_EXTENSIBLE e chunks extras (LIST etc.).
+   - Tudo e convertido para PCM 16-bit mono/estereo; cada uma das 3 vozes recria o AudioTrack so quando a
+     taxa/canais do som mudam (antes o formato do 1o som valia para todos).
+   - WAV comprimido (ADPCM...) e OGG/MP3 usam o MediaPlayer. Correcoes: IDs dos sons nao se misturam mais
+     e o arquivo temporario so e apagado em releaseAudio() (antes sumia depois da 1a execucao).
+   - Limite de sons por personagem: 256 (antes 40).
+
+2) Custom Font (Config/Font.sav, linha FONT:)
+   0 = padrao | 1 = fonte customizada (FILE: aponta para .ttf/.otf) | 2 = fonte bitmap (FILE: png na pasta de dados)
+   3 = MONOSPACE | 4 = fonte original (png dentro de assets).
+   Correcoes: o mapa CHARACTERS: nunca era lido (caminho "FONT.sav"); o Paint/Canvas eram recriados em
+   CreateBitmap e perdiam a fonte; arquivo ausente/invalido agora cai na fonte padrao em vez de travar;
+   texto com caractere fora do mapa bitmap (ex.: japones) usa a fonte do sistema; a cor do texto agora tinge a fonte bitmap
+   (fonte branca = cor do jogo); as fontes sao carregadas uma vez e recarregadas se o Font.sav mudar.
+
+3) Fundo da selecao (NewMenu / elements.ini, secao [options])
+   background=arquivo.png   imagem fixa 480x320 (esconde o fundo original)
+   backgrounddir=pasta      um fundo por personagem: Config/select/<pasta>/charNN.png
+   keepbase=true            mantem o fundo original por baixo
+   Exemplo: assets/Config/select/elements.background.example.ini
+
+java_atualizado — dump/compilador no formato novo + migração dos dumps antigos
+===============================================================================
+
+O QUE MUDOU
+- extractor/ e builder/ agora são os do a.zip (formato novo: $SYNC nos links, velocidades em
+  pixels, $MPTS:{ }, Extras, HDATs detalhados do bin, novo $MOVIE/$LAYER/$ANIM do spr, vid/webp).
+- $TIME e $SE EXPANDIDOS (0..16383, 2 bytes quando >=128) foram portados para o formato novo:
+    extractor/DacExtractor.java      -> lê TIME/SE expandido
+    builder/dac/DacParser.java       -> aceita $TIME/$SE até 16383 (antes: 255)
+    builder/dac/DacWriterCore.java   -> escreve expandido (writeExpandable)
+- util/: CompileError, ErrorReporter, HelpFolder, TagSuggester. O a.zip usa essas classes mas NÃO
+  as trazia; criei versões mínimas compatíveis. Se você tiver as originais, use as suas.
+- legacy/: os builders ANTIGOS (pacote com.zue.gd.util.legacy), usados só pela migração.
+- DumpMigrator.java: backup + conversão dos dumps antigos (veja abaixo).
+- extractor/PacExtractor.java: novo + o que o seu antigo tinha (extract(sufix, pacPath, pac, src),
+  PAC em zip, Act/Gdt/Db extractor, SprExtractor.processZipAsSpr).
+- Compiler.java: chama DumpMigrator.migrateIfNeeded antes de compilar; cleanProjectFolder agora usa
+  PacBuilder.cleanProjectFolder (o antigo apagava arquivo errado, por índice de segmento).
+- Compat com o GameData (zip): BinBuilder.build(String), Text00Builder.build(String),
+  CnvBuilder.build(String,String), PacBuilder.buildDacBinary(byte[]), PacBuilder.readFastText,
+  SprBuilder.buildBinFromText(InputStream).
+
+MIGRAÇÃO DOS DUMPS ANTIGOS
+- Pasta de pack SEM o arquivo ".dumpfmt" = formato antigo. Na 1a compilação o DumpMigrator:
+    1) copia os .dac.txt/.bin.txt/.cnv.txt (e os .bin.txt dos .spr + binários compilados) para
+       Dump/_backup_formato_antigo/<pack>/ (fora da pasta do pack; nunca sobrescreve backup)
+    2) converte: texto antigo -> binário (builder antigo) -> texto novo (extrator novo)
+    3) confere se o builder novo recompila o MESMO binário; se não, avisa em
+       Dump/_backup_formato_antigo/<pack>/_relatorio_migracao.txt (e no LogUtil)
+    4) grava ".dumpfmt" na pasta do pack
+- Dump novo vindo de outra ferramenta: crie um arquivo vazio ".dumpfmt" na pasta do pack.
+- Pack extraído pelo PacExtractor novo já recebe o ".dumpfmt".
+
+LIMITES CONHECIDOS
+- O bit 13 do flag do $LINK (valor 2 do antigo $FLAG) não existe no formato novo ($SYNC só tem
+  SPAWN_POS/XY/MPT). Se algum dump seu usar esse bit, ele é perdido e o relatório marca como divergente.
+- spr: convertido pelo mesmo caminho, mas o formato novo é por tick/transição; o binário pode não ser
+  idêntico byte a byte. Confira os sprites no jogo (o original está no backup).
+- Zips de mod (sub.zip, PAC-zip) com texto no formato antigo NÃO são migrados (não dá para regravar o zip).
+- DbExtractor continua dependendo do Apache POI (já no seu projeto).
