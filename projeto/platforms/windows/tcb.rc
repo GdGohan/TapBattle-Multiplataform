@@ -1,0 +1,2 @@
+/* Icone do tcb_sdl.exe (Makefile.sdl MINGW=1 compila com windres). tcb.ico vem de projeto/ASSETS/main_icon.png. */
+1 ICON "tcb.ico"
