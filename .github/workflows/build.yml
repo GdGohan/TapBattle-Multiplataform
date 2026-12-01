@@ -161,9 +161,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compilar tcb.html (sem dados; ASSETS_DIR/FONT embutem o jogo)
+      - name: Compilar tcb.html
         working-directory: projeto/PSP/android_psp_compat
-        run: emmake make -f Makefile.sdl EMSCRIPTEN=1 -j"$(nproc)"
+        run: emmake make -f Makefile.sdl EMSCRIPTEN=1 LDX="-sFORCE_FILESYSTEM=1" -j"$(nproc)"
         
       - name: Baixar e preparar assets.zip
         if: env.ASSETS_ZIP_URL != ''
@@ -185,12 +185,20 @@ jobs:
           python3 "$EMSDK/upstream/emscripten/tools/file_packager.py" "$OUT/tcb.data" \
             --preload assets@/assets $EXTRA --js-output="$OUT/tcb_data.js" --use-preload-cache
             
+      - name: Ligar tcb_data.js no tcb.html
+        if: env.GAME_DIR != ''
+        working-directory: projeto/PSP/android_psp_compat
+        run: |
+          sed -i 's|<script[^>]*src="tcb.js"[^>]*></script>|<script src="tcb_data.js"></script>&|' tcb.html
+          grep -q 'src="tcb_data.js"' tcb.html
+          
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-HTML5
           path: |
             projeto/PSP/android_psp_compat/tcb.html
             projeto/PSP/android_psp_compat/tcb.js
+            projeto/PSP/android_psp_compat/tcb_data.wasm
             projeto/PSP/android_psp_compat/tcb.data
             projeto/PSP/android_psp_compat/tcb.wasm
 
