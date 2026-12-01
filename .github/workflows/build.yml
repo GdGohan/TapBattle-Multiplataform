@@ -1,10 +1,12 @@
+
 # Build e testes do port Tap Battle (Java -> C -> PSP).
 #
-#  psp   : compila o EBOOT.PBP com o PSPSDK oficial (imagem ghcr.io/pspdev/pspdev) e publica como artefato.
-#  host  : Linux 32 bits (gcc -m32): confere que a PORT_C e reproduzivel pelo j2c.py, compila o jogo no PC
-#          e roda os testes (tradutor, AudioTrack, vozes com WAV sintetico).
+# psp   : compila EBOOT.PBP com o PSPSDK oficial e publica artefatos.
+# host  : Linux 32 bits, confere PORT_C reproduzível, compila e executa testes.
 #
-# Os dados do jogo (.pac/.ogg) NAO ficam no repositorio; os testes que precisam deles usam dados sinteticos.
+# Os dados do jogo (.pac/.ogg) não ficam no repositório;
+# os testes que precisam deles usam dados sintéticos.
+
 name: build
 
 on:
@@ -18,6 +20,7 @@ jobs:
     container: ghcr.io/pspdev/pspdev:latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Compilar EBOOT.PBP (psp-gcc)
         working-directory: projeto/PSP/android_psp_compat
         run: |
@@ -25,16 +28,24 @@ jobs:
           make -j"$(nproc)" NO_FIXUP_IMPORTS=0 2>&1 | tee build_psp.log
           test -f EBOOT.PBP
           ls -la EBOOT.PBP
+          # Mapa de símbolos para investigar crashes no PPSSPP
+          psp-nm -n -S TCB_PSP.elf > TCB_PSP.map
+          head -3 TCB_PSP.map
+
       - name: Avisos do psp-gcc (resumo)
         if: always()
         working-directory: projeto/PSP/android_psp_compat
         run: grep -c "warning:" build_psp.log || true
+
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-PSP-EBOOT
           path: |
             projeto/PSP/android_psp_compat/EBOOT.PBP
             projeto/PSP/android_psp_compat/build_psp.log
+            projeto/PSP/android_psp_compat/TCB_PSP.map
+            projeto/PSP/android_psp_compat/TCB_PSP.elf
+
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -45,11 +56,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Dependencias
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-multilib
           python3 -m pip install --user javalang==0.13.0
+
       - name: PORT_C reproduzivel pelo j2c.py
         run: |
           python3 projeto/Tools/regen_port.py --out /tmp/regen
@@ -61,31 +74,38 @@ jobs:
           print('arquivos divergentes:', len(bad), bad[:20])
           sys.exit(1 if bad else 0)
           EOF
+
       - name: Testes do tradutor
         run: python3 projeto/Tools/test_j2c_regressions.py
+
       - name: Compilar o jogo no PC (32 bits, sem ASan)
         working-directory: projeto/PSP/android_psp_compat
         run: make -f Makefile.game_host SAN= -j"$(nproc)"
+
       - name: Testes de audio
         run: sh projeto/Tools/test_pc.sh audiotrack voice
 
-  # ---------------- outras plataformas (backend SDL2: src/sdl_main.c + gles_soft.c) ----------------
-  # Experimentais: nunca rodaram antes deste workflow; nao bloqueiam o EBOOT do PSP.
+  # ---------------- outras plataformas (backend SDL2) ----------------
+  # Builds experimentais; falhas não bloqueiam os jobs PSP e Host.
+
   sdl-windows:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+
       - name: mingw-w64 (i686) + SDL2 2.30.9
         run: |
           sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686
           curl -L -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-devel-2.30.9-mingw.tar.gz
           tar -xzf /tmp/sdl.tgz -C /tmp
+
       - name: Compilar tcb_sdl.exe
         working-directory: projeto/PSP/android_psp_compat
         run: |
           make -f Makefile.sdl MINGW=1 CC=i686-w64-mingw32-gcc SDL2=/tmp/SDL2-2.30.9/i686-w64-mingw32 -j"$(nproc)"
           cp /tmp/SDL2-2.30.9/i686-w64-mingw32/bin/SDL2.dll .
+
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-Windows-SDL2
@@ -98,24 +118,34 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+
       - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
+
       - name: Compilar tcb_sdl (x86_64)
         working-directory: projeto/PSP/android_psp_compat
         run: make -f Makefile.sdl -j"$(nproc)"
+
       - uses: actions/upload-artifact@v4
-        with: { name: TCB-Linux-SDL2, path: projeto/PSP/android_psp_compat/tcb_sdl }
+        with:
+          name: TCB-Linux-SDL2
+          path: projeto/PSP/android_psp_compat/tcb_sdl
 
   sdl-macos:
     runs-on: macos-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+
       - run: brew install sdl2
+
       - name: Compilar tcb_sdl (arm64)
         working-directory: projeto/PSP/android_psp_compat
         run: make -f Makefile.sdl CC=clang -j"$(sysctl -n hw.ncpu)"
+
       - uses: actions/upload-artifact@v4
-        with: { name: TCB-macOS-SDL2, path: projeto/PSP/android_psp_compat/tcb_sdl }
+        with:
+          name: TCB-macOS-SDL2
+          path: projeto/PSP/android_psp_compat/tcb_sdl
 
   html5:
     runs-on: ubuntu-latest
@@ -123,9 +153,11 @@ jobs:
     container: emscripten/emsdk:3.1.64
     steps:
       - uses: actions/checkout@v4
+
       - name: Compilar tcb.html (sem dados; ASSETS_DIR/FONT embutem o jogo)
         working-directory: projeto/PSP/android_psp_compat
         run: emmake make -f Makefile.sdl EMSCRIPTEN=1 -j"$(nproc)"
+
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-HTML5
@@ -140,12 +172,22 @@ jobs:
     container: vitasdk/vitasdk:latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: SDL2 do vitasdk
+        run: |
+          test -f "$VITASDK/arm-vita-eabi/include/SDL2/SDL.h" || vdpm sdl2
+          test -f "$VITASDK/arm-vita-eabi/include/SDL2/SDL.h"
+          ls "$VITASDK/arm-vita-eabi/lib/libSDL2.a"
+
       - name: Compilar tapbattle.vpk
         run: |
           cmake -S projeto/platforms/vita -B build-vita
           cmake --build build-vita -j"$(nproc)"
+
       - uses: actions/upload-artifact@v4
-        with: { name: TCB-Vita, path: build-vita/tapbattle.vpk }
+        with:
+          name: TCB-Vita
+          path: build-vita/tapbattle.vpk
 
   switch:
     runs-on: ubuntu-latest
@@ -153,10 +195,14 @@ jobs:
     container: devkitpro/devkita64:latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Compilar tapbattle.nro
         run: |
-          dkp-pacman -S --noconfirm --needed switch-sdl2 || true
+          dkp-pacman -S --noconfirm --needed switch-sdl2
           cmake -S projeto/platforms/switch -B build-switch -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake
           cmake --build build-switch -j"$(nproc)"
+
       - uses: actions/upload-artifact@v4
-        with: { name: TCB-Switch, path: build-switch/tapbattle.nro }
+        with:
+          name: TCB-Switch
+          path: build-switch/tapbattle.nro
