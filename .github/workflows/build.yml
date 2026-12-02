@@ -139,6 +139,10 @@ jobs:
   sdl-linux:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL10 fixo)
     steps:
       - uses: actions/checkout@v4
 
@@ -155,13 +159,13 @@ jobs:
         if: steps.ffcache.outputs.cache-hit != 'true'
         run: sh projeto/platforms/ffmpeg/build_ffmpeg.sh /tmp/ff || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
 
-      - name: Compilar tcb_sdl (x86_64)
+      - name: Compilar tcb_sdl (x86_64, ${{ matrix.gl }})
         working-directory: projeto/PSP/android_psp_compat
-        run: make -f Makefile.sdl $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(nproc)"
+        run: make -f Makefile.sdl EXTRA_CF="${{ matrix.gl == 'gles1' && '-DTCB_GLES1' || '' }}" $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-Linux-SDL2
+          name: TCB-Linux-SDL2-${{ matrix.gl }}
           path: projeto/PSP/android_psp_compat/tcb_sdl
 
   sdl-macos:
