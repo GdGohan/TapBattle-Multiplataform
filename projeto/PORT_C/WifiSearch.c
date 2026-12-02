@@ -57,71 +57,43 @@ void WifiSearch_checkBluetooth(WifiSearch *self) {
     }
 }
 
-/* parcial: 2 TODO */
 bool WifiSearch_isNetworkAvailable(WifiSearch *self) {
-    ConnectivityManager * cm = ((ConnectivityManager *)(J2C_TODO("metodo desconhecido", "getSystemService")));
-    NetworkInfo * activeNetwork = ConnectivityManager_getActiveNetworkInfo(cm);
-    return ((activeNetwork != NULL) && NetworkInfo_isConnectedOrConnecting(activeNetwork));
+    (void)self;
+    return true;       /* sem ConnectivityManager: se nao houver rede, getLocalIpAddress avisa (e conexoes por IP manual ainda funcionam em loopback/LAN) */
 }
 
-/* parcial: 1 TODO */
 bool WifiSearch_dispatchKeyEvent(WifiSearch *self, KeyEvent * keyEvent) {
-    if (((KeyEvent_getAction(keyEvent) != WifiSearch_REQUEST_ENABLE_NETWORK) || (KeyEvent_getKeyCode(keyEvent) != 4))) {
-        {
-        return J2C_TODO("super sem base traduzida");
-        }
-    }
-    if ((!self->bSearchEnd)) {
-        {
-        WifiSearch_killBluetooth__1(self, 255);
-        }
-    }
+    if (((KeyEvent_getAction(keyEvent) != WifiSearch_REQUEST_ENABLE_NETWORK) || (KeyEvent_getKeyCode(keyEvent) != 4))) { return false; }
+    if ((!self->bSearchEnd)) { WifiSearch_killBluetooth__1(self, 255); }
     return true;
 }
 
-/* parcial: 3 TODO */
-void WifiSearch_killBluetooth__0(WifiSearch *self) {
-    {
-        J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
-        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
-        if (setjmp(j2c_tf1.jb) == 0) {
-            (self->bSearchEnd = true);
-            WifiSearch_releaseNetwork(self);
-            J2C_TODO("metodo desconhecido", "setResult");
-            J2C_TODO("metodo desconhecido", "finish");
-            J2C_ex_pop(&j2c_tf1);
-        } else {
-            void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
-                void * e = j2c_te1;
-                (void)e;
-            }
-        }
+extern AndroidGLView *g_net_view;
+/* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
+static void wifi_finish(WifiSearch *self, int32_t code) {
+    if (self->bSearchEnd && !self->cancelBtn) return;
+    (self->bSearchEnd = true);
+    WifiSearch_releaseNetwork(self);
+    if (self->loadingDialog != NULL && Dialog_isShowing(self->loadingDialog)) { Dialog_dismiss(self->loadingDialog); }
+    UiOverlay_setBackHandler(NULL, NULL);
+    UiRoot_setContentView(UiOverlay_root(), NULL);
+    (self->cancelBtn = NULL); (self->retryBtn = NULL);
+    GlobalWork *gw = (g_net_view != NULL) ? g_net_view->gw : NULL;
+    if (gw == NULL) { return; }
+    (gw->bRenderStop = false);
+    if (code == (-1)) {
+        (gw->iBluetoothOK = 1);
+        j2c_virt_start_0((void *)(ConnectionManajer_getInstance()));
+    } else {
+        (gw->iBluetoothOK = (-1));
+        j2c_virt_dispose_0((void *)(ConnectionManajer_getInstance()));
+        ConnectionManajer_clearInstance();
     }
+    (gw->bluetoothIntent = NULL);
 }
+void WifiSearch_killBluetooth__0(WifiSearch *self) { wifi_finish(self, 255); }
 
-/* parcial: 3 TODO */
-void WifiSearch_killBluetooth__1(WifiSearch *self, int32_t i) {
-    {
-        J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
-        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
-        if (setjmp(j2c_tf1.jb) == 0) {
-            (self->bSearchEnd = true);
-            WifiSearch_releaseNetwork(self);
-            J2C_TODO("metodo desconhecido", "setResult");
-            J2C_TODO("metodo desconhecido", "finish");
-            J2C_ex_pop(&j2c_tf1);
-        } else {
-            void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
-                void * e = j2c_te1;
-                (void)e;
-            }
-        }
-    }
-}
+void WifiSearch_killBluetooth__1(WifiSearch *self, int32_t i) { wifi_finish(self, i); }
 
 /* completo: 0 TODO */
 void WifiSearch_onActivityResult(WifiSearch *self, int32_t i, int32_t i2, Intent * intent) {
@@ -160,74 +132,42 @@ void WifiSearch_onClick(WifiSearch *self, View * view) {
     }
 }
 
-/* parcial: 20 TODO */
+static void wifi_btn_click(View *v, void *u) { WifiSearch_onClick((WifiSearch *)u, v); }
+static bool wifi_back(const KeyEvent *e, void *u) {              /* BACK/MENU: igual ao onKeyDown da Activity */
+    WifiSearch *self = (WifiSearch *)u;
+    if (e->action == KeyEvent_ACTION_DOWN && (e->keyCode == 4 || e->keyCode == 82)) { WifiSearch_onKeyDown(self, e->keyCode, (KeyEvent *)e); return true; }
+    return false;                                               /* D-pad/OK: navegacao normal da UI */
+}
 void WifiSearch_onCreate(WifiSearch *self, Bundle * bundle) {
-    J2C_TODO("super sem base traduzida");
-    int32_t volatile i = 0;
-    int32_t volatile i2 = 0;
-    {
-        J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
-        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
-        if (setjmp(j2c_tf1.jb) == 0) {
-            const char * * split = J2C_TODO("metodo de objeto sem tipo", "split");
-            (i = ((int32_t)(J2C_parseIntRadix((const char *)(split[0]), (int32_t)(10)))));
-            (i2 = ((int32_t)(J2C_parseIntRadix((const char *)(split[WifiSearch_REQUEST_ENABLE_NETWORK]), (int32_t)(10)))));
-            J2C_ex_pop(&j2c_tf1);
-        } else {
-            void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
-                void * e = j2c_te1;
-                (void)e;
-            }
-        }
-    }
-    if (((i > WifiSearch_REQUEST_DISCOVERABLE) || ((i == WifiSearch_REQUEST_DISCOVERABLE) && (i2 >= 3)))) {
-        {
-        J2C_TODO("metodo desconhecido", "setRequestedOrientation");
-        }
-    } else {
-        {
-        J2C_TODO("metodo desconhecido", "setRequestedOrientation");
-        }
-    }
-    J2C_TODO("metodo de objeto sem tipo", "addFlags");
-    J2C_TODO("metodo desconhecido", "requestWindowFeature");
-    J2C_TODO("metodo desconhecido", "setContentView");
-    (WifiSearch_cancelInt = J2C_TODO("metodo de objeto sem tipo", "getIdentifier"));
-    (self->cancelBtn = ((Button *)(J2C_TODO("metodo desconhecido", "findViewById"))));
-    View_setOnClickListener(self->cancelBtn, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(self));
-    (WifiSearch_retryInt = J2C_TODO("metodo de objeto sem tipo", "getIdentifier"));
-    (self->retryBtn = ((Button *)(J2C_TODO("metodo desconhecido", "findViewById"))));
-    View_setOnClickListener(self->retryBtn, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(self));
-    (self->mContext = self);
+    (void)bundle;
+    (self->mContext = NULL);                                     /* Dialog_new(NULL)/Toast: usam a raiz de UI padrao */
+    (self->bSearchEnd = false);
+    View *root = LinearLayout_new(LinearLayout_VERTICAL);
+    View_setPadding(root, 16, 14, 16, 14); View_setBackgroundColor(root, 0xFF14203Cu);
+    View *title = TextView_new("Wi-Fi multiplayer"); TextView_setTextSize(title, 20); TextView_setTextColor(title, Color_WHITE);
+    ViewGroup_addView(root, title, NULL);
+    View *row = LinearLayout_new(LinearLayout_HORIZONTAL);
+    (WifiSearch_cancelInt = 2131099649); (WifiSearch_retryInt = 2131099650);
+    (self->cancelBtn = (Button *)Button_new("Cancel")); View_setId(self->cancelBtn, WifiSearch_cancelInt);
+    (self->retryBtn = (Button *)Button_new("Retry")); View_setId(self->retryBtn, WifiSearch_retryInt);
+    View_setOnClickListener(self->cancelBtn, wifi_btn_click, self);
+    View_setOnClickListener(self->retryBtn, wifi_btn_click, self);
+    ViewGroup_addView(row, self->cancelBtn, NULL); ViewGroup_addView(row, self->retryBtn, NULL);
+    LayoutParams rl = LayoutParams_make(LP_WRAP_CONTENT, LP_WRAP_CONTENT); LayoutParams_setMargins(&rl, 0, 10, 0, 0);
+    ViewGroup_addView(root, row, &rl);
+    UiRoot_setContentView(UiOverlay_root(), root);
+    UiOverlay_setBackHandler(wifi_back, self);
     WifiSearch_checkBluetooth(self);
 }
 
-/* parcial: 3 TODO */
 void WifiSearch_onDestroy(WifiSearch *self) {
-    J2C_TODO("metodo de objeto sem tipo", "clearFlags");
-    if ((!self->bSearchEnd)) {
-        {
-        WifiSearch_releaseNetwork(self);
-        }
-    }
-    J2C_TODO("super sem base traduzida");
+    if ((!self->bSearchEnd)) { WifiSearch_releaseNetwork(self); }
 }
 
-/* parcial: 3 TODO */
 bool WifiSearch_onKeyDown(WifiSearch *self, int32_t i, KeyEvent * keyEvent) {
-    if (((i != 4) && (i != 82))) {
-        {
-        return J2C_TODO("super sem base traduzida");
-        }
-    }
-    if ((!self->bSearchEnd)) {
-        {
-        J2C_TODO("metodo de objeto sem tipo", "clearFlags");
-        WifiSearch_killBluetooth__1(self, 255);
-        }
-    }
+    (void)keyEvent;
+    if (((i != 4) && (i != 82))) { return false; }
+    if ((!self->bSearchEnd)) { WifiSearch_killBluetooth__1(self, 255); }
     return true;
 }
 
@@ -292,40 +232,20 @@ bool WifiSearch_isPrivateIP(WifiSearch *self, InetAddress * inetAddress) {
     return ((Str_startsWith(ip, "10.") || Str_startsWith(ip, "172.")) || Str_startsWith(ip, "192.168"));
 }
 
-/* parcial: 12 TODO */
 void WifiSearch_getLocalIpAddress(WifiSearch *self, OnIPSelectedListener * listener) {
-    J2CList * validIPs = J2CList_new();
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    for (Enumeration * en = J2C_TODO("metodo de objeto sem tipo", "getNetworkInterfaces"); J2C_TODO("metodo de objeto externo", "Enumeration.hasMoreElements"); ) {
-        {
-        NetworkInterface * intf = J2C_TODO("metodo de objeto externo", "Enumeration.nextElement");
-        for (Enumeration * enumIpAddr = J2C_TODO("metodo de objeto externo", "NetworkInterface.getInetAddresses"); J2C_TODO("metodo de objeto externo", "Enumeration.hasMoreElements"); ) {
-            {
-            InetAddress * inetAddress = J2C_TODO("metodo de objeto externo", "Enumeration.nextElement");
-            if (WifiSearch_isPrivateIP(self, inetAddress)) {
-                {
-                J2CList_add(validIPs, (void *)(inetAddress));
-                }
-            }
-            }
-        }
-        }
+    char ip[64] = "";
+    InetAddress * addr = NULL;
+    if (ap_net_local_ip(ip, sizeof ip)) {
+        addr = InetAddress_getByName(ip);
+        if (!WifiSearch_isPrivateIP(self, addr)) { addr = NULL; }     /* so redes locais (10.x, 172.x, 192.168.x), como no original */
     }
-    if ((J2CList_size(validIPs) == 0)) {
-        {
-        j2c_virt_onIPSelected_1((void *)(listener), NULL);
+    if (addr == NULL) {
+        Toast_show(Toast_makeText(NULL, "No local network found. Connect to Wi-Fi/LAN.", 1));
+        WifiSearch_killBluetooth__0(self);
         return;
-        }
     }
-    J2CList * ipStrings = J2CList_new();
-    for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(validIPs); j2c_iNone++) {
-        InetAddress * addr = (InetAddress *)J2CList_get(validIPs, j2c_iNone);
-        {
-        J2CList_add(ipStrings, (void *)(J2C_strkeep(InetAddress_getHostAddress(addr))));
-        }
-    }
-    ArrayAdapter * adapter = ArrayAdapter_new();
-    J2C_TODO("metodo de objeto sem tipo", "show");
+    (self->myip = addr);
+    j2c_virt_onIPSelected_1((void *)(listener), addr);
 }
 
 /* parcial: 3 TODO */
@@ -347,19 +267,9 @@ void WifiSearch_showDeviceList(WifiSearch *self, J2CList * devices) {
     AlertDialogBuilder_show(builder);
 }
 
-/* parcial: 3 TODO */
 void WifiSearch_scanNetworkDevices(WifiSearch *self) {
-    if ((self->loadingDialog == NULL)) {
-        {
-        (self->loadingDialog = Dialog_new(self->mContext));
-        J2C_TODO("API externa sem esse metodo", "ProgressDialog.setProgressStyle");
-        J2C_TODO("API externa sem esse metodo", "ProgressDialog.setTitle");
-        ProgressDialog_setMessage(self->loadingDialog, "Please wait...");
-        Dialog_setCancelable(self->loadingDialog, false);
-        }
-    }
-    Dialog_show(self->loadingDialog);
-    WifiSearch_getLocalIpAddress(self, WifiSearch_anon5_new(self));
+    /* "Automatic" no Android varre a sub-rede com InetAddress.isReachable (ICMP). Aqui vai direto para o IP manual, que funciona em todas as plataformas. */
+    WifiSearch_showIpInputDialog(self);
 }
 
 /* completo: 0 TODO */
@@ -404,9 +314,9 @@ void WifiSearch_setServer(WifiSearch *self) {
     AlertDialogBuilder_show(builder);
 }
 
-/* parcial: 1 TODO */
 void WifiSearch_showToast(WifiSearch *self, const char * str) {
-    J2C_TODO("metodo desconhecido", "runOnUiThread");
+    (void)self;
+    Toast_show(Toast_makeText(NULL, str, 0));
 }
 
 /* parcial: 4 TODO */

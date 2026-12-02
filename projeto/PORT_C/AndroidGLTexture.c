@@ -553,6 +553,23 @@ bool AndroidGLTexture_loadTexture__2(AndroidGLTexture *self, GL10 * gl10, int8_t
 }
 
 bool AndroidGLTexture_loadTexture__3(AndroidGLTexture *self, GL10 * gl10, int8_t * bArr, int32_t i, int32_t i2, bool z, int32_t chrId) {
+    if ((i2 >= 28) && (bArr != NULL) && (bArr[i] == 'P') && (bArr[(i + 1)] == 'T') && (bArr[(i + 2)] == 'X') && (bArr[(i + 3)] == 'C')) {
+        /* textura pre-convertida (Tools/tcb_convert_assets.py): sem PNG, sem quantizacao, sem paleta por PNG indexado */
+        GL10 * g = AndroidGLTexture_glFor(gl10);
+        if ((g == NULL)) {
+            return false;
+        }
+        (self->tex[0] = 0);
+        glGenTextures(1, (GLuint *)self->tex);
+        glBindTexture(GL_TEXTURE_2D, (GLuint)self->tex[0]);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, z ? GL_LINEAR : GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, z ? GL_LINEAR : GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        (self->width = ((bArr[(i + 6)] & 255) | ((bArr[(i + 7)] & 255) << 8)));
+        (self->height = ((bArr[(i + 8)] & 255) | ((bArr[(i + 9)] & 255) << 8)));
+        return GLUtils_texImagePtxc((const uint8_t *)bArr + i, i2);
+    }
     int32_t kind = FormatDetector_detect__1(bArr, i, i2);
     if ((kind == FormatDetector_GIF)) {
         {

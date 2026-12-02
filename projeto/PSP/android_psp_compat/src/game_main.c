@@ -21,6 +21,7 @@ static touhouflowerstap *g_activity;
 static void on_key(const KeyEvent *e, void *user) {
     (void)user;
     if (!g_activity || !e) return;
+    if (UiOverlay_key(e)) return;                       /* dialogo/toast da UI do Android aberto */
     if (e->action == KeyEvent_ACTION_DOWN)
         touhouflowerstap_onKeyDown(g_activity, e->keyCode, (KeyEvent *)e);
     else if (e->action == KeyEvent_ACTION_UP)
@@ -29,6 +30,7 @@ static void on_key(const KeyEvent *e, void *user) {
 
 static void on_touch(const MotionEvent *e, void *user) {
     (void)user;
+    if (UiOverlay_touch(e, 1.f)) return;
     if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e);
 }
 
@@ -36,6 +38,7 @@ static void on_touch(const MotionEvent *e, void *user) {
  * que move o cursor dos menus (WhiteBallController). */
 static void on_motion(const MotionEvent *e, void *user) {
     (void)user;
+    if (UiOverlay_active() && !UiRoot_keysPass(UiOverlay_root())) return;    /* a UI do Android esta em primeiro plano */
     if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e);
 }
 
@@ -157,7 +160,7 @@ int main(int argc, char **argv) {
     for (;;) {
         bool trace = traceFrames < 3;
         if (trace) Log_ef("frame", "f%d before Input_poll", traceFrames);
-        input.touchEmulation = (Utility_whiteBall == NULL);
+        input.touchEmulation = (Utility_whiteBall == NULL || UiOverlay_active());
         PROF_BEGIN(PROF_INPUT); Input_poll(&input); PROF_END(PROF_INPUT);
         if (trace) Log_ef("frame", "f%d after Input_poll", traceFrames);
         PROF_BEGIN(PROF_LOOPER); Looper_loopOnce(); PROF_END(PROF_LOOPER);
@@ -167,6 +170,7 @@ int main(int argc, char **argv) {
         PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, NULL); PROF_END(PROF_ONDRAW);
         if (trace) Log_ef("frame", "f%d after onDrawFrame", traceFrames);
         TCB_video_frame();               /* video do Video.dac por cima do jogo (src/tcb_video.c) */
+        UiOverlay_draw(input.cx, input.cy, 1.f, 480, 272, true);   /* dialogos/toasts do Android */
         PROF_BEGIN(PROF_GLEND); GLES_endFrame(); PROF_END(PROF_GLEND);
         ap_prof_scan_tasks(); ap_prof_frame();
         J2C_str_frame_end();             /* libera as Strings temporarias do quadro */

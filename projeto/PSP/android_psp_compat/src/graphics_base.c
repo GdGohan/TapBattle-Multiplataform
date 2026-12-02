@@ -124,13 +124,40 @@ bool Bitmap_compressToFile(const Bitmap *b, BitmapCompressFormat f, int q, const
 
 /* ---------------- BitmapFactory ---------------- */
 void BitmapFactory_Options_init(BitmapFactory_Options *o) { memset(o, 0, sizeof *o); o->inSampleSize = 1; o->inPreferredConfig = Bitmap_Config_ARGB_8888; }
+/* PTXC (Tools/tcb_convert_assets.py) -> RGBA 8888 (alfa NAO pre-multiplicado) do tamanho original. Menus/NinePatch/Utility leem os .pac por aqui. */
+static stbi_uc *ptxc_expand(const uint8_t *d, int len, int *ow, int *oh) {
+#define R16(o) (d[o] | d[(o) + 1] << 8)
+  if (len < 28 || d[4] != 1) return NULL;
+  int w = R16(6), h = R16(8), x0 = R16(10), y0 = R16(12), cw = R16(14), ch = R16(16), pw = R16(18), n = R16(22);
+  if (n < 1 || n > 256 || w < 1 || h < 1 || x0 + cw > w || y0 + ch > h || cw > pw || len < 28 + 4 * n) return NULL;
+  uint32_t zl = (uint32_t)d[24 + 4 * n] | (uint32_t)d[25 + 4 * n] << 8 | (uint32_t)d[26 + 4 * n] << 16 | (uint32_t)d[27 + 4 * n] << 24;
+  if ((int64_t)zl > (int64_t)len - 28 - 4 * n) return NULL;
+  int on = 0; uint8_t *idx = (uint8_t *)stbi_zlib_decode_malloc((const char *)d + 28 + 4 * n, (int)zl, &on);
+  if (!idx) return NULL;
+  stbi_uc *px = (stbi_uc *)calloc((size_t)w * h, 4);
+  if (!px || on < pw * ch) { free(idx); free(px); return NULL; }
+  for (int y = 0; y < ch; y++) for (int x = 0; x < cw; x++) {
+    const uint8_t *c = d + 24 + 4 * idx[(size_t)y * pw + x]; unsigned a = c[3];     /* clut ABGR LE: bytes R,G,B,A pre-multiplicados */
+    stbi_uc *q = px + ((size_t)(y0 + y) * w + x0 + x) * 4;
+    if (a) { for (int k = 0; k < 3; k++) { unsigned v = (c[k] * 255u + a / 2) / a; q[k] = (stbi_uc)(v > 255 ? 255 : v); } q[3] = (stbi_uc)a; }
+  }
+  free(idx); *ow = w; *oh = h; return px;
+#undef R16
+}
 Bitmap *BitmapFactory_decodeByteArray(const uint8_t *data, int off, int len, BitmapFactory_Options *o) {
   if (!data || off < 0 || len <= 0) return NULL;
   int w, h, n; const stbi_uc *p = data + off;
+  stbi_uc *px;
+  if (len >= 28 && memcmp(p, "PTXC", 4) == 0) {
+    px = ptxc_expand(p, len, &w, &h);
+    if (!px) { Log_e("BitmapFactory", "PTXC invalido"); return NULL; }
+    if (o) { o->outWidth = w; o->outHeight = h; if (o->inJustDecodeBounds) { free(px); return NULL; } }
+  } else {
   if (!stbi_info_from_memory(p, len, &w, &h, &n)) { Log_e("BitmapFactory", "formato de imagem nao reconhecido"); return NULL; }
   if (o) { o->outWidth = w; o->outHeight = h; if (o->inJustDecodeBounds) return NULL; }
-  stbi_uc *px = stbi_load_from_memory(p, len, &w, &h, &n, 4);
+  px = stbi_load_from_memory(p, len, &w, &h, &n, 4);
   if (!px) { Log_e("BitmapFactory", stbi_failure_reason()); return NULL; }
+  }
   int ss = (o && o->inSampleSize > 1) ? o->inSampleSize : 1;
   int ow = (w + ss - 1) / ss, oh = (h + ss - 1) / ss;
   Bitmap *b = Bitmap_createBitmap(ow, oh, o ? o->inPreferredConfig : Bitmap_Config_ARGB_8888);

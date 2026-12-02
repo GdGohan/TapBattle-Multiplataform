@@ -390,7 +390,8 @@ def add_class(node, outer, file):
 
 def index_java(root):
     files = []
-    for dp, _, fns in os.walk(root):
+    for dp, dns, fns in os.walk(root):
+        dns.sort()                       # ordem de varredura igual em todo SO (a numeracao Entry_2/anonimas depende dela)
         for fn in sorted(fns):
             if fn.endswith('.java'):
                 files.append(os.path.join(dp, fn))
@@ -446,7 +447,12 @@ def index_compat(incdir):
         return
     # Separadores: ';' (Windows) ou ':' (POSIX). Um ':' seguido de barra e a letra de
     # unidade do Windows (C:\...), nao um separador.
-    dirs = [d for d in re.split(r';|:(?![\\/])', incdir) if d and os.path.isdir(d)]
+    # POSIX: ':' separa (e o caminho absoluto comeca com '/', entao o ':' vem seguido de barra: a regra antiga nao separava e NENHUM
+    # header era indexado no CI Linux). Windows: so ';' (':' e a letra de unidade).
+    pieces = incdir.split(';')
+    if os.name != 'nt':
+        pieces = [q for piece in pieces for q in piece.split(':')]
+    dirs = [d for d in pieces if d and os.path.isdir(d)]
     for d in dirs:
         index_compat_dir(d)
 
@@ -1763,6 +1769,9 @@ def call_ct(e, ctx):
         return arrays_call(m, codes, types), None
     if parts[-1] in BOXES:
         return boxed_static_call(parts[-1], m, codes, ctx, types)
+    if len(parts) >= 2 and parts[0] in CLS and parts[-1] in CLS and name_ct(parts[0], ctx)[1] == ('class', parts[0]):
+        # Externa.Aninhada.metodoEstatico(...) (ex.: MenuKit.Overlay.create): chama a classe aninhada direto
+        return method_ct('', ('class', parts[-1]), m, codes, types, ctx)
     code, t = name_ct(parts[0], ctx)
     for p in parts[1:]:
         code, t = field_ct(code, t, p, ctx)

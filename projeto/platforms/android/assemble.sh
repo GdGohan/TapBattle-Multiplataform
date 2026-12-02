@@ -37,7 +37,7 @@ cp -r "$SDL/include" "$SDL/src" "$SDL/Android.mk" "$SDL/CMakeLists.txt" "$OUT/ap
   echo 'LOCAL_LDLIBS := -lGLESv1_CM -lGLESv2 -llog -landroid -lm'
   echo 'include $(BUILD_SHARED_LIBRARY)'
 } > "$OUT/app/jni/src/Android.mk"
-printf 'APP_ABI := %s\nAPP_PLATFORM := android-21\nAPP_STL := none\n' "$ABIS" > "$OUT/app/jni/Application.mk"
+printf 'APP_ABI := %s\nAPP_PLATFORM := android-21\nAPP_STL := c++_static\n' "$ABIS" > "$OUT/app/jni/Application.mk"
 # identidade do app e icones
 M="$OUT/app/src/main/AndroidManifest.xml"
 sed -i 's/org.libsdl.app/com.gdgohan.tapbattle.port/g; s/android:label="[^"]*"/android:label="Tap Battle"/' "$M" "$OUT/app/build.gradle" 2>/dev/null || true

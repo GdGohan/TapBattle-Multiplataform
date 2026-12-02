@@ -26,6 +26,9 @@ typedef struct { uint32_t *px; int w, h; } SDL_Texture;
 #define SDL_TEXTUREACCESS_STREAMING 0
 #define SDL_MESSAGEBOX_ERROR 0
 #define SDL_TOUCH_MOUSEID 0xFFFFFFFFu
+#define SDL_WINDOW_FULLSCREEN_DESKTOP 0
+static inline uint64_t SDL_GetPerformanceCounter(void) { return (uint64_t)SDL_GetTicks() * 1000u; }
+static inline uint64_t SDL_GetPerformanceFrequency(void) { return 1000000u; }
 /* constantes do controle SDL2 (so para compilar; no DC os botoes vem do joystick, ver sdl_main.c) */
 enum { SDL_CONTROLLER_BUTTON_A, SDL_CONTROLLER_BUTTON_B, SDL_CONTROLLER_BUTTON_X, SDL_CONTROLLER_BUTTON_Y, SDL_CONTROLLER_BUTTON_BACK,
        SDL_CONTROLLER_BUTTON_START, SDL_CONTROLLER_BUTTON_LEFTSHOULDER, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER,
@@ -49,6 +52,7 @@ static inline SDL_Texture *SDL_CreateTexture(SDL_Renderer *r, int fmt, int acc, 
   (void)r; (void)fmt; (void)acc; SDL_Texture *t = (SDL_Texture *)calloc(1, sizeof *t);
   if (t) { t->w = w; t->h = h; t->px = (uint32_t *)calloc((size_t)w * h, 4); } return t;
 }
+static inline void SDL_DestroyTexture(SDL_Texture *t) { if (t) { free(t->px); free(t); } }
 static inline int SDL_UpdateTexture(SDL_Texture *t, const void *rect, const void *pixels, int pitch) { (void)rect; (void)pitch; memcpy(t->px, pixels, (size_t)t->w * t->h * 4); return 0; }
 static inline int SDL_SetRenderDrawColor(SDL_Renderer *r, int a, int b, int c, int d) { (void)r; (void)a; (void)b; (void)c; (void)d; return 0; }
 static inline int SDL_RenderClear(SDL_Renderer *r) { (void)r; if (g_sdl12_win) SDL_FillRect(g_sdl12_win->scr, NULL, 0); return 0; }

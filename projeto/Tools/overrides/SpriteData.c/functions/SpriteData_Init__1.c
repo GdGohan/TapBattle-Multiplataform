@@ -18,9 +18,10 @@ bool SpriteData_Init__1(SpriteData *self, GlobalWork * globalWork, int8_t * bArr
             {
             AndroidGLTexture * androidGLTexture = AndroidGLTexture_new__1();
             if ((!AndroidGLTexture_loadTexture__3(androidGLTexture, globalWork->gl, bArr, i6, i5, true, self->id))) {
-                {
-                return false;
-                }
+                /* Textura nao carregou (no PSP: sem memoria). Antes: return false aqui deixava pData[0] NULL (a entrada "bin" vem depois)
+                 * com o sprite ja registrado -> TCBManajer_SpriteSet lia var4[3] de NULL (crash no inicio da batalha). Agora o indice da
+                 * imagem e mantido (o jogo desenha por indice), o erro e registrado e o resto do sprite carrega. */
+                Log_wf("sprite", "textura %d do sprite (%d bytes) nao carregou: memoria?", i2, (int)i5);
             }
             J2CList_add(self->_imageList, (void *)(androidGLTexture));
             }

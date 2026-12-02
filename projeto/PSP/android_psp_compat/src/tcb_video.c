@@ -62,7 +62,12 @@ void TCB_video_frame(void) {
   gles_psp_set_overlay((gv || nvv) ? draw_overlay : NULL);
 #else
   /* SDL: o decodificador (FFmpeg) entrega um quadro ABGR 480x272; vai direto para o framebuffer do rasterizador */
-  for (int i = 0; i < nvv; i++) { int w = 0, h = 0; const uint32_t *px = VideoPlayer_rgba(vs[i], &w, &h); if (px && w == GS_W && h == GS_H) memcpy(gs_fb, px, sizeof gs_fb); }
+  for (int i = 0; i < nvv; i++) {
+    int w = 0, h = 0; const uint32_t *px = VideoPlayer_rgba(vs[i], &w, &h);
+    if (!px || w != GS_BASE_W || h != GS_BASE_H) continue;
+    int k = gs_w / GS_BASE_W;                                          /* escala de render (1, 2...): repete cada pixel k x k */
+    for (int y = 0; y < gs_h; y++) for (int x = 0; x < gs_w; x++) gs_fb[y * gs_w + x] = px[(y / k) * GS_BASE_W + (x / k)];
+  }
   (void)draw_overlay;
 #endif
 }

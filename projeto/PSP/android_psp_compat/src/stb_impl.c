@@ -1,4 +1,6 @@
 /* Implementacoes das bibliotecas single-header (dominio publico/MIT). So aqui. */
+/* Sem variaveis thread-local: o elf2rpl do Wii U nao suporta as relocacoes de TLS (tipos 70/72) e o jogo nao precisa delas. */
+#define STBI_NO_THREAD_LOCALS
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_NO_STDIO
 #define STBI_ONLY_PNG

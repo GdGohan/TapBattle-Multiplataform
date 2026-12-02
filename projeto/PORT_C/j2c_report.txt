@@ -1,12 +1,12 @@
 classes: 594  traduzidas: 594  metodos: 3135
-completos: 2432  revisar: 0  parciais: 703
+completos: 2437  revisar: 0  parciais: 698
 
 TODOs por motivo:
      752  nome desconhecido
-     731  metodo de objeto sem tipo
+     728  metodo de objeto sem tipo
      533  campo de objeto sem tipo
      443  metodo desconhecido
-     360  metodo de objeto externo
+     358  metodo de objeto externo
      210  API externa sem esse metodo
      188  new de classe externa
      132  metodo inexistente
@@ -14,11 +14,12 @@ TODOs por motivo:
       62  campo externo estatico
       57  API externa sem stub
       53  campo inexistente
-      41  campo estatico inexistente
       40  String.append
+      33  campo estatico inexistente
       24  close de recurso sem stub
       15  campo de objeto externo
       13  campo desconhecido
+      13  metodo estatico desconhecido
        8  System.println
        7  Arrays.equals
        6  builder Android externo
@@ -46,14 +47,14 @@ Por classe (parciais):
   CharStore: 80 TODO
   AlphaDecoder: 69 TODO
   touhouflowerstap: 69 TODO
+  TCBManajer: 67 TODO
   WifiSearch: 62 TODO
   MainActivity: 60 TODO
   FileAccessHelper: 56 TODO
   AndroidData: 55 TODO
-  TCBManajer: 54 TODO
   NewMenu: 52 TODO
-  SoundEffect: 49 TODO
   DumpMigrator: 44 TODO
+  SoundEffect: 43 TODO
   offscreen: 42 TODO
   ForegroundService: 38 TODO
   ImageDecoder: 38 TODO
@@ -64,10 +65,10 @@ Por classe (parciais):
   SketchwareUtil: 32 TODO
   ExtraModes: 31 TODO
   NewsData: 29 TODO
-  Utility: 28 TODO
   DatExtractor: 28 TODO
   MainActivity_anon6_anon1: 26 TODO
   OnlineStoreActivity: 25 TODO
+  Utility: 24 TODO
   GameData: 23 TODO
   SagaCarouselView: 23 TODO
   XMLBattleAnimationEngine: 21 TODO
@@ -80,27 +81,25 @@ Por classe (parciais):
   PacSpriteReader: 17 TODO
   ActExtractor: 17 TODO
   DbExtractor: 17 TODO
-  Screen: 16 TODO
   SprExtractor: 16 TODO
   LoadingOverlay: 15 TODO
   MenuKit: 15 TODO
   StoryMode: 15 TODO
   AndroidGLView: 14 TODO
+  Screen: 14 TODO
   ComboEngine: 13 TODO
+  hdatChar: 13 TODO
   BluetoothConnect: 13 TODO
   Listview1Adapter: 13 TODO
-  hdatChar: 13 TODO
   NinePatchLoader: 12 TODO
+  hdatGD: 12 TODO
   PacBuilder: 12 TODO
   BluetoothsearchActivity: 12 TODO
-  hdatGD: 12 TODO
   PacExtractor: 12 TODO
   AndroidGLModel: 11 TODO
   Compiler: 11 TODO
   ConnectionManajer: 11 TODO
-  Picker: 11 TODO
   FxView: 11 TODO
-  Carousel: 11 TODO
   TCBMan_2: 11 TODO
   DacExtractor: 11 TODO
   GdtExtractor: 11 TODO
@@ -110,6 +109,9 @@ Por classe (parciais):
   Video_anon2_anon1_anon1: 10 TODO
   Video_anon6_anon1_anon1: 10 TODO
   XMLBattleAnimationEngine_anon10: 10 TODO
+  AndroidGLTexture: 9 TODO
+  Picker: 9 TODO
+  Carousel: 9 TODO
   MusicPlayerActivity: 9 TODO
   ShadowBlob: 9 TODO
   Perf: 8 TODO
@@ -133,7 +135,6 @@ Por classe (parciais):
   BluetoothClientThread: 7 TODO
   NetworkServerThread: 7 TODO
   MainActivity_anon5: 7 TODO
-  AndroidGLTexture: 6 TODO
   ItemdataAdapter: 6 TODO
   Backdrop: 6 TODO
   EqView: 6 TODO
@@ -143,8 +144,8 @@ Por classe (parciais):
   TournamentBracketView: 6 TODO
   Printer: 6 TODO
   BluetoothServerThread: 5 TODO
-  SprBuilder: 5 TODO
   HdatTabela: 5 TODO
+  SprBuilder: 5 TODO
   BluetoothSearch_anon2: 5 TODO
   SoundEffect_anon2_anon1: 5 TODO
   AndroidGLRender: 4 TODO
@@ -154,9 +155,9 @@ Por classe (parciais):
   PreBattle: 4 TODO
   LogBuilder: 4 TODO
   VideoLog: 4 TODO
+  hdatBack: 4 TODO
   BuildBinary: 4 TODO
   BluetoothController: 4 TODO
-  hdatBack: 4 TODO
   BluetoothSearch_anon1: 4 TODO
   ConnectionActivity_anon1: 4 TODO
   ConnectionActivity_anon2: 4 TODO
@@ -183,9 +184,9 @@ Por classe (parciais):
   LogUtil: 3 TODO
   Chevron: 3 TODO
   Slice: 3 TODO
+  ExtrasParser: 3 TODO
   CnvBuilder: 3 TODO
   CnvExtractor: 3 TODO
-  ExtrasParser: 3 TODO
   SpriteData_anon2: 3 TODO
   GameData_anon2: 3 TODO
   OnlineSearch_anon1: 3 TODO
@@ -272,8 +273,8 @@ Por classe (parciais):
   smap_anon17_anon1: 1 TODO
   smap_anon18_anon1: 1 TODO
   touhouflowerstap$1_anon1_anon1: 1 TODO
-  MainActivity_anon4: 1 TODO
-  MainActivity_anon6: 1 TODO
   SagaCarouselView_anon2: 1 TODO
   SagaCarouselView_anon3: 1 TODO
   StoryMode_anon1_anon1: 1 TODO
+  MainActivity_anon4: 1 TODO
+  MainActivity_anon6: 1 TODO

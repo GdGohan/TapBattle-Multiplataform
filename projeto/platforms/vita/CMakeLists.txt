@@ -11,7 +11,7 @@ if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
   endif()
   set(CMAKE_TOOLCHAIN_FILE "$ENV{VITASDK}/share/vita.toolchain.cmake" CACHE PATH "toolchain")
 endif()
-project(TapBattle C)
+project(TapBattle C CXX)
 include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
 include(../common.cmake)
 set(VITA_APP_NAME "Tap Battle")
@@ -22,6 +22,8 @@ tcb_find_sdl2(TCB_SDL2)
 add_executable(tapbattle ${TCB_SOURCES})
 target_include_directories(tapbattle PRIVATE ${TCB_INCLUDES} ${TCB_SDL2_INCLUDE})
 target_compile_options(tapbattle PRIVATE ${TCB_CFLAGS})
+# RAM curta: texturas recortadas + CLUT8 (otimizacao de memoria; os PCs nao usam)
+target_compile_definitions(tapbattle PRIVATE TCB_COMPACT)
 # Dados do jogo: copiar assets/ e font.ttf para ux0:data/TapBattle/ (raiz padrao do executavel).
 target_compile_definitions(tapbattle PRIVATE TCB_DEFAULT_ROOT="ux0:data/TapBattle")
 # Estaticas: SDL2 primeiro, depois os stubs dos modulos do sistema que ele usa (o alvo SDL2::SDL2-static ja os traz;
@@ -33,6 +35,8 @@ target_link_libraries(tapbattle ${TCB_SDL2} ${TCB_FF_LIBS}
 # O SDL2 do vitasdk puxa o libvitaGL.a (que define glGetError & cia, tambem definidos em gles_core.c) e libstdc++ (std::string do
 # driver de video). Nossas funcoes gl* valem (sao as que o jogo chama): deixe o ld aceitar a duplicata.
 target_link_options(tapbattle PRIVATE -Wl,--allow-multiple-definition)
+# O libvitaGL.a e C++: linka com o driver C++ (g++), que poe o libstdc++/libsupc++ depois do libvitaGL na ordem certa.
+set_target_properties(tapbattle PROPERTIES LINKER_LANGUAGE CXX)
 
 vita_create_self(eboot.bin tapbattle UNSAFE)
 set(S "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys")

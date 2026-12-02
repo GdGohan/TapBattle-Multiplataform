@@ -1,6 +1,10 @@
 /* PSP TCP adapter: NetworkClientThread */
 #include "j2c_all.h"
-static void nwc_worker(void *p) { NetworkClientThread *s=p; NetworkClientThread_onPreExecute(s); const char *r=NetworkClientThread_doInBackground(s,NULL); if(!s->cancelled) NetworkClientThread_onPostExecute(s,r); }
+/* AsyncTask: onPre/onPostExecute rodam na thread principal (a UI do Android nao e thread-safe); doInBackground na thread de trabalho. */
+typedef struct { NetworkClientThread *s; const char *r; } NwcPost;
+static void nwc_pre(void *p) { NetworkClientThread_onPreExecute((NetworkClientThread *)p); }
+static void nwc_post(void *p) { NwcPost *x=p; NetworkClientThread_onPostExecute(x->s,x->r); free(x); }
+static void nwc_worker(void *p) { NetworkClientThread *s=p; Handler *h=Handler_new(Looper_getMainLooper()); Handler_post(h,nwc_pre,s); const char *r=NetworkClientThread_doInBackground(s,NULL); if(!s->cancelled){ NwcPost *x=malloc(sizeof *x); if(x){ x->s=s; x->r=r; Handler_post(h,nwc_post,x);} } }
 void NetworkClientThread___init(NetworkClientThread *s, Context *c, InetAddress *a, int32_t p) { if(!s)return; s->mContext=c; s->serverAddress=a; s->port=p; s->worker=NULL; s->cancelled=false; s->socket=NULL; s->progressDialog=Dialog_new(c); ProgressDialog_setMessage(s->progressDialog,"Connecting to Wi-Fi..."); Dialog_show(s->progressDialog); }
 NetworkClientThread *NetworkClientThread_new(WifiSearch *o, Context *c, InetAddress *a, int32_t p) { NetworkClientThread *s=J2C_OBJECT_CALLOC(1,sizeof *s); if(!s)return NULL; s->j2c_outer=o; s->error=""; NetworkClientThread___init(s,c,a,p); return s; }
 void NetworkClientThread_execute(NetworkClientThread *s) { if(!s||s->worker)return; s->worker=Thread_new(nwc_worker,s); Thread_start(s->worker); }

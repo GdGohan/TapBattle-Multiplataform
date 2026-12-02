@@ -1592,11 +1592,11 @@ void j2c_virt_onClick_1(void *self, View * a0) {
     case smap_anon16_CLSID: smap_anon16_onClick((smap_anon16 *)self, (View *)(a0)); return;
     case smap_anon17_CLSID: smap_anon17_onClick((smap_anon17 *)self, (View *)(a0)); return;
     case smap_anon18_CLSID: smap_anon18_onClick((smap_anon18 *)self, (View *)(a0)); return;
-    case MainActivity_anon3_CLSID: MainActivity_anon3_onClick((MainActivity_anon3 *)self, (View *)(a0)); return;
-    case MainActivity_anon4_CLSID: MainActivity_anon4_onClick((MainActivity_anon4 *)self, (View *)(a0)); return;
     case SagaCarouselView_anon2_CLSID: SagaCarouselView_anon2_onClick((SagaCarouselView_anon2 *)self, (View *)(a0)); return;
     case SagaCarouselView_anon3_CLSID: SagaCarouselView_anon3_onClick((SagaCarouselView_anon3 *)self, (View *)(a0)); return;
     case StoryMode_anon6_CLSID: StoryMode_anon6_onClick((StoryMode_anon6 *)self, (View *)(a0)); return;
+    case MainActivity_anon3_CLSID: MainActivity_anon3_onClick((MainActivity_anon3 *)self, (View *)(a0)); return;
+    case MainActivity_anon4_CLSID: MainActivity_anon4_onClick((MainActivity_anon4 *)self, (View *)(a0)); return;
     default: break;
     }
 }
@@ -1898,10 +1898,10 @@ void j2c_virt_run_0(void *self) {
     case OnlineManajer_CLSID: ConnectionManajer_run((ConnectionManajer *)self); return;
     case audioThread_CLSID: audioThread_run((audioThread *)self); return;
     case AutoCardTask_CLSID: AutoCardTask_run((AutoCardTask *)self); return;
+    case FrameAnimator_CLSID: FrameAnimator_run((FrameAnimator *)self); return;
     case AcceptThread_CLSID: AcceptThread_run((AcceptThread *)self); return;
     case ConnectThread_CLSID: ConnectThread_run((ConnectThread *)self); return;
     case ConnectedThread_CLSID: ConnectedThread_run((ConnectedThread *)self); return;
-    case FrameAnimator_CLSID: FrameAnimator_run((FrameAnimator *)self); return;
     case AndroidData_anon1_CLSID: AndroidData_anon1_run((AndroidData_anon1 *)self); return;
     case AndroidData_anon1_anon1_CLSID: AndroidData_anon1_anon1_run((AndroidData_anon1_anon1 *)self); return;
     case AndroidGLView_anon1_CLSID: AndroidGLView_anon1_run((AndroidGLView_anon1 *)self); return;
@@ -2051,6 +2051,12 @@ void j2c_virt_run_0(void *self) {
     case smap_anon17_anon1_anon1_CLSID: smap_anon17_anon1_anon1_run((smap_anon17_anon1_anon1 *)self); return;
     case smap_anon18_anon1_CLSID: smap_anon18_anon1_run((smap_anon18_anon1 *)self); return;
     case smap_anon18_anon1_anon1_CLSID: smap_anon18_anon1_anon1_run((smap_anon18_anon1_anon1 *)self); return;
+    case StoryMode_anon1_CLSID: StoryMode_anon1_run((StoryMode_anon1 *)self); return;
+    case StoryMode_anon1_anon1_CLSID: StoryMode_anon1_anon1_run((StoryMode_anon1_anon1 *)self); return;
+    case StoryMode_anon4_CLSID: StoryMode_anon4_run((StoryMode_anon4 *)self); return;
+    case StoryMode_anon5_CLSID: StoryMode_anon5_run((StoryMode_anon5 *)self); return;
+    case StoryMode_anon5_anon1_CLSID: StoryMode_anon5_anon1_run((StoryMode_anon5_anon1 *)self); return;
+    case TalkingTextPlayer_anon3_CLSID: TalkingTextPlayer_anon3_run((TalkingTextPlayer_anon3 *)self); return;
     case BluetoothController_anon1_CLSID: BluetoothController_anon1_run((BluetoothController_anon1 *)self); return;
     case BluetoothController_anon2_CLSID: BluetoothController_anon2_run((BluetoothController_anon2 *)self); return;
     case BluetoothController_anon3_CLSID: BluetoothController_anon3_run((BluetoothController_anon3 *)self); return;
@@ -2059,12 +2065,6 @@ void j2c_virt_run_0(void *self) {
     case ConnectedThread_anon2_CLSID: ConnectedThread_anon2_run((ConnectedThread_anon2 *)self); return;
     case MainActivity_anon6_CLSID: MainActivity_anon6_run((MainActivity_anon6 *)self); return;
     case MainActivity_anon6_anon1_CLSID: MainActivity_anon6_anon1_run((MainActivity_anon6_anon1 *)self); return;
-    case StoryMode_anon1_CLSID: StoryMode_anon1_run((StoryMode_anon1 *)self); return;
-    case StoryMode_anon1_anon1_CLSID: StoryMode_anon1_anon1_run((StoryMode_anon1_anon1 *)self); return;
-    case StoryMode_anon4_CLSID: StoryMode_anon4_run((StoryMode_anon4 *)self); return;
-    case StoryMode_anon5_CLSID: StoryMode_anon5_run((StoryMode_anon5 *)self); return;
-    case StoryMode_anon5_anon1_CLSID: StoryMode_anon5_anon1_run((StoryMode_anon5_anon1 *)self); return;
-    case TalkingTextPlayer_anon3_CLSID: TalkingTextPlayer_anon3_run((TalkingTextPlayer_anon3 *)self); return;
     default: break;
     }
 }

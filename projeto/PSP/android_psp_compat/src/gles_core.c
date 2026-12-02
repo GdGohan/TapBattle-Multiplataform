@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "stb_image.h"          /* so stbi_zlib_decode_malloc (a implementacao esta em stb_impl.c) */
 
 const GLBackend *g_gl_backend;
 static int g_fbW, g_fbH;
@@ -310,6 +311,33 @@ static bool tex_image_bitmap_direct(GLenum target, GLint level, const Bitmap *bm
   /* submit() mapeia os UVs por su/sv/ou/ov (escala + deslocamento do recorte): sem isto era 0/0 = NaN e a textura saia ilegivel. */
   x->img = image; x->img.data = NULL; x->img.idx = NULL; x->img.clut = NULL; x->grid = NULL;
   free(image.data); free(image.idx); free(image.clut);
+  if (!x->h) S.err = 0x0505;
+  return true;
+}
+/* Textura PTXC (ver Tools/tcb_convert_assets.py): o recorte e a paleta ja vieram prontos; so descomprime os indices e cria a textura.
+ * O resultado e o mesmo estado que tex_compact() deixaria (idx/clut, UV com escala+deslocamento do recorte). */
+static inline uint32_t rd32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+static inline int rd16(const uint8_t *p) { return p[0] | p[1] << 8; }
+bool GLUtils_texImagePtxc(const uint8_t *d, int len) {
+  if (!g_bound || len < 28 || memcmp(d, "PTXC", 4) != 0 || d[4] != 1) return false;
+  int w = rd16(d + 6), h = rd16(d + 8), x0 = rd16(d + 10), y0 = rd16(d + 12), cw = rd16(d + 14), ch = rd16(d + 16);
+  int pw = rd16(d + 18), ph = rd16(d + 20), n = rd16(d + 22);
+  if (n < 1 || n > 256 || w < 1 || h < 1 || cw < 1 || ch < 1 || cw > pw || ch > ph || x0 + cw > w || y0 + ch > h || pw > 512 || ph > 512) return false;
+  if (len < 28 + 4 * n) return false;
+  uint32_t zl = rd32(d + 24 + 4 * n); if ((int64_t)zl > (int64_t)len - 28 - 4 * n) return false;
+  int outn = 0; uint8_t *idx = (uint8_t *)stbi_zlib_decode_malloc((const char *)d + 28 + 4 * n, (int)zl, &outn);
+  if (!idx) { S.err = 0x0505; return true; }
+  if (outn < pw * ph) { free(idx); return false; }
+  uint32_t *clut = (uint32_t *)calloc(256, sizeof *clut);
+  if (!clut) { free(idx); S.err = 0x0505; return true; }
+  for (int i = 0; i < n; i++) clut[i] = rd32(d + 24 + 4 * i);
+  Tex *x = &g_tex[g_bound]; tex_release(x);
+  GLTexImage im = { .data = NULL, .w = cw, .h = ch, .pw = pw, .ph = ph, .idx = idx, .clut = clut, .nclut = n };
+  x->su = (float)w / pw; x->sv = (float)h / ph; x->ou = -(float)x0 / pw; x->ov = -(float)y0 / ph;
+  x->bytes = (size_t)pw * ph + 512; g_texBytes += x->bytes;
+  x->h = tex_create_shared(&im);
+  x->img = im; x->img.idx = NULL; x->img.clut = NULL; x->grid = NULL;
+  free(idx); free(clut);
   if (!x->h) S.err = 0x0505;
   return true;
 }

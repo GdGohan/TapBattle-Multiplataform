@@ -37,6 +37,12 @@ static SDL_Window *g_win; static SDL_Renderer *g_ren; static SDL_Texture *g_tex;
 static SDL_GameController *g_pad;
 static uint32_t g_keys, g_padBtns; static bool g_quit, g_mouseDown, g_hasTouch = true;
 static int g_frames = -1, g_frame, g_shotEvery; static const char *g_shotDir;
+/* Resolucao de render (rasterizador por software): fixa (--scale=N) ou automatica (--scale=auto): comeca em 2x nos PCs e
+ * ajusta pelo tempo de trabalho por quadro (sobe/desce entre 1x e --max-scale). Teclas: F1-F4 fixam 1-4x, F5 liga/desliga o
+ * automatico, F11 tela cheia. */
+static int g_scale = 1, g_maxScale = 3; static bool g_auto, g_fullscreen; static int g_winW, g_winH;
+static double g_workAcc; static int g_workN, g_lastChange, g_capScale = 4;
+static uint64_t g_perfFreq;
 
 static void audio_cb(void *u, Uint8 *stream, int len) { (void)u; Audio_render((int16_t *)stream, len / 4); }
 
@@ -109,12 +115,65 @@ static void shot(void) {
   fclose(f);
 }
 
+extern bool (*ap_plat_osk_hook)(const char *, const char *, char *, size_t, bool);
+/* Teclado de texto (EditText do jogo: IP/porta do multiplayer): laço proprio ate Enter/Esc. Teclado fisico ou virtual do SO (SDL_StartTextInput). */
+static bool sdl_osk(const char *title, const char *initial, char *out, size_t n, bool numeric) {
+#ifdef TCB_SDL12
+  (void)title; (void)initial; (void)out; (void)n; (void)numeric; return false;
+#else
+  char buf[256]; snprintf(buf, sizeof buf, "%s", initial ? initial : "");
+  Bitmap *bm = Bitmap_createBitmap(480, 272, Bitmap_Config_ARGB_8888); Canvas *cv = Canvas_new(bm);
+  SDL_Texture *tx = SDL_CreateTexture(g_ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, 480, 272);
+  bool ok = false, run = true; uint32_t t0 = SDL_GetTicks();
+  SDL_StartTextInput();
+  while (run && !g_quit) {
+    SDL_Event e;
+    while (SDL_PollEvent(&e)) {
+      if (e.type == SDL_QUIT) { g_quit = true; run = false; }
+      else if (e.type == SDL_TEXTINPUT) {
+        for (const char *p = e.text.text; *p; p++) { if (numeric && !((*p >= '0' && *p <= '9') || *p == '.')) continue; size_t l = strlen(buf); if (l + 1 < sizeof buf && l + 1 < n) { buf[l] = *p; buf[l + 1] = 0; } }
+      } else if (e.type == SDL_KEYDOWN) {
+        SDL_Keycode k = e.key.keysym.sym;
+        if (k == SDLK_RETURN || k == SDLK_KP_ENTER) { ok = true; run = false; }
+        else if (k == SDLK_ESCAPE) run = false;
+        else if (k == SDLK_BACKSPACE) { size_t l = strlen(buf); if (l) buf[l - 1] = 0; }
+        else if (k == SDLK_v && (SDL_GetModState() & KMOD_CTRL) && SDL_HasClipboardText()) { char *c = SDL_GetClipboardText(); for (char *p = c; p && *p && *p != '\n'; p++) { if (numeric && !((*p >= '0' && *p <= '9') || *p == '.')) continue; size_t l = strlen(buf); if (l + 1 < sizeof buf && l + 1 < n) { buf[l] = *p; buf[l + 1] = 0; } } SDL_free(c); }
+      }
+    }
+    Bitmap_eraseColor(bm, 0xFF14203Cu);
+    Paint p; Paint_init(&p, Paint_ANTI_ALIAS_FLAG); Paint_setColor(&p, Color_WHITE);
+    Paint_setTextSize(&p, 18); Canvas_drawText(cv, title && *title ? title : "Enter text", 24, 70, &p);
+    Paint_setColor(&p, 0xFF2B3A67u); Canvas_drawRect(cv, 24, 100, 456, 140, &p);
+    Paint_setColor(&p, Color_WHITE); Paint_setTextSize(&p, 20);
+    char shown[300]; snprintf(shown, sizeof shown, "%s%s", buf, ((SDL_GetTicks() - t0) / 500) % 2 ? "" : "_"); Canvas_drawText(cv, shown, 32, 128, &p);
+    Paint_setColor(&p, 0xFFAAAAAAu); Paint_setTextSize(&p, 13); Canvas_drawText(cv, "Enter = OK    Esc = Cancel", 24, 170, &p);
+    uint32_t *px = (uint32_t *)malloc(480 * 272 * 4);
+    if (px) {
+      for (int i = 0; i < 480 * 272; i++) { uint32_t c = bm->pixels[i]; px[i] = (c & 0xFF00FF00u) | ((c >> 16) & 0xFFu) | ((c & 0xFFu) << 16); }   /* ARGB -> ABGR */
+      SDL_UpdateTexture(tx, NULL, px, 480 * 4); free(px);
+    }
+    SDL_RenderClear(g_ren); SDL_RenderCopy(g_ren, tx, NULL, NULL); SDL_RenderPresent(g_ren);
+    SDL_Delay(16);
+  }
+  SDL_StopTextInput();
+  SDL_DestroyTexture(tx); Canvas_free(cv); Bitmap_destroy(bm);
+  if (ok) snprintf(out, n, "%s", buf);
+  return ok;
+#endif
+}
+static void apply_scale(int sc);
 static void events(void) {
   SDL_Event e; float x, y;
   while (SDL_PollEvent(&e)) {
     switch (e.type) {
       case SDL_QUIT: g_quit = true; break;
-      case SDL_KEYDOWN: if (e.key.keysym.sym == SDLK_ESCAPE) g_quit = true; g_keys |= key_bit(e.key.keysym.sym); break;
+      case SDL_KEYDOWN: if (e.key.keysym.sym == SDLK_ESCAPE) g_quit = true; g_keys |= key_bit(e.key.keysym.sym);
+#ifndef TCB_SDL12
+        if (e.key.keysym.sym >= SDLK_F1 && e.key.keysym.sym <= SDLK_F4) { g_auto = false; apply_scale(e.key.keysym.sym - SDLK_F1 + 1); }
+        else if (e.key.keysym.sym == SDLK_F5) { g_auto = !g_auto; g_workAcc = 0; g_workN = 0; fprintf(stderr, "[render] automatico %s\n", g_auto ? "ligado" : "desligado"); }
+        else if (e.key.keysym.sym == SDLK_F11) { g_fullscreen = !g_fullscreen; SDL_SetWindowFullscreen(g_win, g_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0); }
+#endif
+        break;
       case SDL_KEYUP: g_keys &= ~key_bit(e.key.keysym.sym); break;
 #ifdef TCB_SDL12
       case SDL_JOYBUTTONDOWN: g_padBtns |= dc_bit(e.jbutton.button); break;     /* controle do Dreamcast */
@@ -147,11 +206,42 @@ static void events(void) {
   }
 }
 
+static void apply_scale(int sc) {
+  if (sc < 1) sc = 1; if (sc > 4) sc = 4;
+  if (sc == g_scale) return;
+  TCB_resize(sc); g_scale = sc;
+  SDL_RenderSetLogicalSize(g_ren, GS_W, GS_H);
+  SDL_DestroyTexture(g_tex);
+  g_tex = SDL_CreateTexture(g_ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GS_W, GS_H);
+  g_lastChange = g_frame; g_workAcc = 0; g_workN = 0;
+  fprintf(stderr, "[render] %dx%d (escala %d)\n", GS_W, GS_H, sc);
+}
+/* Automatico: a cada 60 quadros compara o TRABALHO medio (sem esperar o vsync) com o orcamento de 60 fps. */
+static void auto_scale(double workMs) {
+  if (!g_auto) return;
+  g_workAcc += workMs; g_workN++;
+  if (g_workN < 60) return;
+  double avg = g_workAcc / g_workN; g_workAcc = 0; g_workN = 0;
+  if (g_frame - g_lastChange < 120) return;
+  if (avg > 15.0 && g_scale > 1) { g_capScale = g_scale; apply_scale(g_scale - 1); return; }      /* lento: desce e nao volta */
+  double next = avg * ((double)(g_scale + 1) * (g_scale + 1)) / ((double)g_scale * g_scale);       /* custo ~ pixels */
+  if (g_scale < g_maxScale && g_scale < g_capScale && next < 11.0 && g_frame - g_lastChange > 600) apply_scale(g_scale + 1);
+}
+/* Teste: TCB_RESIZE_AT="quadro:escala;..." troca a escala em quadros fixos. */
+static void resize_script(int frame) {
+  const char *e = getenv("TCB_RESIZE_AT"); if (!e) return;
+  char buf[256]; snprintf(buf, sizeof buf, "%s", e);
+  for (char *st = strtok(buf, ";"); st; st = strtok(NULL, ";")) { int f, sc; if (sscanf(st, "%d:%d", &f, &sc) == 2 && f == frame) apply_scale(sc); }
+}
+
 static void frame(void) {
   clicks_fire(g_frame);
   events();
+  resize_script(g_frame);
+  uint64_t t0 = SDL_GetPerformanceCounter();
   TCB_frame(g_hasTouch);
   SDL_UpdateTexture(g_tex, NULL, gles_soft_framebuffer(), GS_W * 4);
+  auto_scale((double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)g_perfFreq);
   SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren);
   SDL_RenderCopy(g_ren, g_tex, NULL, NULL);                /* SDL_RenderSetLogicalSize faz a proporcao */
   SDL_RenderPresent(g_ren);
@@ -163,8 +253,22 @@ static void frame(void) {
 #endif
 }
 
+static void usage(void) {
+  fprintf(stderr, "Tap Battle (SDL)\n  --scale=N|auto    resolucao de render: N x 480x272 (1-4) ou auto (padrao nos PCs: comeca em 2 e se ajusta)\n"
+          "  --max-scale=N     teto do automatico (padrao 3)\n  --window=WxH      tamanho inicial da janela (padrao 960x544)\n"
+          "  --fullscreen      tela cheia\n  Teclas: F1-F4 = 1x-4x, F5 = automatico, F11 = tela cheia\n"
+          "  Ambiente: TCB_ROOT, TCB_SCALE, TCB_FRAMES, TCB_SHOT_DIR/TCB_SHOT_EVERY\n");
+}
 int main(int argc, char **argv) {
-  (void)argc; (void)argv;
+  bool scaleGiven = false;
+  for (int i = 1; i < argc; i++) {
+    const char *a = argv[i], *v = strchr(a, '=') ? strchr(a, '=') + 1 : (i + 1 < argc ? argv[i + 1] : "");
+    if (!strncmp(a, "--scale", 7)) { scaleGiven = true; if (!strcmp(v, "auto")) g_auto = true; else { gles_soft_request_scale(atoi(v)); g_auto = false; } }
+    else if (!strncmp(a, "--max-scale", 11)) { g_maxScale = atoi(v); if (g_maxScale < 1) g_maxScale = 1; if (g_maxScale > 4) g_maxScale = 4; }
+    else if (!strncmp(a, "--window", 8)) { sscanf(v, "%dx%d", &g_winW, &g_winH); }
+    else if (!strcmp(a, "--fullscreen")) g_fullscreen = true;
+    else if (!strcmp(a, "--help") || !strcmp(a, "-h")) { usage(); return 0; }
+  }
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
     fprintf(stderr, "SDL_Init: %s\n", SDL_GetError()); return 1;
   }
@@ -181,7 +285,8 @@ int main(int argc, char **argv) {
   g_hasTouch = false;
 #endif
   if (getenv("TCB_NO_TOUCH")) g_hasTouch = false;
-  g_win = SDL_CreateWindow("Tap Battle", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, GS_W * 2, GS_H * 2, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+  if (g_winW < 160 || g_winH < 90) { g_winW = GS_BASE_W * 2; g_winH = GS_BASE_H * 2; }
+  g_win = SDL_CreateWindow("Tap Battle", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, g_winW, g_winH, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | (g_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
   if (!g_win) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); return 1; }
   g_win_set(g_win);
   g_ren = SDL_CreateRenderer(g_win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
@@ -216,6 +321,11 @@ int main(int argc, char **argv) {
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tap Battle", msg, g_win);
     return 1;
   }
+  ap_plat_osk_hook = sdl_osk;
+  g_scale = GS_W / GS_BASE_W; g_perfFreq = SDL_GetPerformanceFrequency();
+  if (!scaleGiven && getenv("TCB_SCALE") == NULL) g_auto = g_scale > 1;      /* padrao: automatico so onde o render e > 1x (PCs) */
+  if (g_auto && g_maxScale < g_scale) g_maxScale = g_scale;
+  if (g_auto) fprintf(stderr, "[render] automatico: %dx%d, teto %dx (F1-F4 fixam, F5 alterna)\n", GS_W, GS_H, g_maxScale);
   if (dev) SDL_PauseAudioDevice(dev, 0);
 #ifdef __EMSCRIPTEN__
   emscripten_set_main_loop(frame, 60, 1);

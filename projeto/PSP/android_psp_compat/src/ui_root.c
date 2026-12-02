@@ -19,6 +19,7 @@ typedef struct Dialog Dialog;
 struct Dialog {
   UiRoot *root; View *content; bool showing, cancelable, outside, autoFree; void (*onDismiss)(Dialog *, void *); void *dismissUser; int x, y; OnDialogKeyCb onKey; void *keyUser;
   struct { DialogClickCb cb; void *user; int which; Dialog *d; } btn[4]; ArrayAdapter *items; View *msgView;
+  Window win; bool dim;      /* win.flags: 8 NOT_FOCUSABLE (teclas passam ao jogo), 16 NOT_TOUCH_MODAL (toque fora da UI passa), 1024 FULLSCREEN; dim: escurece o fundo (AlertDialog/Progress) */
 };
 struct UiRoot {
   int w, h; Bitmap *bmp; Canvas *cv; View *content; Dialog *dlg[8]; int ndlg; View *focus; bool showFocus, forced, wasToast; int drawnGen; float cx, cy; bool cursor;
@@ -48,11 +49,14 @@ static bool move_focus(UiRoot *r, int dir) {                      /* dir: 0 cima
 }
 
 /* ======================= UiRoot ======================= */
+/* O codigo traduzido passa Context/Activity no lugar da raiz (Dialog_new(ctx)): so raizes criadas aqui valem; qualquer outro valor usa a raiz padrao. */
+static UiRoot *g_roots[4];
+static UiRoot *root_or_default(UiRoot *r) { for (int i = 0; i < 4; i++) if (r && g_roots[i] == r) return r; return UiOverlay_root(); }
 UiRoot *UiRoot_new(int w, int h) {
-  UiRoot *r = calloc(1, sizeof *r); if (!r) return NULL; r->w = w; r->h = h; r->bmp = Bitmap_createBitmap(w, h, Bitmap_Config_ARGB_8888); r->cv = Canvas_new(r->bmp);
+  UiRoot *r = calloc(1, sizeof *r); if (!r) return NULL; for (int i = 0; i < 4; i++) if (!g_roots[i]) { g_roots[i] = r; break; } r->w = w; r->h = h; r->bmp = Bitmap_createBitmap(w, h, Bitmap_Config_ARGB_8888); r->cv = Canvas_new(r->bmp);
   if (!r->bmp || !r->cv) { UiRoot_free(r); return NULL; } r->forced = true; return r;
 }
-void UiRoot_free(UiRoot *r) { if (!r) return; View_free(r->content); Canvas_free(r->cv); Bitmap_destroy(r->bmp); free(r); }
+void UiRoot_free(UiRoot *r) { if (!r) return; for (int i = 0; i < 4; i++) if (g_roots[i] == r) g_roots[i] = NULL; View_free(r->content); Canvas_free(r->cv); Bitmap_destroy(r->bmp); free(r); }
 void UiRoot_setContentView(UiRoot *r, View *c) { if (r->content && r->content != c) View_free(r->content); r->content = c; r->focus = NULL; if (c) { c->parent = NULL; if (c->lp.width == 0 && c->lp.height == 0) c->lp = LayoutParams_make(LP_MATCH_PARENT, LP_MATCH_PARENT); } ui_relayout(); }
 View *UiRoot_getContentView(UiRoot *r) { return r->content; }
 void UiRoot_setCursor(UiRoot *r, float x, float y, bool vis) { if (r->cx != x || r->cy != y || r->cursor != vis) { r->cx = x; r->cy = y; r->cursor = vis; ui_dirty(); } }
@@ -64,10 +68,30 @@ static void layout_all(UiRoot *r) {
   int m = (int)(16 * ui_density());
   for (int i = 0; i < r->ndlg; i++) {
     Dialog *d = r->dlg[i]; View *c = d->content; if (!c) continue;
+    if (d->win.flags & 1024) {                                  /* FLAG_FULLSCREEN (Overlay/Story): ocupa a tela toda */
+      view_measure(c, spec_make(MS_EXACT, r->w), spec_make(MS_EXACT, r->h)); d->x = d->y = 0; view_layout(c, 0, 0, r->w, r->h); continue;
+    }
     view_measure(c, spec_make(MS_ATMOST, r->w - 2 * m), spec_make(MS_ATMOST, r->h - 2 * m));
     d->x = (r->w - c->mw) / 2; d->y = (r->h - c->mh) / 2; view_layout(c, d->x, d->y, d->x + c->mw, d->y + c->mh);
   }
 }
+/* Toque que a UI deixa passar para o jogo: o dialogo do topo e NOT_TOUCH_MODAL (16) e o ponto nao cai em nada clicavel. */
+bool UiRoot_touchPasses(const UiRoot *r, float x, float y) {
+  if (!r || r->ndlg == 0) return false;
+  Dialog *d = r->dlg[r->ndlg - 1]; if (!(d->win.flags & 16) || !d->content) return false;
+  if (x < d->content->left || y < d->content->top || x >= d->content->right || y >= d->content->bottom) return true;
+  View *hit = view_hit(d->content, x, y); while (hit && !interactive(hit)) hit = hit->parent;
+  return hit == NULL;
+}
+bool UiRoot_keysPass(const UiRoot *r) { return r && r->ndlg > 0 && (r->dlg[r->ndlg - 1]->win.flags & 8); }
+void UiRoot_resize(UiRoot *r, int w, int h) {
+  if (!r || (r->w == w && r->h == h) || w <= 0 || h <= 0) return;
+  Bitmap *nb = Bitmap_createBitmap(w, h, Bitmap_Config_ARGB_8888); Canvas *nc = nb ? Canvas_new(nb) : NULL;
+  if (!nb || !nc) { if (nc) Canvas_free(nc); if (nb) Bitmap_destroy(nb); return; }
+  Canvas_free(r->cv); Bitmap_destroy(r->bmp); r->bmp = nb; r->cv = nc; r->w = w; r->h = h; r->forced = true; ui_relayout();
+}
+int UiRoot_dialogCount(const UiRoot *r) { return r ? r->ndlg : 0; }
+bool UiRoot_isActive(const UiRoot *r) { return r && (r->ndlg > 0 || r->content != NULL || Toast_current() != NULL); }
 bool UiRoot_update(UiRoot *r) {
   bool toast = Toast_current() != NULL;
   if (!r->forced && r->drawnGen == g_ui_gen && !g_ui_layout_dirty && toast == r->wasToast) return false;
@@ -75,7 +99,7 @@ bool UiRoot_update(UiRoot *r) {
   Bitmap_eraseColor(r->bmp, 0);
   if (r->content) view_draw(r->content, r->cv, 1.f, r->showFocus);
   for (int i = 0; i < r->ndlg; i++) {
-    Paint p; Paint_init(&p, 0); Paint_setColor(&p, 0x99000000u); Canvas_drawRect(r->cv, 0, 0, (float)r->w, (float)r->h, &p);
+    if (r->dlg[i]->dim) { Paint p; Paint_init(&p, 0); Paint_setColor(&p, 0x99000000u); Canvas_drawRect(r->cv, 0, 0, (float)r->w, (float)r->h, &p); }
     view_draw(r->dlg[i]->content, r->cv, 1.f, r->showFocus);
   }
   if (toast) {
@@ -163,7 +187,8 @@ bool UiRoot_dispatchKey(UiRoot *r, const KeyEvent *e) {
 }
 
 /* ======================= Dialog / AlertDialog ======================= */
-Dialog *Dialog_new(UiRoot *r) { Dialog *d = calloc(1, sizeof *d); if (d) { d->root = r; d->cancelable = true; d->outside = true; } return d; }
+Dialog *Dialog_new(UiRoot *r) { Dialog *d = calloc(1, sizeof *d); if (d) { d->root = root_or_default(r); d->cancelable = true; d->outside = true; } return d; }
+Window *Dialog_getWindow(Dialog *d) { return d ? &d->win : NULL; }
 void Dialog_setContentView(Dialog *d, View *c) { if (d->content && d->content != c) View_free(d->content); d->content = c; if (c) c->parent = NULL; ui_relayout(); }
 void Dialog_setOnKeyListener(Dialog *d, OnDialogKeyCb cb, void *user) { if (d) { d->onKey = cb; d->keyUser = user; } }
 void Dialog_setCancelable(Dialog *d, bool c) { d->cancelable = c; } void Dialog_setCanceledOnTouchOutside(Dialog *d, bool c) { d->outside = c; }
@@ -187,7 +212,7 @@ void Dialog_free(Dialog *d) { if (!d) return; if (d->showing) { d->autoFree = fa
 struct AlertDialogBuilder {
   UiRoot *root; char *title, *msg; struct { char *text; DialogClickCb cb; void *user; } b[3]; const char **items; int nitems; DialogClickCb itemCb; void *itemUser; View *view; bool cancelable;
 };
-AlertDialogBuilder *AlertDialogBuilder_new(UiRoot *r) { AlertDialogBuilder *b = calloc(1, sizeof *b); if (b) { b->root = r; b->cancelable = true; } return b; }
+AlertDialogBuilder *AlertDialogBuilder_new(UiRoot *r) { AlertDialogBuilder *b = calloc(1, sizeof *b); if (b) { b->root = root_or_default(r); b->cancelable = true; } return b; }
 void AlertDialogBuilder_setTitle(AlertDialogBuilder *b, const char *s) { free(b->title); b->title = strdup(s); }
 void AlertDialogBuilder_setMessage(AlertDialogBuilder *b, const char *s) { free(b->msg); b->msg = strdup(s); }
 static void set_btn(AlertDialogBuilder *b, int i, const char *s, DialogClickCb cb, void *u) { free(b->b[i].text); b->b[i].text = strdup(s); b->b[i].cb = cb; b->b[i].user = u; }
@@ -223,7 +248,7 @@ Dialog *AlertDialogBuilder_create(AlertDialogBuilder *b) {
     }
     ViewGroup_addView(col, row, &rl);
   }
-  Dialog_setContentView(d, col); d->cancelable = b->cancelable; d->autoFree = true;
+  Dialog_setContentView(d, col); d->cancelable = b->cancelable; d->autoFree = true; d->dim = true;
   free(b->title); free(b->msg); for (int i = 0; i < 3; i++) free(b->b[i].text); free(b); return d;
 }
 Dialog *AlertDialogBuilder_show(AlertDialogBuilder *b) { Dialog *d = AlertDialogBuilder_create(b); Dialog_show(d); return d; }
@@ -231,9 +256,19 @@ Dialog *ProgressDialog_show(UiRoot *r, const char *title, const char *message) {
   Dialog *d = Dialog_new(r); float dn = ui_density(); int pad = (int)(16 * dn); View *col = LinearLayout_new(LinearLayout_VERTICAL); View_setPadding(col, pad, pad, pad, pad); View_setBackground(col, panel_bg());
   if (title && *title) { View *t = TextView_new(title); TextView_setTextSize(t, 18); TextView_setTextColor(t, Color_WHITE); LayoutParams l = LayoutParams_make(LP_WRAP_CONTENT, LP_WRAP_CONTENT); LayoutParams_setMargins(&l, 0, 0, 0, (int)(8 * dn)); ViewGroup_addView(col, t, &l); }
   View *m = TextView_new(message ? message : ""); TextView_setTextSize(m, 14); TextView_setTextColor(m, 0xFFDDDDDDu); ViewGroup_addView(col, m, NULL); d->msgView = m;
-  Dialog_setContentView(d, col); d->cancelable = false; d->autoFree = true; Dialog_show(d); return d;
+  Dialog_setContentView(d, col); d->cancelable = false; d->autoFree = true; d->dim = true; Dialog_show(d); return d;
 }
-void ProgressDialog_setMessage(Dialog *d, const char *msg) { if (d->msgView) TextView_setText(d->msgView, msg); }
+/* Codigo traduzido faz `new ProgressDialog(ctx); setMessage(..); show()`: sem conteudo o Dialog nunca aparecia. Monta o painel na primeira mensagem. */
+void ProgressDialog_setMessage(Dialog *d, const char *msg) {
+  if (!d) return;
+  if (!d->msgView && !d->content) {
+    float dn = ui_density(); int pad = (int)(16 * dn); View *col = LinearLayout_new(LinearLayout_VERTICAL); View_setPadding(col, pad, pad, pad, pad); View_setBackground(col, panel_bg());
+    col->lp = LayoutParams_make(LP_WRAP_CONTENT, LP_WRAP_CONTENT);
+    View *m = TextView_new(msg ? msg : ""); TextView_setTextSize(m, 14); TextView_setTextColor(m, 0xFFDDDDDDu); ViewGroup_addView(col, m, NULL); d->msgView = m;
+    Dialog_setContentView(d, col); return;
+  }
+  if (d->msgView) TextView_setText(d->msgView, msg);
+}
 
 /* ======================= View.animate() ======================= */
 struct ViewAnim { View *v; ValueAnimator *va; int mask; float to[8], from[8]; int64_t dur, delay; Interpolator ip; Task end; void *endUser; bool done; };

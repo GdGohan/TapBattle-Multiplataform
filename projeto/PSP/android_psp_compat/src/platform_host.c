@@ -94,8 +94,10 @@ void ap_plat_sem_post(ApSem sv) {
 void ap_plat_sem_destroy(ApSem sv) { HSem *s = sv; if (s) { pthread_cond_destroy(&s->c); pthread_mutex_destroy(&s->m); free(s); } }
 static char g_osk[256]; static bool g_osk_set;
 void ap_plat_osk_test_text(const char *t) { if (t) { snprintf(g_osk, sizeof g_osk, "%s", t); g_osk_set = true; } else g_osk_set = false; }
+bool (*ap_plat_osk_hook)(const char *title, const char *initial, char *out, size_t n, bool numeric);   /* SDL: teclado real (sdl_main.c) */
 bool ap_plat_osk(const char *title, const char *initial, char *out, size_t n, bool numeric) {
-  (void)title; (void)initial; (void)numeric; if (!g_osk_set) return false; snprintf(out, n, "%s", g_osk); return true;
+  if (g_osk_set) { snprintf(out, n, "%s", g_osk); return true; }          /* testes: texto forcado */
+  return ap_plat_osk_hook ? ap_plat_osk_hook(title, initial, out, n, numeric) : false;
 }
 /* Entrada por script (so no host): HOST_PAD="60-62:CROSS;100-140:RIGHT+CROSS;200-210:START" (intervalos de quadros, inclusivos).
  * Botoes: CROSS CIRCLE SQUARE TRIANGLE START SELECT UP DOWN LEFT RIGHT L R. Analogico: LX0/LX255/LY0/LY255. */

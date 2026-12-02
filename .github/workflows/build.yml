@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       assets_zip_url:
-        description: "Link direto para um .zip com a pasta assets (e opcionalmente font.ttf) para o HTML5"
+        description: "Link direto para um .zip com a pasta assets (e opcionalmente font.ttf). Gera os pacotes de assets por plataforma (conversor PTXC) e o HTML5 com dados"
         required: false
         default: ""
 
@@ -66,7 +66,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-multilib
-          python3 -m pip install --user javalang==0.13.0
+          python3 -m pip install --user javalang==0.13.0 pillow
 
       - name: PORT_C reproduzivel pelo j2c.py
         if: hashFiles('java/**') != ''   # sem a pasta java/ (fontes do jogo) no repositorio, nao ha o que regenerar
@@ -83,6 +83,9 @@ jobs:
 
       - name: Testes do tradutor
         run: python3 projeto/Tools/test_j2c_regressions.py
+
+      - name: Testes do conversor de texturas (PTXC)
+        run: python3 projeto/Tools/test_convert_assets.py
 
       - name: Compilar o jogo no PC (32 bits, sem ASan)
         working-directory: projeto/PSP/android_psp_compat
@@ -189,12 +192,74 @@ jobs:
           name: TCB-macOS-SDL2
           path: projeto/PSP/android_psp_compat/tcb_sdl
 
+  # ------------------------------------------------------------------------------------------------------------------
+  # Assets: so roda com assets_zip_url. Baixa o zip UMA vez, normaliza (assets/ + font.ttf) e gera um pacote por perfil com
+  # Tools/tcb_convert_assets.py (texturas dos .pac pre-recortadas e em paleta de 8 bits, carregadas direto no runtime):
+  #   TCB-assets-pc      originais, sem conversao: Windows/Linux/macOS, Switch, Wii U, Android, iOS (CPU/RAM de sobra, sem perda)
+  #   TCB-assets-psp     PSP, Vita, 3DS            (copie assets/ e font.ttf para ms0:/PSP/GAME/TCB/ no PSP)
+  #   TCB-assets-lowmem  PS2, Dreamcast            (inclui fundos opacos em 256 cores)
+  #   TCB-assets-web     HTML5 (o job html5 empacota este)
+  # ------------------------------------------------------------------------------------------------------------------
+  assets:
+    if: ${{ github.event.inputs.assets_zip_url != '' }}
+    runs-on: ubuntu-latest
+    env:
+      ASSETS_ZIP_URL: ${{ github.event.inputs.assets_zip_url }}
+    steps:
+      - name: Baixar e normalizar assets.zip
+        run: |
+          echo "::add-mask::$ASSETS_ZIP_URL"
+          curl -fL --retry 3 -o /tmp/assets.zip "$ASSETS_ZIP_URL"
+          mkdir -p /tmp/raw && unzip -q /tmp/assets.zip -d /tmp/raw
+          mkdir -p /tmp/g
+          if [ -d /tmp/raw/assets ]; then mv /tmp/raw/assets /tmp/g/assets; else mv /tmp/raw /tmp/g/assets; fi
+          [ -f /tmp/g/assets/font.ttf ] && mv /tmp/g/assets/font.ttf /tmp/g/font.ttf || true
+          [ -f /tmp/raw/font.ttf ] && mv /tmp/raw/font.ttf /tmp/g/font.ttf || true
+          test -f /tmp/g/assets/gamedata.pac
+          du -sh /tmp/g/assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-assets-pc
+          path: /tmp/g
+          if-no-files-found: error
+
+  assets-convert:
+    needs: assets
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [psp, lowmem, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-pc
+          path: /tmp/in
+      - name: Converter texturas (${{ matrix.profile }})
+        run: |
+          OPQ=""; [ "${{ matrix.profile }}" = "lowmem" ] && OPQ="--opaque"
+          mkdir -p /tmp/out
+          python3 projeto/Tools/tcb_convert_assets.py /tmp/in/assets /tmp/out/assets --profile ${{ matrix.profile }} $OPQ --jobs "$(nproc)" | tee /tmp/convert.log
+          [ -f /tmp/in/font.ttf ] && cp /tmp/in/font.ttf /tmp/out/font.ttf || true
+          du -sh /tmp/in/assets /tmp/out/assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-assets-${{ matrix.profile }}
+          path: /tmp/out
+          if-no-files-found: error
+
   html5:
+    needs: assets-convert
+    if: ${{ !cancelled() }}                    # roda mesmo sem assets_zip_url (so o tcb.html, sem dados)
     runs-on: ubuntu-latest
     continue-on-error: true
     container: emscripten/emsdk:3.1.64
-    env:
-      ASSETS_ZIP_URL: ${{ github.event.inputs.assets_zip_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -202,16 +267,16 @@ jobs:
         working-directory: projeto/PSP/android_psp_compat
         run: emmake make -f Makefile.sdl EMSCRIPTEN=1 LDX="-sFORCE_FILESYSTEM=1" -j"$(nproc)"
         
-      - name: Baixar e preparar assets.zip
-        if: env.ASSETS_ZIP_URL != ''
+      - name: Baixar assets convertidos (perfil web)
+        if: ${{ needs.assets-convert.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-web
+          path: /tmp/game
+
+      - name: Localizar assets
         run: |
-          echo "::add-mask::$ASSETS_ZIP_URL"
-          apt-get update && apt-get install -y unzip
-          curl -fL --retry 3 -o /tmp/assets.zip "$ASSETS_ZIP_URL"
-          mkdir -p /tmp/game && unzip -q /tmp/assets.zip -d /tmp/game
-          if [ -d /tmp/game/assets ]; then G=/tmp/game; else mkdir /tmp/g2 && mv /tmp/game /tmp/g2/assets && G=/tmp/g2; fi  
-          test -f "$G/assets/gamedata.pac"
-          echo "GAME_DIR=$G" >> "$GITHUB_ENV"
+          if [ -f /tmp/game/assets/gamedata.pac ]; then echo "GAME_DIR=/tmp/game" >> "$GITHUB_ENV"; else echo "sem assets: tcb.html sem dados"; fi
 
       - name: Gerar tcb.data + tcb_data.js
         if: env.GAME_DIR != ''
@@ -454,7 +519,13 @@ jobs:
 
       - name: Dependencias
         run: |
-          dkp-pacman -S --noconfirm --needed 3ds-sdl2 3ds-cmake
+          dkp-pacman -S --noconfirm --needed 3ds-cmake
+          # 3ds-sdl2 nao existe no devkitPro: SDL2 2.30.9 tem driver N3DS; compila-se aqui (estatico) com o toolchain do 3DS
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+          cmake -S /tmp/SDL2-2.30.9 -B /tmp/sdl-build -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake -DCMAKE_BUILD_TYPE=Release                 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF -DCMAKE_INSTALL_PREFIX=/tmp/sdl2-3ds
+          cmake --build /tmp/sdl-build -j"$(nproc)"
+          cmake --install /tmp/sdl-build
 
       - name: Cache do FFmpeg estatico
         id: ffcache
@@ -470,6 +541,7 @@ jobs:
 
       - name: Compilar
         run: |
+          export PKG_CONFIG_PATH=/tmp/sdl2-3ds/lib/pkgconfig
           cmake -S projeto/platforms/3ds -B build-3ds -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake $( [ -f /tmp/ff-3ds/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-3ds )
           cmake --build build-3ds -j"$(nproc)"
 

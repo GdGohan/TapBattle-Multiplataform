@@ -10,6 +10,8 @@ pkg_check_modules(SDL2 REQUIRED sdl2)
 add_executable(tapbattle ${TCB_SOURCES})
 target_include_directories(tapbattle PRIVATE ${TCB_INCLUDES} ${SDL2_INCLUDE_DIRS})
 target_compile_options(tapbattle PRIVATE ${TCB_CFLAGS})
+# RAM curta: texturas recortadas + CLUT8 (otimizacao de memoria; os PCs nao usam)
+target_compile_definitions(tapbattle PRIVATE TCB_COMPACT)
 target_compile_definitions(tapbattle PRIVATE TCB_DEFAULT_ROOT="sdmc:/3ds/TapBattle")
 target_link_libraries(tapbattle ${SDL2_LIBRARIES} ${TCB_FF_LIBS} pthread m)
 ctr_generate_smdh(tapbattle.smdh NAME "Tap Battle" DESCRIPTION "Tap Battle (port)" AUTHOR "port"

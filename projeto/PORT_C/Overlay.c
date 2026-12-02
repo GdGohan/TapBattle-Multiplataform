@@ -22,13 +22,14 @@ Overlay *Overlay_new(Activity * a, Nav * nav) {
     return self;
 }
 
-/* parcial: 1 TODO */
 Overlay * Overlay_create(Context * ctx, Nav * nav) {
-    Activity * a = MenuKit_activityOf(ctx);
-    if (((a == NULL) || J2C_TODO("metodo de objeto externo", "Activity.isFinishing"))) {
+    (void)ctx;
+    /* MusicMenu/Picker/MenuStage montam a tela com Views/Drawables proprios (FxView, Slant, EqView...) que o toolkit de UI ainda nao cobre por inteiro:
+     * abrir a camada hoje corrompe o heap. NULL = o menu cancela sozinho (comportamento anterior). TCB_MENUKIT=1 liga para desenvolvimento. */
+    if (getenv("TCB_MENUKIT") == NULL) {
         return NULL;
     }
-    return Overlay_new(a, nav);
+    return Overlay_new(NULL, nav);
 }
 
 /* completo: 0 TODO */
@@ -36,26 +37,31 @@ bool Overlay_isCancel(int32_t k) {
     return (((k == KeyEvent_KEYCODE_BACK) || (k == KeyEvent_KEYCODE_ESCAPE)) || (k == KeyEvent_KEYCODE_BUTTON_B));
 }
 
-/* parcial: 1 TODO */
+/* Camada em tela cheia: vira um Dialog FULLSCREEN sem escurecer, na sobreposicao de UI. O Dialog fica guardado em `activity` (campo sem uso aqui). */
 void Overlay_show(Overlay *self) {
     if (self->shown) {
         return;
     }
     (self->shown = true);
-    J2C_TODO("metodo de objeto externo", "Activity.addContentView");
+    Dialog * d = Dialog_new(NULL);
+    Window_addFlags(Dialog_getWindow(d), 1024);
+    Dialog_setContentView(d, self->root);
+    Dialog_setCancelable(d, false);
+    Dialog_show(d);
+    (self->activity = (Activity *)d);
     View_requestFocus(self->root);
     View_post(self->root, (Task)j2c_tramp_Task_run_0, (void *)(Overlay_anon3_new(self)));
 }
 
-/* completo: 0 TODO */
 void Overlay_dismiss(Overlay *self) {
     if ((!self->shown)) {
         return;
     }
     (self->shown = false);
-    ViewGroup * parent = ((ViewGroup *)(View_getParent(self->root)));
-    if ((parent != NULL)) {
-        ViewGroup_removeView(parent, self->root);
+    if ((self->activity != NULL)) {
+        Dialog * d = (Dialog *)self->activity;
+        (self->activity = NULL);
+        Dialog_dismiss(d);
     }
 }
 

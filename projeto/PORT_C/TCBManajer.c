@@ -7376,27 +7376,27 @@ int32_t TCBManajer_CheckSelectionPaged(TCBManajer *self, GlobalWork * gw, int32_
     return (((chrix < 0) || (chrix >= J2C_ALEN(TCBManajer_bCharIndex))) ? (-1) : chrix);
 }
 
-/* parcial: 2 TODO */
+/* parcial: 15 TODO */
 void TCBManajer_ConfirmCharacterSelection(TCBManajer *self, GlobalWork * gw) {
     if ((((Controller_GetKey(self->controller, self->padID[3], 0) != 0) || (Controller_GetKey(self->controller, self->padID[4], 0) != 0)) || NewMenu_consumeConfirm())) {
         {
         if (Utility_loadPalette__0()) {
             {
-            if ((((TCBManajer_iPlayMode == 0) && (AtomicReferenceArray_get(Palette_slot, 4) != NULL)) && (!J2C_TODO("metodo de objeto externo", "Object.isEmpty")))) {
-                AtomicReferenceArray_set(Palette_slot, 4, "");
+            if ((((TCBManajer_iPlayMode == 0) && (J2C_TODO("metodo estatico desconhecido", "slot.get") != NULL)) && (!J2C_TODO("metodo de objeto sem tipo", "isEmpty")))) {
+                J2C_TODO("metodo estatico desconhecido", "slot.set");
             }
             int32_t slot = ((TCBManajer_iChrSelectPlayer == 1) ? 4 : 3);
             int32_t i = TCBManajer_bCharIndex[TCBManajer_tcbNow->_work[0]];
             Palette_load(gw->context, "Char", J2C_ARRLIT(int32_t, 1, slot), i);
             Palette_await();
-            if (((AtomicReferenceArray_get(Palette_slot, slot) != NULL) && (!J2C_TODO("metodo de objeto externo", "Object.isEmpty")))) {
+            if (((J2C_TODO("metodo estatico desconhecido", "slot.get") != NULL) && (!J2C_TODO("metodo de objeto sem tipo", "isEmpty")))) {
                 {
                 bool z = false;
-                if ((!j2c_virt_equals_1((void *)(AtomicReferenceArray_get(Palette_slot, slot)), "cancel"))) {
+                if ((!J2C_TODO("metodo de objeto sem tipo", "equals"))) {
                     {
-                    if ((!j2c_virt_equals_1((void *)(AtomicReferenceArray_get(Palette_slot, slot)), TCBManajer_charPalette))) {
+                    if ((!J2C_TODO("metodo de objeto sem tipo", "equals"))) {
                         {
-                        (TCBManajer_charPalette = AtomicReferenceArray_get(Palette_slot, slot));
+                        (TCBManajer_charPalette = J2C_strkeep(J2C_TODO("metodo estatico desconhecido", "slot.get")));
                         (z = true);
                         (Palette_first = false);
                         }
@@ -7405,7 +7405,7 @@ void TCBManajer_ConfirmCharacterSelection(TCBManajer *self, GlobalWork * gw) {
                     }
                     if (z) {
                         {
-                        AtomicReferenceArray_set(Palette_slot, 7, AtomicReferenceArray_get(Palette_slot, slot));
+                        J2C_TODO("metodo estatico desconhecido", "slot.set");
                         (TCBManajer_LoadData[7] = (-1));
                         TCBManajer_SetLoad(self, gw, true);
                         (TCBManajer_LoadData[7] = i);
@@ -7442,7 +7442,7 @@ void TCBManajer_ConfirmCharacterSelection(TCBManajer *self, GlobalWork * gw) {
                 (TCBManajer_charPalette = "");
                 }
             }
-            AtomicReferenceArray_set(Palette_slot, 7, "");
+            J2C_TODO("metodo estatico desconhecido", "slot.set");
             }
         }
         j2c_virt_CardRefresh_2((void *)(self), gw, TCBManajer_bCharIndex[TCBManajer_tcbNow->_work[0]]);
@@ -41747,7 +41747,6 @@ void TCBManajer_SpriteRun(TCBManajer *self, ObjReq * var1) {
     }
 }
 
-/* completo: 0 TODO */
 void TCBManajer_SpriteSet(TCBManajer *self, ObjReq * var1, int32_t var2) {
     {
         J2CExFrame j2c_tf1;
@@ -41758,7 +41757,7 @@ void TCBManajer_SpriteSet(TCBManajer *self, ObjReq * var1, int32_t var2) {
             if (((var1->acttype & 1044480) == 0)) {
                 {
                 int32_t var3 = var1->acttype;
-                if ((GameData_getSprite(self->ChrGameData[var3]) != NULL)) {
+                if (((GameData_getSprite(self->ChrGameData[var3]) != NULL) && (SpriteData_getData__0(GameData_getSprite(self->ChrGameData[var3])) != NULL))) {   /* sem dados (textura/bin que falhou): nao desenha */
                     {
                     (var1->iSpriteFlag = 1);
                     int8_t * var4 = SpriteData_getData__0(GameData_getSprite(self->ChrGameData[var3]));

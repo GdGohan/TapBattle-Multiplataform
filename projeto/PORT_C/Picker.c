@@ -19,12 +19,12 @@ Picker *Picker_new(Context * ctx, const char * title, J2CList * labels, Listener
     return self;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 bool Picker_show(Picker *self) {
     if ((J2CList_size(self->labels) == 0)) {
         return false;
     }
-    (self->overlay = J2C_TODO("metodo de objeto sem tipo", "create"));
+    (self->overlay = Overlay_create(self->ctx, Picker_anon1_new(self)));
     if ((self->overlay == NULL)) {
         return false;
     }

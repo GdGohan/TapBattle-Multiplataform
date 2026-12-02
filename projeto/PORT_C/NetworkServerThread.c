@@ -1,6 +1,9 @@
 /* PSP TCP adapter: NetworkServerThread */
 #include "j2c_all.h"
-static void nws_worker(void *p) { NetworkServerThread *s=p; NetworkServerThread_onPreExecute(s); const char *r=NetworkServerThread_doInBackground(s,NULL); if(!s->cancelled)NetworkServerThread_onPostExecute(s,r); }
+typedef struct { NetworkServerThread *s; const char *r; } NwsPost;
+static void nws_pre(void *p) { NetworkServerThread_onPreExecute((NetworkServerThread *)p); }
+static void nws_post(void *p) { NwsPost *x=p; NetworkServerThread_onPostExecute(x->s,x->r); free(x); }
+static void nws_worker(void *p) { NetworkServerThread *s=p; Handler *h=Handler_new(Looper_getMainLooper()); Handler_post(h,nws_pre,s); const char *r=NetworkServerThread_doInBackground(s,NULL); if(!s->cancelled){ NwsPost *x=malloc(sizeof *x); if(x){ x->s=s; x->r=r; Handler_post(h,nws_post,x);} } }
 void NetworkServerThread___init(NetworkServerThread *s,Context *c,int32_t p){if(!s)return;s->mContext=c;s->port=p;s->worker=NULL;s->cancelled=false;s->serverSocket=NULL;}
 NetworkServerThread *NetworkServerThread_new(WifiSearch *o,Context *c,int32_t p){NetworkServerThread*s=J2C_OBJECT_CALLOC(1,sizeof*s);if(!s)return NULL;s->j2c_outer=o;NetworkServerThread___init(s,c,p);return s;}
 void NetworkServerThread_execute(NetworkServerThread*s){if(!s||s->worker)return;s->worker=Thread_new(nws_worker,s);Thread_start(s->worker);}

@@ -96,7 +96,7 @@ void Carousel_loadStages(Carousel *self) {
     (self->index = start);
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void Carousel_show(Carousel *self) {
     Carousel_loadStages(self);
     if ((J2CList_size(self->stages) == 0)) {
@@ -107,7 +107,7 @@ void Carousel_show(Carousel *self) {
         return;
         }
     }
-    (self->overlay = J2C_TODO("metodo de objeto sem tipo", "create"));
+    (self->overlay = Overlay_create(self->ctx, Carousel_anon1_new(self)));
     if ((self->overlay == NULL)) {
         {
         ImageLoader_close(self->loader);

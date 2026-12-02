@@ -37,13 +37,15 @@ void AndroidGLView_BluetoothEnd(AndroidGLView *self) {
     ConnectionManajer_clearInstance();
 }
 
-/* parcial: 2 TODO */
+/* Multiplayer: no Android abre a Activity WifiSearch (startActivityForResult). Aqui a "Activity" roda no proprio processo: WifiSearch_onCreate monta a
+ * tela (content view da sobreposicao de UI) e os dialogos; ao terminar, WifiSearch_killBluetooth entrega o resultado como touhouflowerstap.onActivityResult. */
+AndroidGLView *g_net_view;
 void AndroidGLView_BluetoothStart(AndroidGLView *self) {
     (self->gw->iBluetoothOK = 0);
-    Activity * activity = ((Activity *)(self->_context));
     (self->gw->bRenderStop = true);
-    (self->gw->bluetoothIntent = J2C_TODO("new de classe externa", "Intent"));
-    J2C_TODO("metodo de objeto externo", "Activity.startActivityForResult");
+    g_net_view = self;
+    WifiSearch * w = WifiSearch_new();
+    WifiSearch_onCreate(w, NULL);
 }
 
 /* completo: 0 TODO */

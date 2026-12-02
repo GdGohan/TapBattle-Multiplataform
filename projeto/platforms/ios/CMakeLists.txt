@@ -17,6 +17,8 @@ add_executable(tapbattle MACOSX_BUNDLE ${TCB_SOURCES})
 target_include_directories(tapbattle PRIVATE ${TCB_INCLUDES} ${SDL2_SRC}/include)
 target_compile_options(tapbattle PRIVATE ${TCB_CFLAGS})
 target_link_libraries(tapbattle PRIVATE SDL2-static SDL2main ${TCB_FF_LIBS} m)
+# referencias fracas a funcoes so do PSP (ap_plat_log*, em j2c_memory.c): o ld da Apple exige -U (mesmo caso do macOS)
+target_link_options(tapbattle PRIVATE -Wl,-U,_ap_plat_log_flush -Wl,-U,_ap_plat_log)
 set_target_properties(tapbattle PROPERTIES
   MACOSX_BUNDLE_BUNDLE_NAME "Tap Battle"
   MACOSX_BUNDLE_GUI_IDENTIFIER "com.gdgohan.tapbattle.port"

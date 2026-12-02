@@ -300,11 +300,19 @@ GradientDrawable * MenuKit_shape(int32_t color, float radiusPx) {
     return g;
 }
 
-/* parcial: 2 TODO */
+/* Drawables do menu no toolkit de UI do port: Slant (Drawable proprio com Path/Paint) e a lista de estados com int[] viram GradientDrawable/StateListDrawable nativos. */
+static Drawable * mk_grad(int32_t top, int32_t bottom, int32_t stroke, float strokePx, float radiusPx) {
+    Drawable * g = GradientDrawable_new();
+    ColorInt cs[2] = { (ColorInt)top, (ColorInt)bottom };
+    GradientDrawable_setColors(g, 0, cs, 2);
+    GradientDrawable_setCornerRadius(g, radiusPx);
+    if (strokePx > 0) { GradientDrawable_setStroke(g, (int)(strokePx + 0.5f), (ColorInt)stroke); }
+    return g;
+}
 Drawable * MenuKit_pressable(int32_t normal, int32_t pressed, float radiusPx) {
     StateListDrawable * s = StateListDrawable_new();
-    StateListDrawable_addState(s, J2C_ARRLIT(int32_t, 1, J2C_TODO("campo de objeto sem tipo", "state_pressed")), MenuKit_shape(pressed, radiusPx));
-    StateListDrawable_addState(s, J2C_ARRLIT(int32_t, 0, 0), MenuKit_shape(normal, radiusPx));
+    StateListDrawable_addState(s, State_PRESSED, MenuKit_shape(pressed, radiusPx));
+    StateListDrawable_addState(s, 0, MenuKit_shape(normal, radiusPx));
     return s;
 }
 
@@ -314,28 +322,24 @@ Drawable * MenuKit_skinned(Context * c, const char * name, Drawable * fallback) 
     return ((d != NULL) ? d : fallback);
 }
 
-/* completo: 0 TODO */
 Drawable * MenuKit_slant(Context * c, int32_t top, int32_t bottom, int32_t stroke, float strokeDp, float skewDp) {
-    return Slant_new(top, bottom, stroke, MenuKit_dp(c, strokeDp), MenuKit_dp(c, (skewDp * 1.4f)), 0);
+    return mk_grad(top, bottom, stroke, MenuKit_dp(c, strokeDp), MenuKit_dp(c, skewDp));
 }
 
-/* completo: 0 TODO */
 Drawable * MenuKit_plate(Context * c, int32_t top, int32_t bottom, int32_t stroke, float skewDp) {
-    return Slant_new(top, bottom, stroke, MenuKit_dp(c, 1.5f), MenuKit_dp(c, (skewDp * 1.4f)), MenuKit_SILVER);
+    return mk_grad(top, bottom, stroke, MenuKit_dp(c, 1.5f), MenuKit_dp(c, skewDp));
 }
 
-/* parcial: 2 TODO */
 Drawable * MenuKit_slantPressable(Context * c, int32_t topN, int32_t botN, int32_t topP, int32_t botP, int32_t stroke, float strokeDp, float skewDp) {
     StateListDrawable * s = StateListDrawable_new();
-    StateListDrawable_addState(s, J2C_ARRLIT(int32_t, 1, J2C_TODO("campo de objeto sem tipo", "state_pressed")), Slant_new(topP, botP, stroke, MenuKit_dp(c, strokeDp), MenuKit_dp(c, (skewDp * 1.4f)), MenuKit_SILVER));
-    StateListDrawable_addState(s, J2C_ARRLIT(int32_t, 0, 0), Slant_new(topN, botN, stroke, MenuKit_dp(c, strokeDp), MenuKit_dp(c, (skewDp * 1.4f)), MenuKit_SILVER));
+    StateListDrawable_addState(s, State_PRESSED, mk_grad(topP, botP, stroke, MenuKit_dp(c, strokeDp), MenuKit_dp(c, skewDp)));
+    StateListDrawable_addState(s, 0, mk_grad(topN, botN, stroke, MenuKit_dp(c, strokeDp), MenuKit_dp(c, skewDp)));
     return s;
 }
 
-/* completo: 0 TODO */
 Drawable * MenuKit_panelBackground(Context * c) {
     Drawable * d = MenuSkin_panel(c, "panel", (MenuKit_dp(c, 1.0f) * 0.9f));
-    return ((d != NULL) ? d : Slant_new(0xF0176B91, 0xF00A2C45, MenuKit_BLUE, MenuKit_dp(c, 2.0f), MenuKit_dp(c, 18.0f), MenuKit_SILVER));
+    return ((d != NULL) ? d : mk_grad(0xF0176B91, 0xF00A2C45, MenuKit_BLUE, MenuKit_dp(c, 2.0f), MenuKit_dp(c, 10.0f)));
 }
 
 /* parcial: 1 TODO */
@@ -508,11 +512,16 @@ FxView * MenuKit_addFx__0(Context * c, FrameLayout * root) {
     return MenuKit_addFx__1(c, root, false);
 }
 
-/* completo: 0 TODO */
+/* FxView (View propria com onDraw: gradiente animado + grade + vinheta) nao existe no toolkit de UI: um View comum com o mesmo gradiente verde.
+ * O retorno e o proprio View (callers so guardam/usam como View). */
 FxView * MenuKit_addFx__1(Context * c, FrameLayout * root, bool solid) {
-    FxView * fx = FxView_new(c, solid);
+    (void)c; (void)solid;
+    View * fx = View_new();
+    Drawable * g = GradientDrawable_new();
+    GradientDrawable_setColor(g, 0xFF0C8F0C);
+    View_setBackground(fx, g);
     ViewGroup_addView(root, fx, LayoutParams_newA(-1, -1));
-    return fx;
+    return (FxView *)fx;
 }
 
 void MenuKit__clinit(void) {

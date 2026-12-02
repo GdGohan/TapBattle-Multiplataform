@@ -3473,7 +3473,7 @@ bool Utility_isCustomZoom(void) {
     }
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 AndroidGLModelWithTransform * Utility_createModel__0(const char * objPath, const char * mtlPath, float x, float y, float z, float rotX, float rotY, float rotZ, float scale) {
     AndroidGLModelWithTransform * volatile model = NULL;
     {
@@ -3483,7 +3483,7 @@ AndroidGLModelWithTransform * Utility_createModel__0(const char * objPath, const
         if (setjmp(j2c_tf1.jb) == 0) {
             InputStream * objStream = FileInputStream_new(AndroidData_getFile(Utility_activ, objPath));
             InputStream * mtlStream = FileInputStream_new(AndroidData_getFile(Utility_activ, mtlPath));
-            J2CMap * textures = J2C_TODO("metodo de objeto sem tipo", "loadMTL");
+            J2CMap * textures = MTLParser_loadMTL(Utility_activ, mtlStream);
             (model = AndroidGLModelWithTransform_new__1(objStream, textures));
             AndroidGLModelWithTransform_setPosition(model, x, y, z);
             AndroidGLModelWithTransform_setRotation(model, rotX, rotY, rotZ);
@@ -3502,14 +3502,14 @@ AndroidGLModelWithTransform * Utility_createModel__0(const char * objPath, const
     return model;
 }
 
-/* parcial: 4 TODO */
+/* parcial: 2 TODO */
 AndroidGLModelWithTransform * Utility_createModel__1(int8_t * objData, int8_t * mtlData, float x, float y, float z, float rotX, float rotY, float rotZ, float scale) {
     AndroidGLModelWithTransform * model = NULL;
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     {
         InputStream * objStream = J2C_TODO("new de classe externa", "ByteArrayInputStream");
         InputStream * mtlStream = J2C_TODO("new de classe externa", "ByteArrayInputStream");
-        J2CMap * textures = J2C_TODO("metodo de objeto sem tipo", "loadMTL");
+        J2CMap * textures = MTLParser_loadMTL(Utility_activ, mtlStream);
         (model = AndroidGLModelWithTransform_new__1(objStream, textures));
         AndroidGLModelWithTransform_setPosition(model, x, y, z);
         AndroidGLModelWithTransform_setRotation(model, rotX, rotY, rotZ);

@@ -215,6 +215,23 @@ void  UiRoot_forceRedraw(UiRoot *r);
 const Bitmap *UiRoot_getBitmap(const UiRoot *r);
 /* Entrada de texto: o EditText chama isto. Plataforma: OSK do PSP; host: texto de teste. */
 bool  ap_plat_osk(const char *title, const char *initial, char *out, size_t n, bool numeric);
+/* ---------- sobreposicao de UI sobre o jogo (ui_overlay.c) ---------- */
+UiRoot *UiOverlay_root(void);                                   /* raiz padrao: Dialog_new(NULL)/AlertDialogBuilder_new(NULL) usam esta */
+bool  UiOverlay_active(void);                                   /* ha dialogo, toast ou conteudo aberto */
+bool  UiOverlay_key(const KeyEvent *e);                         /* true = consumido pela UI (nao repassar ao jogo) */
+bool  UiOverlay_touch(const MotionEvent *e, float renderScale); /* idem; coordenadas em pixels do framebuffer */
+void  UiOverlay_draw(float cx, float cy, float renderScale, int fbw, int fbh, bool showCursor);   /* depois do quadro do jogo, antes de GLES_endFrame */
+bool  UiRoot_isActive(const UiRoot *r);
+int   UiRoot_dialogCount(const UiRoot *r);
+bool  UiRoot_touchPasses(const UiRoot *r, float x, float y);
+bool  UiRoot_keysPass(const UiRoot *r);
+void  UiRoot_resize(UiRoot *r, int w, int h);
+void  UiOverlay_resize(void);                                   /* acompanha Display_configure (escala de render) */
+/* Tecla enviada ANTES da UI quando nao ha dialogo aberto (BACK da "Activity" em foreground). true = consumida. */
+void  UiOverlay_setBackHandler(bool (*cb)(const KeyEvent *, void *), void *user);
+/* ---------- rede (net_util.c) ---------- */
+bool  ap_net_init(void);                                         /* pilha de sockets do SDK da plataforma (idempotente) */
+bool  ap_net_local_ip(char *out, size_t n);                      /* IP local desta maquina ("192.168.0.10"); false = sem rede */
 void  ap_plat_osk_test_text(const char *t);                            /* so host/testes */
 
 /* ---------- View.animate() (ViewPropertyAnimator) ---------- */
@@ -242,7 +259,7 @@ void Dialog_setOnKeyListener(Dialog *d, OnDialogKeyCb cb, void *user);   /* cham
 
 /* ---------- Window (Dialog.getWindow()): no PSP a tela e sempre cheia, entao so guarda as flags ---------- */
 typedef struct Window { int flags; } Window;
-static inline Window *Dialog_getWindow(Dialog *d) { static Window w; (void)d; return &w; }
+Window *Dialog_getWindow(Dialog *d);                              /* flags por dialogo (ui_root.c) */
 static inline void Window_addFlags(Window *w, int f) { if (w) w->flags |= f; }
 static inline void Window_clearFlags(Window *w, int f) { if (w) w->flags &= ~f; }
 static inline void Window_setFlags(Window *w, int f, int mask) { if (w) w->flags = (w->flags & ~mask) | (f & mask); }

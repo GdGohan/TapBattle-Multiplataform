@@ -77,7 +77,7 @@ bool Screen_trackExists(Screen *self, const char * name) {
     return File_isFile(AndroidData_getFile(self->ctx, J2C_concat(name, ".ogg")));
 }
 
-/* parcial: 4 TODO */
+/* parcial: 2 TODO */
 void Screen_show(Screen *self) {
     Screen_loadTracks(self);
     if ((J2CList_size(self->tracks) == 0)) {
@@ -89,7 +89,7 @@ void Screen_show(Screen *self) {
         return;
         }
     }
-    (self->overlay = J2C_TODO("metodo de objeto sem tipo", "create"));
+    (self->overlay = Overlay_create(self->ctx, Screen_anon2_new(self)));
     if ((self->overlay == NULL)) {
         {
         ImageLoader_close(self->loader);

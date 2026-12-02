@@ -10,15 +10,18 @@
 #include "gles_soft.h"
 
 /* ---------------- backend de software ---------------- */
-#define FW 480
-#define FH 272
-uint32_t gs_fb[FW * FH];                 /* ABGR como no GU */
+/* Framebuffer ABGR como no GU. Tamanho em tempo de execucao (gles_soft_set_scale): 480x272 x escala. */
+int gs_w = GS_BASE_W, gs_h = GS_BASE_H;
+static uint32_t gs_fb_static[GS_BASE_W * GS_BASE_H];
+uint32_t *gs_fb = gs_fb_static;
+#define FW gs_w
+#define FH gs_h
 /* Textura do rasterizador: RGBA completo (px) ou, se o core a compactou (CLUT8, ver gles_core.c), so indices + paleta:
  * 1 byte/pixel em vez de 4 (essencial nos consoles SDL com pouca RAM: PS2 32 MB, Dreamcast 16 MB). */
 typedef struct { uint32_t *px; uint8_t *idx; uint32_t clut[256]; int pw, ph; } SwTex;
 #define SW_TEXEL(T, i) ((T)->idx ? (T)->clut[(T)->idx[i]] : (T)->px[i])
 static SwTex *g_tex; static bool g_lin, g_rep, g_bl; static GLenum g_bs, g_bd;
-static int scx0 = 0, scy0 = 0, scx1 = FW, scy1 = FH;
+static int scx0 = 0, scy0 = 0, scx1 = GS_BASE_W, scy1 = GS_BASE_H;
 long g_draws, g_tris; int g_traceThisFrame;
 
 static bool s_init(int w, int h) { (void)w; (void)h; return true; }
@@ -196,7 +199,44 @@ static void s_dr(GLenum m, const GLVertex *v, int n, bool t) {
       for (int i = 0; i < FW * FH; i++) { uint8_t q[3] = { gs_fb[i] & 0xFF, (gs_fb[i] >> 8) & 0xFF, (gs_fb[i] >> 16) & 0xFF }; fwrite(q, 1, 3, f); } fclose(f); }
   }
 }
-static const GLBackend SW = { s_init, s_nop, s_nop, s_nop, s_clear, s_sc, s_bl, s_tc, s_td, s_tb, s_dr, true };
-const GLBackend *gles_backend_soft(void) { return &SW; }
+/* `compact` (recorte + CLUT8 em gles_core.c) e uma OTIMIZACAO DE MEMORIA: liga so onde a RAM e curta (-DTCB_LOWMEM / -DTCB_COMPACT:
+ * PS2, Dreamcast, 3DS, Vita) ou por TCB_COMPACT=1 / HOST_COMPACT=1 (testes). Nos PCs as texturas ficam em RGBA 8888, sem perda. */
+static GLBackend SW = { s_init, s_nop, s_nop, s_nop, s_clear, s_sc, s_bl, s_tc, s_td, s_tb, s_dr, false };
+const GLBackend *gles_backend_soft(void) {
+#if defined(TCB_LOWMEM) || defined(TCB_COMPACT)
+  SW.compact = true;
+#else
+  const char *e = getenv("TCB_COMPACT"); if (!e) e = getenv("HOST_COMPACT");
+  SW.compact = e && e[0] == '1';
+#endif
+  return &SW;
+}
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+static int g_scaleRequest;
+void gles_soft_request_scale(int s) { g_scaleRequest = s < 1 ? 0 : s > 4 ? 4 : s; }
+int gles_soft_scale_default(void) {
+  if (g_scaleRequest > 0) return g_scaleRequest;
+  const char *e = getenv("TCB_SCALE");
+  if (e && *e) { int s = atoi(e); return s < 1 ? 1 : s > 4 ? 4 : s; }
+#if defined(TCB_RENDER_SCALE)
+  return TCB_RENDER_SCALE;
+#elif defined(TCB_LOWMEM) || defined(TCB_SDL12) || defined(__EMSCRIPTEN__) || defined(__ANDROID__) || defined(__vita__) || defined(__SWITCH__) || \
+      defined(__WIIU__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
+  return 1;                      /* consoles e celulares: rasterizador por software, CPU curta */
+#else
+  return 2;                      /* PC (Windows/Linux/macOS): 960x544 */
+#endif
+}
+void gles_soft_set_scale(int s) {
+  if (s < 1) s = 1; if (s > 4) s = 4;
+  int w = GS_BASE_W * s, h = GS_BASE_H * s;
+  if (w == gs_w && h == gs_h) return;
+  uint32_t *nb = s == 1 ? gs_fb_static : (uint32_t *)calloc((size_t)w * h, sizeof(uint32_t));
+  if (!nb) return;                                   /* sem memoria: fica no tamanho atual */
+  if (gs_fb != gs_fb_static) free(gs_fb);
+  gs_fb = nb; gs_w = w; gs_h = h; scx0 = 0; scy0 = 0; scx1 = w; scy1 = h;
+}
 const uint32_t *gles_soft_framebuffer(void) { return gs_fb; }
 #endif

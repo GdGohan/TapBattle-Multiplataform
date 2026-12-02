@@ -58,6 +58,7 @@ void glBindTexture(GLenum target, GLuint id);
 void glTexParameteri(GLenum target, GLenum pname, GLint param);
 void glTexImage2D(GLenum target, GLint level, GLint internalFormat, GLsizei w, GLsizei h, GLint border,
                   GLenum format, GLenum type, const void *pixels);
+bool GLUtils_texImagePtxc(const uint8_t *d, int len);   /* textura pre-convertida (Tools/tcb_convert_assets.py): recorte + CLUT8 prontos, sem PNG nem quantizacao */
 void GLUtils_texImage2D(GLenum target, GLint level, const Bitmap *bmp, GLint border);   /* GLUtils.texImage2D */
 
 /* --- shaders (emulados) --- */

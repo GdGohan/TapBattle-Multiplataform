@@ -75,3 +75,54 @@ Regex fora do subconjunto (grupos, `|`, `{n,m}`) devolve a string igual e regist
   "sem FFmpeg" (VideoView pula o vídeo). `Makefile.sdl FF_PREFIX=`, `common.cmake -DFF_PREFIX=`, `assemble.sh FF_ROOT=`.
 - **Workflow**: todos os jobs SDL/Android/iOS/consoles constroem o FFmpeg estático (com `actions/cache`) antes do jogo; falha do FFmpeg vira aviso, não erro.
 - **Não verificado**: `video_ffmpeg.c` nunca foi compilado nem executado; os scripts de FFmpeg (principalmente consoles) e o novo `.pac` em fluxo no PSP.
+
+## Adendo (7ª parte) - otimizações só onde precisam
+- **CLUT8/recorte de texturas** (`compact`) era aplicado também no PC. Agora só liga em: PSP (sempre), `-DTCB_LOWMEM` (PS2, Dreamcast) e `-DTCB_COMPACT` (Vita, 3DS), ou
+  `TCB_COMPACT=1` / `HOST_COMPACT=1` (testes). Nos PCs, Android, iOS, Switch e Wii U as texturas ficam em RGBA 8888, sem perda.
+- **Resolução de render** (rasterizador SDL): era fixa em 480x272 (tela do PSP). Agora `gles_soft_set_scale()`: **2x (960x544) nos PCs**; 1x em consoles, celulares, Emscripten e LOWMEM.
+  `TCB_SCALE=1..4` força em tempo de execução; `-DTCB_RENDER_SCALE=n` fixa na compilação. Medido (rasterizador por software, título): 1x ~120 fps, 2x ~45 fps - em PC lento use `TCB_SCALE=1`.
+  A janela continua 960x544 e o quadro é escalado pelo SDL. Vídeo do FFmpeg (480x272) é replicado k x k.
+- **iOS**: link falhava em `_ap_plat_log_flush` (símbolo fraco) -> `-Wl,-U,...` no CMake (igual ao macOS).
+
+## Parte 8 - crash do PPSSPP (SpriteSet) e resolucao configuravel no PC
+- `TCBManajer_SpriteSet` lia `var4[3]` com `var4 == NULL` (`SpriteData.pData[0]`). Causa: `SpriteData_Init__1` fazia `return false` quando uma textura
+  nao carregava (PSP sem memoria), antes de ler a entrada "bin", deixando o sprite registrado sem dados. Agora a textura que falha so e registrada no log e o
+  sprite carrega; `SpriteSet` tambem ignora sprites sem dados (overrides `SpriteData_Init__1`, `TCBManajer_SpriteSet`).
+- PC: `--scale=N|auto`, `--max-scale=N`, `--window=WxH`, `--fullscreen`; teclas F1-F4 (1x-4x), F5 (automatico), F11. O automatico mede o tempo de trabalho por quadro e sobe/desce
+  a escala. `TCB_resize()` realoca o framebuffer ao vivo. Testado 2x->1x->2x->3x no harness.
+- Pendente (precisa de decisao): pre-conversao offline das texturas (recorte + CLUT8, formato carregado direto) para PSP/HTML5.
+
+## Parte 9 - conversor offline de texturas (PTXC) + workflow de assets
+- `Tools/tcb_convert_assets.py ASSETS_IN ASSETS_OUT --profile psp|lowmem|web|pc [--opaque] [--keep GLOB] [--verify]`: reescreve as entradas `png` dos `.pac`
+  em **PTXC** (recorte pelo alfa + paleta de 8 bits por median-cut sobre RGBA4444 + zlib dos indices). O runtime nao decodifica PNG nem quantiza:
+  `GLUtils_texImagePtxc` (gles_core.c) so descomprime e sobe a textura; `BitmapFactory_decodeByteArray` tambem entende PTXC (menus, NinePatch).
+  Nos assets de teste: 506 texturas convertidas, pacs 91,0 MB -> 38,9 MB. Batalha no harness: mesmos 12115 draws / 58058 triangulos do original.
+- **PC nao usa**: sobra CPU/RAM e o PNG e sem perda. `--profile pc` (ou nao converter) copia igual. psp = PSP/Vita/3DS; lowmem = PS2/Dreamcast (+ fundos
+  opacos); web = HTML5. Limitacao: textura PTXC ignora a troca de paleta por PNG indexado (`Utility_loadPalette`); use `--keep 'char*.pac'` se precisar.
+- Workflow: `assets_zip_url` agora alimenta o job `assets` (baixa/normaliza uma vez; artefato `TCB-assets-pc`) e `assets-convert` (matriz psp/lowmem/web ->
+  `TCB-assets-psp|lowmem|web`). O `html5` empacota `TCB-assets-web`. `test_convert_assets.py` roda no job `host`.
+
+## Parte 10 - sobreposicao de UI do Android + multiplayer TCP
+- **Achado:** o `UiRoot` (Dialog/AlertDialog/ProgressDialog/Toast/setContentView) so era usado no `demo_main`; no jogo nenhuma dessas telas era desenhada nem recebia toque.
+  Novo `src/ui_overlay.c`: raiz padrao (`Dialog_new(NULL)`/`AlertDialogBuilder_new(NULL)`), desenho 480x272 em tela cheia depois do quadro do jogo e roteamento de
+  toque/teclas/cursor para a UI enquanto houver algo aberto (SDL/consoles em `game_boot.c`, PSP em `game_main.c`, harness em `host_game.c`).
+  `ProgressDialog_setMessage` monta o painel (antes o dialogo "Please wait" nunca aparecia).
+- **Multiplayer LAN (TCP direto):** `AndroidGLView_BluetoothStart` abre a "Activity" `WifiSearch` no mesmo processo (tela + dialogos LAN/Online, Server/Client, Automatic/Manual, IP);
+  `killBluetooth` entrega o resultado como `onActivityResult` (iBluetoothOK/ConnectionManajer). `getLocalIpAddress` -> `ap_net_local_ip` (UDP connect; PSP: Apctl com
+  conexao ao primeiro perfil Wi-Fi). "Automatic" cai no IP manual (sem `isReachable`). `NetworkClient/ServerThread`: onPre/onPostExecute agora na thread principal.
+- `src/net_util.c`: `ap_net_init()` (WSAStartup, 3DS socInit, Switch socketInitializeDefault, Vita sceNet, Wii U socket_lib_init, Dreamcast net_init) — **nao compilado** fora do PC.
+- SDL: teclado de texto proprio (`sdl_osk`: digitar IP/porta, Ctrl+V, Enter/Esc) — compilado, nao testado interativamente.
+- Testado no PC (2 instancias, `HOST_NET_TEST`): host espera ("Waiting for Wi-Fi client..."), cliente conecta ("Wi-Fi Connected"), ambos `iBluetoothOK=1`. Batalha: 12115 draws (inalterado).
+- Pendente: modo Online (OnlineLobbyClient/HttpControl), MusicPlayerActivity/StoryMode ainda nao abrem a tela (agora poderiam), HTML5 sem TCP (mostra "No local network found").
+
+## Parte 11 - telas de View ligadas a sobreposicao (StoryMode, menus MenuKit)
+- `Dialog_new/AlertDialogBuilder_new/Dialog_newTheme` recebiam `Context`/`Activity` no lugar da raiz de UI (o codigo traduzido passa `ctx`/`self`): agora so raizes criadas por
+  `UiRoot_new` valem, o resto usa `UiOverlay_root()`. Cada Dialog tem `Window` proprio (flags 8 NOT_FOCUSABLE, 16 NOT_TOUCH_MODAL, 1024 FULLSCREEN): dialogo fullscreen ocupa a tela,
+  NOT_TOUCH_MODAL deixa o toque passar ao jogo fora de itens clicaveis, NOT_FOCUSABLE deixa as teclas com o jogo. So AlertDialog/ProgressDialog escurecem o fundo.
+- A raiz da UI acompanha o framebuffer (`Display_configure(GS_W, GS_H, density = escala)`, `UiOverlay_resize()` no `TCB_resize`): os dp da UI escalam com a resolucao do PC.
+- `j2c.py`: `Externa.Aninhada.metodoEstatico(...)` (ex. `MenuKit.Overlay.create`) agora e resolvido (antes TODO).
+- `Overlay` (MenuKit): `Overlay_create/show/dismiss` viram um Dialog fullscreen na sobreposicao. **Desligado por padrao** (`Overlay_create` devolve NULL, o menu cancela como antes;
+  `TCB_MENUKIT=1` liga): MusicMenu/Picker/MenuStage dependem de Views/Drawables proprios (FxView, Slant, EqView, Chevron, ThreePartDrawable, SpotlightView) e StateListDrawable com
+  `int[]` que o toolkit ainda nao cobre; com a camada ligada o heap corrompe (nao isolado). Overrides de `MenuKit_slant/plate/slantPressable/panelBackground/pressable/addFx` ja trocam esses
+  Drawables/View por equivalentes nativos (nao validados).
+- StoryMode: o `Dialog` do menu de sagas abre na sobreposicao (dialogs=1, visivel) com `example_StoryMode.ini`; sem as imagens/textos do mod a tela fica vazia, entao a validacao visual depende dos assets reais.

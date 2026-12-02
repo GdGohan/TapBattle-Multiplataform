@@ -7,6 +7,7 @@
 #include "j2c_all.h"
 #include "ap_prof.h"
 #include "game_boot.h"
+#include "gles_soft.h"
 extern void TCB_video_frame(void);
 
 static GlobalWork *g_gw;
@@ -16,20 +17,23 @@ static InputDispatcher g_in;
 
 static void on_key(const KeyEvent *e, void *user) {
   (void)user; if (!g_activity || !e) return;
+  if (UiOverlay_key(e)) return;                              /* dialogo/toast aberto: a UI do Android fica com a tecla */
   if (e->action == KeyEvent_ACTION_DOWN) touhouflowerstap_onKeyDown(g_activity, e->keyCode, (KeyEvent *)e);
   else if (e->action == KeyEvent_ACTION_UP) touhouflowerstap_onKeyUp(g_activity, e->keyCode, (KeyEvent *)e);
 }
-static void on_touch(const MotionEvent *e, void *user) { (void)user; if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e); }
-static void on_motion(const MotionEvent *e, void *user) { (void)user; if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e); }
+static void on_touch(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_touch(e, (float)GS_W / GS_BASE_W)) return; if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e); }
+static void on_motion(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_active() && !UiRoot_keysPass(UiOverlay_root())) return; if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e); }
 
 #define ARR(v, n) do { if ((v) == NULL) (v) = J2C_NEWARR(int32_t, (n)); } while (0)
 
 bool TCB_boot(const char *root) {
   J2C_str_set_main_thread();
+  gles_soft_set_scale(gles_soft_scale_default());     /* PC: 960x544; consoles/celular: 480x272 */
+  ap_net_init();                           /* sockets do SDK (Windows/3DS/Switch/Vita/Wii U/DC); no PSP e a platform_net_psp.c */
   Typeface_loadDefaultFrom(root);          /* font.ttf (japones) na pasta do jogo */
   j2c_clinit_all();
-  Display_configure(480, 272, 1.0f);
-  if (!GLES_init(480, 272)) { Log_e("boot", "GLES_init falhou"); return false; }
+  Display_configure(GS_W, GS_H, (float)GS_W / GS_BASE_W);        /* density = escala: os dp da UI do Android acompanham o render */
+  if (!GLES_init(GS_W, GS_H)) { Log_e("boot", "GLES_init falhou"); return false; }
   Context *ctx = Context_new(root, "com.gdgohan.tapbattle");
   g_activity = touhouflowerstap_new();
   g_gw = GlobalWork_new(); g_gw->context = ctx;
@@ -52,11 +56,23 @@ bool TCB_boot(const char *root) {
   if (!TCBManajer_Init((TCBManajer *)g_view->glRenderer->tm, g_gw)) { Log_e("boot", "TCBManajer_Init falhou (gamedata.pac/text00.pac)"); return false; }
   AndroidGLView_setGlobalWork(g_view, g_gw);
   g_activity->gw = g_gw; g_activity->context = ctx; g_activity->mGLSurfaceView = g_view;
-  Input_init(&g_in, 480, 272);
+  Input_init(&g_in, GS_W, GS_H);
   g_in.onKey = on_key; g_in.onTouch = on_touch; g_in.onGenericMotion = on_motion;
+  g_in.cursorSpeed *= (float)GS_W / GS_BASE_W;                /* cursor do controle em pixels da tela */
   AndroidGLRender_onSurfaceCreated(g_view->glRenderer, NULL, NULL);
-  AndroidGLRender_onSurfaceChanged(g_view->glRenderer, NULL, 480, 272);
+  AndroidGLRender_onSurfaceChanged(g_view->glRenderer, NULL, GS_W, GS_H);
   return true;
+}
+
+void TCB_resize(int scale) {
+  if (!g_view) return;
+  gles_soft_set_scale(scale);
+  Display_configure(GS_W, GS_H, (float)GS_W / GS_BASE_W);
+  UiOverlay_resize();
+  GLES_init(GS_W, GS_H);                                        /* so reajusta viewport/scissor do backend */
+  g_in.screenW = (float)GS_W; g_in.screenH = (float)GS_H; g_in.cx = g_in.screenW / 2; g_in.cy = g_in.screenH / 2;
+  g_in.cursorSpeed = 6.f * (float)GS_W / GS_BASE_W;
+  AndroidGLRender_onSurfaceChanged(g_view->glRenderer, NULL, GS_W, GS_H);
 }
 
 void TCB_touch(int action, float x, float y) {
@@ -66,12 +82,13 @@ void TCB_touch(int action, float x, float y) {
 
 void TCB_frame(bool hasTouch) {
   /* Sem toque real (controle): toque emulado so ate o jogo criar o cursor dele (como no PSP). */
-  g_in.touchEmulation = !hasTouch && Utility_whiteBall == NULL;
+  g_in.touchEmulation = !hasTouch && (Utility_whiteBall == NULL || UiOverlay_active());
   PROF_BEGIN(PROF_INPUT); Input_poll(&g_in); PROF_END(PROF_INPUT);
   PROF_BEGIN(PROF_LOOPER); Looper_loopOnce(); PROF_END(PROF_LOOPER);
   GLES_beginFrame();
   PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, NULL); PROF_END(PROF_ONDRAW);
   TCB_video_frame();
+  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, !hasTouch);
   PROF_BEGIN(PROF_GLEND); GLES_endFrame(); PROF_END(PROF_GLEND);
   ap_prof_scan_tasks(); ap_prof_frame();
   J2C_str_frame_end();

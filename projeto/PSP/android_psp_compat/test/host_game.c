@@ -52,11 +52,25 @@ static void trace_tasks(int frame) {
 static GlobalWork *g_gw; static AndroidGLView *g_view; static touhouflowerstap *g_activity;
 static void on_key(const KeyEvent *e, void *user) {
   (void)user; if (!g_activity || !e) return;
+  if (UiOverlay_key(e)) return;
   if (e->action == KeyEvent_ACTION_DOWN) touhouflowerstap_onKeyDown(g_activity, e->keyCode, (KeyEvent *)e);
   else if (e->action == KeyEvent_ACTION_UP) touhouflowerstap_onKeyUp(g_activity, e->keyCode, (KeyEvent *)e);
 }
-static void on_touch(const MotionEvent *e, void *user) { (void)user; if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e); }
-static void on_motion(const MotionEvent *e, void *user) { (void)user; if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e); }
+static void on_touch(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_touch(e, (float)GS_W / GS_BASE_W)) return; if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e); }
+/* HOST_UI_TEST=quadro: abre um AlertDialog de teste (sobreposicao de UI): o clique de cada botao vai para o log. */
+static void ui_test_click(Dialog *d, int which, void *u) { (void)d; Log_ef("uitest", "clique botao %d (%s)", which, (const char *)u); }
+static void ui_test(int f) {
+  { const char *n = getenv("HOST_NET_TEST");                   /* HOST_NET_TEST=quadro: abre a tela de multiplayer (WifiSearch) e loga o resultado */
+    if (n && atoi(n) == f) AndroidGLView_BluetoothStart(g_view);
+    { const char *st = getenv("HOST_STORY_TEST"); if (st && atoi(st) == f) StoryMode_showMenuSagas(0, 0); if (st && f > atoi(st) && f % 30 == 0) Log_ef("storytest", "f%d dialogs=%d visible=%d pause=%d", f, UiRoot_dialogCount(UiOverlay_root()), (int)StoryMode_isVisible, (int)StoryMode_pauseGame); }
+    { const char *mm = getenv("HOST_MUSIC_TEST"); if (mm && atoi(mm) == f) MusicMenu_show(Utility_activ, "", 1.0f, NULL); }
+    if (n && f > atoi(n) && f % 60 == 0) Log_ef("nettest", "f%d iBluetoothOK=%d dialogs=%d", f, g_gw->iBluetoothOK, UiRoot_dialogCount(UiOverlay_root())); }
+  const char *e = getenv("HOST_UI_TEST"); if (!e || atoi(e) != f) return;
+  AlertDialogBuilder *b = AlertDialogBuilder_new(NULL); AlertDialogBuilder_setTitle(b, "Select Role");
+  AlertDialogBuilder_setPositiveButton(b, "LAN", ui_test_click, "LAN"); AlertDialogBuilder_setNegativeButton(b, "Cancel", ui_test_click, "Cancel");
+  AlertDialogBuilder_show(b); Toast_show(Toast_makeText(NULL, "Your device IP: 192.168.0.10", 1));
+}
+static void on_motion(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_active() && !UiRoot_keysPass(UiOverlay_root())) return; if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e); }
 
 /* Toque por script (so o harness): HOST_TAP="1500:330:163;1700:240:136:20" = quadro:x:y[:duracao em quadros] (tela 480x272; padrao 3 quadros). */
 typedef struct { int f, x, y, hold; } TapStep;
@@ -127,7 +141,7 @@ int main(void) {
   Typeface_loadDefaultFrom(root);
   J2C_str_set_main_thread();
   j2c_clinit_all();
-  Display_configure(480, 272, 1.0f);
+  Display_configure(GS_W, GS_H, (float)GS_W / GS_BASE_W);
   if (!GLES_init(480, 272)) { Log_e("game", "GLES_init falhou"); return 1; }
   Context *ctx = Context_new(root, "com.gdgohan.tapbattle");
   g_activity = touhouflowerstap_new();
@@ -211,7 +225,9 @@ int main(void) {
     while (g_tqt != g_tqh) { WinTouch t = g_tq[g_tqt]; g_tqt = (g_tqt + 1) & 127; MotionEvent me; memset(&me, 0, sizeof me); me.action = t.action; me.pointerCount = 1; me.x[0] = t.x; me.y[0] = t.y; me.source = 0x1002; on_touch(&me, NULL); }
 #endif
     taps_fire(f);
-    if (psp_input) input.touchEmulation = (Utility_whiteBall == NULL);
+    if (psp_input) input.touchEmulation = (Utility_whiteBall == NULL || UiOverlay_active());
+    if (f == 0 && getenv("HOST_OSK")) ap_plat_osk_test_text(getenv("HOST_OSK"));      /* texto que o teclado (OSK) devolve ao EditText */
+    ui_test(f);
     PROF_BEGIN(PROF_INPUT); Input_poll(&input); PROF_END(PROF_INPUT);
     PROF_BEGIN(PROF_LOOPER); Looper_loopOnce(); PROF_END(PROF_LOOPER);
     if (getenv("HOST_TRACE_TAP") && g_ntaps > 0) for (int i = 0; i < g_ntaps; i++) if (f >= g_taps[i].f - 1 && f <= g_taps[i].f + g_taps[i].hold + 2)
@@ -224,6 +240,7 @@ int main(void) {
     PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, NULL); PROF_END(PROF_ONDRAW);
     if (getenv("HOST_TRACE_TAP") && g_ntaps > 0 && f >= g_taps[0].f - 1 && f <= g_taps[0].f + 3)
       Log_ef("tap", "pos-draw f%d status=%d x=%d y=%d wb=%p kdX0=%d id0=%d begin0=%d", f, TCBManajer_TouchesStatus[0], TCBManajer_TouchesXPos[0], TCBManajer_TouchesYPos[0], (void *)Utility_whiteBall, g_gw->keyData->X[0], g_gw->keyData->ID[0], g_gw->keyData->BeginTouch[0]);
+    UiOverlay_draw(input.cx, input.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, psp_input);
     PROF_BEGIN(PROF_GLEND); GLES_endFrame(); PROF_END(PROF_GLEND);
     ap_prof_scan_tasks(); ap_prof_frame();
     trace_tasks(f);
