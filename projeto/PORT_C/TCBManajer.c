@@ -779,7 +779,13 @@ void TCBManajer_gpApply(TCBManajer *self, ButtonObject * bo, int32_t slot, int32
 }
 
 void TCBManajer_applyGamepadButtons(TCBManajer *self, GamepadInput * gp) {
-    (TCBManajer_gpStartEdge = false);
+    /* START (pausa) vale mesmo em modo toque (Utility_useM) ou sem mapa de botoes (padID): a borda e calculada antes dos retornos antecipados. */
+    {
+        static bool s_startPrev;
+        bool st = (gp != NULL) && GamepadInput_held(gp, KeyEvent_KEYCODE_BUTTON_START);
+        (TCBManajer_gpStartEdge = (st && !s_startPrev));
+        s_startPrev = st;
+    }
     /* J2C_REVIEW: try/catch aproximado */
     if (((((Utility_useM || TCBManajer_bPause) || (self->padID == NULL)) || (self->padID[0] < 0)) || (self->padID[1] < 0))) {
         {
@@ -809,7 +815,6 @@ void TCBManajer_applyGamepadButtons(TCBManajer *self, GamepadInput * gp) {
         }
     }
     bool start = GamepadInput_held(gp, KeyEvent_KEYCODE_BUTTON_START);
-    (TCBManajer_gpStartEdge = (start && (!self->gpStartPrev)));
     (self->gpStartPrev = start);
     (any |= start);
     if (any) {

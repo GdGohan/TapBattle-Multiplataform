@@ -85,7 +85,9 @@ void TCB_touch(int action, float x, float y) {
 
 void TCB_frame(bool hasTouch) {
   /* Sem toque real (controle): toque emulado so ate o jogo criar o cursor dele (como no PSP). */
-  g_in.touchEmulation = !hasTouch && (Utility_whiteBall == NULL || UiOverlay_active());
+  /* Teclado/controle viram toque ate o jogo criar o cursor dele (Utility_whiteBall: titulo e telas iniciais), tambem no PC com mouse
+   * (hasTouch): sem isso o Z/X nao passam do titulo. */
+  g_in.touchEmulation = (Utility_whiteBall == NULL || UiOverlay_active());
   PROF_BEGIN(PROF_INPUT); Input_poll(&g_in); PROF_END(PROF_INPUT);
   PROF_BEGIN(PROF_LOOPER); Looper_loopOnce(); PROF_END(PROF_LOOPER);
   GLES_beginFrame();

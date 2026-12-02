@@ -17,7 +17,22 @@
 #include <kos/thread.h>
 #endif
 
+/* Alem do stderr (que o .exe de janela nao mostra), grava log.txt na pasta atual (TCB_LOGFILE troca; TCB_LOGFILE=- desliga).
+ * Descarrega a cada erro/aviso, a cada 32 linhas e ao sair. Falha ao abrir (pasta so de leitura, Android) e ignorada. */
+static FILE *g_logf; static int g_logInit, g_logN;
+static void tcb_log_close(void) { if (g_logf) { fclose(g_logf); g_logf = NULL; } }
 void ap_plat_log(int level, const char *tag, const char *msg) {
+  if (!g_logInit) {
+    g_logInit = 1;
+#if !defined(__EMSCRIPTEN__)
+    const char *lf = getenv("TCB_LOGFILE"); if (!lf) lf = "log.txt";
+    if (lf[0] != '-') { g_logf = fopen(lf, "w"); if (g_logf) atexit(tcb_log_close); }
+#endif
+  }
+  if (g_logf) {
+    fprintf(g_logf, "[%c/%s] %s\n", level == LOG_ERROR ? 'E' : level == LOG_WARN ? 'W' : 'I', tag, msg);
+    if (level != LOG_INFO || (++g_logN & 31) == 0) fflush(g_logf);
+  }
   fprintf(stderr, "[%c/%s] %s\n", level == LOG_ERROR ? 'E' : level == LOG_WARN ? 'W' : 'I', tag, msg);
 }
 /* PC: mouse = toque. HOST_NO_TOUCH=1 simula o PSP (cursor do controle sempre visivel). */

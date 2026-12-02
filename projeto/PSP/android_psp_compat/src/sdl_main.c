@@ -38,6 +38,30 @@ extern volatile uint8_t g_hostPadLX, g_hostPadLY;
 #endif
 static SDL_Window *g_win; static SDL_Renderer *g_ren; static SDL_Texture *g_tex;
 static SDL_GameController *g_pad;
+#ifndef TCB_SDL12
+/* Joystick cru (sem mapeamento de GameController): e o caso do PS2 no SDL2 do ps2sdk-ports. Lido por polling a cada quadro.
+ * Ordem dos botoes do driver PS2 do SDL2: 0 triangulo, 1 bola, 2 xis, 3 quadrado, 4 L2, 5 R2, 6 L1, 7 R1, 8 select, 9 start (cada botao
+ * apertado aparece no log como "[pad] joy botao N": se o seu controle diferir, ajuste joy_bit). Direcional = hat 0; analogico = eixos 0/1. */
+static SDL_Joystick *g_joy;
+static uint32_t joy_bit(int b) {
+  switch (b) { case 0: return AP_PAD_TRIANGLE; case 1: return AP_PAD_CIRCLE; case 2: return AP_PAD_CROSS; case 3: return AP_PAD_SQUARE;
+               case 6: case 4: return AP_PAD_L; case 7: case 5: return AP_PAD_R; case 8: return AP_PAD_SELECT; case 9: return AP_PAD_START; default: return 0; }
+}
+static void joy_open_any(void) {
+  if (g_pad || g_joy) return;
+  for (int i = 0; i < SDL_NumJoysticks(); i++) if (!SDL_IsGameController(i)) { g_joy = SDL_JoystickOpen(i); if (g_joy) { fprintf(stderr, "[pad] joystick cru: %s (%d botoes, %d hats, %d eixos)\n", SDL_JoystickName(g_joy), SDL_JoystickNumButtons(g_joy), SDL_JoystickNumHats(g_joy), SDL_JoystickNumAxes(g_joy)); break; } }
+}
+static uint32_t joy_poll(int *lx, int *ly) {
+  uint32_t m = 0; if (!g_joy) return 0;
+  SDL_JoystickUpdate();
+  int n = SDL_JoystickNumButtons(g_joy); if (n > 16) n = 16;
+  for (int i = 0; i < n; i++) if (SDL_JoystickGetButton(g_joy, i)) { m |= joy_bit(i); static unsigned seen; if (!(seen & (1u << i))) { seen |= 1u << i; fprintf(stderr, "[pad] joy botao %d\n", i); } }
+  if (SDL_JoystickNumHats(g_joy) > 0) { Uint8 h = SDL_JoystickGetHat(g_joy, 0);
+    if (h & SDL_HAT_UP) m |= AP_PAD_UP; if (h & SDL_HAT_DOWN) m |= AP_PAD_DOWN; if (h & SDL_HAT_LEFT) m |= AP_PAD_LEFT; if (h & SDL_HAT_RIGHT) m |= AP_PAD_RIGHT; }
+  if (SDL_JoystickNumAxes(g_joy) >= 2) { *lx = SDL_JoystickGetAxis(g_joy, 0); *ly = SDL_JoystickGetAxis(g_joy, 1); }
+  return m;
+}
+#endif
 static uint32_t g_keys, g_padBtns; static bool g_quit, g_mouseDown, g_hasTouch = true;
 static int g_frames = -1, g_frame, g_shotEvery; static const char *g_shotDir;
 /* Resolucao de render (rasterizador por software): fixa (--scale=N) ou automatica (--scale=auto): comeca em 2x nos PCs e
@@ -186,6 +210,7 @@ static void events(void) {
       case SDL_JOYHATMOTION: g_padBtns = (g_padBtns & ~(AP_PAD_UP | AP_PAD_DOWN | AP_PAD_LEFT | AP_PAD_RIGHT)) | ((e.jhat.value & SDL_HAT_UP) ? AP_PAD_UP : 0) | ((e.jhat.value & SDL_HAT_DOWN) ? AP_PAD_DOWN : 0) | ((e.jhat.value & SDL_HAT_LEFT) ? AP_PAD_LEFT : 0) | ((e.jhat.value & SDL_HAT_RIGHT) ? AP_PAD_RIGHT : 0); break;
 #else
       case SDL_CONTROLLERDEVICEADDED: if (!g_pad) g_pad = SDL_GameControllerOpen(e.cdevice.which); break;
+      case SDL_JOYDEVICEADDED: joy_open_any(); break;
       case SDL_CONTROLLERBUTTONDOWN: g_padBtns |= pad_bit(e.cbutton.button); break;
       case SDL_CONTROLLERBUTTONUP: g_padBtns &= ~pad_bit(e.cbutton.button); break;
 #endif
@@ -205,6 +230,9 @@ static void events(void) {
     }
   }
   g_hostPadExtra = g_keys | g_padBtns;
+#ifndef TCB_SDL12
+  if (g_joy) { int jx = 0, jy = 0; g_hostPadExtra |= joy_poll(&jx, &jy); g_hostPadLX = (uint8_t)((jx + 32768) >> 8); g_hostPadLY = (uint8_t)((jy + 32768) >> 8); }
+#endif
   if (g_pad) {
     int lx = SDL_GameControllerGetAxis(g_pad, SDL_CONTROLLER_AXIS_LEFTX), ly = SDL_GameControllerGetAxis(g_pad, SDL_CONTROLLER_AXIS_LEFTY);
     g_hostPadLX = (uint8_t)((lx + 32768) >> 8); g_hostPadLY = (uint8_t)((ly + 32768) >> 8);
@@ -262,7 +290,7 @@ static void frame(void) {
   { /* TCB_FPSLOG=1 (sempre ligado no PS2): ms medios por etapa a cada 60 quadros, para achar o gargalo */
     static int fl = -1; static double aj, au, ap; static int an;
     if (fl < 0) {
-#ifdef TCB_PS2
+#if defined(TCB_PS2) || defined(__3DS__) || defined(_3DS)
       fl = 1;
 #else
       fl = getenv("TCB_FPSLOG") != NULL;
@@ -335,7 +363,10 @@ static const char *tcb_ps2_pick_root(const char *argv0) {
  *   2. Documents/TapBattle, /storage/emulated/0/TapBattle e os equivalentes em /sdcard: precisam de READ_EXTERNAL_STORAGE. O APK usa
  *      targetSdkVersion 28 (assemble.sh), o que mantem o acesso classico ao armazenamento externo mesmo no Android 11+.
  * A permissao e pedida em tempo de execucao (API 23+) por JNI, so se a pasta nao for achada de primeira. */
+/* android_psp.h ja define jbyte (uint8_t); o jni.h do NDK define int8_t: renomeia o do jni.h */
+#define jbyte jni_jbyte_
 #include <jni.h>
+#undef jbyte
 static bool tcb_android_has_perm(JNIEnv *env, jobject act, jstring perm) {
   jclass c = (*env)->GetObjectClass(env, act);
   jmethodID m = (*env)->GetMethodID(env, c, "checkSelfPermission", "(Ljava/lang/String;)I");
@@ -423,10 +454,10 @@ int main(int argc, char **argv) {
 #endif
   if (getenv("TCB_NO_TOUCH")) g_hasTouch = false;
   if (g_winW < 160 || g_winH < 90) { g_winW = GS_BASE_W * 2; g_winH = GS_BASE_H * 2; }
-#ifdef TCB_PS2
-  { /* PS2: a janela tem que ter o tamanho do modo de video (ex.: 640x448). Com 960x544 o SDL centraliza o quadro 480x272 numa area que nao existe: textura deslocada. */
+#if defined(TCB_PS2) || defined(__3DS__) || defined(_3DS)
+  { /* PS2/3DS: a janela tem que ter o tamanho do modo de video (ex.: 640x448). Com 960x544 o SDL centraliza o quadro 480x272 numa area que nao existe: textura deslocada. */
     SDL_DisplayMode dm; if (SDL_GetDesktopDisplayMode(0, &dm) == 0 && dm.w > 0 && dm.h > 0) { g_winW = dm.w; g_winH = dm.h; } else { g_winW = 640; g_winH = 448; }
-    fprintf(stderr, "[video] PS2: janela %dx%d (quadro do jogo %dx%d)\n", g_winW, g_winH, GS_BASE_W, GS_BASE_H);
+    fprintf(stderr, "[video] janela %dx%d (quadro do jogo %dx%d)\n", g_winW, g_winH, GS_BASE_W, GS_BASE_H);
   }
 #endif
   g_win = SDL_CreateWindow("Tap Battle", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, g_winW, g_winH, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | (g_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
@@ -450,6 +481,10 @@ int main(int argc, char **argv) {
     if (want && gles_backend_sdlr()) { g_gpu = true; gles_sdlr_set_renderer(g_ren); gles_soft_request_scale(1); fprintf(stderr, "[render] GPU (SDL_Renderer): resolucao = janela\n"); }
   }
   for (int i = 0; i < SDL_NumJoysticks(); i++) if (SDL_IsGameController(i)) { g_pad = SDL_GameControllerOpen(i); break; }
+#ifndef TCB_SDL12
+  joy_open_any();                                          /* sem mapeamento de controle (PS2): usa o joystick cru */
+  fprintf(stderr, "[pad] %d joystick(s), controle mapeado: %s\n", SDL_NumJoysticks(), g_pad ? "sim" : "nao");
+#endif
 
   SDL_AudioSpec want = {0}, have;
   want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024; want.callback = audio_cb;
