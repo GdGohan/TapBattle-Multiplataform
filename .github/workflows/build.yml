@@ -107,7 +107,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL10 fixo)
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
     steps:
       - uses: actions/checkout@v4
 
@@ -182,7 +182,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL10 fixo)
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
     steps:
       - uses: actions/checkout@v4
 
@@ -361,7 +361,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
     container: vitasdk/vitasdk:latest
     steps:
       - uses: actions/checkout@v4
@@ -401,7 +401,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
     container: devkitpro/devkita64:latest
     steps:
       - uses: actions/checkout@v4
@@ -442,7 +442,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
     steps:
       - uses: actions/checkout@v4
 
@@ -484,7 +484,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
     steps:
       - uses: actions/checkout@v4
 
@@ -527,7 +527,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
     container: devkitpro/devkitppc:latest
     steps:
       - uses: actions/checkout@v4
@@ -566,7 +566,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
     container: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4

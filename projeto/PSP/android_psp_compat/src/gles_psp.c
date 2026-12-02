@@ -28,6 +28,7 @@ static PspTex *g_curTex; static bool g_curLin, g_curRep, g_blankBound;
 static inline size_t swz16(int x, int y, int pw) { return (size_t)(((x >> 3) + (y >> 3) * (pw >> 3)) * 64 + (y & 7) * 8 + (x & 7)); }
 /* Texel de 8 bpp no layout swizzled do GE (bloco de 16 bytes x 8 linhas). */
 static inline size_t swz8(int x, int y, int pw) { return (size_t)(((x >> 4) + (y >> 3) * (pw >> 4)) * 128 + (y & 7) * 16 + (x & 15)); }
+static unsigned g_stDraws, g_stTex, g_stBlank, g_stVerts, g_stFrames; static bool g_stBlendOn;   /* diagnostico: o que o jogo mandou desenhar */
 static bool g_blend; static int g_scx, g_scy, g_scw = SCR_W, g_sch = SCR_H; static bool g_sc;
 
 static bool b_init(int w, int h) {
@@ -47,6 +48,8 @@ static void b_begin(void) { sceGuStart(GU_DIRECT, g_list); g_curTex = NULL; g_bl
 static void (*g_overlay)(void);
 void gles_psp_set_overlay(void (*fn)(void)) { g_overlay = fn; }
 static void b_end(void) {
+  if (++g_stFrames % 120 == 0) { Log_if("GU", "quadro %u: draws=%u texturizados=%u pulados(blank)=%u vertices=%u blend=%d", g_stFrames, g_stDraws, g_stTex, g_stBlank, g_stVerts, g_stBlendOn); }
+  g_stDraws = g_stTex = g_stBlank = g_stVerts = 0;
   if (g_overlay) { sceGuDisable(GU_SCISSOR_TEST); sceGuEnable(GU_TEXTURE_2D); sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGB); g_overlay(); g_curTex = NULL; }
   sceGuFinish(); sceGuSync(0, 0); sceDisplayWaitVblankStart(); sceGuSwapBuffers();
 }
@@ -74,7 +77,7 @@ static void blend_dst(GLenum f, int *op, unsigned *fix) {
   }
 }
 static void b_blend(bool en, GLenum s, GLenum d) {
-  g_blend = en; if (!en) { sceGuDisable(GU_BLEND); return; }
+  g_stBlendOn = en; g_blend = en; if (!en) { sceGuDisable(GU_BLEND); return; }
   int so, dop; unsigned sf, df; blend_src(s, &so, &sf); blend_dst(d, &dop, &df);
   sceGuEnable(GU_BLEND); sceGuBlendFunc(GU_ADD, so, dop, sf, df);
 }
@@ -138,6 +141,7 @@ static int prim(GLenum m) {
                case GL_TRIANGLE_STRIP: return GU_TRIANGLE_STRIP; case GL_TRIANGLE_FAN: return GU_TRIANGLE_FAN; default: return GU_TRIANGLES; }
 }
 static void b_draw(GLenum mode, const GLVertex *v, int n, bool textured) {
+  g_stDraws++; g_stVerts += (unsigned)n; if (textured) g_stTex++; if (textured && g_blankBound) g_stBlank++;
   if (textured && g_blankBound) return;                 /* textura 100% transparente: nada a desenhar */
   if (!textured) { sceGuDisable(GU_TEXTURE_2D); g_curTex = NULL; }
   GLVertex *mem = sceGuGetMemory((int)(sizeof(GLVertex) * n));

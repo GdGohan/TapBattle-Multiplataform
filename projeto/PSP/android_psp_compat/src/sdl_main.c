@@ -453,8 +453,7 @@ int main(int argc, char **argv) {
 #ifdef __WIIU__
   /* Wii U: sem console o fprintf some; grava o log no cartao (Cemu: <sdcard>/wiiu/apps/TapBattle/log.txt). */
   { FILE *lf = freopen("fs:/vol/external01/wiiu/apps/TapBattle/log.txt", "w", stderr); if (lf) setvbuf(stderr, NULL, _IOLBF, 0); }
-  fprintf(stderr, "[wiiu] main
-");
+  fprintf(stderr, "[wiiu] main\n");
 #endif
 #ifdef __vita__
   SDL_SetHint(SDL_HINT_RENDER_DRIVER, "vita");   /* GXM do SDL: sem vitaGL (que exige libshacccg.suprx e derruba o Vita3K) */
@@ -474,8 +473,7 @@ int main(int argc, char **argv) {
   if (!root) { /* mesma pasta do .wuhb/.rpx, ou o conteudo embutido no wuhb */
     static const char *c[] = { "fs:/vol/external01/wiiu/apps/TapBattle", "/vol/external01/wiiu/apps/TapBattle", "fs:/vol/content", "/vol/content", NULL };
     for (int i = 0; c[i] && !root; i++) { char t[512]; snprintf(t, sizeof t, "%s/assets/gamedata.pac", c[i]); FILE *f = fopen(t, "rb");
-      fprintf(stderr, "[root] %s: %s
-", c[i], f ? "encontrada" : "ausente"); if (f) { fclose(f); root = c[i]; } }
+      fprintf(stderr, "[root] %s: %s\n", c[i], f ? "encontrada" : "ausente"); if (f) { fclose(f); root = c[i]; } }
   }
 #endif
 #ifdef TCB_DEFAULT_ROOT
