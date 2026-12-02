@@ -11,4 +11,5 @@ target_include_directories(tapbattle.elf PRIVATE ${TCB_INCLUDES} ${TCB_SDL2_INCL
 target_compile_options(tapbattle.elf PRIVATE ${TCB_CFLAGS})
 target_compile_definitions(tapbattle.elf PRIVATE TCB_DEFAULT_ROOT="mass:/TapBattle" TCB_LOWMEM)
 # Bibliotecas que o SDL2 do ps2sdk-ports usa (video GS, DMA, audio, USB/mass, patches de libc)
-target_link_libraries(tapbattle.elf ${TCB_SDL2} ${TCB_FF_LIBS} gskit dmakit audsrv patches debug m)
+# SDL2main: o SDL2 do ps2sdk-ports renomeia main -> SDL_main (SDL_main.h); o main de verdade vem de libSDL2main.a
+target_link_libraries(tapbattle.elf SDL2main ${TCB_SDL2} ${TCB_FF_LIBS} gskit dmakit audsrv patches debug m)

@@ -201,7 +201,13 @@ static void s_dr(GLenum m, const GLVertex *v, int n, bool t) {
 }
 /* `compact` (recorte + CLUT8 em gles_core.c) e uma OTIMIZACAO DE MEMORIA: liga so onde a RAM e curta (-DTCB_LOWMEM / -DTCB_COMPACT:
  * PS2, Dreamcast, 3DS, Vita) ou por TCB_COMPACT=1 / HOST_COMPACT=1 (testes). Nos PCs as texturas ficam em RGBA 8888, sem perda. */
-static GLBackend SW = { s_init, s_nop, s_nop, s_nop, s_clear, s_sc, s_bl, s_tc, s_td, s_tb, s_dr, false };
+/* quadro de video 480x272 ABGR: repete cada pixel k x k (k = escala de render) direto no framebuffer */
+static void s_blit(const uint32_t *px, int w, int h) {
+  if (!px || w != GS_BASE_W || h != GS_BASE_H) return;
+  int k = gs_w / GS_BASE_W;
+  for (int y = 0; y < gs_h; y++) for (int x = 0; x < gs_w; x++) gs_fb[y * gs_w + x] = px[(y / k) * GS_BASE_W + (x / k)];
+}
+static GLBackend SW = { s_init, s_nop, s_nop, s_nop, s_clear, s_sc, s_bl, s_tc, s_td, s_tb, s_dr, false, s_blit };
 const GLBackend *gles_backend_soft(void) {
 #if defined(TCB_LOWMEM) || defined(TCB_COMPACT)
   SW.compact = true;

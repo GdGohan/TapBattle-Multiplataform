@@ -57,7 +57,7 @@ const char *StorageManager_getPrimaryStorageDirectory(void) {
 }
 
 /* ---------------- entrada ---------------- */
-int InputManager_getInputDeviceIds(int *ids, int max) { if (max > 0) ids[0] = 1; return 1; }
+int InputManager_getInputDeviceIds(int32_t *ids, int max) { if (max > 0) ids[0] = 1; return 1; }
 static void pad_dev(InputDevice *d) { d->id = 1; snprintf(d->name, sizeof d->name, "PSP"); d->sources = InputDevice_SOURCE_GAMEPAD | InputDevice_SOURCE_JOYSTICK | InputDevice_SOURCE_DPAD; }
 bool InputManager_getInputDevice(int id, InputDevice *o) { if (id != 1) return false; pad_dev(o); return true; }
 int InputDevice_getSources(const InputDevice *d) { return d->sources; }

@@ -6,7 +6,11 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "android_psp.h"
+/* Sem android_psp.h de proposito: os SDKs (libctru, libnx...) declaram `Thread` e outros nomes que colidem com a camada Android. */
+#include <stddef.h>
+#include <stdint.h>
+bool ap_net_init(void);
+bool ap_net_local_ip(char *out, size_t n);
 
 #if defined(__PSP__)
 #include <pspnet.h>
@@ -45,8 +49,6 @@ bool ap_net_local_ip(char *out, size_t n) {
 #include <psp2/net/net.h>
 #include <psp2/net/netctl.h>
 #include <psp2/sysmodule.h>
-#elif defined(__WIIU__)
-#include <nsysnet/socket.h>
 #elif defined(__dreamcast__)
 #include <kos/net.h>
 #endif
@@ -67,8 +69,6 @@ bool ap_net_init(void) {
   static char netmem[1024 * 1024]; SceNetInitParam p = { netmem, sizeof netmem, 0 };
   if (sceNetInit(&p) < 0) { done = -1; return false; }
   sceNetCtlInit();
-#elif defined(__WIIU__)
-  socket_lib_init();
 #elif defined(__dreamcast__)
   if (net_init() < 0) { done = -1; return false; }
 #endif

@@ -290,7 +290,7 @@ static void va_update(ValueAnimator *va, void *u) {
   ui_dirty();
 }
 static void free_va(void *p) { ViewAnim *a = p; ValueAnimator_free(a->va); free(a); }
-static void va_end(ValueAnimator *va, void *u) {
+static void anim_end(ValueAnimator *va, void *u) {
   (void)va; ViewAnim *a = u; if (a->done) return; a->done = true; if (a->v->vanim == a) a->v->vanim = NULL;
   Task e = a->end; void *eu = a->endUser; Handler *h = Handler_new(Looper_getMainLooper()); Handler_post(h, free_va, a); if (e) e(eu);
 }
@@ -300,7 +300,7 @@ void ViewAnim_startAt(ViewAnim *a, int64_t now) {
   if (a->mask & (1 << P_X)) { a->mask = (a->mask & ~(1 << P_X)) | (1 << P_TX); a->to[P_TX] = a->to[P_X] - (float)v->left; }
   if (a->mask & (1 << P_Y)) { a->mask = (a->mask & ~(1 << P_Y)) | (1 << P_TY); a->to[P_TY] = a->to[P_Y] - (float)v->top; }
   a->va = ValueAnimator_ofFloat(0, 1); ValueAnimator_setDuration(a->va, a->dur); ValueAnimator_setStartDelay(a->va, a->delay); ValueAnimator_setInterpolator(a->va, a->ip);
-  ValueAnimator_addUpdateListener(a->va, va_update, a); AnimatorListener l = { NULL, va_end, va_cancel, NULL }; ValueAnimator_addListener(a->va, &l, a); ValueAnimator_startAt(a->va, now);
+  ValueAnimator_addUpdateListener(a->va, va_update, a); AnimatorListener l = { NULL, anim_end, va_cancel, NULL }; ValueAnimator_addListener(a->va, &l, a); ValueAnimator_startAt(a->va, now);
 }
 void ViewAnim_start(ViewAnim *a) { ViewAnim_startAt(a, SystemClock_uptimeMillis()); }
 void View_clearAnimation(View *v) {

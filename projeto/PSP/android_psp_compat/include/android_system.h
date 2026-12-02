@@ -63,7 +63,7 @@ const char *StorageManager_getPrimaryStorageDirectory(void);   /* "ms0:" (sem ba
 #define InputDevice_SOURCE_TOUCHSCREEN 0x00001002
 typedef struct { int id; char name[24]; int sources; } InputDevice;
 typedef struct { float min, max, flat, fuzz, range; } InputDevice_MotionRange;
-int  InputManager_getInputDeviceIds(int *ids, int max);              /* 1 dispositivo: o proprio PSP (id 1) */
+int  InputManager_getInputDeviceIds(int32_t *ids, int max);              /* 1 dispositivo: o proprio PSP (id 1) */
 bool InputManager_getInputDevice(int id, InputDevice *out);
 InputDevice_MotionRange *InputDevice_getMotionRange(const InputDevice *d, int axis, int source, InputDevice_MotionRange *out);   /* NULL se o eixo nao existe */
 int  InputDevice_getSources(const InputDevice *d);

@@ -40,7 +40,7 @@ static int g_frames = -1, g_frame, g_shotEvery; static const char *g_shotDir;
 /* Resolucao de render (rasterizador por software): fixa (--scale=N) ou automatica (--scale=auto): comeca em 2x nos PCs e
  * ajusta pelo tempo de trabalho por quadro (sobe/desce entre 1x e --max-scale). Teclas: F1-F4 fixam 1-4x, F5 liga/desliga o
  * automatico, F11 tela cheia. */
-static int g_scale = 1, g_maxScale = 3; static bool g_auto, g_fullscreen; static int g_winW, g_winH;
+static int g_scale = 1, g_maxScale = 3; static bool g_auto, g_fullscreen, g_gpu; static int g_winW, g_winH;   /* g_gpu: SDL_Renderer (resolucao = janela) em vez do rasterizador por software */
 static double g_workAcc; static int g_workN, g_lastChange, g_capScale = 4;
 static uint64_t g_perfFreq;
 
@@ -110,9 +110,11 @@ static void clicks_fire(int frame) {
 static void shot(void) {
   char p[512]; snprintf(p, sizeof p, "%s/f%05d.ppm", g_shotDir, g_frame);
   FILE *f = fopen(p, "wb"); if (!f) return;
-  const uint32_t *fb = gles_soft_framebuffer(); fprintf(f, "P6\n%d %d\n255\n", GS_W, GS_H);
-  for (int i = 0; i < GS_W * GS_H; i++) { uint8_t q[3] = { fb[i] & 0xFF, (fb[i] >> 8) & 0xFF, (fb[i] >> 16) & 0xFF }; fwrite(q, 1, 3, f); }
-  fclose(f);
+  const uint32_t *fb = gles_soft_framebuffer(); int sw = GS_W, sh = GS_H; uint32_t *gp = NULL;
+  if (g_gpu) { SDL_GetRendererOutputSize(g_ren, &sw, &sh); gp = (uint32_t *)malloc((size_t)sw * sh * 4); if (gp && gles_sdlr_read_pixels(gp, sw, sh)) fb = gp; else { free(gp); fclose(f); return; } }
+  fprintf(f, "P6\n%d %d\n255\n", sw, sh);
+  for (int i = 0; i < sw * sh; i++) { uint8_t q[3] = { fb[i] & 0xFF, (fb[i] >> 8) & 0xFF, (fb[i] >> 16) & 0xFF }; fwrite(q, 1, 3, f); }
+  free(gp); fclose(f);
 }
 
 extern bool (*ap_plat_osk_hook)(const char *, const char *, char *, size_t, bool);
@@ -207,6 +209,7 @@ static void events(void) {
 }
 
 static void apply_scale(int sc) {
+  if (g_gpu) return;                                       /* GPU: a resolucao e a da janela */
   if (sc < 1) sc = 1; if (sc > 4) sc = 4;
   if (sc == g_scale) return;
   TCB_resize(sc); g_scale = sc;
@@ -218,7 +221,7 @@ static void apply_scale(int sc) {
 }
 /* Automatico: a cada 60 quadros compara o TRABALHO medio (sem esperar o vsync) com o orcamento de 60 fps. */
 static void auto_scale(double workMs) {
-  if (!g_auto) return;
+  if (!g_auto || g_gpu) return;
   g_workAcc += workMs; g_workN++;
   if (g_workN < 60) return;
   double avg = g_workAcc / g_workN; g_workAcc = 0; g_workN = 0;
@@ -239,12 +242,18 @@ static void frame(void) {
   events();
   resize_script(g_frame);
   uint64_t t0 = SDL_GetPerformanceCounter();
+  if (g_gpu) {
+    SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren);       /* barras da proporcao; o jogo desenha em 480x272 logicos */
+    TCB_frame(g_hasTouch);
+    SDL_RenderPresent(g_ren);
+  } else {
   TCB_frame(g_hasTouch);
   SDL_UpdateTexture(g_tex, NULL, gles_soft_framebuffer(), GS_W * 4);
   auto_scale((double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)g_perfFreq);
   SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren);
   SDL_RenderCopy(g_ren, g_tex, NULL, NULL);                /* SDL_RenderSetLogicalSize faz a proporcao */
   SDL_RenderPresent(g_ren);
+  }
   if (g_shotDir && g_shotEvery > 0 && g_frame % g_shotEvery == 0) shot();
   g_frame++;
   if (g_frames >= 0 && g_frame >= g_frames) g_quit = true;
@@ -256,17 +265,20 @@ static void frame(void) {
 static void usage(void) {
   fprintf(stderr, "Tap Battle (SDL)\n  --scale=N|auto    resolucao de render: N x 480x272 (1-4) ou auto (padrao nos PCs: comeca em 2 e se ajusta)\n"
           "  --max-scale=N     teto do automatico (padrao 3)\n  --window=WxH      tamanho inicial da janela (padrao 960x544)\n"
-          "  --fullscreen      tela cheia\n  Teclas: F1-F4 = 1x-4x, F5 = automatico, F11 = tela cheia\n"
+          "  --fullscreen      tela cheia\n  --soft | --gpu    rasterizador por software (escala acima) ou GPU/SDL_Renderer (resolucao = janela; padrao nos PCs)\n"
+          "  Teclas: F1-F4 = 1x-4x, F5 = automatico (so no modo software), F11 = tela cheia\n"
           "  Ambiente: TCB_ROOT, TCB_SCALE, TCB_FRAMES, TCB_SHOT_DIR/TCB_SHOT_EVERY\n");
 }
 int main(int argc, char **argv) {
-  bool scaleGiven = false;
+  bool scaleGiven = false; int rendererArg = 0;     /* 1 = --soft, 2 = --gpu */
   for (int i = 1; i < argc; i++) {
     const char *a = argv[i], *v = strchr(a, '=') ? strchr(a, '=') + 1 : (i + 1 < argc ? argv[i + 1] : "");
     if (!strncmp(a, "--scale", 7)) { scaleGiven = true; if (!strcmp(v, "auto")) g_auto = true; else { gles_soft_request_scale(atoi(v)); g_auto = false; } }
     else if (!strncmp(a, "--max-scale", 11)) { g_maxScale = atoi(v); if (g_maxScale < 1) g_maxScale = 1; if (g_maxScale > 4) g_maxScale = 4; }
     else if (!strncmp(a, "--window", 8)) { sscanf(v, "%dx%d", &g_winW, &g_winH); }
     else if (!strcmp(a, "--fullscreen")) g_fullscreen = true;
+    else if (!strcmp(a, "--soft")) rendererArg = 1;
+    else if (!strcmp(a, "--gpu")) rendererArg = 2;
     else if (!strcmp(a, "--help") || !strcmp(a, "-h")) { usage(); return 0; }
   }
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
@@ -292,8 +304,20 @@ int main(int argc, char **argv) {
   g_ren = SDL_CreateRenderer(g_win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
   if (!g_ren) g_ren = SDL_CreateRenderer(g_win, -1, 0);
   if (!g_ren) { fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError()); return 1; }
-  SDL_RenderSetLogicalSize(g_ren, GS_W, GS_H);
-  g_tex = SDL_CreateTexture(g_ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GS_W, GS_H);
+  /* GPU nos PCs (SDL_Renderer acelerado); software nos demais (celular/consoles/web) ou com --soft / TCB_RENDERER=soft. */
+  { bool want = true;
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__) || defined(TCB_SDL12) || defined(TCB_LOWMEM) || defined(__vita__) || defined(__SWITCH__) || defined(__WIIU__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__)
+    want = false;
+#endif
+#if defined(__APPLE__) && defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE          /* iOS: SDL.h ja inclui TargetConditionals.h */
+    want = false;
+#endif
+    const char *re = getenv("TCB_RENDERER"); bool forced = false;
+    if (re && !strcmp(re, "soft")) want = false; if (re && !strcmp(re, "gpu")) { want = true; forced = true; }
+    if (rendererArg == 1) want = false; if (rendererArg == 2) { want = true; forced = true; }
+    SDL_RendererInfo ri; if (want && !forced && (SDL_GetRendererInfo(g_ren, &ri) != 0 || !(ri.flags & SDL_RENDERER_ACCELERATED))) want = false;   /* sem GPU (ex.: driver dummy): software */
+    if (want && gles_backend_sdlr()) { g_gpu = true; gles_sdlr_set_renderer(g_ren); gles_soft_request_scale(1); fprintf(stderr, "[render] GPU (SDL_Renderer): resolucao = janela\n"); }
+  }
   for (int i = 0; i < SDL_NumJoysticks(); i++) if (SDL_IsGameController(i)) { g_pad = SDL_GameControllerOpen(i); break; }
 
   SDL_AudioSpec want = {0}, have;
@@ -301,7 +325,7 @@ int main(int argc, char **argv) {
   SDL_AudioDeviceID dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
   if (!dev) fprintf(stderr, "sem audio: %s\n", SDL_GetError());
 
-  g_gl_backend = gles_backend_soft();
+  g_gl_backend = g_gpu ? gles_backend_sdlr() : gles_backend_soft();
   /* Sem os dados o jogo le estruturas vazias e cai (mesmo caso do "Invalid Memory Access" no PPSSPP): avisa e sai. */
   char need[1024]; snprintf(need, sizeof need, "%s/assets/gamedata.pac", root);
   FILE *probe = fopen(need, "rb");
@@ -322,8 +346,10 @@ int main(int argc, char **argv) {
     return 1;
   }
   ap_plat_osk_hook = sdl_osk;
+  SDL_RenderSetLogicalSize(g_ren, GS_W, GS_H);                  /* depois do boot: GS_W/GS_H ja sao os definitivos */
+  if (!g_gpu) g_tex = SDL_CreateTexture(g_ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GS_W, GS_H);
   g_scale = GS_W / GS_BASE_W; g_perfFreq = SDL_GetPerformanceFrequency();
-  if (!scaleGiven && getenv("TCB_SCALE") == NULL) g_auto = g_scale > 1;      /* padrao: automatico so onde o render e > 1x (PCs) */
+  if (!scaleGiven && getenv("TCB_SCALE") == NULL) g_auto = g_scale > 1 && !g_gpu;      /* padrao: automatico so onde o render e > 1x (PCs) */
   if (g_auto && g_maxScale < g_scale) g_maxScale = g_scale;
   if (g_auto) fprintf(stderr, "[render] automatico: %dx%d, teto %dx (F1-F4 fixam, F5 alterna)\n", GS_W, GS_H, g_maxScale);
   if (dev) SDL_PauseAudioDevice(dev, 0);

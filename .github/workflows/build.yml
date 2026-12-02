@@ -523,7 +523,7 @@ jobs:
           # 3ds-sdl2 nao existe no devkitPro: SDL2 2.30.9 tem driver N3DS; compila-se aqui (estatico) com o toolchain do 3DS
           curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
           tar -xzf /tmp/sdl.tgz -C /tmp
-          cmake -S /tmp/SDL2-2.30.9 -B /tmp/sdl-build -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake -DCMAKE_BUILD_TYPE=Release                 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF -DCMAKE_INSTALL_PREFIX=/tmp/sdl2-3ds
+          cmake -S /tmp/SDL2-2.30.9 -B /tmp/sdl-build -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake -DCMAKE_BUILD_TYPE=Release                 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF
           cmake --build /tmp/sdl-build -j"$(nproc)"
           cmake --install /tmp/sdl-build
 
@@ -541,7 +541,6 @@ jobs:
 
       - name: Compilar
         run: |
-          export PKG_CONFIG_PATH=/tmp/sdl2-3ds/lib/pkgconfig
           cmake -S projeto/platforms/3ds -B build-3ds -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake $( [ -f /tmp/ff-3ds/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-3ds )
           cmake --build build-3ds -j"$(nproc)"
 

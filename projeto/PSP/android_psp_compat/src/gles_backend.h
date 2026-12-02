@@ -15,10 +15,14 @@ typedef struct {
   void (*tex_bind)(void *h, bool linear, bool repeat);               /* NULL = sem textura */
   void (*draw)(GLenum mode, const GLVertex *v, int n, bool textured);
   bool compact;                                                      /* aceita texturas recortadas e com paleta (idx/clut) */
+  void (*blit)(const uint32_t *abgr, int w, int h);                  /* quadro de video w x h (480x272) em tela cheia; NULL = nao suporta */
 } GLBackend;
 extern const GLBackend *g_gl_backend;
 const GLBackend *gles_backend_gu(void);       /* gles_psp.c (so no PSP) */
 const GLBackend *gles_backend_record(void);   /* test/ (host) */
+const GLBackend *gles_backend_sdlr(void);     /* gles_sdlr.c: GPU via SDL_Renderer (PCs); NULL se indisponivel */
+void gles_sdlr_set_renderer(void *sdlRenderer);
+bool gles_sdlr_read_pixels(uint32_t *abgr, int w, int h);
 #ifdef __PSP__
 void gles_psp_frame_with_overlay(void (*fn)(void));   /* gles_psp.c */
 void gles_psp_set_overlay(void (*fn)(void));          /* desenha fn por cima do jogo no fim de cada quadro */
