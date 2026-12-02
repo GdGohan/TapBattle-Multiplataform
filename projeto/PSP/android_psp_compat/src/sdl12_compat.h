@@ -37,7 +37,10 @@ enum { SDL_CONTROLLER_AXIS_LEFTX = 0, SDL_CONTROLLER_AXIS_LEFTY = 1 };
 
 static SDL_Window *g_sdl12_win;
 static inline char *SDL_GetBasePath(void) { return NULL; }
+#ifndef SDL_free   /* SDL 1.2 do kos-ports ja define SDL_free como macro para free */
 static inline void SDL_free(void *p) { free(p); }
+#endif
+static inline int SDL_GetRendererOutputSize(SDL_Renderer *r, int *w, int *h) { (void)r; if (w) *w = 640; if (h) *h = 480; return 0; }
 static inline int SDL_ShowSimpleMessageBox(int f, const char *t, const char *m, SDL_Window *w) { (void)f; (void)w; fprintf(stderr, "%s: %s\n", t, m); return 0; }
 static inline SDL_Window *SDL_CreateWindow(const char *t, int x, int y, int w, int h, int fl) {
   (void)x; (void)y; (void)w; (void)h; (void)fl; SDL_WM_SetCaption(t, t);

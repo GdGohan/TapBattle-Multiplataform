@@ -35,20 +35,30 @@ static void s_bl(bool e, GLenum s, GLenum d) { g_bl = e; g_bs = s; g_bd = d; }
 long g_texn; size_t g_pspTexBytes, g_hostTexBytes, g_t8, g_blank;
 static void *s_tc(const GLTexImage *i0) {
   GLTexImage ex; const GLTexImage *i = i0; uint32_t *exp = NULL; size_t clutBytes = 0;
-  if (i0->idx) {                                   /* compactada: expande para ABGR (o host so mede o que o PSP gastaria) */
+  /* Estatisticas/diagnostico (varredura de todos os texels + memset de 64 KB + getenv): so no harness (sem AP_SDL) ou sob demanda
+   * (HOST_STATS/HOST_COLORS/HOST_TRACE_GL/HOST_DUMP_TEX). No jogo cada textura criada custa so a copia. */
+  static int stats = -1;
+  if (stats < 0) {
+#ifdef AP_SDL
+    stats = getenv("HOST_STATS") || getenv("HOST_COLORS") || getenv("HOST_TRACE_GL") || getenv("HOST_DUMP_TEX");
+#else
+    stats = 1;
+#endif
+  }
+  if (i0->idx && stats) {                                 /* compactada: expande para ABGR (o host so mede o que o PSP gastaria) */
     size_t nn0 = (size_t)i0->pw * i0->ph; exp = malloc(nn0 * 4); ex = *i0;
     for (size_t k = 0; k < nn0; k++) exp[k] = i0->clut[i0->idx[k]];
     ex.data = exp; i = &ex; clutBytes = 1;
   }
-  g_texn++; if (getenv("HOST_TRACE_GL")) { long nz = 0; for (int k = 0; k < i->pw * i->ph; k++) if (i->data[k] >> 24) nz++; Log_ef("gl", "tex_create %dx%d (pot %dx%d) opaque=%ld", i->w, i->h, i->pw, i->ph, nz); }
-  { static unsigned char seen[65536]; memset(seen, 0, sizeof seen); long u = 0, op = 0; size_t nn = (size_t)i->pw * i->ph;
+  g_texn++; if (stats && getenv("HOST_TRACE_GL")) { long nz = 0; for (int k = 0; k < i->pw * i->ph; k++) if (i->data[k] >> 24) nz++; Log_ef("gl", "tex_create %dx%d (pot %dx%d) opaque=%ld", i->w, i->h, i->pw, i->ph, nz); }
+  if (stats) { static unsigned char seen[65536]; memset(seen, 0, sizeof seen); long u = 0, op = 0; size_t nn = (size_t)i->pw * i->ph;
     for (size_t k = 0; k < nn; k++) { uint32_t c = i->data[k]; unsigned q = ((c >> 4) & 0xF) | ((c >> 8) & 0xF0) | ((c >> 12) & 0xF00) | ((c >> 16) & 0xF000); if (!seen[q]) { seen[q] = 1; u++; } if (c >> 24) op++; }
     g_pspTexBytes += clutBytes ? nn + 512 : nn * 2; g_hostTexBytes += nn * 4; if (u <= 256) g_t8 += nn; if (op == 0) g_blank += nn * 2;
     if (getenv("HOST_COLORS")) Log_ef("tex", "%dx%d cores4444=%ld alfa>0=%ld", i->pw, i->ph, u, op); }
   SwTex *t = calloc(1, sizeof *t); size_t n = (size_t)i->pw * i->ph; t->pw = i->pw; t->ph = i->ph;
   if (i0->idx) { t->idx = malloc(n); memcpy(t->idx, i0->idx, n); memcpy(t->clut, i0->clut, (size_t)(i0->nclut < 256 ? i0->nclut : 256) * 4); }
   else { t->px = malloc(n * 4); memcpy(t->px, i->data, n * 4); }
-  if (getenv("HOST_DUMP_TEX")) {          /* textura sobre magenta (para ver o alfa) */
+  if (stats && getenv("HOST_DUMP_TEX")) {          /* textura sobre magenta (para ver o alfa) */
     char p[256]; snprintf(p, sizeof p, "%s/tex%03ld_%dx%d.ppm", getenv("HOST_SHOT_DIR") ? getenv("HOST_SHOT_DIR") : ".", g_texn, i->pw, i->ph);
     FILE *f = fopen(p, "wb"); if (f) { fprintf(f, "P6\n%d %d\n255\n", i->pw, i->ph);
       for (size_t k = 0; k < n; k++) { uint32_t c = i->data[k]; unsigned a = c >> 24; uint8_t px[3] = { (uint8_t)(((c & 0xFF) * a + 255 * (255 - a)) / 255), (uint8_t)((((c >> 8) & 0xFF) * a) / 255), (uint8_t)((((c >> 16) & 0xFF) * a + 255 * (255 - a)) / 255) }; fwrite(px, 1, 3, f); }
@@ -107,7 +117,7 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
   float du = A[0] * a->u + A[1] * b->u + A[2] * c->u, dv = A[0] * a->v + A[1] * b->v + A[2] * c->v;
   for (int i = 0; i < 4; i++) dcol[i] = A[0] * ca[i] + A[1] * cb[i] + A[2] * cc[i];
   SwTex *T = (tex && g_tex) ? g_tex : NULL;
-  int mode = !g_bl ? 0 : (g_bs == GL_SRC_ALPHA && g_bd == GL_ONE_MINUS_SRC_ALPHA) ? 1 : (g_bs == GL_ONE && g_bd == GL_ONE_MINUS_SRC_ALPHA) ? 2 : 3;
+  int mode = !g_bl ? 0 : (g_bs == GL_SRC_ALPHA && g_bd == GL_ONE_MINUS_SRC_ALPHA) ? 1 : (g_bs == GL_ONE && g_bd == GL_ONE_MINUS_SRC_ALPHA) ? 2 : (g_bs == GL_SRC_ALPHA && g_bd == GL_ONE) ? 4 : 3;   /* 4 = aditivo (efeitos) */
   for (int y = y0; y < y1; y++) {
     float py = y + .5f, px0 = x0 + .5f, w[3]; int klo = 0, khi = x1 - x0 - 1; bool empty = false;
     for (int i = 0; i < 3; i++) {
@@ -121,7 +131,7 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
     if (empty || klo > khi) continue;
     /* Caminho rapido inteiro: cor constante + mistura SRC_ALPHA/1-SRC_ALPHA ou ONE/1-SRC_ALPHA (quase todo sprite/UI).
      * Sem float por pixel; textura potencia de 2 (mascara em vez de modulo). Resultado igual ao caminho float (+-1/255). */
-    if (constc && (mode == 1 || mode == 2) && (!T || ((T->pw & (T->pw - 1)) == 0 && (T->ph & (T->ph - 1)) == 0))) {
+    if (constc && (mode == 0 || mode == 1 || mode == 2 || mode == 4) && (!T || ((T->pw & (T->pw - 1)) == 0 && (T->ph & (T->ph - 1)) == 0))) {
       float fw0 = w[0], fw1 = w[1], fw2 = w[2];
       float fu = fw0 * a->u + fw1 * b->u + fw2 * c->u, fv = fw0 * a->v + fw1 * b->v + fw2 * c->v;
       int cr = a->color & 0xFF, cg = (a->color >> 8) & 0xFF, cb2 = (a->color >> 16) & 0xFF, caa = (a->color >> 24) & 0xFF;
@@ -138,6 +148,11 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
           if (g_rep) { tx &= pwm; ty &= phm; } else { if (tx < 0) tx = 0; else if (tx > pwm) tx = pwm; if (ty < 0) ty = 0; else if (ty > phm) ty = phm; }
           t = ip ? cl[ip[ty * pw + tx]] : tp[ty * pw + tx];
         }
+        if (mode == 0) {                                  /* sem mistura: grava opaco (como plot(): ignora o alfa) */
+          unsigned r0 = t & 0xFF, g0 = (t >> 8) & 0xFF, b0 = (t >> 16) & 0xFF;
+          if (!white) { r0 = DIV255(r0 * cr); g0 = DIV255(g0 * cg); b0 = DIV255(b0 * cb2); }
+          *p = 0xFF000000u | (b0 << 16) | (g0 << 8) | r0; continue;
+        }
         unsigned ta = t >> 24; if (!ta) continue;
         unsigned al = caa == 255 ? ta : DIV255(ta * caa); if (!al) continue;
         unsigned sr = t & 0xFF, sg = (t >> 8) & 0xFF, sb = (t >> 16) & 0xFF;
@@ -146,6 +161,10 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
           if (al == 255) { *p = 0xFF000000u | (sb << 16) | (sg << 8) | sr; continue; }
           uint32_t d = *p; unsigned ia = 255 - al;
           sr = DIV255(sr * al + (d & 0xFF) * ia); sg = DIV255(sg * al + ((d >> 8) & 0xFF) * ia); sb = DIV255(sb * al + ((d >> 16) & 0xFF) * ia);
+        } else if (mode == 4) {                           /* aditivo: src*alfa + destino, saturado */
+          uint32_t d = *p;
+          sr = DIV255(sr * al) + (d & 0xFF); sg = DIV255(sg * al) + ((d >> 8) & 0xFF); sb = DIV255(sb * al) + ((d >> 16) & 0xFF);
+          if (sr > 255) sr = 255; if (sg > 255) sg = 255; if (sb > 255) sb = 255;
         } else {
           uint32_t d = *p; unsigned ia = 255 - al;
           sr += DIV255((d & 0xFF) * ia); sg += DIV255(((d >> 8) & 0xFF) * ia); sb += DIV255(((d >> 16) & 0xFF) * ia);
@@ -205,7 +224,11 @@ static void s_dr(GLenum m, const GLVertex *v, int n, bool t) {
 static void s_blit(const uint32_t *px, int w, int h) {
   if (!px || w != GS_BASE_W || h != GS_BASE_H) return;
   int k = gs_w / GS_BASE_W;
-  for (int y = 0; y < gs_h; y++) for (int x = 0; x < gs_w; x++) gs_fb[y * gs_w + x] = px[(y / k) * GS_BASE_W + (x / k)];
+  if (k == 1) { memcpy(gs_fb, px, (size_t)GS_BASE_W * GS_BASE_H * 4); return; }
+  for (int y = 0; y < gs_h; y++) {                      /* sem divisao por pixel: replica cada texel k vezes na linha */
+    const uint32_t *src = px + (y / k) * GS_BASE_W; uint32_t *dst = gs_fb + (size_t)y * gs_w;
+    for (int sx = 0; sx < GS_BASE_W; sx++) { uint32_t c = src[sx]; for (int j = 0; j < k; j++) *dst++ = c; }
+  }
 }
 static GLBackend SW = { s_init, s_nop, s_nop, s_nop, s_clear, s_sc, s_bl, s_tc, s_td, s_tb, s_dr, false, s_blit };
 const GLBackend *gles_backend_soft(void) {

@@ -16,6 +16,9 @@ extern void ap_plat_log_tick(void);
 extern void TCB_video_frame(void);
 static GlobalWork *g_gw;
 static AndroidGLView *g_view;
+/* ES 1.1 (TCB_GLES1): o jogo recebe o proprio GL10 e desiste (textura/desenho) se for NULL; token nao nulo com __cls = 0. */
+static int32_t g_gl10_token[4];
+#define HOST_GL10 ((GL10 *)&g_gl10_token)
 static touhouflowerstap *g_activity;
 
 static void on_key(const KeyEvent *e, void *user) {
@@ -149,8 +152,8 @@ int main(int argc, char **argv) {
     input.onTouch = on_touch;
     input.onGenericMotion = on_motion;
 
-    AndroidGLRender_onSurfaceCreated(g_view->glRenderer, NULL, NULL);
-    AndroidGLRender_onSurfaceChanged(g_view->glRenderer, NULL, 480, 272);
+    AndroidGLRender_onSurfaceCreated(g_view->glRenderer, HOST_GL10, NULL);
+    AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, 480, 272);
 
     /* Depuracao no PPSSPP: se existir emushot.txt (um numero de quadro), pede ao emulador
      * uma captura nesse quadro (devctl "kemulator:" 0x20). Numa PSP real o devctl falha e nada acontece. */
@@ -167,7 +170,7 @@ int main(int argc, char **argv) {
         if (trace) Log_ef("frame", "f%d after Looper_loopOnce", traceFrames);
         GLES_beginFrame();
         if (trace) Log_ef("frame", "f%d after GLES_beginFrame", traceFrames);
-        PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, NULL); PROF_END(PROF_ONDRAW);
+        PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, HOST_GL10); PROF_END(PROF_ONDRAW);
         if (trace) Log_ef("frame", "f%d after onDrawFrame", traceFrames);
         TCB_video_frame();               /* video do Video.dac por cima do jogo (src/tcb_video.c) */
         UiOverlay_draw(input.cx, input.cy, 1.f, 480, 272, true);   /* dialogos/toasts do Android */

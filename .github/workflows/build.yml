@@ -23,6 +23,10 @@ jobs:
   psp:
     runs-on: ubuntu-latest
     container: ghcr.io/pspdev/pspdev:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (pipeline fixo)
     steps:
       - uses: actions/checkout@v4
 
@@ -30,7 +34,7 @@ jobs:
         working-directory: projeto/PSP/android_psp_compat
         run: |
           psp-gcc --version | head -1
-          make -j"$(nproc)" NO_FIXUP_IMPORTS=0 2>&1 | tee build_psp.log
+          make -j"$(nproc)" NO_FIXUP_IMPORTS=0 EXTRA_CF="${{ matrix.gl == 'gles1' && '-DTCB_GLES1' || '' }}" 2>&1 | tee build_psp.log
           test -f EBOOT.PBP
           ls -la EBOOT.PBP
           # Mapa de símbolos para investigar crashes no PPSSPP
@@ -44,7 +48,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-PSP-EBOOT
+          name: TCB-PSP-EBOOT-${{ matrix.gl }}
           path: |
             projeto/PSP/android_psp_compat/EBOOT.PBP
             projeto/PSP/android_psp_compat/build_psp.log
@@ -54,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: build-psp-log
+          name: build-psp-log-${{ matrix.gl }}
           path: projeto/PSP/android_psp_compat/build_psp.log
 
   host:
@@ -218,17 +222,29 @@ jobs:
     env:
       ASSETS_ZIP_URL: ${{ github.event.inputs.assets_zip_url }}
     steps:
+      - uses: actions/checkout@v4          # font.ttf do repositorio e o reserva quando o zip nao traz a fonte
+
       - name: Baixar e normalizar assets.zip
         run: |
           echo "::add-mask::$ASSETS_ZIP_URL"
           curl -fL --retry 3 -o /tmp/assets.zip "$ASSETS_ZIP_URL"
           mkdir -p /tmp/raw && unzip -q /tmp/assets.zip -d /tmp/raw
+          # A pasta de dados e a que contem gamedata.pac, mesmo com uma pasta-raiz extra no zip (ex.: TapBattle/assets/...) ou sem pasta assets/
+          GP="$(find /tmp/raw -iname gamedata.pac | head -1)"
+          test -n "$GP" || { echo "::error::gamedata.pac nao encontrado no zip"; exit 1; }
+          GD="$(dirname "$GP")"
+          # fonte: font.ttf em qualquer lugar do zip (raiz, ao lado de assets/ ou dentro dela); senao, a do repositorio
+          FT="$(find /tmp/raw -iname font.ttf | head -1)"
           mkdir -p /tmp/g
-          if [ -d /tmp/raw/assets ]; then mv /tmp/raw/assets /tmp/g/assets; else mv /tmp/raw /tmp/g/assets; fi
-          [ -f /tmp/g/assets/font.ttf ] && mv /tmp/g/assets/font.ttf /tmp/g/font.ttf || true
-          [ -f /tmp/raw/font.ttf ] && mv /tmp/raw/font.ttf /tmp/g/font.ttf || true
-          test -f /tmp/g/assets/gamedata.pac
-          du -sh /tmp/g/assets
+          [ -n "$FT" ] && cp "$FT" /tmp/g/font.ttf
+          mv "$GD" /tmp/g/assets
+          if [ ! -f /tmp/g/font.ttf ]; then
+            echo "::warning::font.ttf nao veio no zip; usando a do repositorio"
+            cp "$GITHUB_WORKSPACE/font.ttf" /tmp/g/font.ttf
+          fi
+          rm -f /tmp/g/assets/font.ttf
+          test -f /tmp/g/assets/gamedata.pac && test -f /tmp/g/font.ttf
+          du -sh /tmp/g/assets /tmp/g/font.ttf
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-assets-pc
@@ -295,7 +311,9 @@ jobs:
         run: |
           OUT="$GITHUB_WORKSPACE/projeto/PSP/android_psp_compat"
           cd "$GAME_DIR"
-          EXTRA=""; [ -f font.ttf ] && EXTRA="font.ttf@/font.ttf"
+          # fonte (japones) no sistema de arquivos virtual: "/font.ttf" (e a pasta-raiz do jogo no navegador). Reserva: a do repositorio.
+          [ -f font.ttf ] || cp "$GITHUB_WORKSPACE/font.ttf" font.ttf
+          EXTRA="font.ttf@/font.ttf"
           python3 "$EMSDK/upstream/emscripten/tools/file_packager.py" "$OUT/tcb.data" \
             --preload assets@/assets $EXTRA --js-output="$OUT/tcb_data.js" --use-preload-cache
             

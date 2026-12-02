@@ -14,6 +14,9 @@ static GlobalWork *g_gw;
 static AndroidGLView *g_view;
 static touhouflowerstap *g_activity;
 static InputDispatcher g_in;
+/* Com ES 1.1 (TCB_GLES1) o jogo recebe o proprio GL10 (activeGL(raw)); o Java checa "gl == null" e desiste de criar texturas/desenhar. */
+static int32_t g_gl10_token[4];   /* __cls = 0: J2C_isinst/j2c_virt leem o 1o int32 e tratam como "nenhuma classe" */
+#define HOST_GL10 ((GL10 *)&g_gl10_token)
 
 static void on_key(const KeyEvent *e, void *user) {
   (void)user; if (!g_activity || !e) return;
@@ -59,8 +62,8 @@ bool TCB_boot(const char *root) {
   Input_init(&g_in, GS_W, GS_H);
   g_in.onKey = on_key; g_in.onTouch = on_touch; g_in.onGenericMotion = on_motion;
   g_in.cursorSpeed *= (float)GS_W / GS_BASE_W;                /* cursor do controle em pixels da tela */
-  AndroidGLRender_onSurfaceCreated(g_view->glRenderer, NULL, NULL);
-  AndroidGLRender_onSurfaceChanged(g_view->glRenderer, NULL, GS_W, GS_H);
+  AndroidGLRender_onSurfaceCreated(g_view->glRenderer, HOST_GL10, NULL);
+  AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, GS_W, GS_H);
   return true;
 }
 
@@ -72,7 +75,7 @@ void TCB_resize(int scale) {
   GLES_init(GS_W, GS_H);                                        /* so reajusta viewport/scissor do backend */
   g_in.screenW = (float)GS_W; g_in.screenH = (float)GS_H; g_in.cx = g_in.screenW / 2; g_in.cy = g_in.screenH / 2;
   g_in.cursorSpeed = 6.f * (float)GS_W / GS_BASE_W;
-  AndroidGLRender_onSurfaceChanged(g_view->glRenderer, NULL, GS_W, GS_H);
+  AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, GS_W, GS_H);
 }
 
 void TCB_touch(int action, float x, float y) {
@@ -86,7 +89,7 @@ void TCB_frame(bool hasTouch) {
   PROF_BEGIN(PROF_INPUT); Input_poll(&g_in); PROF_END(PROF_INPUT);
   PROF_BEGIN(PROF_LOOPER); Looper_loopOnce(); PROF_END(PROF_LOOPER);
   GLES_beginFrame();
-  PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, NULL); PROF_END(PROF_ONDRAW);
+  PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, HOST_GL10); PROF_END(PROF_ONDRAW);
   TCB_video_frame();
   UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, !hasTouch);
   PROF_BEGIN(PROF_GLEND); GLES_endFrame(); PROF_END(PROF_GLEND);

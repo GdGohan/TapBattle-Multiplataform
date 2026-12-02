@@ -10,6 +10,8 @@ INCDIR  = include third_party src ../../PORT_C ../../PORT_C/include
 # campos ponteiro de caminhos que não são usados no PSP. Mantemos o warning,
 # mas não bloqueamos o build inteiro por essa conversão de fallback.
 CFLAGS  = -O2 -G0 -Wall -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -std=gnu99 -MMD -MP
+CFLAGS += $(EXTRA_CF)   # ex.: make EXTRA_CF=-DTCB_GLES1 (pipeline fixo ES 1.1 em vez de ES 2.0)
+CFLAGS += $(EXTRA_CF)   # ex.: make EXTRA_CF=-DTCB_GLES1 (pipeline fixo ES 1.1 em vez de ES 2.0)
 LIBS    = -lpspgu -lpspaudio -lpspmpeg -lpsppower
 EXTRA_TARGETS = EBOOT.PBP
 PSP_EBOOT_TITLE = TCB PSP

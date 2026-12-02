@@ -13,7 +13,11 @@ set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_TEST OFF CACHE BOOL "" FORCE)
 add_subdirectory(${SDL2_SRC} sdl2 EXCLUDE_FROM_ALL)
-add_executable(tapbattle MACOSX_BUNDLE ${TCB_SOURCES})
+# Icone: o catalogo de assets precisa ser fonte do alvo (o Xcode o compila com actool e grava CFBundleIcons no Info.plist);
+# a pasta AppIcon.appiconset solta nao entrava no .app.
+set(TCB_ICON_CATALOG "${CMAKE_CURRENT_LIST_DIR}/Assets.xcassets")
+set_source_files_properties(${TCB_ICON_CATALOG} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+add_executable(tapbattle MACOSX_BUNDLE ${TCB_SOURCES} ${TCB_ICON_CATALOG})
 target_include_directories(tapbattle PRIVATE ${TCB_INCLUDES} ${SDL2_SRC}/include)
 target_compile_options(tapbattle PRIVATE ${TCB_CFLAGS})
 target_link_libraries(tapbattle PRIVATE SDL2-static SDL2main ${TCB_FF_LIBS} m)
@@ -24,5 +28,6 @@ set_target_properties(tapbattle PROPERTIES
   MACOSX_BUNDLE_GUI_IDENTIFIER "com.gdgohan.tapbattle.port"
   MACOSX_BUNDLE_SHORT_VERSION_STRING "1.0"
   MACOSX_BUNDLE_BUNDLE_VERSION "1"
+  XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
   XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
   XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2")

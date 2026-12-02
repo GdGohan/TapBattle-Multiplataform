@@ -11,7 +11,7 @@ OBJS = $(SRCS:.c=.o)
 ifdef TCB_GLES1
 KOS_CFLAGS += -DTCB_GLES1
 endif
-KOS_CFLAGS += -std=gnu99 -O2 -w -D_GNU_SOURCE -DAP_SDL -DTCB_SDL12 -DTCB_LOWMEM -DTCB_DEFAULT_ROOT=\"/cd\" \
+KOS_CFLAGS += -std=gnu99 -O2 -w -D_GNU_SOURCE -DAP_SDL -DTCB_SDL12 -DTCB_LOWMEM -DTCB_DC=1 \
               -I$(COMPAT)/include -I$(COMPAT)/third_party -I$(COMPAT)/src -I$(PORTC) -I$(PORTC)/include
 all: rm-elf $(TARGET)
 include $(KOS_BASE)/Makefile.rules

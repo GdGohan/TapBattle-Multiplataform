@@ -9,6 +9,9 @@
  * Teclas: setas = direcional, Z = X, X = O, A = quadrado, S = triangulo, Enter = START, Backspace = SELECT,
  * Q/W = L/R, Esc = sair. */
 #ifdef AP_SDL
+#if defined(TCB_DC) && !defined(TCB_DEFAULT_ROOT)
+#define TCB_DEFAULT_ROOT "/cd"          /* Dreamcast: definido aqui (aspas escapadas no Makefile viram lixo no kos-cc) */
+#endif
 #ifdef TCB_SDL12
 #include "sdl12_compat.h"              /* Dreamcast: SDL 1.2 */
 #else
@@ -247,12 +250,30 @@ static void frame(void) {
     TCB_frame(g_hasTouch);
     SDL_RenderPresent(g_ren);
   } else {
+  uint64_t tA = SDL_GetPerformanceCounter();
   TCB_frame(g_hasTouch);
+  uint64_t tB = SDL_GetPerformanceCounter();
   SDL_UpdateTexture(g_tex, NULL, gles_soft_framebuffer(), GS_W * 4);
+  uint64_t tC = SDL_GetPerformanceCounter();
   auto_scale((double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)g_perfFreq);
   SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren);
   SDL_RenderCopy(g_ren, g_tex, NULL, NULL);                /* SDL_RenderSetLogicalSize faz a proporcao */
   SDL_RenderPresent(g_ren);
+  { /* TCB_FPSLOG=1 (sempre ligado no PS2): ms medios por etapa a cada 60 quadros, para achar o gargalo */
+    static int fl = -1; static double aj, au, ap; static int an;
+    if (fl < 0) {
+#ifdef TCB_PS2
+      fl = 1;
+#else
+      fl = getenv("TCB_FPSLOG") != NULL;
+#endif
+    }
+    if (fl) {
+      double k = 1000.0 / (double)g_perfFreq; uint64_t tD = SDL_GetPerformanceCounter();
+      aj += (double)(tB - tA) * k; au += (double)(tC - tB) * k; ap += (double)(tD - tC) * k;
+      if (++an >= 60) { fprintf(stderr, "[fps] jogo+raster %.1f ms | upload %.1f ms | copy+present %.1f ms (media de 60 quadros)\n", aj / an, au / an, ap / an); aj = au = ap = 0; an = 0; }
+    }
+  }
   }
   if (g_shotDir && g_shotEvery > 0 && g_frame % g_shotEvery == 0) shot();
   g_frame++;
@@ -308,6 +329,64 @@ static const char *tcb_ps2_pick_root(const char *argv0) {
 }
 #endif
 
+#ifdef __ANDROID__
+/* Android: a primeira pasta com assets/gamedata.pac vence.
+ *   1. Android/data/<pacote>/files (SDL_AndroidGetExternalStoragePath): sem permissao, mas o Android 11+ esconde essa pasta dos gerenciadores de arquivos.
+ *   2. Documents/TapBattle, /storage/emulated/0/TapBattle e os equivalentes em /sdcard: precisam de READ_EXTERNAL_STORAGE. O APK usa
+ *      targetSdkVersion 28 (assemble.sh), o que mantem o acesso classico ao armazenamento externo mesmo no Android 11+.
+ * A permissao e pedida em tempo de execucao (API 23+) por JNI, so se a pasta nao for achada de primeira. */
+#include <jni.h>
+static bool tcb_android_has_perm(JNIEnv *env, jobject act, jstring perm) {
+  jclass c = (*env)->GetObjectClass(env, act);
+  jmethodID m = (*env)->GetMethodID(env, c, "checkSelfPermission", "(Ljava/lang/String;)I");
+  jint r = m ? (*env)->CallIntMethod(env, act, m, perm) : 0;
+  if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); r = 0; }   /* API < 23: permissao do manifesto vale */
+  (*env)->DeleteLocalRef(env, c);
+  return r == 0;                                                             /* PERMISSION_GRANTED */
+}
+static void tcb_android_request_perm(JNIEnv *env, jobject act, jstring perm) {
+  jclass sc = (*env)->FindClass(env, "java/lang/String");
+  jobjectArray arr = (*env)->NewObjectArray(env, 1, sc, perm);
+  jclass c = (*env)->GetObjectClass(env, act);
+  jmethodID m = (*env)->GetMethodID(env, c, "requestPermissions", "([Ljava/lang/String;I)V");
+  if (m) (*env)->CallVoidMethod(env, act, m, arr, (jint)7001);
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  (*env)->DeleteLocalRef(env, c); (*env)->DeleteLocalRef(env, arr); (*env)->DeleteLocalRef(env, sc);
+}
+static bool tcb_android_has_data(const char *dir) {
+  char p[512]; snprintf(p, sizeof p, "%s/assets/gamedata.pac", dir);
+  FILE *f = fopen(p, "rb"); fprintf(stderr, "[root] %s: %s\n", dir, f ? "encontrada" : "ausente");
+  if (f) fclose(f); return f != NULL;
+}
+static const char *tcb_android_pick_root(void) {
+  static const char *const shared[] = { "/storage/emulated/0/Documents/TapBattle", "/storage/emulated/0/TapBattle",
+                                        "/sdcard/Documents/TapBattle", "/sdcard/TapBattle" };
+  const char *own = SDL_AndroidGetExternalStoragePath();
+  if (own && tcb_android_has_data(own)) return own;
+  for (size_t i = 0; i < sizeof shared / sizeof *shared; i++) if (tcb_android_has_data(shared[i])) return shared[i];
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv(); jobject act = (jobject)SDL_AndroidGetActivity();
+  if (env && act) {
+    jstring perm = (*env)->NewStringUTF(env, "android.permission.READ_EXTERNAL_STORAGE");
+    if (!tcb_android_has_perm(env, act, perm)) {
+      fprintf(stderr, "[root] pedindo permissao de armazenamento...\n");
+      tcb_android_request_perm(env, act, perm);
+      for (int i = 0; i < 1200 && !tcb_android_has_perm(env, act, perm); i++) { SDL_PumpEvents(); SDL_Delay(50); }   /* ate 60 s */
+      for (size_t i = 0; i < sizeof shared / sizeof *shared; i++) if (tcb_android_has_data(shared[i])) return shared[i];
+    }
+  }
+  return own;                                                  /* mensagem de "dados nao encontrados" aponta para esta pasta */
+}
+#endif
+#ifdef TCB_PS2
+/* PS2 nao tem caixa de mensagem: sem isto uma falha de boot (dados ausentes, memoria) parece "tela preta". Fica VERMELHA; o motivo vai para o console EE. */
+static void ps2_fail_screen(SDL_Renderer *r) {
+  for (int i = 0; i < 600; i++) { SDL_SetRenderDrawColor(r, 160, 0, 0, 255); SDL_RenderClear(r); SDL_RenderPresent(r); SDL_Delay(16); }
+}
+#define TCB_FAIL_SCREEN() ps2_fail_screen(g_ren)
+#else
+#define TCB_FAIL_SCREEN() ((void)0)
+#endif
+
 int main(int argc, char **argv) {
   bool scaleGiven = false; int rendererArg = 0; const char *rootArg = NULL;     /* 1 = --soft, 2 = --gpu */
   for (int i = 1; i < argc; i++) {
@@ -327,7 +406,7 @@ int main(int argc, char **argv) {
   const char *root = rootArg ? rootArg : getenv("TCB_ROOT");
   char *base = SDL_GetBasePath();
 #ifdef __ANDROID__
-  if (!root) root = SDL_AndroidGetExternalStoragePath();   /* Android/data/<pacote>/files: o Android cria a pasta e dispensa permissao de armazenamento */
+  if (!root) root = tcb_android_pick_root();
 #endif
 #ifdef TCB_PS2
   if (!root) root = tcb_ps2_pick_root(argc > 0 ? argv[0] : NULL);
@@ -344,6 +423,12 @@ int main(int argc, char **argv) {
 #endif
   if (getenv("TCB_NO_TOUCH")) g_hasTouch = false;
   if (g_winW < 160 || g_winH < 90) { g_winW = GS_BASE_W * 2; g_winH = GS_BASE_H * 2; }
+#ifdef TCB_PS2
+  { /* PS2: a janela tem que ter o tamanho do modo de video (ex.: 640x448). Com 960x544 o SDL centraliza o quadro 480x272 numa area que nao existe: textura deslocada. */
+    SDL_DisplayMode dm; if (SDL_GetDesktopDisplayMode(0, &dm) == 0 && dm.w > 0 && dm.h > 0) { g_winW = dm.w; g_winH = dm.h; } else { g_winW = 640; g_winH = 448; }
+    fprintf(stderr, "[video] PS2: janela %dx%d (quadro do jogo %dx%d)\n", g_winW, g_winH, GS_BASE_W, GS_BASE_H);
+  }
+#endif
   g_win = SDL_CreateWindow("Tap Battle", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, g_winW, g_winH, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | (g_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
   if (!g_win) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); return 1; }
   g_win_set(g_win);
@@ -381,14 +466,17 @@ int main(int argc, char **argv) {
              "(ou defina TCB_ROOT).", need);
     fprintf(stderr, "%s\n", msg);
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tap Battle", msg, g_win);
+    TCB_FAIL_SCREEN();
     return 1;
   }
   fclose(probe);
+  fprintf(stderr, "[boot] dados em %s; iniciando o jogo...\n", root);
   if (!AndroidPSP_init() || !TCB_boot(root)) {
     char msg[1200];
     snprintf(msg, sizeof msg, "Falha ao iniciar o jogo (pasta: %s).\nArquivos de dados corrompidos ou memoria insuficiente.", root);
     fprintf(stderr, "%s\n", msg);
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tap Battle", msg, g_win);
+    TCB_FAIL_SCREEN();
     return 1;
   }
   ap_plat_osk_hook = sdl_osk;

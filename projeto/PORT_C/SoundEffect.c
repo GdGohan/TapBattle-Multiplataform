@@ -700,7 +700,7 @@ int32_t SoundEffect_load(SoundEffect *self, Context *context, const char *str) {
         if (path && File_exists(AndroidData_getFile(context, name))) sid = SoundPool_load(self->soundPool, path, 1);
     }
     if (sid <= 0) return -1;     /* Java devolve -1 sem log (o jogo tenta ids ate 79, a maioria nao existe) */
-    J2CMap_put(self->soundPoolMap, (const void *)(intptr_t)i, J2C_box(sid));
+    J2CMap_putK(self->soundPoolMap, J2C_box(i), J2C_box(sid), J2C_K_INT);   /* chave por valor: playSE consulta com &(int32_t){i} */
     self->sound_count++;
     return i;
 }

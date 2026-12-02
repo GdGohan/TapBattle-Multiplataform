@@ -43,6 +43,15 @@ printf 'APP_ABI := %s\nAPP_PLATFORM := android-21\nAPP_STL := c++_static\n' "$AB
 M="$OUT/app/src/main/AndroidManifest.xml"
 sed -i 's/org.libsdl.app/com.gdgohan.tapbattle.port/g; s/android:label="[^"]*"/android:label="Tap Battle"/' "$M" "$OUT/app/build.gradle" 2>/dev/null || true
 sed -i 's/minSdkVersion [0-9]*/minSdkVersion 21/' "$OUT/app/build.gradle" 2>/dev/null || true
+# Armazenamento: targetSdkVersion 28 mantem o acesso classico a /storage/emulated/0 (Documents/TapBattle) mesmo no Android 11+ (scoped storage so vale
+# para quem mira 30+). compileSdk continua o do SDL. O jogo pede READ_EXTERNAL_STORAGE em tempo de execucao (sdl_main.c, por JNI).
+sed -i 's/targetSdkVersion [0-9]*/targetSdkVersion 28/' "$OUT/app/build.gradle" 2>/dev/null || true
+if ! grep -q 'READ_EXTERNAL_STORAGE' "$M"; then
+  sed -i 's#<application#<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" /><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" /><application android:requestLegacyExternalStorage="true"#' "$M"
+fi
+grep -n 'targetSdkVersion' "$OUT/app/build.gradle" || echo "AVISO: targetSdkVersion nao encontrado no build.gradle"
+grep -n 'EXTERNAL_STORAGE' "$M" || echo "AVISO: permissao nao inserida no manifesto"
+
 sed -i 's/android:screenOrientation="[^"]*"/android:screenOrientation="sensorLandscape"/' "$M" 2>/dev/null || true
 for d in "$HERE"/res/mipmap-*; do cp -r "$d" "$OUT/app/src/main/res/" ; done
 ( cd "$OUT" && chmod +x gradlew && ./gradlew --no-daemon assembleDebug )
