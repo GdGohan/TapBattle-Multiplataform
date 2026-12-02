@@ -1,6 +1,6 @@
 /* Plataforma "host" (Linux/macOS/Windows c/ pthread): usada nos testes. No PSP use platform_psp.c. */
 #ifndef __PSP__
-#if !defined(__dreamcast__)
+#if !defined(__DREAMCAST__) && !defined(__dreamcast__) && !defined(_arch_dreamcast)
 #define _POSIX_C_SOURCE 200809L
 #endif
 #include "android_psp.h"
@@ -8,13 +8,13 @@
 #include <pthread.h>
 #include <stdlib.h>
 #include <errno.h>
-#if defined(AP_DC)
-#include <arch/timer.h>
-#include <kos/thread.h>
 /* KOS (kos-cc): define __DREAMCAST__ / _arch_dreamcast, nao __dreamcast__ (que e so o GCC de SH). */
 #if defined(__DREAMCAST__) || defined(__dreamcast__) || defined(_arch_dreamcast)
 #define AP_DC 1
 #endif
+#if defined(AP_DC)
+#include <arch/timer.h>
+#include <kos/thread.h>
 #endif
 
 void ap_plat_log(int level, const char *tag, const char *msg) {

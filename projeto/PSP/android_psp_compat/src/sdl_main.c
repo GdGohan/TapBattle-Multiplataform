@@ -269,6 +269,22 @@ static void usage(void) {
           "  Teclas: F1-F4 = 1x-4x, F5 = automatico (so no modo software), F11 = tela cheia\n"
           "  Ambiente: TCB_ROOT, TCB_SCALE, TCB_FRAMES, TCB_SHOT_DIR/TCB_SHOT_EVERY\n");
 }
+#ifdef TCB_PS2
+/* PS2: a primeira pasta com assets/gamedata.pac vence. Ordem: pendrive USB (mass:), host: (ps2link/hostfs), disco (cdrom0:, somente leitura). */
+static const char *tcb_ps2_pick_root(void) {
+  static const char *const cand[] = { "mass:/TapBattle", "host:TapBattle", "cdrom0:/TapBattle" };
+  char p[300];
+  for (size_t i = 0; i < sizeof cand / sizeof *cand; i++) {
+    snprintf(p, sizeof p, "%s/assets/gamedata.pac", cand[i]);
+    FILE *f = fopen(p, "rb");
+    fprintf(stderr, "[root] %s: %s\n", cand[i], f ? "encontrada" : "ausente");
+    if (f) { fclose(f); return cand[i]; }
+  }
+  fprintf(stderr, "[root] nenhuma pasta de dados; usando %s\n", TCB_DEFAULT_ROOT);
+  return TCB_DEFAULT_ROOT;
+}
+#endif
+
 int main(int argc, char **argv) {
   bool scaleGiven = false; int rendererArg = 0;     /* 1 = --soft, 2 = --gpu */
   for (int i = 1; i < argc; i++) {
@@ -288,6 +304,9 @@ int main(int argc, char **argv) {
   char *base = SDL_GetBasePath();
 #ifdef __ANDROID__
   if (!root) root = SDL_AndroidGetExternalStoragePath();   /* Android/data/<pacote>/files: o Android cria a pasta e dispensa permissao de armazenamento */
+#endif
+#ifdef TCB_PS2
+  if (!root) root = tcb_ps2_pick_root();
 #endif
 #ifdef TCB_DEFAULT_ROOT
   if (!root) root = TCB_DEFAULT_ROOT;            /* consoles: ux0:data/TapBattle, sdmc:/switch/TapBattle... */

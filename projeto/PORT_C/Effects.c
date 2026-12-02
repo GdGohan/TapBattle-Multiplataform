@@ -213,7 +213,6 @@ J2CList * Effects_parseXml(Context * ctx, int32_t backId) {
     return list;
 }
 
-/* completo: 0 TODO */
 void Effects_createTextures(GlobalWork * gw) {
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(Effects_animations); j2c_iNone++) {
         EffectAnimation * anim = (EffectAnimation *)J2CList_get(Effects_animations, j2c_iNone);

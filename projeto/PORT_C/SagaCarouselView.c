@@ -156,7 +156,8 @@ bool SagaCarouselView_onTouchEvent(SagaCarouselView *self, MotionEvent * event) 
     case 0:
         (self->lastX = MotionEvent_getX(event, NULL));
         return true;
-    case 2: {
+    case 2:
+        ;
         float dx = (MotionEvent_getX(event, NULL) - self->lastX);
         (self->offset -= (dx / 300.0f));
         (self->lastX = MotionEvent_getX(event, NULL));
@@ -168,7 +169,6 @@ bool SagaCarouselView_onTouchEvent(SagaCarouselView *self, MotionEvent * event) 
             }
         }
         return true;
-    }
     case 1:
     case 3:
         SagaCarouselView_snapToNearest(self);

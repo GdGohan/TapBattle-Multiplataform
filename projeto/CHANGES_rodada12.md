@@ -51,3 +51,18 @@ nos menus no PSP.
   do origin mudou (ProgressDialog_setMessage e tratamento de tecla reescritos), entao a implementacao precisa ser
   refeita sobre a versao atual. Os marcadores J2C_TODO continuam no WifiSearch.c.
 - Verificacao: sintaxe checada no host (gcc -fsyntax-only). Nao compilado no NDK, no KOS nem no PSP.
+
+## Correcoes de CI e fallback de dados no PS2 (pos-rodada 12)
+- platform_host.c: a macro AP_DC era definida dentro do proprio #if que a usava, entao nunca era 1 e o ramo de
+  clock_gettime/nanosleep compilava no Dreamcast (erro do job dreamcast). Agora AP_DC e definida antes dos #if.
+  Verificado com pre-processador: DC define AP_DC, PC nao.
+- PORT_C/TCBManajer.c, TCBMan_2.c, SagaCarouselView.c, Effects.c, Utility.c: passam a ser exatamente a saida do
+  regen_port.py (o job "host" compara PORT_C com o regenerado). Isso corrige o erro "expected expression" do NDK
+  (declaracoes logo apos "case N:", inclusive com ponteiro duplo e sem "=", como "int32_t * * var20" e
+  "ObjReq * var19;") e fecha o drift desses 5 arquivos. Checado: todos compilam com gcc -fsyntax-only.
+- PS2: sdl_main.c escolhe a raiz de dados por tcb_ps2_pick_root(): mass:/TapBattle, host:TapBattle,
+  cdrom0:/TapBattle, nessa ordem, usando o primeiro que tiver assets/gamedata.pac. Sem nenhum, cai em
+  TCB_DEFAULT_ROOT. Log "[root] ..." mostra cada tentativa. Testado isoladamente com pastas falsas (3 casos).
+  CMake do PS2 liga TCB_PS2.
+- Limite: cdrom0 e somente leitura, entao log.txt e pad.txt nao sao gravados nessa raiz.
+- NAO testado no NDK, no KOS, no ps2sdk nem no PCSX2.

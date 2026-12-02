@@ -4376,7 +4376,8 @@ void TCBMan_2_SetString(TCBMan_2 *self, GlobalWork * var1, int32_t var2, int32_t
                         (var37 = 2);
                         (var2 = 1);
                         continue;
-                    case 2: ;
+                    case 2:
+                        ;
                         const char * var36 = NULL;
                         if ((var31 == 'h')) {
                             {
@@ -5733,7 +5734,8 @@ bool TCBMan_2_pack_unpack(TCBMan_2 *self, GlobalWork * var1, int8_t * var2, int3
                 default:
                     goto J2C_BRK_1;
                 }
-            case 1: ;
+            case 1:
+                ;
                 int32_t var14 = (((var5 * var6) + 1) + var3);
                 Utility_deleteFile(var1->context, J2C_concat(J2C_concat(self->strDataFolder2[16], Utility_InttoString(3, var14)), ".pac"));
                 if ((!Utility_writeDataFile__2(J2C_concat(J2C_concat(self->strDataFolder2[16], Utility_InttoString(3, var14)), ".pac"), var2, var13, var7, 0, false))) {

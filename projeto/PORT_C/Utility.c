@@ -58,7 +58,6 @@ Utility *Utility_new(void) {
     return self;
 }
 
-/* completo: 0 TODO */
 void Utility_writeExtraFiles(void) {
     for (int32_t i = 0; (i < J2C_ALEN(Utility_checkInt)); (i++)) {
         (Utility_checkInt[i] = (-1));
