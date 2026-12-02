@@ -30,7 +30,7 @@ void NetworkClientThread_execute(NetworkClientThread *s) { if(!s||s->worker)retu
 void NetworkClientThread_cancel(NetworkClientThread *s,bool x) { (void)x; if(!s)return; s->cancelled=true; s->bCanceled=true; if(s->socket)Socket_close(s->socket); }
 void NetworkClientThread_onPreExecute(NetworkClientThread *s) {(void)s;}
 const char *NetworkClientThread_doInBackground(NetworkClientThread *s,Void *x) { (void)x; for(int i=0;i<5&&!s->cancelled;i++){ Socket *q=Socket_new(); InetSocketAddress *a=InetSocketAddress_new(s->serverAddress,s->port); if(q&&a&&Socket_connect(q,a)==0){s->socket=q; ConnectionManajer_setSocket2(ConnectionManajer_getInstance(),q,false); return "Wi-Fi Connected";} if(q)Socket_close(q); if(i<4)Thread_sleep(1000); } s->error="TCP connection failed"; return "Wi-Fi Connection Failed"; }
-void NetworkClientThread_onPostExecute(NetworkClientThread *s,const char *r) { if(s->progressDialog)Dialog_dismiss(s->progressDialog); WifiSearch_killBluetooth__1(s->j2c_outer,-1); if(Str_eq(r,"Wi-Fi Connected"))Toast_show(Toast_makeText(s->mContext,r,0)); else NetworkClientThread_showError(s,J2C_concat(J2C_concat(r,": "),s->error)); }
+void NetworkClientThread_onPostExecute(NetworkClientThread *s,const char *r) { if(s->progressDialog)Dialog_dismiss(s->progressDialog); if(Str_eq(r,"Wi-Fi Connected")){ WifiSearch_killBluetooth__1(s->j2c_outer,-1); return; } WifiSearch_killBluetooth__0(s->j2c_outer); NetworkClientThread_showError(s, (s->error && *s->error) ? s->error : "Nao foi possivel conectar ao servidor. Verifique o IP e a rede."); }
 void NetworkClientThread_showError(NetworkClientThread *s,const char *m) { Toast_show(Toast_makeText(s->mContext,m,0)); }
 bool NetworkClientThread_isWiFiConnection(NetworkClientThread *s) { return s&&s->serverAddress&&s->port!=0; }
 '''
@@ -46,7 +46,7 @@ void NetworkServerThread_execute(NetworkServerThread*s){if(!s||s->worker)return;
 void NetworkServerThread_cancel(NetworkServerThread*s,bool x){(void)x;if(!s)return;s->cancelled=true;if(s->serverSocket)ServerSocket_close(s->serverSocket);}
 void NetworkServerThread_onPreExecute(NetworkServerThread*s){s->progressDialog=Dialog_new(s->mContext);ProgressDialog_setMessage(s->progressDialog,"Waiting for Wi-Fi client...");Dialog_show(s->progressDialog);}
 const char *NetworkServerThread_doInBackground(NetworkServerThread*s,Void*x){(void)x;s->serverSocket=ServerSocket_new(s->port);if(!s->serverSocket)return "error";ServerSocket_setReceiveBufferSize(s->serverSocket,256*1024);Socket*q=ServerSocket_accept(s->serverSocket);if(!q||s->cancelled){ServerSocket_close(s->serverSocket);return "error";}ConnectionManajer_setSocket2(ConnectionManajer_getInstance(),q,true);ServerSocket_close(s->serverSocket);return "ok";}
-void NetworkServerThread_onPostExecute(NetworkServerThread*s,const char*r){if(s->progressDialog)Dialog_dismiss(s->progressDialog);if(Str_eq(r,"ok"))WifiSearch_killBluetooth__1(s->j2c_outer,-1);else WifiSearch_killBluetooth__0(s->j2c_outer);Toast_show(Toast_makeText(s->mContext,r,0));}
+void NetworkServerThread_onPostExecute(NetworkServerThread*s,const char*r){if(s->progressDialog)Dialog_dismiss(s->progressDialog);if(Str_eq(r,"ok")){WifiSearch_killBluetooth__1(s->j2c_outer,-1);return;}WifiSearch_killBluetooth__0(s->j2c_outer);Toast_show(Toast_makeText(s->mContext,"Nenhum cliente conectou. Tente de novo.",0));}
 void NetworkServerThread_onCancelled(NetworkServerThread*s){NetworkServerThread_cancel(s,true);}
 '''
 

@@ -66,3 +66,16 @@ nos menus no PSP.
   CMake do PS2 liga TCB_PS2.
 - Limite: cdrom0 e somente leitura, entao log.txt e pad.txt nao sao gravados nessa raiz.
 - NAO testado no NDK, no KOS, no ps2sdk nem no PCSX2.
+
+## Multiplayer Wi-Fi (PSP <-> PC): fluxo de conexao
+- Fonte: projeto/Tools/patch_psp_network.py (gera NetworkClientThread.c e NetworkServerThread.c). Editado la; o
+  PORT_C foi sincronizado com a saida do gerador.
+- Servidor (onPostExecute): sucesso ("ok") segue direto para a selecao, sem toast com o codigo. Falha volta ao
+  menu (killBluetooth__0) e mostra "Nenhum cliente conectou. Tente de novo." (antes mostrava o texto bruto "error"/"ok").
+- Cliente (onPostExecute): sucesso ("Wi-Fi Connected") segue sem toast. Falha agora volta ao menu
+  (killBluetooth__0) e mostra a mensagem de erro, em vez de seguir como se tivesse conectado (antes chamava
+  killBluetooth__1 mesmo em falha, deixando iBluetoothOK = 1 e o jogo entrava no modo de rede sem socket).
+- Campo de IP no PSP (nao abre o teclado): NAO corrigido. O EditText e focavel e clicavel (ui_view.c) e o clique
+  de diálogo passa pelo view_hit do topo (ui_root.c). Suspeita nao confirmada: o layout do AlertDialog nao mede o
+  EditText (hit test falha) ou o foco nao cai nele. Precisa de log no PSP.
+- NAO testado no PSP, no PC nem na conexao real.
