@@ -10,8 +10,16 @@
  * Texturas: RGBA4444 (metade da memoria do RGBA8), tiles 8x8 em ordem Morton, cada textura potencia de 2 entre 8 e 1024. */
 #include "gles_backend.h"
 #ifdef TCB_C3D
+#define Thread CtrThread   /* libctru tambem define "Thread": renomeia so dentro dos cabecalhos dela */
 #include <3ds.h>
 #include <citro3d.h>
+#undef Thread
+#ifndef GL_ONE_MINUS_DST_ALPHA
+#define GL_ONE_MINUS_DST_ALPHA 0x0305
+#endif
+#ifndef GL_ONE_MINUS_DST_COLOR
+#define GL_ONE_MINUS_DST_COLOR 0x0307
+#endif
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>

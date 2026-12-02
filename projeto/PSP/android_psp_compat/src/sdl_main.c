@@ -38,6 +38,12 @@ extern volatile uint8_t g_hostPadLX, g_hostPadLY;
 #else
 #define g_win_set(w) ((void)0)
 #endif
+#ifdef __vita__
+/* Vita: o heap padrao do newlib e pequeno (malloc devolve NULL e o jogo le campos de ponteiro nulo: "address 0x0/0x24" no Vita3K) e a pilha da thread principal
+ * e de 256 KB (a conversao Java->C tem funcoes grandes e recursivas). Valores lidos pelo crt0 do vitasdk. */
+int _newlib_heap_size_user = 176 * 1024 * 1024;
+unsigned int sceUserMainThreadStackSize = 4 * 1024 * 1024;
+#endif
 static SDL_Window *g_win; static SDL_Renderer *g_ren; static SDL_Texture *g_tex;
 #if defined(__3DS__) || defined(_3DS)
 /* 3DS: segunda janela na tela de baixo (toque). Menus: o jogo tambem aparece la (toque direto); partida: so na de cima, a de baixo fica apagada. */

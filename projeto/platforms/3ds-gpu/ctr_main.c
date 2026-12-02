@@ -1,12 +1,14 @@
 /* Nintendo 3DS com GPU (citro3d): ponto de entrada sem o video do SDL (que e so software e disputa as telas com o citro3d).
  * Audio pelo SDL (ndsp); botoes e toque pelo hid. Tela de cima = jogo; tela de baixo = jogo nos menus (toque direto), apagada na partida. */
-#include <3ds.h>
-#include <citro3d.h>
-#include <SDL.h>
 #include <stdio.h>
 #include <string.h>
 #include "android_psp.h"
 #include "j2c_all.h"
+#define Thread CtrThread   /* libctru tambem define "Thread": renomeia so dentro dos cabecalhos dela */
+#include <3ds.h>
+#include <citro3d.h>
+#undef Thread
+#include <SDL.h>
 #include "game_boot.h"
 #include "gles_backend.h"
 #include "gles_soft.h"
