@@ -8,7 +8,7 @@
 #include <pspkernel.h>
 #elif defined(_WIN32)
 #include <windows.h>
-#elif defined(__dreamcast__)
+#elif defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
 #include <arch/timer.h>
 #else
 #include <time.h>
@@ -24,7 +24,7 @@ uint64_t ap_prof_now_us(void) {
 #elif defined(_WIN32)
   static LARGE_INTEGER f; LARGE_INTEGER c; if (!f.QuadPart) QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c);
   return (uint64_t)(c.QuadPart * 1000000ull / f.QuadPart);
-#elif defined(__dreamcast__)
+#elif defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
   return timer_us_gettime64();   /* KOS: evita clock_gettime (struct timespec incompativel) */
 #else
   struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint64_t)ts.tv_sec * 1000000ull + (uint64_t)ts.tv_nsec / 1000;

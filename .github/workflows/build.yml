@@ -635,6 +635,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: SDL 1.2 do kos-ports (se a imagem nao trouxer)
+        run: |
+          . /opt/toolchains/dc/kos/environ.sh
+          if [ ! -f "$KOS_PORTS/include/SDL/SDL.h" ]; then
+            [ -d "$KOS_PORTS/SDL" ] || git clone --depth 1 --recursive https://github.com/KallistiOS/kos-ports.git "$KOS_PORTS"
+            make -C "$KOS_PORTS/SDL" install clean
+          fi
+          ls "$KOS_PORTS/include/SDL/SDL.h"
       - name: Compilar tapbattle.elf (KallistiOS, SDL 1.2 + baixo consumo)
         run: |
           . /opt/toolchains/dc/kos/environ.sh

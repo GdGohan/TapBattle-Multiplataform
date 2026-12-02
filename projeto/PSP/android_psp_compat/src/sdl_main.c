@@ -352,7 +352,7 @@ int main(int argc, char **argv) {
   if (!g_ren) { fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError()); return 1; }
   /* GPU nos PCs (SDL_Renderer acelerado); software nos demais (celular/consoles/web) ou com --soft / TCB_RENDERER=soft. */
   { bool want = true;
-#if defined(__ANDROID__) || defined(__EMSCRIPTEN__) || defined(TCB_SDL12) || defined(TCB_LOWMEM) || defined(__vita__) || defined(__SWITCH__) || defined(__WIIU__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__)
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__) || defined(TCB_SDL12) || defined(TCB_LOWMEM) || defined(__vita__) || defined(__SWITCH__) || defined(__WIIU__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
     want = false;
 #endif
 #if defined(__APPLE__) && defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE          /* iOS: SDL.h ja inclui TargetConditionals.h */

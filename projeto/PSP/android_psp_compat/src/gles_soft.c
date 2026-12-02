@@ -229,7 +229,7 @@ int gles_soft_scale_default(void) {
 #if defined(TCB_RENDER_SCALE)
   return TCB_RENDER_SCALE;
 #elif defined(TCB_LOWMEM) || defined(TCB_SDL12) || defined(__EMSCRIPTEN__) || defined(__ANDROID__) || defined(__vita__) || defined(__SWITCH__) || \
-      defined(__WIIU__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
+      defined(__WIIU__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast) || (defined(__APPLE__) && TARGET_OS_IPHONE)
   return 1;                      /* consoles e celulares: rasterizador por software, CPU curta */
 #else
   return 2;                      /* PC (Windows/Linux/macOS): 960x544 */

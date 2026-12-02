@@ -49,7 +49,7 @@ bool ap_net_local_ip(char *out, size_t n) {
 #include <psp2/net/net.h>
 #include <psp2/net/netctl.h>
 #include <psp2/sysmodule.h>
-#elif defined(__dreamcast__)
+#elif defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
 #include <kos/net.h>
 #endif
 
@@ -69,7 +69,7 @@ bool ap_net_init(void) {
   static char netmem[1024 * 1024]; SceNetInitParam p = { netmem, sizeof netmem, 0 };
   if (sceNetInit(&p) < 0) { done = -1; return false; }
   sceNetCtlInit();
-#elif defined(__dreamcast__)
+#elif defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
   if (net_init() < 0) { done = -1; return false; }
 #endif
   return true;
