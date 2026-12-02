@@ -101,6 +101,10 @@ void TCB_frame(bool hasTouch) {
 /* Quadro so de UI (sem rodar o jogo): usado quando a thread do jogo espera um dialogo (ver ap_sleep_hook). */
 void TCB_ui_frame(bool hasTouch) {
   if (!g_view) return;
+  /* Esta funcao roda DENTRO de um quadro do jogo (o laco de espera esta no meio do onDrawFrame, com a lista do GU/backend aberta):
+   * fecha esse quadro uma vez (GLES_endFrame), desenha os quadros de UI (begin/draw/end) e so reabre o quadro do jogo quando o dialogo fechou. */
+  static bool outerClosed;
+  if (!outerClosed) { GLES_endFrame(); outerClosed = true; }
   g_in.touchEmulation = true;
   Input_poll(&g_in);
   Looper_loopOnce();
@@ -108,5 +112,6 @@ void TCB_ui_frame(bool hasTouch) {
   UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, !hasTouch);
   GLES_endFrame();
   J2C_str_frame_end();
+  if (!ExtraModes_pauseGame) { GLES_beginFrame(); outerClosed = false; }   /* o jogo continua o quadro interrompido */
 }
 #endif

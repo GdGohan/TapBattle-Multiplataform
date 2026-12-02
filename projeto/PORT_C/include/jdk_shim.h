@@ -140,8 +140,12 @@ typedef struct FileInputStream { InputStream in; } FileInputStream;
 typedef struct FileOutputStream { OutputStream out; } FileOutputStream;
 
 static inline InputStream *InputStream_newFile(const char *path) {
+    if (!path) return NULL;
+    size_t pl = strlen(path);
+    if (pl && (path[pl - 1] == '/' || path[pl - 1] == 0x5c)) return NULL;      /* pasta ("Config/select/"): Java lanca FileNotFoundException */
     FILE *fp = fopen(path, "rb");
     if (!fp) return NULL;
+    { struct stat st; if (fstat(fileno(fp), &st) == 0 && S_ISDIR(st.st_mode)) { fclose(fp); return NULL; } }   /* Vita/3DS: fopen de pasta pode "abrir" e a leitura cai */
     InputStream *s = (InputStream *)calloc(1, sizeof(InputStream)); s->fp = fp; s->fd = -1; return s;
 }
 /* v030_1: arquivo ausente -> NULL (Java lanca FileNotFoundException). Antes havia *NULL aqui. */

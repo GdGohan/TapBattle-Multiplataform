@@ -1,0 +1,28 @@
+[I/Typeface] fonte padrao: C:/Users/Ronaldo/Documents/port/PSP/psp/font.ttf
+[E/Era 1] gamedata.pac
+[E/Era 3] gamedata.pac
+[E/Era 1] text00.pac
+[E/Era 3] text00.pac
+[E/Era 3] save.bin
+[E/j2c] java.io.FileNotFoundException: C:/Users/Ronaldo/Documents/port/PSP/psp/files/Config/select/
+[E/Era 1] gamedata.pac
+[E/Era 3] gamedata.pac
+[E/Era 1] text00.pac
+[E/Era 3] text00.pac
+[E/write ls] save.bin
+[E/write ls] save.bin
+[E/write ls] save.bin
+[E/Era 1] gamedata.pac
+[E/Era 3] gamedata.pac
+[E/Era 1] text00.pac
+[E/Era 3] text00.pac
+[I/SetLoad] slot 0: common (heap usado 66704 KB)
+[I/SetLoad] slot 5: demo_08 (heap usado 81408 KB)
+[I/SetLoad] slot 29: card_preview (heap usado 82576 KB)
+[I/SetLoad] slot 30: font00 (heap usado 84396 KB)
+[E/prof] md=676,688,806 gif=0 fps=40.5 frame=24.68ms(max 308.0) input=0.00 looper=0.00 anim=0.00 run=23.55(max 306.8) ondraw=23.55 glend=0.00 draw=19.99 tex=0.09(n=23) drawfn=20.62 exec=14.70 g2d=5.92 osb=0.00 sort=0.00 nmback=0.00 nminl=6.75 nmdraw=0.00 spr=6.75 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=4 free/f=3 B/f=66434 live=13535 heap=5295KB pico=7322KB livre=0/0KB
+[E/prof] top estados (ms/quadro, chamadas/quadro): 686=2.55(x0.0) 683=0.23(x0.0) 684=0.12(x0.0)
+[E/prof] md=676,688,806 gif=0 fps=75.7 frame=13.20ms(max 22.3) input=0.00 looper=0.00 anim=0.00 run=11.25(max 20.5) ondraw=11.25 glend=0.00 draw=10.92 tex=0.00(n=0) drawfn=11.23 exec=9.51 g2d=1.72 osb=0.00 sort=0.00 nmback=0.00 nminl=1.60 nmdraw=0.00 spr=1.60 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=8 live=13537 heap=5295KB pico=7322KB livre=0/0KB
+[E/prof] top estados (ms/quadro, chamadas/quadro): 806=0.00(x1.0) 676=0.00(x1.0) 688=0.00(x1.0)
+[E/prof] md=676,688,806 gif=0 fps=107.1 frame=9.34ms(max 15.0) input=0.00 looper=0.00 anim=0.00 run=6.63(max 11.3) ondraw=6.63 glend=0.00 draw=6.46 tex=0.00(n=0) drawfn=6.62 exec=4.68 g2d=1.94 osb=0.00 sort=0.00 nmback=0.00 nminl=1.83 nmdraw=0.00 spr=1.83 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=8 live=13538 heap=5295KB pico=7322KB livre=0/0KB
+[E/prof] top estados (ms/quadro, chamadas/quadro): 806=0.00(x1.0) 676=0.00(x1.0) 688=0.00(x1.0)

@@ -219,6 +219,8 @@ bool  ap_plat_osk(const char *title, const char *initial, char *out, size_t n, b
 UiRoot *UiOverlay_root(void);                                   /* raiz padrao: Dialog_new(NULL)/AlertDialogBuilder_new(NULL) usam esta */
 bool  UiOverlay_active(void);                                   /* ha dialogo, toast ou conteudo aberto */
 bool  UiOverlay_key(const KeyEvent *e);                         /* true = consumido pela UI (nao repassar ao jogo) */
+bool  UiRoot_scrollWheel(UiRoot *r, int dy);                  /* roda do mouse: rola a 1a lista vertical do topo */
+bool  UiOverlay_wheel(int dy);                                  /* idem, na raiz do overlay (true se havia UI aberta) */
 bool  UiOverlay_touch(const MotionEvent *e, float renderScale); /* idem; coordenadas em pixels do framebuffer */
 void  UiOverlay_draw(float cx, float cy, float renderScale, int fbw, int fbh, bool showCursor);   /* depois do quadro do jogo, antes de GLES_endFrame */
 bool  UiRoot_isActive(const UiRoot *r);

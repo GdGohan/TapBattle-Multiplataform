@@ -28,6 +28,7 @@ bool UiOverlay_key(const KeyEvent *e) {
   if (g_back && UiRoot_dialogCount(g_root) == 0 && g_back(e, g_backU)) return true;
   UiRoot_dispatchKey(g_root, e); return true;
 }
+bool UiOverlay_wheel(int dy) { return UiOverlay_active() && UiRoot_scrollWheel(g_root, dy); }
 /* k = escala de render (framebuffer / 480): o toque chega em pixels do framebuffer. */
 bool UiOverlay_touch(const MotionEvent *e, float k) {
   (void)k;                                                      /* a raiz da UI tem o tamanho do framebuffer: coordenadas diretas */

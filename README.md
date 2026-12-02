@@ -49,7 +49,7 @@ variável `TCB_ROOT` valem sempre e têm prioridade sobre o que está abaixo. Ca
 | Dreamcast | `/cd` |
 | 3DS | `sdmc:/3ds/TapBattle` |
 | Switch | `sdmc:/switch/TapBattle` |
-| Wii U | `fs:/vol/external01/wiiu/apps/TapBattle` |
+| Wii U | `fs:/vol/external01/wiiu/apps/TapBattle`; depois varre `<cartao>/*/apps/*/assets/gamedata.pac` (o `[root]` do `log.txt` mostra cada tentativa; o log vai para `wiiu/apps/TapBattle/log.txt` ou `<cartao>/tapbattle_log.txt`) |
 | Vita | `ux0:data/TapBattle` |
 
 A CI pode baixar um zip dos dados (entrada `assets_zip_url`) e gerar versões convertidas para cada família (`TCB-assets-psp`, `-lowmem`, `-web`);

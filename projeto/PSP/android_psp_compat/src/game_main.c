@@ -81,10 +81,13 @@ static void check_game_data(const char *root) {
 static InputDispatcher *g_pumpIn;
 /* Thread_sleep na thread principal enquanto o jogo espera um dialogo (ExtraModes_pauseGame): sem isso o laco de espera trava (UI e jogo sao a mesma thread). */
 static void ui_pump(void) {
-    static bool in; if (in || !ExtraModes_pauseGame || !g_pumpIn) return; in = true;
+    static bool in, outerClosed; if (in || !ExtraModes_pauseGame || !g_pumpIn) return; in = true;
+    if (!outerClosed) { Log_i("ui", "dialogo aberto: pausando o quadro do jogo"); GLES_endFrame(); outerClosed = true; }   /* fecha a lista do GU aberta pelo quadro do jogo */
     g_pumpIn->touchEmulation = true; Input_poll(g_pumpIn); Looper_loopOnce();
     GLES_beginFrame(); UiOverlay_draw(g_pumpIn->cx, g_pumpIn->cy, 1.f, 480, 272, true); GLES_endFrame();
-    J2C_str_frame_end(); in = false;
+    J2C_str_frame_end();
+    if (!ExtraModes_pauseGame) { GLES_beginFrame(); outerClosed = false; }   /* o jogo continua o quadro interrompido */
+    in = false;
 }
 extern void (*ap_sleep_hook)(void);
 

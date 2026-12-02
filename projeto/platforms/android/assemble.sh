@@ -61,6 +61,15 @@ grep -n 'targetSdkVersion' "$OUT/app/build.gradle" || echo "AVISO: targetSdkVers
 grep -n 'EXTERNAL_STORAGE' "$M" || echo "AVISO: permissao nao inserida no manifesto"
 
 sed -i 's/android:screenOrientation="[^"]*"/android:screenOrientation="sensorLandscape"/' "$M" 2>/dev/null || true
+# so paisagem (os dois sentidos, pelo sensor) mesmo que o manifesto do SDL nao tenha o atributo; sem reiniciar a atividade ao girar/mudar de tela
+grep -q 'android:screenOrientation' "$M" || sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' "$M"
+grep -q 'RECORD_AUDIO' "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' "$M"
+# tela cheia ate o recorte da camera (notch/furo): layoutInDisplayCutoutMode = SHORT_EDGES (1) no onCreate do SDLActivity; modo imersivo vem do SDL (janela fullscreen)
+SA="$OUT/app/src/main/java/org/libsdl/app/SDLActivity.java"
+if [ -f "$SA" ] && ! grep -q 'TCB_CUTOUT' "$SA"; then
+  sed -i '0,/super.onCreate(savedInstanceState);/s//super.onCreate(savedInstanceState); \/\* TCB_CUTOUT \*\/ if (android.os.Build.VERSION.SDK_INT >= 28) { android.view.WindowManager.LayoutParams tcbLp = getWindow().getAttributes(); tcbLp.layoutInDisplayCutoutMode = 1; getWindow().setAttributes(tcbLp); }/' "$SA"
+  grep -q 'TCB_CUTOUT' "$SA" || echo "AVISO: recorte de tela nao aplicado no SDLActivity"
+fi
 for d in "$HERE"/res/mipmap-*; do cp -r "$d" "$OUT/app/src/main/res/" ; done
 ( cd "$OUT" && chmod +x gradlew && ./gradlew --no-daemon assembleDebug )
 find "$OUT/app/build/outputs/apk" -name '*.apk' -print

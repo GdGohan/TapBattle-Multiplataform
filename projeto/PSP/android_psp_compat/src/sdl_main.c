@@ -20,6 +20,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <dirent.h>
+#include <sys/stat.h>
 #include "android_psp.h"
 #include "gles_backend.h"
 #include "gles_soft.h"
@@ -213,6 +215,9 @@ static void events(void) {
       case SDL_JOYDEVICEADDED: joy_open_any(); break;
       case SDL_CONTROLLERBUTTONDOWN: g_padBtns |= pad_bit(e.cbutton.button); break;
       case SDL_CONTROLLERBUTTONUP: g_padBtns &= ~pad_bit(e.cbutton.button); break;
+#endif
+#ifndef TCB_SDL12
+      case SDL_MOUSEWHEEL: UiOverlay_wheel(-e.wheel.y * 48); break;
 #endif
       case SDL_MOUSEBUTTONDOWN: if (e.button.which == SDL_TOUCH_MOUSEID) break;
         g_mouseDown = true; clamp_game((float)e.button.x, (float)e.button.y, &x, &y); TCB_touch(MotionEvent_ACTION_DOWN, x, y); break;
@@ -415,6 +420,12 @@ static const char *tcb_android_find(const char *const *bases, int nb, bool allow
   }
   return NULL;
 }
+/* Captura de audio (RECORD_AUDIO): pedida uma vez, sem bloquear; o jogo funciona mesmo se o usuario negar. */
+static void tcb_android_request_audio(void) {
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv(); jobject act = (jobject)SDL_AndroidGetActivity(); if (!env || !act) return;
+  jstring perm = (*env)->NewStringUTF(env, "android.permission.RECORD_AUDIO");
+  if (perm && !tcb_android_has_perm(env, act, perm)) { fprintf(stderr, "[perm] pedindo captura de audio\n"); tcb_android_request_perm(env, act, perm); }
+}
 static const char *tcb_android_pick_root(void) {
   const char *own = SDL_AndroidGetExternalStoragePath();
   const char *const ownB[] = { own };
@@ -463,7 +474,10 @@ int main(int argc, char **argv) {
   }
 #ifdef __WIIU__
   /* Wii U: sem console o fprintf some; grava o log no cartao (Cemu: <sdcard>/wiiu/apps/TapBattle/log.txt). */
-  { FILE *lf = freopen("fs:/vol/external01/wiiu/apps/TapBattle/log.txt", "w", stderr); if (lf) setvbuf(stderr, NULL, _IOLBF, 0); }
+  { FILE *lf = NULL; mkdir("fs:/vol/external01/wiiu", 0777); mkdir("fs:/vol/external01/wiiu/apps", 0777); mkdir("fs:/vol/external01/wiiu/apps/TapBattle", 0777);
+    lf = freopen("fs:/vol/external01/wiiu/apps/TapBattle/log.txt", "w", stderr);
+    if (!lf) lf = freopen("fs:/vol/external01/tapbattle_log.txt", "w", stderr);   /* a pasta do app pode nao existir (ex.: .wuhb em outra pasta) */
+    if (lf) setvbuf(stderr, NULL, _IOLBF, 0); }
   fprintf(stderr, "[wiiu] main\n");
 #endif
 #ifdef __vita__
@@ -475,6 +489,9 @@ int main(int argc, char **argv) {
   const char *root = rootArg ? rootArg : getenv("TCB_ROOT");
   char *base = SDL_GetBasePath();
 #ifdef __ANDROID__
+  /* tela cheia imersiva (barras do sistema escondidas) e so paisagem, seguindo o sensor (os dois sentidos) */
+  g_fullscreen = true; SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
+  tcb_android_request_audio();
   if (!root) root = tcb_android_pick_root();
 #endif
 #ifdef TCB_PS2
@@ -485,6 +502,22 @@ int main(int argc, char **argv) {
     static const char *c[] = { "fs:/vol/external01/wiiu/apps/TapBattle", "/vol/external01/wiiu/apps/TapBattle", "fs:/vol/content", "/vol/content", NULL };
     for (int i = 0; c[i] && !root; i++) { char t[512]; snprintf(t, sizeof t, "%s/assets/gamedata.pac", c[i]); FILE *f = fopen(t, "rb");
       fprintf(stderr, "[root] %s: %s\n", c[i], f ? "encontrada" : "ausente"); if (f) { fclose(f); root = c[i]; } }
+    /* varre <cartao>/*/apps/*: o usuario pode ter colocado a pasta noutro lugar (ex.: sdcard/outra/apps/TapBattle) */
+    static char found[512];
+    const char *top = "fs:/vol/external01";
+    DIR *d1 = root ? NULL : opendir(top);
+    for (struct dirent *e1; d1 && !root && (e1 = readdir(d1)); ) {
+      if (e1->d_name[0] == '.') continue;
+      char p1[512]; snprintf(p1, sizeof p1, "%s/%s/apps", top, e1->d_name); DIR *d2 = opendir(p1);
+      for (struct dirent *e2; d2 && !root && (e2 = readdir(d2)); ) {
+        if (e2->d_name[0] == '.') continue;
+        char t[600]; snprintf(t, sizeof t, "%s/%s/assets/gamedata.pac", p1, e2->d_name); FILE *f = fopen(t, "rb");
+        fprintf(stderr, "[root] %s/%s: %s\n", p1, e2->d_name, f ? "encontrada" : "ausente");
+        if (f) { fclose(f); snprintf(found, sizeof found, "%s/%s", p1, e2->d_name); root = found; }
+      }
+      if (d2) closedir(d2);
+    }
+    if (d1) closedir(d1);
   }
 #endif
 #ifdef TCB_DEFAULT_ROOT

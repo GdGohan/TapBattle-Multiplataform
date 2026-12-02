@@ -32,6 +32,17 @@ static void collect(View *v, View **out, int *n, int max) {
   if (view_focusable(v) && v->kind != VK_PLAIN) out[(*n)++] = v;
   for (int i = 0; i < v->nkids; i++) collect(v->kids[i], out, n, max);
 }
+static View *find_scroller(View *v) {
+  if (!v || v->vis != View_VISIBLE) return NULL;
+  if ((v->kind == VK_SCROLL && !v->horizontal) || v->kind == VK_LIST) return v;
+  for (int i = 0; i < v->nkids; i++) { View *s = find_scroller(v->kids[i]); if (s) return s; }
+  return NULL;
+}
+/* Roda do mouse / gatilho: rola a primeira lista vertical do dialogo (ou tela) do topo. dy > 0 = para baixo. */
+bool UiRoot_scrollWheel(UiRoot *r, int dy) {
+  if (!r) return false; View *s = find_scroller(scope_root(r)); if (!s) return false;
+  scroll_by(s, 0, dy); return true;
+}
 static void set_focus(UiRoot *r, View *v) {
   if (r->focus == v) return; if (r->focus) r->focus->focused = false; r->focus = v; if (v) { v->focused = true; for (View *p = v->parent; p; p = p->parent) if (p->kind == VK_SCROLL || p->kind == VK_LIST) scroll_ensure_visible(p, v); } ui_dirty();
 }
