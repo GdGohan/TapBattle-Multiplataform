@@ -286,6 +286,9 @@ int main(int argc, char **argv) {
   }
   const char *root = getenv("TCB_ROOT");
   char *base = SDL_GetBasePath();
+#ifdef __ANDROID__
+  if (!root) root = SDL_AndroidGetExternalStoragePath();   /* Android/data/<pacote>/files: o Android cria a pasta e dispensa permissao de armazenamento */
+#endif
 #ifdef TCB_DEFAULT_ROOT
   if (!root) root = TCB_DEFAULT_ROOT;            /* consoles: ux0:data/TapBattle, sdmc:/switch/TapBattle... */
 #endif

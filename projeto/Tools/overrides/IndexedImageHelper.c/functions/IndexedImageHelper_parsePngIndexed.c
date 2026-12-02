@@ -142,6 +142,7 @@ PngIndexData * IndexedImageHelper_parsePngIndexed(int8_t * data) {
             }
             break;
         default:
+            break;
             /* throw J2C_TODO("new de classe externa", "IOException") */
         }
         int32_t bitPos = 0;

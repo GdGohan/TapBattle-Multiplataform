@@ -3,7 +3,7 @@
 #   platforms/android/assemble.sh <pasta com as fontes do SDL2> <saida> [abis]
 # Ex.: platforms/android/assemble.sh /tmp/SDL2-2.30.9 /tmp/apk "arm64-v8a armeabi-v7a x86_64"
 # FF_ROOT=<pasta de build_ffmpeg_android.sh>: liga o FFmpeg estatico (mp4 no VideoView). Precisa de: JDK 17, Android SDK (ANDROID_HOME) e NDK (ANDROID_NDK_HOME). Os dados do jogo (assets/, font.ttf) NAO vao no
-# APK: copie para /storage/emulated/0/TapBattle/ (ver TCB_DEFAULT_ROOT abaixo).
+# APK: copie para /storage/emulated/0/Android/data/com.gdgohan.tapbattle.port/files/ (ver TCB_DEFAULT_ROOT abaixo).
 set -eu
 SDL="$1"; OUT="$2"; ABIS="${3:-arm64-v8a armeabi-v7a x86_64}"
 HERE="$(cd "$(dirname "$0")" && pwd)"; PROJ="$(cd "$HERE/../.." && pwd)"
@@ -18,7 +18,7 @@ cp -r "$SDL/include" "$SDL/src" "$SDL/Android.mk" "$SDL/CMakeLists.txt" "$OUT/ap
   echo 'LOCAL_MODULE := main'
   echo 'SDL_PATH := ../SDL'
   echo "LOCAL_C_INCLUDES := \$(LOCAL_PATH)/\$(SDL_PATH)/include $COMPAT/include $COMPAT/third_party $COMPAT/src $PORTC $PORTC/include"
-  echo 'LOCAL_CFLAGS := -std=gnu99 -O2 -w -D_GNU_SOURCE -DAP_SDL -DTCB_DEFAULT_ROOT=\"/storage/emulated/0/TapBattle\"'
+  echo 'LOCAL_CFLAGS := -std=gnu99 -O2 -w -D_GNU_SOURCE -DAP_SDL -DTCB_DEFAULT_ROOT=\"/storage/emulated/0/Android/data/com.gdgohan.tapbattle.port/files\"'
   echo -n 'LOCAL_SRC_FILES :='
   for f in "$COMPAT"/src/*.c; do
     case "$(basename "$f")" in demo_main.c|game_main.c|platform_psp.c|platform_net_psp.c|platform_osk_psp.c) continue;; esac
@@ -41,6 +41,7 @@ printf 'APP_ABI := %s\nAPP_PLATFORM := android-21\nAPP_STL := c++_static\n' "$AB
 # identidade do app e icones
 M="$OUT/app/src/main/AndroidManifest.xml"
 sed -i 's/org.libsdl.app/com.gdgohan.tapbattle.port/g; s/android:label="[^"]*"/android:label="Tap Battle"/' "$M" "$OUT/app/build.gradle" 2>/dev/null || true
+sed -i 's/minSdkVersion [0-9]*/minSdkVersion 21/' "$OUT/app/build.gradle" 2>/dev/null || true
 sed -i 's/android:screenOrientation="[^"]*"/android:screenOrientation="sensorLandscape"/' "$M" 2>/dev/null || true
 for d in "$HERE"/res/mipmap-*; do cp -r "$d" "$OUT/app/src/main/res/" ; done
 ( cd "$OUT" && chmod +x gradlew && ./gradlew --no-daemon assembleDebug )

@@ -27,7 +27,15 @@ GL10 * AndroidGLRender_activeGL(AndroidGLRender *self, GL10 * raw) {
 }
 
 /* parcial: 2 TODO */
-bool AndroidGLRender_isDeviceSupportGLES2(void) { return true; }
+bool AndroidGLRender_isDeviceSupportGLES2(void) {
+#ifdef TCB_GLES1
+    return false;
+#else
+    static int es2 = -1;
+    if (es2 < 0) { const char *e = getenv("TCB_GLES1"); es2 = !(e && *e && *e != '0'); }
+    return es2 != 0;
+#endif
+}
 
 void AndroidGLRender_InitScreen(AndroidGLRender *self, GL10 * gl10, int32_t width, int32_t height) {
     (self->gw->iScreenBaseWidth = width);

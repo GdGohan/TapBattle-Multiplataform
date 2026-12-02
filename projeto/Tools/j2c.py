@@ -20,6 +20,19 @@ O que continua virando J2C_TODO (contado no relatorio):
 """
 import sys, os, re
 import javalang
+
+# AndroidGLRender_isDeviceSupportGLES2: no Android original consultava o aparelho. Aqui: ES 2 por padrao;
+# TCB_GLES1=1 no ambiente (ou -DTCB_GLES1) forca o caminho ES 1.1 (funcao fixa, GL10_*).
+ISDEVICEGLES2_C = r"""bool AndroidGLRender_isDeviceSupportGLES2(void) {
+#ifdef TCB_GLES1
+    return false;
+#else
+    static int es2 = -1;
+    if (es2 < 0) { const char *e = getenv("TCB_GLES1"); es2 = !(e && *e && *e != '0'); }
+    return es2 != 0;
+#endif
+}"""
+
 from javalang.tree import *
 from collections import Counter, OrderedDict
 
@@ -2765,6 +2778,18 @@ def for_stmt(s, ctx, ind):
     return f'{p}for ({init}; {cond}; {upd}) {{\n' + body + f'{p}}}\n'
 
 
+def close_switch_body(out, p):
+    """C nao aceita label (case/default) imediatamente antes de '}': acrescenta 'break;' (equivale ao fim do switch Java)."""
+    for line in reversed(out.rstrip('\n').split('\n')):
+        t = line.strip()
+        if not t or t.startswith('//') or (t.startswith('/*') and t.endswith('*/')):
+            continue
+        if re.match(r'^(case\b.*|default)\s*:$', t):
+            return out + f'{p}    break;\n'
+        break
+    return out
+
+
 def switch_stmt(s, ctx, ind):
     p = '    ' * ind
     e, t = expr_ct(s.expression, ctx)
@@ -2791,7 +2816,7 @@ def switch_stmt(s, ctx, ind):
                 out += f'{p}    default:\n'
             for st in (case.statements or []):
                 out += stmt(st, ctx, ind + 2)
-        return out + f'{p}    }}\n{p}}}\n'
+        return close_switch_body(out, p + '    ') + f'{p}    }}\n{p}}}\n'
     out = f'{p}switch ({e}) {{\n'
     for case in s.cases:
         for lb in (case.case or []):
@@ -2800,7 +2825,7 @@ def switch_stmt(s, ctx, ind):
             out += f'{p}default:\n'
         for st in (case.statements or []):
             out += stmt(st, ctx, ind + 1)
-    return out + f'{p}}}\n'
+    return close_switch_body(out, p) + f'{p}}}\n'
 
 
 def switch_case_code(lb, switch_type, ctx):
@@ -3307,7 +3332,7 @@ def normalize_generated(outdir):
         # APIs de dispositivo Android não existem no PSP; GLES2 é fornecido
         # diretamente pela camada sceGu/compatibilidade.
         s = re.sub(r'bool AndroidGLRender_isDeviceSupportGLES2\(void\) \{.*?\n\}',
-                   'bool AndroidGLRender_isDeviceSupportGLES2(void) { return true; }', s, flags=re.S)
+                   lambda m: ISDEVICEGLES2_C, s, flags=re.S)
         # Não use Build.VERSION.split/parseInt com sentinel (isso acessava
         # memória baixa no PPSSPP). A versão PSP é estável e suficiente.
         s = re.sub(r'    \(self->gw->build_model = .*?\n    \(self->gw->fScreenGameScale',

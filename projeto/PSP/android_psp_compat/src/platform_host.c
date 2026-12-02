@@ -1,21 +1,32 @@
 /* Plataforma "host" (Linux/macOS/Windows c/ pthread): usada nos testes. No PSP use platform_psp.c. */
 #ifndef __PSP__
+#if !defined(__dreamcast__)
 #define _POSIX_C_SOURCE 200809L
+#endif
 #include "android_psp.h"
 #include <time.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <errno.h>
+#if defined(__dreamcast__)
+#include <arch/timer.h>
+#include <kos/thread.h>
+#endif
 
 void ap_plat_log(int level, const char *tag, const char *msg) {
   fprintf(stderr, "[%c/%s] %s\n", level == LOG_ERROR ? 'E' : level == LOG_WARN ? 'W' : 'I', tag, msg);
 }
 /* PC: mouse = toque. HOST_NO_TOUCH=1 simula o PSP (cursor do controle sempre visivel). */
 bool ap_plat_has_touch(void) { const char *e = getenv("HOST_NO_TOUCH"); return !(e && *e && *e != '0'); }
+#if defined(__dreamcast__)
+/* KOS: evita clock_gettime/nanosleep (prototipos com struct timespec incompativel entre newlib e KOS). */
+int64_t ap_plat_ticks_ms(void) { return (int64_t)timer_ms_gettime64(); }
+#else
 int64_t ap_plat_ticks_ms(void) {
   struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
   return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
+#endif
 int64_t ap_plat_free_memory(void) { return 64ll << 20; }
 #if defined(__GLIBC__)
 #include <malloc.h>
@@ -35,7 +46,11 @@ int64_t ap_plat_heap_used(void) {
 int64_t ap_plat_heap_used(void) { return -1; }   /* macOS/consoles: sem mallinfo portavel */
 #endif
 void ap_plat_exit(void) { exit(0); }
+#if defined(__dreamcast__)
+void ap_plat_sleep_ms(int ms) { thd_sleep(ms > 0 ? ms : 1); }
+#else
 void ap_plat_sleep_ms(int ms) { struct timespec t = { ms / 1000, (long)(ms % 1000) * 1000000L }; nanosleep(&t, NULL); }
+#endif
 static pthread_mutex_t g_mx;
 static pthread_once_t g_once = PTHREAD_ONCE_INIT;
 static void mx_init(void) {
@@ -71,6 +86,20 @@ ApSem ap_plat_sem_create(int n) {
   if (pthread_cond_init(&s->c, NULL)) { pthread_mutex_destroy(&s->m); free(s); return NULL; }
   s->n = n > 0 ? (unsigned)n : 0; return s;
 }
+#if defined(__dreamcast__)
+/* KOS: espera por polling de 1 ms (sem struct timespec); prazo medido com timer_ms_gettime64. */
+bool ap_plat_sem_wait(ApSem sv, int ms) {
+  HSem *s = sv; if (!s) return false;
+  uint64_t end = ms >= 0 ? timer_ms_gettime64() + (uint64_t)ms : 0;
+  for (;;) {
+    pthread_mutex_lock(&s->m);
+    if (s->n > 0) { s->n--; pthread_mutex_unlock(&s->m); return true; }
+    pthread_mutex_unlock(&s->m);
+    if (ms >= 0 && timer_ms_gettime64() >= end) return false;
+    thd_sleep(1);
+  }
+}
+#else
 bool ap_plat_sem_wait(ApSem sv, int ms) {
   HSem *s = sv; if (!s) return false;
   struct timespec ts;
@@ -87,6 +116,7 @@ bool ap_plat_sem_wait(ApSem sv, int ms) {
   pthread_mutex_unlock(&s->m);
   return ok;
 }
+#endif
 void ap_plat_sem_post(ApSem sv) {
   HSem *s = sv; if (!s) return;
   pthread_mutex_lock(&s->m); s->n++; pthread_cond_signal(&s->c); pthread_mutex_unlock(&s->m);

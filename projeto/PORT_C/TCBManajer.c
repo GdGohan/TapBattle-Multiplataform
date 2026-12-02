@@ -25975,6 +25975,7 @@ void TCBManajer_Game4(TCBManajer *self, GlobalWork * var1, int32_t var2) {
             (TCBManajer_PlayerXPos[var3] = TCBManajer_tcbNow->_work[5]);
             (TCBManajer_PlayerYPos[var3] = TCBManajer_tcbNow->_work[6]);
         case 3:
+            break;
         }
         if (((var2 != TCBManajer_objExec->pat) && ((TCBManajer_objExec->wActFlag & 2) == 0))) {
             {
@@ -39185,6 +39186,7 @@ int32_t TCBManajer_MissionClearCheck(TCBManajer *self, GlobalWork * var1, int32_
             }
         case 4:
         case 5:
+            break;
         }
         J2C_BRK_1:;
         (var5 = 0);
