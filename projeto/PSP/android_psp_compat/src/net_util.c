@@ -70,7 +70,7 @@ bool ap_net_init(void) {
   if (sceNetInit(&p) < 0) { done = -1; return false; }
   sceNetCtlInit();
 #elif defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
-  if (net_init() < 0) { done = -1; return false; }
+  if (net_init(0) < 0) { done = -1; return false; }
 #endif
   return true;
 }
