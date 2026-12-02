@@ -92,6 +92,7 @@ static void ui_pump(void) {
 extern void (*ap_sleep_hook)(void);
 
 int main(int argc, char **argv) {
+    (void)Thread_isMain();   /* fixa a thread do jogo como "principal" antes de qualquer outra thread (audio/rede) chamar Thread_isMain: o ui_pump depende disso */
     if (!AndroidPSP_init()) { sceKernelExitGame(); return 1; }
     pick_game_root(argc, argv);
     const char *root = ap_plat_game_root();

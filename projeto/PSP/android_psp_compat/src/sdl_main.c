@@ -460,6 +460,7 @@ static void ps2_fail_screen(SDL_Renderer *r) {
 #endif
 
 int main(int argc, char **argv) {
+  (void)Thread_isMain();   /* fixa a thread do jogo como "principal" (ui_pump / Thread_sleep) */
   bool scaleGiven = false; int rendererArg = 0; const char *rootArg = NULL;     /* 1 = --soft, 2 = --gpu */
   for (int i = 1; i < argc; i++) {
     const char *a = argv[i], *v = strchr(a, '=') ? strchr(a, '=') + 1 : (i + 1 < argc ? argv[i + 1] : "");
@@ -502,7 +503,7 @@ int main(int argc, char **argv) {
     static const char *c[] = { "fs:/vol/external01/wiiu/apps/TapBattle", "/vol/external01/wiiu/apps/TapBattle", "fs:/vol/content", "/vol/content", NULL };
     for (int i = 0; c[i] && !root; i++) { char t[512]; snprintf(t, sizeof t, "%s/assets/gamedata.pac", c[i]); FILE *f = fopen(t, "rb");
       fprintf(stderr, "[root] %s: %s\n", c[i], f ? "encontrada" : "ausente"); if (f) { fclose(f); root = c[i]; } }
-    /* varre <cartao>/*/apps/*: o usuario pode ter colocado a pasta noutro lugar (ex.: sdcard/outra/apps/TapBattle) */
+    /* varre <cartao>/(qualquer)/apps/(qualquer): o usuario pode ter colocado a pasta noutro lugar (ex.: sdcard/outra/apps/TapBattle) */
     static char found[512];
     const char *top = "fs:/vol/external01";
     DIR *d1 = root ? NULL : opendir(top);
