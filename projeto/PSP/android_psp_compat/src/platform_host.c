@@ -8,9 +8,13 @@
 #include <pthread.h>
 #include <stdlib.h>
 #include <errno.h>
-#if defined(__dreamcast__)
+#if defined(AP_DC)
 #include <arch/timer.h>
 #include <kos/thread.h>
+/* KOS (kos-cc): define __DREAMCAST__ / _arch_dreamcast, nao __dreamcast__ (que e so o GCC de SH). */
+#if defined(__DREAMCAST__) || defined(__dreamcast__) || defined(_arch_dreamcast)
+#define AP_DC 1
+#endif
 #endif
 
 void ap_plat_log(int level, const char *tag, const char *msg) {
@@ -18,7 +22,7 @@ void ap_plat_log(int level, const char *tag, const char *msg) {
 }
 /* PC: mouse = toque. HOST_NO_TOUCH=1 simula o PSP (cursor do controle sempre visivel). */
 bool ap_plat_has_touch(void) { const char *e = getenv("HOST_NO_TOUCH"); return !(e && *e && *e != '0'); }
-#if defined(__dreamcast__)
+#if defined(AP_DC)
 /* KOS: evita clock_gettime/nanosleep (prototipos com struct timespec incompativel entre newlib e KOS). */
 int64_t ap_plat_ticks_ms(void) { return (int64_t)timer_ms_gettime64(); }
 #else
@@ -46,7 +50,7 @@ int64_t ap_plat_heap_used(void) {
 int64_t ap_plat_heap_used(void) { return -1; }   /* macOS/consoles: sem mallinfo portavel */
 #endif
 void ap_plat_exit(void) { exit(0); }
-#if defined(__dreamcast__)
+#if defined(AP_DC)
 void ap_plat_sleep_ms(int ms) { thd_sleep(ms > 0 ? ms : 1); }
 #else
 void ap_plat_sleep_ms(int ms) { struct timespec t = { ms / 1000, (long)(ms % 1000) * 1000000L }; nanosleep(&t, NULL); }
@@ -86,7 +90,7 @@ ApSem ap_plat_sem_create(int n) {
   if (pthread_cond_init(&s->c, NULL)) { pthread_mutex_destroy(&s->m); free(s); return NULL; }
   s->n = n > 0 ? (unsigned)n : 0; return s;
 }
-#if defined(__dreamcast__)
+#if defined(AP_DC)
 /* KOS: espera por polling de 1 ms (sem struct timespec); prazo medido com timer_ms_gettime64. */
 bool ap_plat_sem_wait(ApSem sv, int ms) {
   HSem *s = sv; if (!s) return false;

@@ -1986,7 +1986,7 @@ bool TCBManajer_BTRev(TCBManajer *self, GlobalWork * var1) {
                     (TCBManajer_iAppVersion = (var9[1] & 255));
                     (TCBManajer_iControlType[var5] = (var9[(1 + 1)] & 255));
                     break;
-                case 2:
+                case 2: ;
                     int32_t * var13 = TCBManajer_PlayerType;
                     (var2 = (1 + 1));
                     (var13[var5] = (var9[1] & 255));
@@ -14567,7 +14567,7 @@ void TCBManajer_Game12(TCBManajer *self, GlobalWork * var1, int32_t volatile var
             }
         }
         break;
-    case 264:
+    case 264: ;
         int8_t var5 = 0;
         (var2 = TCBManajer_tcbNow->_work[10]);
         (var10 = 40);
@@ -15203,7 +15203,7 @@ void TCBManajer_Game13(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         (TCBManajer_tcbNow->md = 137);
         (TCBManajer_tcbNow->lp = 0);
         break;
-    case 137:
+    case 137: ;
         int8_t var10 = 0;
         bool var5 = false;
         (TCBManajer_bDrawSkip = true);
@@ -15504,7 +15504,7 @@ void TCBManajer_Game13(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         (TCBManajer_tcbNow->md = 158);
         (TCBManajer_tcbNow->lp = 0);
         break;
-    case 158:
+    case 158: ;
         bool var8 = false;
         if (j2c_virt_CheckBack_4((void *)(self), var1, TCBManajer_TouchesXPos[0], TCBManajer_TouchesYPos[0], TCBManajer_TouchesStatus[0])) {
             {
@@ -15561,7 +15561,7 @@ void TCBManajer_Game13(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         (TCBManajer_tcbNow->lp = 0);
         TCBManajer_Game(self, var1, TCBManajer_tcbNow->md);
         break;
-    case 163:
+    case 163: ;
         int16_t var7 = 306;
         for ((var3 = 0); (var3 < 2); (++var3)) {
             {
@@ -23585,7 +23585,7 @@ void TCBManajer_Game3(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
         (TCBManajer_tcbNow->lp = 0);
         TCBManajer_Game(self, var1, TCBManajer_tcbNow->md);
         break;
-    case 1048:
+    case 1048: ;
         bool var21 = false;
         if (j2c_virt_CheckBack_4((void *)(self), var1, TCBManajer_TouchesXPos[0], TCBManajer_TouchesYPos[0], TCBManajer_TouchesStatus[0])) {
             {
@@ -24146,7 +24146,7 @@ void TCBManajer_Game3(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
             }
         }
         break;
-    case 1058:
+    case 1058: ;
         int8_t var14 = 8;
         (var5 = j2c_virt_GetTicket_1((void *)(self), var1));
         int8_t var15 = var14;
@@ -43946,7 +43946,7 @@ bool TCBManajer_pack_unpack(TCBManajer *self, GlobalWork * var1, int8_t * var2, 
                 default:
                     goto J2C_BRK_1;
                 }
-            case 1:
+            case 1: ;
                 int32_t var13 = (((var5 * var6) + 1) + var3);
                 Utility_deleteFile(var1->context, J2C_concat(J2C_concat("card", Utility_InttoString(3, var13)), ".pac"));
                 if ((!Utility_writeDataFile__2(J2C_concat(J2C_concat("card", Utility_InttoString(3, var13)), ".pac"), var2, var14, var7, 0, false))) {

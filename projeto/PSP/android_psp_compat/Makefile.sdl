@@ -52,7 +52,7 @@ endif
 ifeq ($(LOWMEM),1)
 CF_X += -DTCB_LOWMEM
 endif
-CF = $(CF_X) -std=gnu99 $(OPT) -w -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -D_GNU_SOURCE -DAP_SDL \
+CF = $(CF_X) $(EXTRA_CF) -std=gnu99 $(OPT) -w -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -D_GNU_SOURCE -DAP_SDL \
      -Iinclude -Ithird_party -Isrc -I../../PORT_C -I../../PORT_C/include $(SDL_CFLAGS)
 PORT = $(foreach f,$(wildcard ../../PORT_C/*.c),$(if $(findstring $$,$(f)),,$(f)))
 # Exclusivos do PSP (PSPSDK) e pontos de entrada do PSP ficam fora; mesma selecao de ../../platforms/common.cmake.

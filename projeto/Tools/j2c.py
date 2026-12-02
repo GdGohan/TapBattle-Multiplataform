@@ -2778,6 +2778,25 @@ def for_stmt(s, ctx, ind):
     return f'{p}for ({init}; {cond}; {upd}) {{\n' + body + f'{p}}}\n'
 
 
+# C99: label seguido de declaracao (ex.: "case 2:\n float dx = ...;") e erro de compilacao
+# ("expected expression"). Emite uma instrucao vazia antes da 1a declaracao do case.
+_DECL_RE = re.compile(r'^(?:(?:const|volatile|static|unsigned|signed)\s+)*[A-Za-z_]\w*(?:\s*\*+\s*|\s+)[\w\s\*]*?\w+\s*(?:=|;)')
+_NOT_DECL = {'return', 'goto', 'break', 'continue', 'case', 'default', 'if', 'else', 'while', 'for', 'do', 'switch'}
+
+
+def case_stmts(stmts, ctx, ind):
+    out = ''
+    for k, st in enumerate(stmts):
+        code = stmt(st, ctx, ind)
+        if k == 0 and code.strip():
+            first = code.lstrip().split()[0]
+            if first not in _NOT_DECL and _DECL_RE.match(code.lstrip()):
+                lead = code[:len(code) - len(code.lstrip())]
+                out += lead + ';\n'
+        out += code
+    return out
+
+
 def close_switch_body(out, p):
     """C nao aceita label (case/default) imediatamente antes de '}': acrescenta 'break;' (equivale ao fim do switch Java)."""
     for line in reversed(out.rstrip('\n').split('\n')):
@@ -2814,8 +2833,7 @@ def switch_stmt(s, ctx, ind):
                 out += f'{p}    case {labels.index(value)}:\n'
             if not case.case:
                 out += f'{p}    default:\n'
-            for st in (case.statements or []):
-                out += stmt(st, ctx, ind + 2)
+            out += case_stmts(case.statements or [], ctx, ind + 2)
         return close_switch_body(out, p + '    ') + f'{p}    }}\n{p}}}\n'
     out = f'{p}switch ({e}) {{\n'
     for case in s.cases:
@@ -2823,8 +2841,7 @@ def switch_stmt(s, ctx, ind):
             out += f'{p}case {switch_case_code(lb, t, ctx)}:\n'
         if not case.case:
             out += f'{p}default:\n'
-        for st in (case.statements or []):
-            out += stmt(st, ctx, ind + 1)
+        out += case_stmts(case.statements or [], ctx, ind + 1)
     return close_switch_body(out, p) + f'{p}}}\n'
 
 

@@ -136,6 +136,22 @@ void Utility_writeExtraFiles(void) {
                 Utility_writeDataFile__0(Utility_activ, str2, Utility_getBytes(AssetManager_openIS(Context_getAssets(Utility_activ), J2C_concat("Audios/", str2))), false);
                 }
             }
+            J2C_ex_pop(&j2c_tf1);
+        } else {
+            void *j2c_te1 = j2c_tf1.exc;
+            if (J2C_ex_is(j2c_te1, J2C_EX_IOException)) {
+                void * e = j2c_te1;
+                (void)e;
+            }
+        }
+    }
+    /* Bloco independente: ball.png/dialog.png/effects nao devem depender do sucesso dos passos anteriores. */
+    {
+        J2CExFrame j2c_tf2;
+        static const int32_t j2c_tc2[] = { J2C_EX_IOException };
+        J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
+        if (setjmp(j2c_tf2.jb) == 0) {
+            const char * volatile str2 = "effects.xml";
             const char * effect = "effects/BackXX";
             (str2 = "effects.xml");
             if ((!File_exists(File_new2(Utility_getFolder(effect), str2)))) {
@@ -165,13 +181,10 @@ void Utility_writeExtraFiles(void) {
                 Utility_writeDataFile__0(Utility_activ, J2C_concat("Config/", str2), Utility_getBytes(AssetManager_openIS(Context_getAssets(Utility_activ), J2C_concat("Extra/", str2))), false);
                 }
             }
-            J2C_ex_pop(&j2c_tf1);
+            J2C_ex_pop(&j2c_tf2);
         } else {
-            void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_IOException)) {
-                void * e = j2c_te1;
-                (void)e;
-            }
+            void *j2c_te2 = j2c_tf2.exc;
+            (void)j2c_te2;
         }
     }
 }

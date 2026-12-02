@@ -237,6 +237,11 @@ void Effects_createTextures(GlobalWork * gw) {
                 J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
                 if (setjmp(j2c_tf1.jb) == 0) {
                     int8_t * data = Utility_readDataRaw(gw->context, f->imageName);
+                    if (data == NULL) {
+                        Log_w("Effects", J2C_concat("frame de efeito ausente: ", f->imageName));
+                        J2C_ex_pop(&j2c_tf1);
+                        continue;
+                    }
                     AndroidGLTexture * tex = AndroidGLTexture_new__1();
                     AndroidGLTexture_loadTexture__4(tex, gw->gl, data, 0, J2C_ALEN(data), false);
                     (f->texture = tex);
