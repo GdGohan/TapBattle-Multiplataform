@@ -5,6 +5,7 @@
 bool TCB_boot(const char *root);
 /* Um quadro: entrada (Input_poll), Looper, desenho. hasTouch: a plataforma tem mouse/toque real. */
 void TCB_frame(bool hasTouch);
+bool TCB_inBattle(void);            /* true se o slot 1 (fundo) e "back*": partida em andamento (3DS: tela de baixo so nos menus) */
 void TCB_ui_frame(bool hasTouch);   /* quadro so de UI (dialogos), sem rodar o jogo */
 extern void (*ap_sleep_hook)(void);   /* concurrent.c: chamado por Thread_sleep na thread principal */
 /* Toque real (mouse/tela), em coordenadas 480x272. action = MotionEvent_ACTION_*. */

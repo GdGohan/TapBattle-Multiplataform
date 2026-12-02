@@ -176,6 +176,7 @@ void WhiteBallController_drawWhiteBall(WhiteBallController *self, GL10 * gl, Glo
     Graphics2D_drawMode(g, gl, 2);
     Graphics2D_setColor(g, gl, 255, 255, 255, 255);
     Graphics2D_drawTexture__2(g, gl, AndroidGLTexture_GetImage(self->ballTexture), vertex, self->coord);
+    J2C_arrfree(vertex);   /* Java deixava para o GC; o Graphics2D ja copiou os vertices (vazava 56 bytes por chamada) */
     Graphics2D_clearMatrix(g, gl);
     Graphics2D_drawMode(g, gl, 0);
 }

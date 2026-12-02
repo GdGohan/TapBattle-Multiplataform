@@ -39,6 +39,10 @@ extern volatile uint8_t g_hostPadLX, g_hostPadLY;
 #define g_win_set(w) ((void)0)
 #endif
 static SDL_Window *g_win; static SDL_Renderer *g_ren; static SDL_Texture *g_tex;
+#if defined(__3DS__) || defined(_3DS)
+/* 3DS: segunda janela na tela de baixo (toque). Menus: o jogo tambem aparece la (toque direto); partida: so na de cima, a de baixo fica apagada. */
+static SDL_Window *g_win2; static SDL_Renderer *g_ren2; static SDL_Texture *g_tex2; static bool g_bottomShown = true, g_bottomInit;
+#endif
 static SDL_GameController *g_pad;
 #ifndef TCB_SDL12
 /* Joystick cru (sem mapeamento de GameController): e o caso do PS2 no SDL2 do ps2sdk-ports. Lido por polling a cada quadro.
@@ -108,7 +112,13 @@ static void clamp_game(float fx, float fy, float *x, float *y) {
 }
 #ifndef TCB_SDL12
 static void finger_to_game(float nx, float ny, float *x, float *y) {
-  int ww, wh; SDL_GetWindowSize(g_win, &ww, &wh); float lx, ly;
+  int ww, wh; float lx, ly;
+#if defined(__3DS__) || defined(_3DS)
+  if (g_win2 && g_bottomShown) {      /* a tela de toque mostra o jogo: o toque normalizado vale para a janela de baixo */
+    SDL_GetWindowSize(g_win2, &ww, &wh); SDL_RenderWindowToLogical(g_ren2, (int)(nx * ww), (int)(ny * wh), &lx, &ly); clamp_game(lx, ly, x, y); return;
+  }
+#endif
+  SDL_GetWindowSize(g_win, &ww, &wh);
   SDL_RenderWindowToLogical(g_ren, (int)(nx * ww), (int)(ny * wh), &lx, &ly); clamp_game(lx, ly, x, y);
 }
 #endif
@@ -303,6 +313,18 @@ static void frame(void) {
   SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren);
   SDL_RenderCopy(g_ren, g_tex, NULL, NULL);                /* SDL_RenderSetLogicalSize faz a proporcao */
   SDL_RenderPresent(g_ren);
+#if defined(__3DS__) || defined(_3DS)
+  if (g_win2) {
+    bool show = !TCB_inBattle();
+    if (show) {
+      SDL_UpdateTexture(g_tex2, NULL, gles_soft_framebuffer(), GS_W * 4);
+      SDL_SetRenderDrawColor(g_ren2, 0, 0, 0, 255); SDL_RenderClear(g_ren2); SDL_RenderCopy(g_ren2, g_tex2, NULL, NULL); SDL_RenderPresent(g_ren2);
+    } else if (g_bottomShown || !g_bottomInit) {          /* na partida: apaga uma vez e nao gasta mais nada */
+      SDL_SetRenderDrawColor(g_ren2, 0, 0, 0, 255); SDL_RenderClear(g_ren2); SDL_RenderPresent(g_ren2); g_bottomInit = true;
+    }
+    g_bottomShown = show;
+  }
+#endif
   { /* TCB_FPSLOG=1 (sempre ligado no PS2): ms medios por etapa a cada 60 quadros, para achar o gargalo */
     static int fl = -1; static double aj, au, ap; static int an;
     if (fl < 0) {
@@ -597,6 +619,15 @@ int main(int argc, char **argv) {
   ap_sleep_hook = ui_pump;
   SDL_RenderSetLogicalSize(g_ren, GS_W, GS_H);                  /* depois do boot: GS_W/GS_H ja sao os definitivos */
   if (!g_gpu) g_tex = SDL_CreateTexture(g_ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GS_W, GS_H);
+#if defined(__3DS__) || defined(_3DS)
+  { /* tela de baixo (320x240) = segunda "tela" do SDL; se o SDL nao a expuser, segue so com a de cima */
+    g_win2 = SDL_CreateWindow("Tap Battle (toque)", SDL_WINDOWPOS_UNDEFINED_DISPLAY(1), SDL_WINDOWPOS_UNDEFINED_DISPLAY(1), 320, 240, 0);
+    if (g_win2) { g_ren2 = SDL_CreateRenderer(g_win2, -1, 0); if (g_ren2) { SDL_RenderSetLogicalSize(g_ren2, GS_W, GS_H);
+        g_tex2 = SDL_CreateTexture(g_ren2, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GS_W, GS_H); } }
+    if (!g_win2 || !g_ren2 || !g_tex2) { fprintf(stderr, "[3ds] tela de baixo indisponivel: %s\n", SDL_GetError()); if (g_tex2) SDL_DestroyTexture(g_tex2); if (g_ren2) SDL_DestroyRenderer(g_ren2); if (g_win2) SDL_DestroyWindow(g_win2); g_tex2 = NULL; g_ren2 = NULL; g_win2 = NULL; }
+    else fprintf(stderr, "[3ds] tela de baixo ligada (menus no toque, partida so na de cima)\n");
+  }
+#endif
   g_scale = GS_W / GS_BASE_W; g_perfFreq = SDL_GetPerformanceFrequency();
   if (!scaleGiven && getenv("TCB_SCALE") == NULL) g_auto = g_scale > 1 && !g_gpu;      /* padrao: automatico so onde o render e > 1x (PCs) */
   if (g_auto && g_maxScale < g_scale) g_maxScale = g_scale;

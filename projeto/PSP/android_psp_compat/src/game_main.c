@@ -83,8 +83,8 @@ static InputDispatcher *g_pumpIn;
 static void ui_pump(void) {
     static bool in, outerClosed; if (in || !ExtraModes_pauseGame || !g_pumpIn) return; in = true;
     if (!outerClosed) { Log_i("ui", "dialogo aberto: pausando o quadro do jogo"); GLES_endFrame(); outerClosed = true; }   /* fecha a lista do GU aberta pelo quadro do jogo */
-    g_pumpIn->touchEmulation = true; Input_poll(g_pumpIn); Looper_loopOnce();
-    GLES_beginFrame(); UiOverlay_draw(g_pumpIn->cx, g_pumpIn->cy, 1.f, 480, 272, true); GLES_endFrame();
+    g_pumpIn->touchEmulation = false; Input_poll(g_pumpIn); Looper_loopOnce();
+    GLES_beginFrame(); UiOverlay_draw(g_pumpIn->cx, g_pumpIn->cy, 1.f, 480, 272, false); GLES_endFrame();
     J2C_str_frame_end();
     if (!ExtraModes_pauseGame) { GLES_beginFrame(); outerClosed = false; }   /* o jogo continua o quadro interrompido */
     in = false;
@@ -178,7 +178,7 @@ int main(int argc, char **argv) {
     for (;;) {
         bool trace = traceFrames < 3;
         if (trace) Log_ef("frame", "f%d before Input_poll", traceFrames);
-        input.touchEmulation = (Utility_whiteBall == NULL || UiOverlay_active());
+        input.touchEmulation = (Utility_whiteBall == NULL) && !UiOverlay_active();
         PROF_BEGIN(PROF_INPUT); Input_poll(&input); PROF_END(PROF_INPUT);
         if (trace) Log_ef("frame", "f%d after Input_poll", traceFrames);
         PROF_BEGIN(PROF_LOOPER); Looper_loopOnce(); PROF_END(PROF_LOOPER);
@@ -188,7 +188,7 @@ int main(int argc, char **argv) {
         PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, HOST_GL10); PROF_END(PROF_ONDRAW);
         if (trace) Log_ef("frame", "f%d after onDrawFrame", traceFrames);
         TCB_video_frame();               /* video do Video.dac por cima do jogo (src/tcb_video.c) */
-        UiOverlay_draw(input.cx, input.cy, 1.f, 480, 272, true);   /* dialogos/toasts do Android */
+        UiOverlay_draw(input.cx, input.cy, 1.f, 480, 272, false);   /* dialogos/toasts do Android */
         PROF_BEGIN(PROF_GLEND); GLES_endFrame(); PROF_END(PROF_GLEND);
         ap_prof_scan_tasks(); ap_prof_frame();
         J2C_str_frame_end();             /* libera as Strings temporarias do quadro */

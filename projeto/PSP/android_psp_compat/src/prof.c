@@ -52,6 +52,9 @@ void ap_prof_frame(void) {
     g_md, n * 1000.0 / wall, wall / n, g_frameMax / 1000.0, ap_prof_acc[PROF_INPUT] / 1000.0 / n, ap_prof_acc[PROF_LOOPER] / 1000.0 / n, ap_prof_acc[PROF_ANIM] / 1000.0 / n,
     ap_prof_acc[PROF_RUN] / 1000.0 / n, ap_prof_max[PROF_RUN] / 1000.0, ap_prof_acc[PROF_ONDRAW] / 1000.0 / n, ap_prof_acc[PROF_GLEND] / 1000.0 / n, ap_prof_acc[PROF_GPU] / 1000.0 / n, ap_prof_acc[PROF_TEX] / 1000.0 / n, ap_prof_ntex, ap_prof_acc[PROF_DRAWFN] / 1000.0 / n, ap_prof_acc[PROF_DRAWEXEC] / 1000.0 / n, ap_prof_acc[PROF_G2D] / 1000.0 / n, ap_prof_acc[PROF_OSB] / 1000.0 / n, ap_prof_acc[PROF_SORT] / 1000.0 / n, ap_prof_acc[PROF_NMBACK] / 1000.0 / n, ap_prof_acc[PROF_NMINL] / 1000.0 / n, ap_prof_acc[PROF_NMDRAW] / 1000.0 / n, ap_prof_acc[PROF_SPR] / 1000.0 / n, ap_prof_acc[PROF_NEWS] / 1000.0 / n, ap_prof_acc[PROF_WB] / 1000.0 / n, ap_prof_acc[PROF_WEATHER] / 1000.0 / n, ap_prof_acc[PROF_SHADOW] / 1000.0 / n,
     fa, ff, fb, (unsigned long)m.live_blocks, (unsigned long)(m.current_bytes >> 10), (unsigned long)(m.peak_bytes >> 10), freeMax, freeTot);
+#ifdef TCB_MEMTRACE
+  { extern void J2C_mem_trace_dump(void); J2C_mem_trace_dump(); }   /* quem cresceu desde o ultimo periodo (vazamento) */
+#endif
   { int top[3] = { -1, -1, -1 };
     for (int i = 0; i < 1200; i++) { if (!g_mdUs[i]) continue; for (int j = 0; j < 3; j++) if (top[j] < 0 || g_mdUs[i] > g_mdUs[top[j]]) { for (int k = 2; k > j; k--) top[k] = top[k - 1]; top[j] = i; break; } }
     Log_ef("prof", "top estados (ms/quadro, chamadas/quadro): %d=%.2f(x%.1f) %d=%.2f(x%.1f) %d=%.2f(x%.1f)",

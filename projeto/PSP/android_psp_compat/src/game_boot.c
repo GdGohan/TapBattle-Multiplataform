@@ -87,16 +87,22 @@ void TCB_frame(bool hasTouch) {
   /* Sem toque real (controle): toque emulado so ate o jogo criar o cursor dele (como no PSP). */
   /* Teclado/controle viram toque ate o jogo criar o cursor dele (Utility_whiteBall: titulo e telas iniciais), tambem no PC com mouse
    * (hasTouch): sem isso o Z/X nao passam do titulo. */
-  g_in.touchEmulation = (Utility_whiteBall == NULL || UiOverlay_active());
+  g_in.touchEmulation = (Utility_whiteBall == NULL) && !UiOverlay_active();   /* com dialogo aberto: so teclas/setas (sem cursor de mouse emulado, que roubava o foco) */
   PROF_BEGIN(PROF_INPUT); Input_poll(&g_in); PROF_END(PROF_INPUT);
   PROF_BEGIN(PROF_LOOPER); Looper_loopOnce(); PROF_END(PROF_LOOPER);
   GLES_beginFrame();
   PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, HOST_GL10); PROF_END(PROF_ONDRAW);
   TCB_video_frame();
-  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, !hasTouch);
+  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, false);
   PROF_BEGIN(PROF_GLEND); GLES_endFrame(); PROF_END(PROF_GLEND);
   ap_prof_scan_tasks(); ap_prof_frame();
   J2C_str_frame_end();
+}
+bool TCB_inBattle(void) {
+  if (!g_view || !g_view->glRenderer) return false;
+  TCBManajer *t = (TCBManajer *)g_view->glRenderer->tm; if (!t || !t->ChrGameData) return false;
+  GameData *g = t->ChrGameData[1];
+  return g && g->NAME && g->NAME[0] == 'b' && g->NAME[1] == 'a' && g->NAME[2] == 'c' && g->NAME[3] == 'k';
 }
 /* Quadro so de UI (sem rodar o jogo): usado quando a thread do jogo espera um dialogo (ver ap_sleep_hook). */
 void TCB_ui_frame(bool hasTouch) {
@@ -105,11 +111,11 @@ void TCB_ui_frame(bool hasTouch) {
    * fecha esse quadro uma vez (GLES_endFrame), desenha os quadros de UI (begin/draw/end) e so reabre o quadro do jogo quando o dialogo fechou. */
   static bool outerClosed;
   if (!outerClosed) { GLES_endFrame(); outerClosed = true; }
-  g_in.touchEmulation = true;
+  g_in.touchEmulation = false;   /* dialogo: so setas/botoes, sem cursor emulado */
   Input_poll(&g_in);
   Looper_loopOnce();
   GLES_beginFrame();
-  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, !hasTouch);
+  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, false);
   GLES_endFrame();
   J2C_str_frame_end();
   if (!ExtraModes_pauseGame) { GLES_beginFrame(); outerClosed = false; }   /* o jogo continua o quadro interrompido */

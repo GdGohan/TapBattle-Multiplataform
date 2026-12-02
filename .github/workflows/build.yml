@@ -603,6 +603,49 @@ jobs:
           name: TCB-3DS-${{ matrix.gl }}
           path: build-3ds/*.3dsx
 
+  n3ds-gpu:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed 3ds-cmake
+          # 3ds-sdl2 nao existe no devkitPro: SDL2 2.30.9 tem driver N3DS; compila-se aqui (estatico) com o toolchain do 3DS
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+          cmake -S /tmp/SDL2-2.30.9 -B /tmp/sdl-build -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake -DCMAKE_BUILD_TYPE=Release                 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF
+          cmake --build /tmp/sdl-build -j"$(nproc)"
+          cmake --install /tmp/sdl-build
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-3ds-gpu
+          key: ffmpeg-3ds-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-3ds-gpu arm-none-eabi- arm mpcore || echo "::warning::FFmpeg nao compilou para 3ds; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/3ds-gpu -B build-3ds-gpu -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake $( [ -f /tmp/ff-3ds-gpu/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-3ds-gpu )
+          cmake --build build-3ds-gpu -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-3DS-GPU-${{ matrix.gl }}
+          path: build-3ds-gpu/*.3dsx
+
   ps2:
     runs-on: ubuntu-latest
     continue-on-error: true

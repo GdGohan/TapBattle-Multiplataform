@@ -5,15 +5,28 @@
 #include <stdint.h>
 
 #define J2CMEM_MAGIC 0x4A32434Du
+#ifdef TCB_MEMTRACE   /* diagnostico de vazamento: lista de blocos vivos (+8 bytes por bloco) */
+typedef union J2CMemHeader { struct { size_t size; uint32_t magic; void *prev, *next; } h; long double align_ld; void *align_ptr; } J2CMemHeader;
+static J2CMemHeader *g_live;
+static void trace_add(J2CMemHeader *h) { h->h.prev = NULL; h->h.next = g_live; if (g_live) g_live->h.prev = h; g_live = h; }
+static void trace_del(J2CMemHeader *h) { if (h->h.prev) ((J2CMemHeader *)h->h.prev)->h.next = h->h.next; else g_live = (J2CMemHeader *)h->h.next; if (h->h.next) ((J2CMemHeader *)h->h.next)->h.prev = h->h.prev; }
+#else
 typedef union J2CMemHeader { struct { size_t size; uint32_t magic; } h; long double align_ld; void *align_ptr; } J2CMemHeader;
+#define trace_add(h) ((void)0)
+#define trace_del(h) ((void)0)
+#endif
 static J2CMemStats g_stats;
+#if defined(__GNUC__)
+extern void ap_plat_log(int, const char *, const char *) __attribute__((weak));
+extern void ap_plat_log_flush(void) __attribute__((weak));
+#endif
 
 void *J2C_mem_malloc(size_t n) {
     if (!n) n = 1;
     if (n > SIZE_MAX - sizeof(J2CMemHeader)) { g_stats.failed_allocations++; return NULL; }
     J2CMemHeader *h = (J2CMemHeader *)malloc(sizeof(*h) + n);
     if (!h) { g_stats.failed_allocations++; return NULL; }
-    h->h.size = n; h->h.magic = J2CMEM_MAGIC;
+    h->h.size = n; h->h.magic = J2CMEM_MAGIC; trace_add(h);
     g_stats.current_bytes += n; g_stats.live_blocks++; g_stats.total_allocations++; g_stats.total_bytes += n;
     if (g_stats.current_bytes > g_stats.peak_bytes) g_stats.peak_bytes = g_stats.current_bytes;
     if (n > g_stats.largest_request) g_stats.largest_request = n;
@@ -31,9 +44,10 @@ void *J2C_mem_realloc(void *p, size_t n) {
     J2CMemHeader *old = ((J2CMemHeader *)p) - 1;
     if (old->h.magic != J2CMEM_MAGIC || n > SIZE_MAX - sizeof(*old)) { g_stats.failed_allocations++; return NULL; }
     size_t prior = old->h.size;
+    trace_del(old);
     J2CMemHeader *h = (J2CMemHeader *)realloc(old, sizeof(*h) + n);
-    if (!h) { g_stats.failed_allocations++; return NULL; }
-    h->h.size = n; h->h.magic = J2CMEM_MAGIC;
+    if (!h) { g_stats.failed_allocations++; trace_add(old); return NULL; }
+    h->h.size = n; h->h.magic = J2CMEM_MAGIC; trace_add(h);
     g_stats.current_bytes = g_stats.current_bytes - prior + n;
     if (g_stats.current_bytes > g_stats.peak_bytes) g_stats.peak_bytes = g_stats.current_bytes;
     if (n > g_stats.largest_request) g_stats.largest_request = n;
@@ -44,12 +58,37 @@ void J2C_mem_free(void *p) {
     if (!p) return;
     J2CMemHeader *h = ((J2CMemHeader *)p) - 1;
     if (h->h.magic != J2CMEM_MAGIC) return; /* evita corromper heap em ponteiro externo */
-    size_t n = h->h.size; h->h.magic = 0;
+    size_t n = h->h.size; h->h.magic = 0; trace_del(h);
     g_stats.current_bytes = g_stats.current_bytes >= n ? g_stats.current_bytes - n : 0;
     if (g_stats.live_blocks) g_stats.live_blocks--;
     g_stats.total_frees++;
     free(h);
 }
+#ifdef TCB_MEMTRACE
+/* Agrupa os blocos vivos por (tamanho, 1o int32 = id de classe J2C) e mostra os que mais cresceram desde a chamada anterior. */
+#define MT_N 512
+static struct { uint32_t size, cls; unsigned cnt, prev; } mt[MT_N];
+void J2C_mem_trace_dump(void) {
+    for (int i = 0; i < MT_N; i++) { mt[i].prev = mt[i].cnt; mt[i].cnt = 0; }
+    for (J2CMemHeader *h = g_live; h; h = (J2CMemHeader *)h->h.next) {
+        uint32_t cls = h->h.size >= 4 ? *(const uint32_t *)(h + 1) : 0, sz = (uint32_t)h->h.size;
+        unsigned k = (sz * 2654435761u ^ cls * 40503u) % MT_N;
+        for (int probe = 0; probe < MT_N; probe++, k = (k + 1) % MT_N) {
+            if (mt[k].cnt == 0 && mt[k].prev == 0) { mt[k].size = sz; mt[k].cls = cls; }
+            if (mt[k].size == sz && mt[k].cls == cls) { mt[k].cnt++; break; }
+        }
+    }
+    int top[6] = { -1, -1, -1, -1, -1, -1 }; long dl[6] = { 0 };
+    for (int i = 0; i < MT_N; i++) { long d = (long)mt[i].cnt - (long)mt[i].prev; if (d <= 0) continue;
+        for (int t = 0; t < 6; t++) if (top[t] < 0 || d > dl[t]) { for (int u = 5; u > t; u--) { top[u] = top[u-1]; dl[u] = dl[u-1]; } top[t] = i; dl[t] = d; break; } }
+    char b[400]; int o = snprintf(b, sizeof b, "crescimento:");
+    for (int t = 0; t < 6 && top[t] >= 0; t++) o += snprintf(b + o, sizeof b - (size_t)o, " [%uB cls=%u +%ld tot=%u]", mt[top[t]].size, mt[top[t]].cls, dl[t], mt[top[t]].cnt);
+    fprintf(stderr, "[J2C-MEM] %s\n", b);
+#if defined(__GNUC__)
+    if (ap_plat_log && ap_plat_log_flush) { ap_plat_log(6, "J2C-MEM", b); }
+#endif
+}
+#endif
 void J2C_mem_get_stats(J2CMemStats *out) { if (out) *out = g_stats; }
 void J2C_mem_reset_peak(void) { g_stats.peak_bytes = g_stats.current_bytes; g_stats.largest_request = 0; }
 void J2C_mem_report(const char *tag) {
@@ -102,10 +141,6 @@ void J2C_pool_destroy(J2CMemPool*p){if(!p)return;J2C_mem_free(p->storage);memset
 extern int64_t ap_plat_free_memory(void) __attribute__((weak));
 #else
 extern int64_t ap_plat_free_memory(void);
-#endif
-#if defined(__GNUC__)
-extern void ap_plat_log(int, const char *, const char *) __attribute__((weak));
-extern void ap_plat_log_flush(void) __attribute__((weak));
 #endif
 void ap_oom_report(size_t requested) {
     int64_t free_now = 0;
