@@ -43,7 +43,11 @@ printf 'APP_ABI := %s\nAPP_PLATFORM := android-21\nAPP_STL := c++_static\n' "$AB
 M="$OUT/app/src/main/AndroidManifest.xml"
 # So o applicationId muda. As classes Java do SDL continuam em org.libsdl.app (SDLActivity etc.: o nome relativo do manifesto e as funcoes JNI
 # Java_org_libsdl_app_* dependem disso); trocar o "namespace"/package fazia o Android procurar com.gdgohan...SDLActivity e o app crashava ao abrir.
-sed -i 's/applicationId[ =]*"org.libsdl.app"/applicationId "com.gdgohan.tapbattle.port"/' "$OUT/app/build.gradle" 2>/dev/null || true
+# O android-project do SDL 2.30 pode nao ter linha applicationId (o pacote vem do namespace): troca se existir, senao insere em defaultConfig.
+G="$OUT/app/build.gradle"
+if grep -qE '^[[:space:]]*applicationId' "$G"; then sed -i -E 's/^([[:space:]]*)applicationId.*/applicationId "com.gdgohan.tapbattle.port"/' "$G"
+else sed -i -E '0,/defaultConfig[[:space:]]*\{/s//defaultConfig {\n        applicationId "com.gdgohan.tapbattle.port"/' "$G"; fi
+grep -q 'applicationId "com.gdgohan.tapbattle.port"' "$G" || { echo "ERRO: applicationId nao aplicado em $G"; exit 1; }
 sed -i 's/android:label="[^"]*"/android:label="Tap Battle"/' "$M" 2>/dev/null || true
 grep -nE 'applicationId|namespace' "$OUT/app/build.gradle" || true
 sed -i 's/minSdkVersion [0-9]*/minSdkVersion 21/' "$OUT/app/build.gradle" 2>/dev/null || true

@@ -98,4 +98,15 @@ void TCB_frame(bool hasTouch) {
   ap_prof_scan_tasks(); ap_prof_frame();
   J2C_str_frame_end();
 }
+/* Quadro so de UI (sem rodar o jogo): usado quando a thread do jogo espera um dialogo (ver ap_sleep_hook). */
+void TCB_ui_frame(bool hasTouch) {
+  if (!g_view) return;
+  g_in.touchEmulation = true;
+  Input_poll(&g_in);
+  Looper_loopOnce();
+  GLES_beginFrame();
+  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, !hasTouch);
+  GLES_endFrame();
+  J2C_str_frame_end();
+}
 #endif

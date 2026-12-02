@@ -1,3 +1,3 @@
 {
- "prelude": "#include <errno.h>\n#include <time.h>\n/* java.util.Random minimo (xorshift32): nextInt(bound) e nextBoolean; semeado pelo relogio. */\nstatic uint32_t ExtraModes_rndState = 2463534242u;\n"
+ "prelude": "#include <errno.h>\n#include <time.h>\n/* java.util.Random minimo (xorshift32): nextInt(bound) e nextBoolean; semeado pelo relogio. */\nstatic uint32_t ExtraModes_rndState = 2463534242u;\n/* android.widget.ScrollView(ctx): no C ScrollView_new recebe \"horizontal\"; o tradutor passou o ctx (verdadeiro = rolagem horizontal, o menu saia amassado). */\n#define ScrollView_new(ctx_) ScrollView_new(false)\n"
 }

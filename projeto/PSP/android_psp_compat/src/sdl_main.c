@@ -268,6 +268,17 @@ static void resize_script(int frame) {
   for (char *st = strtok(buf, ";"); st; st = strtok(NULL, ";")) { int f, sc; if (sscanf(st, "%d:%d", &f, &sc) == 2 && f == frame) apply_scale(sc); }
 }
 
+/* Thread_sleep na thread principal enquanto o jogo espera um dialogo (ExtraModes_pauseGame): processa eventos, UI e apresenta o quadro. */
+extern bool ExtraModes_pauseGame; extern int32_t TeamMode_size; void TeamMode_showSizeMenu(void);
+static void ui_pump(void) {
+  static bool in; if (in || !ExtraModes_pauseGame || !g_tex && !g_gpu) return; in = true;
+  events();
+  if (g_gpu) { SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren); TCB_ui_frame(g_hasTouch); SDL_RenderPresent(g_ren); }
+  else { TCB_ui_frame(g_hasTouch); SDL_UpdateTexture(g_tex, NULL, gles_soft_framebuffer(), GS_W * 4);
+         SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren); SDL_RenderCopy(g_ren, g_tex, NULL, NULL); SDL_RenderPresent(g_ren); }
+  g_frame++; if (g_shotDir && g_shotEvery > 0 && g_frame % g_shotEvery == 0) shot();
+  in = false;
+}
 static void frame(void) {
   clicks_fire(g_frame);
   events();
@@ -549,6 +560,7 @@ int main(int argc, char **argv) {
     return 1;
   }
   ap_plat_osk_hook = sdl_osk;
+  ap_sleep_hook = ui_pump;
   SDL_RenderSetLogicalSize(g_ren, GS_W, GS_H);                  /* depois do boot: GS_W/GS_H ja sao os definitivos */
   if (!g_gpu) g_tex = SDL_CreateTexture(g_ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GS_W, GS_H);
   g_scale = GS_W / GS_BASE_W; g_perfFreq = SDL_GetPerformanceFrequency();

@@ -4,6 +4,8 @@
 #include <time.h>
 /* java.util.Random minimo (xorshift32): nextInt(bound) e nextBoolean; semeado pelo relogio. */
 static uint32_t ExtraModes_rndState = 2463534242u;
+/* android.widget.ScrollView(ctx): no C ScrollView_new recebe "horizontal"; o tradutor passou o ctx (verdadeiro = rolagem horizontal, o menu saia amassado). */
+#define ScrollView_new(ctx_) ScrollView_new(false)
 
 static bool ExtraModes_hasUI(void);
 static bool ExtraModes_rndBool(void);
@@ -12,9 +14,14 @@ static uint32_t ExtraModes_rndRaw(void);
 static void ExtraModes_shuffleList(J2CList * l);
 
 /* Os dialogos dos modos extras (menu de modos, Tournament, Mission 100, Events, tamanho de equipe) sao Dialog/View do Android;
- * o port os desenha com a camada de UI (ui_root.c / UiOverlay), a mesma do menu de multiplayer. */
+ * o port os desenha com a camada de UI (ui_root.c / UiOverlay). O jogo espera a escolha num laco Thread.sleep: Thread_sleep bombeia a UI
+ * (ap_sleep_hook). No navegador (Emscripten, sem thread nem ASYNCIFY) esse laco travaria a aba: la segue sem UI (modo Arcade). */
 static bool ExtraModes_hasUI(void) {
+#ifdef __EMSCRIPTEN__
+    return false;
+#else
     return true;
+#endif
 }
 
 static bool ExtraModes_rndBool(void) {
@@ -272,6 +279,7 @@ void ExtraModes_cancel(void) {
 /* parcial: 1 TODO */
 Dialog * ExtraModes_newDialog(Context * ctx) {
     Dialog * d = Dialog_newTheme(ctx, 0);
+    Window_addFlags(Dialog_getWindow(d), 1024);   /* Theme_Black_NoTitleBar_Fullscreen: ocupa a tela toda */
     Dialog_setCancelable(d, false);
     Dialog_setOnKeyListener(d, (OnDialogKeyCb)j2c_tramp_OnDialogKeyCb_onKey_3, (void *)(ExtraModes_anon1_new()));
     return d;
@@ -310,6 +318,7 @@ Bitmap * ExtraModes_loadBitmap(const char * path) {
 FrameLayout * ExtraModes_newRoot__0(Context * ctx, const char * bgPath) {
     FrameLayout * root = FrameLayout_new();
     GradientDrawable * bg = GradientDrawable_new();
+    { static const ColorInt cols[2] = { 0xFF06182B, 0xFF020812 }; GradientDrawable_setColors(bg, GradientDrawable_TOP_BOTTOM, cols, 2); }   /* degrade azul (o tradutor perdeu o int[]) */
     View_setBackground(root, bg);
     Bitmap * b = ((bgPath == NULL) ? NULL : ExtraModes_loadBitmap(bgPath));
     if ((b != NULL)) {
@@ -336,7 +345,7 @@ TextView * ExtraModes_label(Context * ctx, const char * t, float sp, int32_t col
     TextView_setTextColor(tv, color);
     TextView_setGravity(tv, Gravity_CENTER);
     if (bold) {
-        TextView_setTypeface(tv, J2C_TODO("campo externo estatico", "Typeface.DEFAULT_BOLD"));
+        TextView_setTypeface(tv, Typeface_DEFAULT_BOLD);
     }
     return tv;
 }

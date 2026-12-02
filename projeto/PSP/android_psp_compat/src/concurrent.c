@@ -12,7 +12,10 @@ Thread *Thread_new(Task fn, void *user) { note_main(); Thread *t = calloc(1, siz
 static void thr_tramp(void *p) { Thread *t = p; if (t->fn) t->fn(t->user); else Log_e("Thread", "thread sem funcao (Runnable nao traduzido); ignorada"); }
 void Thread_start(Thread *t) { if (t && !t->started) { t->started = true; t->h = ap_plat_thread_start(thr_tramp, t, 0x10000); if (!t->h) Log_e("Thread", "falha ao criar thread"); } }
 void Thread_join(Thread *t) { if (!t) return; if (t->h) ap_plat_thread_join(t->h); free(t); }
-void Thread_sleep(int ms) { ap_plat_sleep_ms(ms); }
+/* O jogo espera dialogos do Android (ExtraModes/TeamMode) num laco "Thread.sleep(10)" dentro do proprio quadro. No Android a UI roda noutra thread;
+ * aqui e a mesma, entao quem dorme na thread principal precisa bombear eventos/UI/video (ap_sleep_hook, definido por cada main). */
+void (*ap_sleep_hook)(void);
+void Thread_sleep(int ms) { ap_plat_sleep_ms(ms); if (ap_sleep_hook && Thread_isMain()) ap_sleep_hook(); }
 
 /* ---------------- ExecutorService ---------------- */
 typedef struct Job { Task fn; void *user; struct Job *next; } Job;

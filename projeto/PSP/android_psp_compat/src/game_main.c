@@ -78,6 +78,16 @@ static void check_game_data(const char *root) {
     ap_plat_fatal(full);
 }
 
+static InputDispatcher *g_pumpIn;
+/* Thread_sleep na thread principal enquanto o jogo espera um dialogo (ExtraModes_pauseGame): sem isso o laco de espera trava (UI e jogo sao a mesma thread). */
+static void ui_pump(void) {
+    static bool in; if (in || !ExtraModes_pauseGame || !g_pumpIn) return; in = true;
+    g_pumpIn->touchEmulation = true; Input_poll(g_pumpIn); Looper_loopOnce();
+    GLES_beginFrame(); UiOverlay_draw(g_pumpIn->cx, g_pumpIn->cy, 1.f, 480, 272, true); GLES_endFrame();
+    J2C_str_frame_end(); in = false;
+}
+extern void (*ap_sleep_hook)(void);
+
 int main(int argc, char **argv) {
     if (!AndroidPSP_init()) { sceKernelExitGame(); return 1; }
     pick_game_root(argc, argv);
@@ -157,6 +167,7 @@ int main(int argc, char **argv) {
 
     /* Depuracao no PPSSPP: se existir emushot.txt (um numero de quadro), pede ao emulador
      * uma captura nesse quadro (devctl "kemulator:" 0x20). Numa PSP real o devctl falha e nada acontece. */
+    g_pumpIn = &input; ap_sleep_hook = ui_pump;
     int shotFrame = -1;
     { char sp[300]; snprintf(sp, sizeof sp, "%s/emushot.txt", root); FILE *sf = fopen(sp, "r"); if (sf) { if (fscanf(sf, "%d", &shotFrame) != 1) shotFrame = -1; fclose(sf); } }
     int traceFrames = 0;

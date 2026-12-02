@@ -5,6 +5,8 @@
 bool TCB_boot(const char *root);
 /* Um quadro: entrada (Input_poll), Looper, desenho. hasTouch: a plataforma tem mouse/toque real. */
 void TCB_frame(bool hasTouch);
+void TCB_ui_frame(bool hasTouch);   /* quadro so de UI (dialogos), sem rodar o jogo */
+extern void (*ap_sleep_hook)(void);   /* concurrent.c: chamado por Thread_sleep na thread principal */
 /* Toque real (mouse/tela), em coordenadas 480x272. action = MotionEvent_ACTION_*. */
 void TCB_touch(int action, float x, float y);
 /* Troca a escala de render (1..4 x 480x272) com o jogo rodando: realoca o framebuffer e avisa o jogo (onSurfaceChanged). */
