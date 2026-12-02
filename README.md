@@ -1,75 +1,53 @@
-# Tap Battle (GdGohan) — port do Android (Java) para C
-
-Port do jogo Tap Battle, originalmente em Java/Android, para C. O código Java é traduzido por `projeto/Tools/j2c.py`
-e o resultado fica em `projeto/PORT_C/`. A camada que substitui o Android (GL, áudio, rede, UI, arquivos) fica em
-`projeto/PSP/android_psp_compat/`. O mesmo C roda no PSP, no PC (SDL2) e em outras plataformas (ver a tabela abaixo).
+# AndroidToPSP — Tap Battle / GdGohan (port Java → C → PSP)
 
 ## Estrutura
-
 - `java/` — fontes Java do jogo (entrada do tradutor).
-- `paquete_psp/` — pacote do XMB (ícones, `font.ttf`).
-- `files/` — arquivos de dados de referência.
-- `projeto/PORT_C/` — C gerado pelo tradutor + `include/jdk_shim.h` (shim do JDK).
-- `projeto/PSP/android_psp_compat/` — camada Android → plataforma (GU, áudio, rede, UI) + `test/`.
-- `projeto/platforms/` — um diretório por plataforma, com o `README.md` de build de cada uma.
-- `projeto/Tools/` — tradutor (`j2c.py`, `regen_port.py`), overrides, testes e scripts de build.
-- `projeto/DOCUMENTATION/` — documentação técnica. `HISTORICO.md` registra todas as rodadas.
-- `.github/workflows/build.yml` — CI: compila cada plataforma.
-
-**Não versionado** (ver `.gitignore`): os dados do jogo (`assets/**/*.pac`, `*.ogg`, `*.mp3`, `assets/Audios/`) e o
-APK desempacotado. Eles são direitos autorais; o CI não precisa deles.
-
-## Plataformas
-
-| Plataforma | Estado | Como compilar |
-|---|---|---|
-| PSP (EBOOT) | principal; não validado no PPSSPP desde a rodada 11 | `make` em `projeto/PSP/android_psp_compat` |
-| PC — Linux, macOS, Windows (SDL2) | o autor testou o backend SDL2 no PC | `platforms/linux`, `platforms/macos`, `platforms/windows` |
-| Android (APK) | experimental (CI) | `platforms/android/assemble.sh` |
-| HTML5 | experimental (CI) | `platforms/html5` |
-| iOS (SDL2) | experimental; iOS antigo não suportado | `platforms/ios` |
-| 3DS, Switch, Wii U, Vita, PS2, Dreamcast | experimental (CI, `continue-on-error`) | ver o README de cada um |
-
-Os alvos marcados como experimentais compilam no CI, mas nenhum foi validado em hardware ou emulador.
+- `assets/` — dados do jogo (.pac, .ogg, Config, Store...). Copiar para `ms0:/PSP/GAME/TCB/assets/`.
+- `paquete_psp/` — pacote XMB (ícones, `font.ttf` M PLUS 1p com licença).
+- `projeto/PORT_C/` — C gerado por `Tools/j2c.py` + correções manuais (`include/jdk_shim.h` = shim do JDK).
+- `projeto/PSP/android_psp_compat/` — camada Android→PSP (GU, áudio, rede, UI) + `test/`.
+- `projeto/Tools/` — tradutor `j2c.py`, auditorias, scripts de build.
+- `projeto/DOCUMENTATION/` — documentação; **`HISTORICO.md`** = todas as rodadas.
+- `projeto/ASSETS/` — APK desempacotado (referência) e pacote PSP.
 
 ## Build PSP
-
 Requer pspdev (psp-gcc 15.x, `psp-fixup-imports`):
 
     cd projeto/PSP/android_psp_compat && make NO_FIXUP_IMPORTS=0
 
-Copie `EBOOT.PBP` para `ms0:/PSP/GAME/TCB/` (no PPSSPP: `~/.config/ppsspp/PSP/GAME/TCB/`). Os dados do jogo vão em
-`ms0:/PSP/GAME/TCB/assets/`. O log fica em `ms0:/PSP/GAME/TCB/log.txt`. O pico de heap até o título é de cerca de 37 MB,
-então o PSP precisa de 32 MB ou mais de RAM (PSP-2000 ou superior, ou PPSSPP).
+Copie `EBOOT.PBP` para `ms0:/PSP/GAME/TCB/` (PPSSPP: `~/.config/ppsspp/PSP/GAME/TCB/`). O `EBOOT.PBP` não vem no pacote: é gerado pelo build. Log em `ms0:/PSP/GAME/TCB/log.txt`. Precisa de PSP-2000+ (ou PPSSPP): o pico de heap até o título é ~37 MB.
 
-## Depuração no PC
-
-O mesmo C roda em 32 bits com um rasterizador por software que salva `.ppm` (sem janela, áudio ou entrada):
+## Depuração no PC (não é um port jogável)
+O mesmo C roda em 32 bits com um rasterizador por software que salva `.ppm` (sem janela/áudio/entrada):
 
     cd projeto/PSP/android_psp_compat
     make -f Makefile.game_host            # precisa de gcc-multilib; use SAN= para sem ASan
     HOST_ROOT=/pasta/com/assets HOST_FRAMES=900 HOST_SHOT_EVERY=100 ./tcb_host
 
-Variáveis: `HOST_SHOT_DIR`, `HOST_DUMP_TEX=1` (salva texturas sobre magenta), `HOST_TRACE_GL=<quadro>`,
-`HOST_TRACE_STATE=1`, `HOST_LOCALE`.
+Variáveis: `HOST_SHOT_DIR`, `HOST_DUMP_TEX=1` (salva texturas sobre magenta), `HOST_TRACE_GL=<quadro>`, `HOST_TRACE_STATE=1`, `HOST_LOCALE`.
+Testes: `projeto/Tools/test_j2c_regressions.py` (tradutor, precisa de `javalang`) e `test/test_io.c` (I/O do shim).
 
-Testes: `projeto/Tools/test_j2c_regressions.py` (tradutor, precisa de `javalang`) e
-`projeto/PSP/android_psp_compat/test/test_io.c` (I/O do shim).
+## Estado (rodada 9)
+- Rodada 9 reaplica as correções de áudio/desempenho/memória da rodada 8 (ver `projeto/DOCUMENTATION/CHANGES_rodada9.md`). Não validado em PSP/PPSSPP.
+- Sem coletor de lixo (apenas rastreamento).
 
-## Estado atual
+## Estado anterior (rodada 7)
+- Chega à tela de título (PPSSPP 1.20.3 e PC); save.bin deixou de ser zerado (ver HISTORICO.md, rodada 7).
+- Ainda sem validar no PPSSPP após a rodada 7.
+- Escolha de personagem, batalha e entrada por botões não foram exercitadas.
+- 3653 ocorrências de `J2C_TODO` em `PORT_C` (a maioria em Bluetooth/Views Android e ferramentas de build de assets, sem uso no PSP). Sem coletor de lixo: acompanhe "heap usado" no log.
 
-- **Rodada 12** (ver `projeto/CHANGES_rodada12.md`): correção da extração de assets (cursor `ball.png`),
-  guarda de frames de efeito ausentes, correções de compilação no Android (NDK) e no Dreamcast (KOS), e a matriz
-  de OpenGL ES 2 / ES 1.1 no CI do Linux. **Nada disso foi validado em hardware ou emulador.**
-- **Rodada 11** (ver `projeto/DOCUMENTATION/CHANGES_rodada11.md`): chiado da BGM, vozes dos personagens e cursor dos menus
-  corrigidos e testados no PC.
-- Pendências conhecidas: diálogos do `WifiSearch` (rede local), o `j2c.py` ainda gera código com `J2C_TODO` (cerca de 1.800
-  ocorrências no `PORT_C`, a maioria em Bluetooth, views do Android e ferramentas de build de assets, sem uso no PSP),
-  e a batalha no PSP, que ainda trava (suspeita: efeitos de cenário, ver `CHANGES_rodada12.md`).
-- Sem coletor de lixo: acompanhe o "heap usado" no log.
+## Pendências conhecidas (texturas)
+Relatado: algumas texturas aparecem incompletas e outras não rodam no port em C. **Ainda não reproduzido** (o harness só passa do título com injeção de toque, que não existe). Suspeitas, não confirmadas:
+- `offscreen.c` não funciona: framebuffers (`glGenFramebuffers`/`glFramebufferTexture2D`...) não existem na camada GL.
+- `GLTex_prepare` decima (pula pixels) imagens maiores que 512 px; o backend PSP usa RGBA4444 (`TEX_32BIT=0` em `gles_psp.c`).
+- `StringTexture` atualiza texto recriando a textura (`GLUtils_texImage2D`) a cada flash: custo de memória/CPU, candidato a otimização com um `tex_update` no backend.
 
-## Histórico
-
-- `projeto/DOCUMENTATION/HISTORICO.md` — todas as rodadas, em ordem.
-- `projeto/CHANGES_rodada11.md` — changelog da rodada 11 com caminhos de arquivo (pasta da raiz do projeto).
-- `projeto/DOCUMENTATION/CHANGES_rodada*.md` — changelogs de cada rodada na documentação.
+## Estado (rodada 11) — ver `projeto/DOCUMENTATION/CHANGES_rodada11.md`
+- Corrigidos e testados no PC: chiado da BGM, vozes dos personagens, cursor dos menus (ball.png: aparece, move e clica).
+- `assets/` agora inclui as pastas do APK (`Extra/`, `Config/`, `menu/`, `palettes/`, `Audios/`, `Store/`, `info/`, `font/`).
+- PORT_C gerada só por `projeto/Tools/regen_port.py` (tradutor + `Tools/overrides`).
+- Windows: ferramentas em `toolchain/` (w64devkit + Python com javalang); `projeto/Tools/build_pc.ps1`.
+- EBOOT: GitHub Actions (`.github/workflows/build.yml`); **ainda não compilado com psp-gcc nem testado no PPSSPP.**
+- Dados do jogo (`.pac`/`.ogg`) estão no `.gitignore`: não publique no GitHub.- Segunda parte da rodada 11: try/catch real, strings em arena, classes anônimas/lambdas com despacho virtual, layout de
+  herança corrigido, backend SDL2 (PC testado; consoles via CI), vídeo PMF ligado ao jogo (não validado no PSP).
