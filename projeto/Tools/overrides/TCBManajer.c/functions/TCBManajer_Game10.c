@@ -2335,6 +2335,7 @@ void TCBManajer_Game10(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         TCBManajer__TLoop(self, var1, 90, 567);
         break;
     case 567:
+        ;
         int32_t * * var20 = J2C_NEWARR2(int32_t *, 2, 8);
         if (((TCBManajer_tcbNow->_work[22] >= TCBManajer_PlayerCardFormationCount[0]) && (TCBManajer_tcbNow->_work[22] >= TCBManajer_PlayerCardFormationCount[1]))) {
             {

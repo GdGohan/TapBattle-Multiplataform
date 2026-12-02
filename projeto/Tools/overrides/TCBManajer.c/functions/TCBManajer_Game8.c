@@ -546,6 +546,7 @@ void TCBManajer_Game8(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         }
         break;
     case 36:
+        ;
         ObjReq * var19;
         if ((TCBManajer_tcbNow->_work[7] == 1)) {
             {
@@ -628,6 +629,7 @@ void TCBManajer_Game8(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         (TCBManajer_tcbNow->lp = 0);
         break;
     case 38:
+        ;
         /* J2C_REVIEW: try/catch aproximado */
         int32_t var13 = TCBManajer_tcbNow->_work[1];
         int32_t var14 = (1 - var13);

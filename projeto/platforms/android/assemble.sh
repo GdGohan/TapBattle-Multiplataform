@@ -35,7 +35,7 @@ cp -r "$SDL/include" "$SDL/src" "$SDL/Android.mk" "$SDL/CMakeLists.txt" "$OUT/ap
     echo "endif"
   fi
   echo 'LOCAL_SHARED_LIBRARIES := SDL2'
-  echo 'LOCAL_LDLIBS := -lGLESv1_CM -lGLESv2 -llog -landroid -lm'
+  echo 'LOCAL_LDLIBS += -lGLESv1_CM -lGLESv2 -llog -landroid -lm'
   echo 'include $(BUILD_SHARED_LIBRARY)'
 } > "$OUT/app/jni/src/Android.mk"
 printf 'APP_ABI := %s\nAPP_PLATFORM := android-21\nAPP_STL := c++_static\n' "$ABIS" > "$OUT/app/jni/Application.mk"
