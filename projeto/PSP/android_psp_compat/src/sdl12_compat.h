@@ -46,6 +46,8 @@ static inline SDL_Window *SDL_CreateWindow(const char *t, int x, int y, int w, i
   SDL_Window *win = (SDL_Window *)calloc(1, sizeof *win); if (win) { win->scr = s; win->w = 640; win->h = 480; } return win;
 }
 static inline SDL_Renderer *SDL_CreateRenderer(SDL_Window *w, int i, int fl) { (void)w; (void)i; (void)fl; return (SDL_Renderer *)calloc(1, sizeof(SDL_Renderer)); }
+typedef struct { unsigned flags; } SDL_RendererInfo;   /* SDL 1.2 nao tem GPU/renderer: sempre software */
+static inline int SDL_GetRendererInfo(SDL_Renderer *r, SDL_RendererInfo *i) { (void)r; i->flags = 0; return 0; }
 static inline void SDL_RenderSetLogicalSize(SDL_Renderer *r, int w, int h) { (void)r; (void)w; (void)h; }
 static inline void SDL_GetWindowSize(SDL_Window *w, int *ww, int *wh) { *ww = w ? w->w : 640; *wh = w ? w->h : 480; }
 static inline SDL_Texture *SDL_CreateTexture(SDL_Renderer *r, int fmt, int acc, int w, int h) {

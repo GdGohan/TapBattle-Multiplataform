@@ -23,7 +23,7 @@ void Graphics2D_flashFixed(Graphics2D *self, GL10 * gl) {
         FloatBuffer_positionSet(self->_coordBuffer[0], 0);
         FloatBuffer_putArray(self->_coordBuffer[0], self->_coord[0]);
         FloatBuffer_positionSet(self->_coordBuffer[0], 0);
-        glEnable(GL_BLEND);
+        glEnable(GL_TEXTURE_2D);
         GL10_glDisableClientState(32886);
         GL10_glEnableClientState(32888);
         glBindTexture(GL_TEXTURE_2D, (GLuint)(self->iBindID > 0 ? self->iBindID : 0));
