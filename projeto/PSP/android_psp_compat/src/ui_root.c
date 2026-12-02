@@ -17,7 +17,7 @@ static bool interactive(const View *v) { return v->clickable || v->onTouch || v-
 
 typedef struct Dialog Dialog;
 struct Dialog {
-  UiRoot *root; View *content; bool showing, cancelable, outside, autoFree; void (*onDismiss)(Dialog *, void *); void *dismissUser; int x, y; OnDialogKeyCb onKey; void *keyUser;
+  UiRoot *root; View *content; bool showing, cancelable, outside, autoFree, pendingShow; void (*onDismiss)(Dialog *, void *); void *dismissUser; int x, y; OnDialogKeyCb onKey; void *keyUser;
   struct { DialogClickCb cb; void *user; int which; Dialog *d; } btn[4]; ArrayAdapter *items; View *msgView;
   Window win; bool dim;      /* win.flags: 8 NOT_FOCUSABLE (teclas passam ao jogo), 16 NOT_TOUCH_MODAL (toque fora da UI passa), 1024 FULLSCREEN; dim: escurece o fundo (AlertDialog/Progress) */
 };
@@ -189,13 +189,15 @@ bool UiRoot_dispatchKey(UiRoot *r, const KeyEvent *e) {
 /* ======================= Dialog / AlertDialog ======================= */
 Dialog *Dialog_new(UiRoot *r) { Dialog *d = calloc(1, sizeof *d); if (d) { d->root = root_or_default(r); d->cancelable = true; d->outside = true; } return d; }
 Window *Dialog_getWindow(Dialog *d) { return d ? &d->win : NULL; }
-void Dialog_setContentView(Dialog *d, View *c) { if (d->content && d->content != c) View_free(d->content); d->content = c; if (c) c->parent = NULL; ui_relayout(); }
+void Dialog_show(Dialog *d);
+void Dialog_setContentView(Dialog *d, View *c) { if (d->content && d->content != c) View_free(d->content); d->content = c; if (c) c->parent = NULL; ui_relayout(); if (c && d->pendingShow) { d->pendingShow = false; Dialog_show(d); } }   /* Java: show() e depois setContentView() */
 void Dialog_setOnKeyListener(Dialog *d, OnDialogKeyCb cb, void *user) { if (d) { d->onKey = cb; d->keyUser = user; } }
 void Dialog_setCancelable(Dialog *d, bool c) { d->cancelable = c; } void Dialog_setCanceledOnTouchOutside(Dialog *d, bool c) { d->outside = c; }
 void Dialog_setOnDismissListener(Dialog *d, void (*cb)(Dialog *, void *), void *u) { d->onDismiss = cb; d->dismissUser = u; }
 bool Dialog_isShowing(const Dialog *d) { return d->showing; }
 void Dialog_show(Dialog *d) {
-  UiRoot *r = d->root; if (d->showing || r->ndlg >= 8 || !d->content) return;
+  UiRoot *r = d->root; if (!d->content) { d->pendingShow = true; return; }
+  if (d->showing || r->ndlg >= 8) return;
   r->dlg[r->ndlg++] = d; d->showing = true; ui_relayout(); layout_all(r); g_ui_layout_dirty = false; View *c[16]; int n = 0; collect(d->content, c, &n, 16); r->showFocus = false; set_focus(r, n ? c[0] : NULL);
 }
 static void free_deferred(void *p) { Dialog_free(p); }

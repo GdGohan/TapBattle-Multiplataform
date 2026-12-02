@@ -531,6 +531,31 @@ static int jdk_rx_seq(const char *pat, int pi, const char *text, int ti, int *en
 }
 
 static int jdk_rx_match(const char *pat, const char *text, int *endOut, int32_t gs[10], int32_t ge[10], int ng) {
+    /* Alternancia de nivel 0 ("a|b|c"): o motor de sequencia tratava '|' como fim do padrao, entao so a 1a alternativa casava
+     * (ex.: StageLimit "(-?\d+|left|right|both)" nunca lia left/right/both). Tenta cada alternativa, na ordem, como o Java. */
+    {
+        int depth = 0, inCls = 0, nalt = 0, cut[16];
+        for (int k = 0; pat[k]; k++) {
+            char ch = pat[k];
+            if (ch == '\\' && pat[k + 1]) { k++; continue; }
+            if (inCls) { if (ch == ']') inCls = 0; continue; }
+            if (ch == '[') inCls = 1;
+            else if (ch == '(') depth++;
+            else if (ch == ')') { if (depth > 0) depth--; }
+            else if (ch == '|' && depth == 0 && nalt < 15) cut[nalt++] = k;
+        }
+        if (nalt > 0) {
+            char alt[256]; int from = 0, plen = (int)strlen(pat);
+            for (int a = 0; a <= nalt; a++) {
+                int to = (a < nalt) ? cut[a] : plen, len = to - from;
+                if (len > 255) len = 255;
+                memcpy(alt, pat + from, (size_t)len); alt[len] = 0;
+                if (jdk_rx_match(alt, text, endOut, gs, ge, ng)) return 1;
+                from = to + 1;
+            }
+            return 0;
+        }
+    }
     int anchor = 0, pi = 0;
     if (pat[0] == '^') { anchor = 1; pi = 1; }
     for (int i = 0; i < 10; i++) { gs[i] = -1; ge[i] = -1; }

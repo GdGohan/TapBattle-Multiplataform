@@ -32,6 +32,30 @@ APK desempacotado. Eles são direitos autorais; o CI não precisa deles.
 
 Os alvos marcados como experimentais compilam no CI, mas nenhum foi validado em hardware ou emulador.
 
+## Onde cada port procura os dados do jogo
+
+Em todas as plataformas a pasta de dados deve conter `assets/` (com `gamedata.pac`, `text00.pac`, `back*.pac`, `bobj*.pac`, `char*.pac`, `*.ogg`...)
+e o `font.ttf` ao lado dela. Opcionalmente, `files/Config/` (arquivos `.dac`/`.ini` de configuração). Nas versões SDL, `--root=PASTA` ou a
+variável `TCB_ROOT` valem sempre e têm prioridade sobre o que está abaixo. Cada tentativa aparece no log como `[root] ...`.
+
+| Plataforma | Onde procura (em ordem) |
+|---|---|
+| PSP | a pasta do `EBOOT.PBP` (se tiver `assets/`); senão `ms0:/PSP/GAME/TCB/` |
+| PC — Windows, Linux, macOS | a pasta do executável (`SDL_GetBasePath`) |
+| Android | `Android/data/com.gdgohan.tapbattle.port/files/` (sem permissão); depois `Documents/TapBattle`, `/storage/emulated/0/TapBattle` e os equivalentes em `/sdcard` (pede permissão de armazenamento; o APK usa `targetSdkVersion 28` para manter esse acesso no Android 11+) |
+| iOS | pasta Documents do app (acessível por Arquivos/iTunes) |
+| HTML5 | sistema de arquivos virtual: `/assets` e `/font.ttf`, empacotados em `tcb.data` pela CI (artefato `TCB-HTML5-DATA`) |
+| PS2 | pasta do próprio ELF (e a subpasta `TapBattle/`), depois `mass:/TapBattle`, `mass:`, `host:/TapBattle`, `host:`, `mc0:/TapBattle`, `mc1:/TapBattle`, `cdrom0:/TapBattle`, `cdrom0:`, `hdd0:/TapBattle`; cai em `mass:/TapBattle`. Detalhes e a limitação de ISO em `projeto/platforms/ps2/README.md` |
+| Dreamcast | `/cd` |
+| 3DS | `sdmc:/3ds/TapBattle` |
+| Switch | `sdmc:/switch/TapBattle` |
+| Wii U | `fs:/vol/external01/wiiu/apps/TapBattle` |
+| Vita | `ux0:data/TapBattle` |
+
+A CI pode baixar um zip dos dados (entrada `assets_zip_url`) e gerar versões convertidas para cada família (`TCB-assets-psp`, `-lowmem`, `-web`);
+o `font.ttf` do repositório é usado se o zip não trouxer a fonte. Se faltar `assets/gamedata.pac`, o jogo mostra a pasta que tentou
+(janela de erro; no PS2, tela vermelha).
+
 ## Build PSP
 
 Requer pspdev (psp-gcc 15.x, `psp-fixup-imports`):

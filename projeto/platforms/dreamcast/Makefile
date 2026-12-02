@@ -20,4 +20,4 @@ clean: rm-elf
 rm-elf:
 	-rm -f $(TARGET)
 $(TARGET): $(OBJS)
-	kos-cc -o $(TARGET) $(OBJS) -lSDL -lm
+	kos-cc -o $(TARGET) $(OBJS) -Wl,--start-group -lSDL -lGL -lpthread -lm -Wl,--end-group

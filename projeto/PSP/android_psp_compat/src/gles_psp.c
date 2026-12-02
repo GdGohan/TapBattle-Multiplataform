@@ -140,8 +140,9 @@ static int prim(GLenum m) {
 static void b_draw(GLenum mode, const GLVertex *v, int n, bool textured) {
   if (textured && g_blankBound) return;                 /* textura 100% transparente: nada a desenhar */
   if (!textured) { sceGuDisable(GU_TEXTURE_2D); g_curTex = NULL; }
-  GLVertex *mem = sceGuGetMemory((int)(sizeof(GLVertex) * n)); memcpy(mem, v, sizeof(GLVertex) * n);
-  if (textured) for (int i = 0; i < n; i++) { mem[i].u *= g_tw; mem[i].v *= g_th; }   /* UV normalizado -> texels */
+  GLVertex *mem = sceGuGetMemory((int)(sizeof(GLVertex) * n));
+  if (textured) { const float tw = g_tw, th = g_th; for (int i = 0; i < n; i++) { mem[i] = v[i]; mem[i].u *= tw; mem[i].v *= th; } }   /* UV normalizado -> texels (modo "through" do GU nao usa TexScale); uma passada so */
+  else memcpy(mem, v, sizeof(GLVertex) * n);
   sceGuDrawArray(prim(mode), GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D, n, 0, mem);
 }
 /* Um quadro em que o utilitario do sistema (OSK) desenha por cima: begin/clear/finish/sync -> fn() -> vblank/swap. */

@@ -41,7 +41,11 @@ cp -r "$SDL/include" "$SDL/src" "$SDL/Android.mk" "$SDL/CMakeLists.txt" "$OUT/ap
 printf 'APP_ABI := %s\nAPP_PLATFORM := android-21\nAPP_STL := c++_static\n' "$ABIS" > "$OUT/app/jni/Application.mk"
 # identidade do app e icones
 M="$OUT/app/src/main/AndroidManifest.xml"
-sed -i 's/org.libsdl.app/com.gdgohan.tapbattle.port/g; s/android:label="[^"]*"/android:label="Tap Battle"/' "$M" "$OUT/app/build.gradle" 2>/dev/null || true
+# So o applicationId muda. As classes Java do SDL continuam em org.libsdl.app (SDLActivity etc.: o nome relativo do manifesto e as funcoes JNI
+# Java_org_libsdl_app_* dependem disso); trocar o "namespace"/package fazia o Android procurar com.gdgohan...SDLActivity e o app crashava ao abrir.
+sed -i 's/applicationId[ =]*"org.libsdl.app"/applicationId "com.gdgohan.tapbattle.port"/' "$OUT/app/build.gradle" 2>/dev/null || true
+sed -i 's/android:label="[^"]*"/android:label="Tap Battle"/' "$M" 2>/dev/null || true
+grep -nE 'applicationId|namespace' "$OUT/app/build.gradle" || true
 sed -i 's/minSdkVersion [0-9]*/minSdkVersion 21/' "$OUT/app/build.gradle" 2>/dev/null || true
 # Armazenamento: targetSdkVersion 28 mantem o acesso classico a /storage/emulated/0 (Documents/TapBattle) mesmo no Android 11+ (scoped storage so vale
 # para quem mira 30+). compileSdk continua o do SDL. O jogo pede READ_EXTERNAL_STORAGE em tempo de execucao (sdl_main.c, por JNI).

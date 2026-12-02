@@ -389,22 +389,41 @@ static bool tcb_android_has_data(const char *dir) {
   FILE *f = fopen(p, "rb"); fprintf(stderr, "[root] %s: %s\n", dir, f ? "encontrada" : "ausente");
   if (f) fclose(f); return f != NULL;
 }
+/* Procura em <base>/<nome> para varias bases e grafias (o armazenamento do Android diferencia maiusculas: TapBattle != tapbattle).
+ * Tambem aceita a propria base (so a pasta files/ do app) e o caso de o usuario ter posto o conteudo em <base>/<nome>/TapBattle. */
+static const char *tcb_android_find(const char *const *bases, int nb, bool allowBase) {
+  static char found[512];
+  static const char *const names[] = { "TapBattle", "tapbattle", "TAPBATTLE", "Tapbattle" };
+  for (int i = 0; i < nb; i++) {
+    if (!bases[i]) continue;
+    if (allowBase && tcb_android_has_data(bases[i])) { snprintf(found, sizeof found, "%s", bases[i]); return found; }
+    for (size_t k = 0; k < sizeof names / sizeof *names; k++) {
+      snprintf(found, sizeof found, "%s/%s", bases[i], names[k]);
+      if (tcb_android_has_data(found)) return found;
+    }
+  }
+  return NULL;
+}
 static const char *tcb_android_pick_root(void) {
-  static const char *const shared[] = { "/storage/emulated/0/Documents/TapBattle", "/storage/emulated/0/TapBattle",
-                                        "/sdcard/Documents/TapBattle", "/sdcard/TapBattle" };
   const char *own = SDL_AndroidGetExternalStoragePath();
-  if (own && tcb_android_has_data(own)) return own;
-  for (size_t i = 0; i < sizeof shared / sizeof *shared; i++) if (tcb_android_has_data(shared[i])) return shared[i];
+  const char *const ownB[] = { own };
+  const char *const sharedB[] = { "/storage/emulated/0/Documents", "/storage/emulated/0", "/sdcard/Documents", "/sdcard",
+                                  "/storage/self/primary/Documents", "/storage/self/primary" };
+  const char *r;
+  fprintf(stderr, "[root] pasta do app: %s\n", own ? own : "(null)");
+  if ((r = tcb_android_find(ownB, 1, true))) return r;
+  if ((r = tcb_android_find(sharedB, 6, false))) return r;
   JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv(); jobject act = (jobject)SDL_AndroidGetActivity();
   if (env && act) {
     jstring perm = (*env)->NewStringUTF(env, "android.permission.READ_EXTERNAL_STORAGE");
-    if (!tcb_android_has_perm(env, act, perm)) {
+    if (perm && !tcb_android_has_perm(env, act, perm)) {
       fprintf(stderr, "[root] pedindo permissao de armazenamento...\n");
       tcb_android_request_perm(env, act, perm);
       for (int i = 0; i < 1200 && !tcb_android_has_perm(env, act, perm); i++) { SDL_PumpEvents(); SDL_Delay(50); }   /* ate 60 s */
-      for (size_t i = 0; i < sizeof shared / sizeof *shared; i++) if (tcb_android_has_data(shared[i])) return shared[i];
+      if ((r = tcb_android_find(sharedB, 6, false))) return r;
     }
   }
+  fprintf(stderr, "[root] dados nao encontrados\n");
   return own;                                                  /* mensagem de "dados nao encontrados" aponta para esta pasta */
 }
 #endif
@@ -431,6 +450,15 @@ int main(int argc, char **argv) {
     else if (!strcmp(a, "--gpu")) rendererArg = 2;
     else if (!strcmp(a, "--help") || !strcmp(a, "-h")) { usage(); return 0; }
   }
+#ifdef __WIIU__
+  /* Wii U: sem console o fprintf some; grava o log no cartao (Cemu: <sdcard>/wiiu/apps/TapBattle/log.txt). */
+  { FILE *lf = freopen("fs:/vol/external01/wiiu/apps/TapBattle/log.txt", "w", stderr); if (lf) setvbuf(stderr, NULL, _IOLBF, 0); }
+  fprintf(stderr, "[wiiu] main
+");
+#endif
+#ifdef __vita__
+  SDL_SetHint(SDL_HINT_RENDER_DRIVER, "vita");   /* GXM do SDL: sem vitaGL (que exige libshacccg.suprx e derruba o Vita3K) */
+#endif
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
     fprintf(stderr, "SDL_Init: %s\n", SDL_GetError()); return 1;
   }
@@ -441,6 +469,14 @@ int main(int argc, char **argv) {
 #endif
 #ifdef TCB_PS2
   if (!root) root = tcb_ps2_pick_root(argc > 0 ? argv[0] : NULL);
+#endif
+#ifdef __WIIU__
+  if (!root) { /* mesma pasta do .wuhb/.rpx, ou o conteudo embutido no wuhb */
+    static const char *c[] = { "fs:/vol/external01/wiiu/apps/TapBattle", "/vol/external01/wiiu/apps/TapBattle", "fs:/vol/content", "/vol/content", NULL };
+    for (int i = 0; c[i] && !root; i++) { char t[512]; snprintf(t, sizeof t, "%s/assets/gamedata.pac", c[i]); FILE *f = fopen(t, "rb");
+      fprintf(stderr, "[root] %s: %s
+", c[i], f ? "encontrada" : "ausente"); if (f) { fclose(f); root = c[i]; } }
+  }
 #endif
 #ifdef TCB_DEFAULT_ROOT
   if (!root) root = TCB_DEFAULT_ROOT;            /* consoles: ux0:data/TapBattle, sdmc:/switch/TapBattle... */

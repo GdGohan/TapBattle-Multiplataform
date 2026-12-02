@@ -11,11 +11,10 @@ static int32_t ExtraModes_rndInt(int32_t bound);
 static uint32_t ExtraModes_rndRaw(void);
 static void ExtraModes_shuffleList(J2CList * l);
 
-/* Os dialogos dos modos extras (Tournament / Mission 100 / Events) sao Android Dialog/View; o port em C ainda nao os desenha
- * (ExtraModes_ui e ExtraModes_buildModeMenu sao stubs). Sem UI ninguem libera pauseGame, e o laco de espera do jogo
- * (TCBManajer_loadMenu: for(mshow2...) Thread_sleep) travava para sempre ao tocar em Battle. Sem UI o jogo segue no modo normal (Arcade). */
+/* Os dialogos dos modos extras (menu de modos, Tournament, Mission 100, Events, tamanho de equipe) sao Dialog/View do Android;
+ * o port os desenha com a camada de UI (ui_root.c / UiOverlay), a mesma do menu de multiplayer. */
 static bool ExtraModes_hasUI(void) {
-    return false;
+    return true;
 }
 
 static bool ExtraModes_rndBool(void) {
@@ -245,7 +244,8 @@ void ExtraModes_ui(Runnable * r) {
 }
 
 int32_t ExtraModes_dp(Context * c, float v) {
-    return ((int32_t)((((intptr_t)(v) * (intptr_t)(J2C_TODO("campo de objeto sem tipo", "density"))) + 0.5f)));
+    (void)c;
+    return (int32_t)(v * ap_displayMetrics()->density + 0.5f);
 }
 
 /* completo: 0 TODO */
