@@ -21,6 +21,10 @@ set(TCB_INCLUDES "${TCB_COMPAT}/include" "${TCB_COMPAT}/third_party" "${TCB_COMP
 set(TCB_CFLAGS -std=gnu99 -O2 -w -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -D_GNU_SOURCE -DAP_SDL)
 # TCB_LOWMEM=ON: modo de baixo consumo de memoria (PS2, Dreamcast). TCB_FFMPEG=ON: mp4 pelo FFmpeg (plataformas que o tenham).
 option(TCB_LOWMEM "modo de baixo consumo" OFF)
+option(TCB_GLES1 "renderer GL ES 1.1 (pipeline fixo) em vez de ES 2.0" OFF)
+if(TCB_GLES1)
+  list(APPEND TCB_CFLAGS -DTCB_GLES1)
+endif()
 option(TCB_FFMPEG "decodificar mp4 com FFmpeg" OFF)
 if(TCB_LOWMEM)
   list(APPEND TCB_CFLAGS -DTCB_LOWMEM)

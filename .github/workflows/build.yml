@@ -100,6 +100,10 @@ jobs:
   sdl-windows:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL10 fixo)
     steps:
       - uses: actions/checkout@v4
 
@@ -122,16 +126,16 @@ jobs:
           sh projeto/platforms/ffmpeg/build_ffmpeg.sh /tmp/ff --enable-cross-compile --target-os=mingw32 --arch=i686 \
              --cross-prefix=i686-w64-mingw32- || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
 
-      - name: Compilar tcb_sdl.exe
+      - name: Compilar tcb_sdl.exe (${{ matrix.gl }})
         working-directory: projeto/PSP/android_psp_compat
         run: |
-          make -f Makefile.sdl MINGW=1 CC=i686-w64-mingw32-gcc SDL2=/tmp/SDL2-2.30.9/i686-w64-mingw32 \
+          make -f Makefile.sdl MINGW=1 CC=i686-w64-mingw32-gcc EXTRA_CF="${{ matrix.gl == 'gles1' && '-DTCB_GLES1' || '' }}" SDL2=/tmp/SDL2-2.30.9/i686-w64-mingw32 \
                $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(nproc)"
           cp /tmp/SDL2-2.30.9/i686-w64-mingw32/bin/SDL2.dll .
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-Windows-SDL2
+          name: TCB-Windows-SDL2-${{ matrix.gl }}
           path: |
             projeto/PSP/android_psp_compat/tcb_sdl.exe
             projeto/PSP/android_psp_compat/SDL2.dll
@@ -171,6 +175,10 @@ jobs:
   sdl-macos:
     runs-on: macos-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL10 fixo)
     steps:
       - uses: actions/checkout@v4
 
@@ -187,13 +195,13 @@ jobs:
         if: steps.ffcache.outputs.cache-hit != 'true'
         run: sh projeto/platforms/ffmpeg/build_ffmpeg.sh /tmp/ff || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
 
-      - name: Compilar tcb_sdl (arm64)
+      - name: Compilar tcb_sdl (arm64, ${{ matrix.gl }})
         working-directory: projeto/PSP/android_psp_compat
-        run: make -f Makefile.sdl CC=clang $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(sysctl -n hw.ncpu)"
+        run: make -f Makefile.sdl CC=clang EXTRA_CF="${{ matrix.gl == 'gles1' && '-DTCB_GLES1' || '' }}" $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(sysctl -n hw.ncpu)"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-macOS-SDL2
+          name: TCB-macOS-SDL2-${{ matrix.gl }}
           path: projeto/PSP/android_psp_compat/tcb_sdl
 
   # ------------------------------------------------------------------------------------------------------------------
@@ -332,6 +340,10 @@ jobs:
   vita:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
     container: vitasdk/vitasdk:latest
     steps:
       - uses: actions/checkout@v4
@@ -357,17 +369,21 @@ jobs:
 
       - name: Compilar tapbattle.vpk
         run: |
-          cmake -S projeto/platforms/vita -B build-vita $( [ -f /tmp/ff-vita/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-vita )
+          cmake -S projeto/platforms/vita -B build-vita -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} $( [ -f /tmp/ff-vita/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-vita )
           cmake --build build-vita -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-Vita
+          name: TCB-Vita-${{ matrix.gl }}
           path: build-vita/tapbattle.vpk
 
   switch:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
     container: devkitpro/devkita64:latest
     steps:
       - uses: actions/checkout@v4
@@ -391,12 +407,12 @@ jobs:
 
       - name: Compilar
         run: |
-          cmake -S projeto/platforms/switch -B build-switch -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake $( [ -f /tmp/ff-switch/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-switch )
+          cmake -S projeto/platforms/switch -B build-switch -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake $( [ -f /tmp/ff-switch/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-switch )
           cmake --build build-switch -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-Switch
+          name: TCB-Switch-${{ matrix.gl }}
           path: build-switch/tapbattle.nro
 
   # ---------------- plataformas adicionais (todas experimentais: continue-on-error) ----------------
@@ -405,6 +421,10 @@ jobs:
   android:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
     steps:
       - uses: actions/checkout@v4
 
@@ -433,16 +453,20 @@ jobs:
         run: sh projeto/platforms/ffmpeg/build_ffmpeg_android.sh "$ANDROID_NDK_LATEST_HOME" /tmp/ff-android "arm64-v8a armeabi-v7a x86_64" || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
 
       - name: Montar e compilar o APK (debug)
-        run: FF_ROOT=/tmp/ff-android sh projeto/platforms/android/assemble.sh /tmp/SDL2-2.30.9 /tmp/apk "arm64-v8a armeabi-v7a x86_64"
+        run: TCB_GLES1_BUILD=$( [ "${{ matrix.gl }}" = gles1 ] && echo 1 ) FF_ROOT=/tmp/ff-android sh projeto/platforms/android/assemble.sh /tmp/SDL2-2.30.9 /tmp/apk "arm64-v8a armeabi-v7a x86_64"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-Android-APK
+          name: TCB-Android-APK-${{ matrix.gl }}
           path: /tmp/apk/app/build/outputs/apk/**/*.apk
 
   ios:
     runs-on: macos-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
     steps:
       - uses: actions/checkout@v4
 
@@ -464,7 +488,7 @@ jobs:
 
       - name: Configurar (Xcode, iOS)
         run: |
-          cmake -S projeto/platforms/ios -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS \
+          cmake -S projeto/platforms/ios -B build-ios -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -G Xcode -DCMAKE_SYSTEM_NAME=iOS \
                 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DSDL2_SRC=/tmp/SDL2-2.30.9 -DFF_PREFIX=/tmp/ff-ios
 
       - name: Compilar sem assinatura
@@ -476,12 +500,16 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-iOS-unsigned
+          name: TCB-iOS-unsigned-${{ matrix.gl }}
           path: TapBattle-unsigned.ipa
 
   wiiu:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
     container: devkitpro/devkitppc:latest
     steps:
       - uses: actions/checkout@v4
@@ -504,12 +532,12 @@ jobs:
 
       - name: Compilar
         run: |
-          cmake -S projeto/platforms/wiiu -B build-wiiu -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/WiiU.cmake $( [ -f /tmp/ff-wiiu/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-wiiu )
+          cmake -S projeto/platforms/wiiu -B build-wiiu -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/WiiU.cmake $( [ -f /tmp/ff-wiiu/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-wiiu )
           cmake --build build-wiiu -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-WiiU
+          name: TCB-WiiU-${{ matrix.gl }}
           path: |
             build-wiiu/*.rpx
             build-wiiu/*.wuhb
@@ -517,6 +545,10 @@ jobs:
   n3ds:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
     container: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
@@ -545,17 +577,21 @@ jobs:
 
       - name: Compilar
         run: |
-          cmake -S projeto/platforms/3ds -B build-3ds -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake $( [ -f /tmp/ff-3ds/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-3ds )
+          cmake -S projeto/platforms/3ds -B build-3ds -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake $( [ -f /tmp/ff-3ds/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-3ds )
           cmake --build build-3ds -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-3DS
+          name: TCB-3DS-${{ matrix.gl }}
           path: build-3ds/*.3dsx
 
   ps2:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
     container: ps2dev/ps2dev:latest
     steps:
       - uses: actions/checkout@v4
@@ -580,17 +616,21 @@ jobs:
 
       - name: Compilar
         run: |
-          cmake -S projeto/platforms/ps2 -B build-ps2 -DCMAKE_TOOLCHAIN_FILE=$PS2DEV/share/ps2dev.cmake -DTCB_LOWMEM=ON $( [ -f /tmp/ff-ps2/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-ps2 )
+          cmake -S projeto/platforms/ps2 -B build-ps2 -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$PS2DEV/share/ps2dev.cmake -DTCB_LOWMEM=ON $( [ -f /tmp/ff-ps2/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-ps2 )
           cmake --build build-ps2 -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-PS2
+          name: TCB-PS2-${{ matrix.gl }}
           path: build-ps2/*.elf
 
   dreamcast:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
     container: kazade/dreamcast-sdk:latest
     steps:
       - uses: actions/checkout@v4
@@ -598,9 +638,9 @@ jobs:
       - name: Compilar tapbattle.elf (KallistiOS, SDL 1.2 + baixo consumo)
         run: |
           . /opt/toolchains/dc/kos/environ.sh
-          make -C projeto/platforms/dreamcast -j"$(nproc)"
+          make -C projeto/platforms/dreamcast $( [ "${{ matrix.gl }}" = gles1 ] && echo TCB_GLES1=1 ) -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCB-Dreamcast
+          name: TCB-Dreamcast-${{ matrix.gl }}
           path: projeto/platforms/dreamcast/*.elf

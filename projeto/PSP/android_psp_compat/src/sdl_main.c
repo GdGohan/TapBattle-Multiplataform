@@ -267,9 +267,10 @@ static void usage(void) {
           "  --max-scale=N     teto do automatico (padrao 3)\n  --window=WxH      tamanho inicial da janela (padrao 960x544)\n"
           "  --fullscreen      tela cheia\n  --soft | --gpu    rasterizador por software (escala acima) ou GPU/SDL_Renderer (resolucao = janela; padrao nos PCs)\n"
           "  Teclas: F1-F4 = 1x-4x, F5 = automatico (so no modo software), F11 = tela cheia\n"
-          "  Ambiente: TCB_ROOT, TCB_SCALE, TCB_FRAMES, TCB_SHOT_DIR/TCB_SHOT_EVERY\n");
+          "  Ambiente: TCB_ROOT (ou --root=PASTA), TCB_SCALE, TCB_FRAMES, TCB_SHOT_DIR/TCB_SHOT_EVERY\n");
 }
 #ifdef TCB_PS2
+<<<<<<< HEAD
 /* PS2: a primeira pasta com assets/gamedata.pac vence. Ordem: pendrive USB (mass:), host: (ps2link/hostfs), disco (cdrom0:, somente leitura). */
 static const char *tcb_ps2_pick_root(void) {
   static const char *const cand[] = { "mass:/TapBattle", "host:TapBattle", "cdrom0:/TapBattle" };
@@ -281,6 +282,44 @@ static const char *tcb_ps2_pick_root(void) {
     if (f) { fclose(f); return cand[i]; }
   }
   fprintf(stderr, "[root] nenhuma pasta de dados; usando %s\n", TCB_DEFAULT_ROOT);
+=======
+/* PS2: a primeira pasta com assets/gamedata.pac vence. Ordem: --root=/TCB_ROOT (tratados em main), pasta do proprio ELF
+ * (funciona em host:, mass:, mc0:, cdrom0: ou dentro de ISO sem configurar nada), depois a lista fixa abaixo.
+ * "host:" = raiz do hostfs/ps2link (assets em host:/assets); "host:/TapBattle" = subpasta. cdrom0: le dentro da ISO
+ * (somente leitura; ISO9660 so tem nomes em maiusculas: ver platforms/ps2/README.md). */
+static int tcb_ps2_has_data(const char *root) {
+  char p[320]; FILE *f;
+  snprintf(p, sizeof p, "%s/assets/gamedata.pac", root);
+  f = fopen(p, "rb");
+  if (!f) { snprintf(p, sizeof p, "%s/ASSETS/GAMEDATA.PAC;1", root); f = fopen(p, "rb"); }   /* ISO9660 nivel 1 */
+  fprintf(stderr, "[root] %s: %s
+", root, f ? "encontrada" : "ausente");
+  if (f) fclose(f);
+  return f != NULL;
+}
+static const char *tcb_ps2_pick_root(const char *argv0) {
+  static const char *const cand[] = {
+    "mass:/TapBattle", "mass:", "host:/TapBattle", "host:", "mc0:/TapBattle", "mc1:/TapBattle",
+    "cdrom0:/TapBattle", "cdrom0:", "cdrom0:/TAPBATTLE", "hdd0:/TapBattle" };
+  static char elfdir[260];
+  if (argv0 && *argv0) {                                 /* pasta do ELF: "host:/x/tapbattle.elf" -> "host:/x"; "cdrom0:\TAPBATTLE.ELF;1" -> "cdrom0:" */
+    snprintf(elfdir, sizeof elfdir, "%s", argv0);
+    for (char *c = elfdir; *c; c++) if (*c == '\\') *c = '/';
+    char *sl = strrchr(elfdir, '/'), *co = strchr(elfdir, ':');
+    if (sl) { *sl = 0; } else if (co) { co[1] = 0; } else elfdir[0] = 0;
+    if (sl && sl == elfdir) elfdir[0] = 0;
+    if (elfdir[0] && tcb_ps2_has_data(elfdir)) return elfdir;
+    if (elfdir[0]) {                                     /* ELF ao lado de uma subpasta TapBattle/ ou assets/ ja coberto acima */
+      static char sub[300]; snprintf(sub, sizeof sub, "%s/TapBattle", elfdir);
+      if (tcb_ps2_has_data(sub)) return sub;
+    }
+  }
+  for (size_t i = 0; i < sizeof cand / sizeof *cand; i++) {
+    if (tcb_ps2_has_data(cand[i])) return cand[i];
+  }
+  fprintf(stderr, "[root] nenhuma pasta de dados; usando %s
+", TCB_DEFAULT_ROOT);
+>>>>>>> d289121 (Update)
   return TCB_DEFAULT_ROOT;
 }
 #endif
@@ -292,6 +331,7 @@ int main(int argc, char **argv) {
     if (!strncmp(a, "--scale", 7)) { scaleGiven = true; if (!strcmp(v, "auto")) g_auto = true; else { gles_soft_request_scale(atoi(v)); g_auto = false; } }
     else if (!strncmp(a, "--max-scale", 11)) { g_maxScale = atoi(v); if (g_maxScale < 1) g_maxScale = 1; if (g_maxScale > 4) g_maxScale = 4; }
     else if (!strncmp(a, "--window", 8)) { sscanf(v, "%dx%d", &g_winW, &g_winH); }
+    else if (!strncmp(a, "--root", 6)) { if (*v) setenv("TCB_ROOT", v, 1); }      /* pasta dos dados (assets/ + font.ttf), em qualquer plataforma */
     else if (!strcmp(a, "--fullscreen")) g_fullscreen = true;
     else if (!strcmp(a, "--soft")) rendererArg = 1;
     else if (!strcmp(a, "--gpu")) rendererArg = 2;
@@ -306,7 +346,11 @@ int main(int argc, char **argv) {
   if (!root) root = SDL_AndroidGetExternalStoragePath();   /* Android/data/<pacote>/files: o Android cria a pasta e dispensa permissao de armazenamento */
 #endif
 #ifdef TCB_PS2
+<<<<<<< HEAD
   if (!root) root = tcb_ps2_pick_root();
+=======
+  if (!root) root = tcb_ps2_pick_root(argc > 0 ? argv[0] : NULL);
+>>>>>>> d289121 (Update)
 #endif
 #ifdef TCB_DEFAULT_ROOT
   if (!root) root = TCB_DEFAULT_ROOT;            /* consoles: ux0:data/TapBattle, sdmc:/switch/TapBattle... */

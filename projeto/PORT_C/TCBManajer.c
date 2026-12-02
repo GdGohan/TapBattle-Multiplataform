@@ -11201,6 +11201,7 @@ void TCBManajer_Game10(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         TCBManajer__TLoop(self, var1, 90, 567);
         break;
     case 567:
+        ;
         int32_t * * var20 = J2C_NEWARR2(int32_t *, 2, 8);
         if (((TCBManajer_tcbNow->_work[22] >= TCBManajer_PlayerCardFormationCount[0]) && (TCBManajer_tcbNow->_work[22] >= TCBManajer_PlayerCardFormationCount[1]))) {
             {
@@ -34390,6 +34391,7 @@ void TCBManajer_Game8(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         }
         break;
     case 36:
+        ;
         ObjReq * var19;
         if ((TCBManajer_tcbNow->_work[7] == 1)) {
             {
@@ -34472,6 +34474,7 @@ void TCBManajer_Game8(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         (TCBManajer_tcbNow->lp = 0);
         break;
     case 38:
+        ;
         /* J2C_REVIEW: try/catch aproximado */
         int32_t var13 = TCBManajer_tcbNow->_work[1];
         int32_t var14 = (1 - var13);

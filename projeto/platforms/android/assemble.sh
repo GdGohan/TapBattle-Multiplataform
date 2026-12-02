@@ -19,6 +19,7 @@ cp -r "$SDL/include" "$SDL/src" "$SDL/Android.mk" "$SDL/CMakeLists.txt" "$OUT/ap
   echo 'SDL_PATH := ../SDL'
   echo "LOCAL_C_INCLUDES := \$(LOCAL_PATH)/\$(SDL_PATH)/include $COMPAT/include $COMPAT/third_party $COMPAT/src $PORTC $PORTC/include"
   echo 'LOCAL_CFLAGS := -std=gnu99 -O2 -w -D_GNU_SOURCE -DAP_SDL -DTCB_DEFAULT_ROOT=\"/storage/emulated/0/Android/data/com.gdgohan.tapbattle.port/files\"'
+  [ -n "$TCB_GLES1_BUILD" ] && echo 'LOCAL_CFLAGS += -DTCB_GLES1'
   echo -n 'LOCAL_SRC_FILES :='
   for f in "$COMPAT"/src/*.c; do
     case "$(basename "$f")" in demo_main.c|game_main.c|platform_psp.c|platform_net_psp.c|platform_osk_psp.c) continue;; esac

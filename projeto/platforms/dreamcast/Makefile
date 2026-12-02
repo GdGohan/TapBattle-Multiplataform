@@ -8,6 +8,9 @@ PSP_ONLY = demo_main.c game_main.c platform_psp.c platform_net_psp.c platform_os
 SRCS = $(filter-out $(addprefix $(COMPAT)/src/,$(PSP_ONLY)),$(wildcard $(COMPAT)/src/*.c)) \
        $(foreach f,$(wildcard $(PORTC)/*.c),$(if $(findstring $$,$(f)),,$(f)))
 OBJS = $(SRCS:.c=.o)
+ifdef TCB_GLES1
+KOS_CFLAGS += -DTCB_GLES1
+endif
 KOS_CFLAGS += -std=gnu99 -O2 -w -D_GNU_SOURCE -DAP_SDL -DTCB_SDL12 -DTCB_LOWMEM -DTCB_DEFAULT_ROOT=\"/cd\" \
               -I$(COMPAT)/include -I$(COMPAT)/third_party -I$(COMPAT)/src -I$(PORTC) -I$(PORTC)/include
 all: rm-elf $(TARGET)

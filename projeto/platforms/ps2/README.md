@@ -16,9 +16,23 @@ O `CMakeLists.txt` liga `TCB_LOWMEM`, `TCB_DEFAULT_ROOT="mass:/TapBattle"` e as 
 
 ## Dados do jogo
 
-O jogo lê os dados de `mass:/TapBattle/`, ou seja, uma pasta `TapBattle` na raiz de um dispositivo de armazenamento USB.
-Os dados não entram no ELF. Copie para essa pasta os mesmos assets que as outras plataformas usam (os `.pac`, `.ogg` e
-`font.ttf` que não estão no repositório, ver `.gitignore`).
+Os dados (`assets/` com os `.pac`/`.ogg` + `font.ttf`) não entram no ELF. No início o jogo procura `assets/gamedata.pac` e usa a
+primeira pasta que o tiver (cada tentativa aparece no log como `[root] ...`):
+
+1. `--root=PASTA` ou a variável `TCB_ROOT` (se informados, valem sempre);
+2. a pasta do próprio ELF (e a subpasta `TapBattle/` dela): funciona em `host:`, `mass:`, `mc0:` e dentro de ISO sem configurar nada;
+3. `mass:/TapBattle`, `mass:` (raiz do pendrive), `host:/TapBattle`, `host:` (os assets ficam em `host:/assets`),
+   `mc0:/TapBattle`, `mc1:/TapBattle`, `cdrom0:/TapBattle`, `cdrom0:`, `cdrom0:/TAPBATTLE`, `hdd0:/TapBattle`.
+
+Se nada for achado, cai em `mass:/TapBattle`.
+
+### Dentro de uma ISO (cdrom0:)
+
+Coloque `tapbattle.elf` (ou o nome que o `SYSTEM.CNF` apontar) e a pasta `assets/` na raiz da ISO, ou tudo dentro de `TapBattle/`.
+A leitura é só de leitura, então `config/` e saves não gravam ali: use `mass:`/`mc0:` para isso.
+**Não validado:** o ISO9660 nível 1 usa nomes em maiúsculas com `;1`. O jogo testa `ASSETS/GAMEDATA.PAC;1` para detectar a pasta, mas
+os demais arquivos são abertos com os nomes em minúsculas que o código usa; se o leitor de CD do ps2sdk for sensível a maiúsculas,
+gere a ISO com nomes longos (Joliet/UDF) ou renomeie para maiúsculas e avise para tratarmos isso no código.
 
 ## Memória
 
