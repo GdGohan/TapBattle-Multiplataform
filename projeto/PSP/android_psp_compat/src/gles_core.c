@@ -46,6 +46,9 @@ static int pow2_min8(int v) { int p = 8; while (p < v) p <<= 1; return p; }
 #define TEX_CLUT_MIN_PIXELS (128 * 128)
 #endif
 static size_t g_texBytes;                           /* estimativa do que as texturas ocupam no backend */
+static size_t g_tileBytes;                          /* texturas > 512 px (em tiles RGBA, sem compactacao) */
+size_t ap_tex_bytes(void) { return g_texBytes; }
+size_t ap_tile_bytes(void) { return g_tileBytes; }
 
 typedef struct { uint16_t key; uint32_t cnt; } QCol;
 static int g_qch;
@@ -144,9 +147,133 @@ static bool tex_compact(GLTexImage *img, UVMap *uv, size_t *bytes) {
   return true;
 }
 
-typedef struct { bool used; GLTexImage img; void *h; bool linear, repeat; TileGrid *grid; float su, sv, ou, ov; size_t bytes; } Tex;
+/* ---------- cache de texturas (consoles com pouca RAM) ----------
+ * Na luta o jogo mantem ~90 paginas de sprite 512x512 vivas (os dois lutadores inteiros), mas cada quadro usa poucas.
+ * Com o cache ligado, cada textura CLUT8 grande guarda so os indices comprimidos (LZ, 5-15x menor em sprites) + a paleta;
+ * o handle do backend (copia descomprimida) existe so para as usadas recentemente, ate o orcamento TCB_TEXCACHE_KB.
+ * Uma textura so e descarregada se nao foi usada nos 2 ultimos quadros: PSP (GE) e 3DS (citro3d) ainda podem estar desenhando o
+ * quadro anterior a partir da lista de comandos. Orcamento: TCB_TEXCACHE_KB (variavel de ambiente ou -D na compilacao). */
+#ifndef TCB_TEXCACHE_KB
+#if defined(TCB_LOWMEM)
+#define TCB_TEXCACHE_KB 4096                             /* PS2 / Dreamcast: 32 MB / 16 MB de RAM */
+#elif defined(__PSP__) || defined(__3DS__) || defined(_3DS)
+#define TCB_TEXCACHE_KB 8192                             /* PSP-1000 tem ~24 MB livres; 3DS antigo ~64 MB para tudo */
+#else
+#define TCB_TEXCACHE_KB 0                                /* 0 = desligado (PC, Vita, Switch, Wii U, celulares) */
+#endif
+#endif
+static long g_cacheBudget = -1; static size_t g_cacheBytes, g_cacheZBytes; static uint32_t g_frameNo; size_t ap_texcache_loads;
+static bool cache_on(void) {
+  if (g_cacheBudget < 0) { const char *e = getenv("TCB_TEXCACHE_KB"); g_cacheBudget = (e && *e ? atol(e) : TCB_TEXCACHE_KB) * 1024L; }
+  return g_cacheBudget > 0;
+}
+void ap_texcache_stats(size_t *resident, size_t *compressed) { *resident = g_cacheBytes; *compressed = g_cacheZBytes; }
+
+/* LZ simples (formato de blocos do LZ4): token = literais(4 bits) | (casamento-4)(4 bits), extensoes de 255, offset de 16 bits. */
+static uint8_t *lz_pack(const uint8_t *src, uint32_t n, uint32_t *outLen) {
+  uint32_t cap = n + n / 255 + 16; uint8_t *dst = (uint8_t *)malloc(cap); uint32_t *ht = (uint32_t *)malloc(4096 * sizeof *ht);
+  if (!dst || !ht) { free(dst); free(ht); return NULL; }
+  memset(ht, 0xFF, 4096 * sizeof *ht);
+  uint32_t ip = 0, anchor = 0, op = 0;
+  #define LZ_RD32(p) ((uint32_t)(p)[0] | (uint32_t)(p)[1] << 8 | (uint32_t)(p)[2] << 16 | (uint32_t)(p)[3] << 24)
+  while (n >= 13 && ip + 12 <= n) {
+    uint32_t seq = LZ_RD32(src + ip), h = (seq * 2654435761u) >> 20, ref = ht[h]; ht[h] = ip;
+    if (ref == 0xFFFFFFFFu || ip - ref > 65535 || LZ_RD32(src + ref) != seq) { ip++; continue; }
+    uint32_t ml = 4; while (ip + ml < n - 5 && src[ref + ml] == src[ip + ml]) ml++;
+    uint32_t lit = ip - anchor, mlx = ml - 4;
+    uint8_t *tok = dst + op++;
+    *tok = (uint8_t)((lit >= 15 ? 15 : lit) << 4 | (mlx >= 15 ? 15 : mlx));
+    if (lit >= 15) { uint32_t r = lit - 15; while (r >= 255) { dst[op++] = 255; r -= 255; } dst[op++] = (uint8_t)r; }
+    memcpy(dst + op, src + anchor, lit); op += lit;
+    uint32_t off = ip - ref; dst[op++] = (uint8_t)off; dst[op++] = (uint8_t)(off >> 8);
+    if (mlx >= 15) { uint32_t r = mlx - 15; while (r >= 255) { dst[op++] = 255; r -= 255; } dst[op++] = (uint8_t)r; }
+    ip += ml; anchor = ip;
+  }
+  #undef LZ_RD32
+  uint32_t lit = n - anchor;
+  dst[op++] = (uint8_t)((lit >= 15 ? 15 : lit) << 4);
+  if (lit >= 15) { uint32_t r = lit - 15; while (r >= 255) { dst[op++] = 255; r -= 255; } dst[op++] = (uint8_t)r; }
+  memcpy(dst + op, src + anchor, lit); op += lit;
+  free(ht);
+  uint8_t *fit = (uint8_t *)realloc(dst, op); if (fit) dst = fit;
+  *outLen = op; return dst;
+}
+static bool lz_unpack(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t dn) {
+  uint32_t ip = 0, op = 0;
+  while (ip < n) {
+    uint32_t tok = src[ip++], lit = tok >> 4, ml = tok & 15;
+    if (lit == 15) { uint32_t b; do { if (ip >= n) return false; b = src[ip++]; lit += b; } while (b == 255); }
+    if (ip + lit > n || op + lit > dn) return false;
+    memcpy(dst + op, src + ip, lit); ip += lit; op += lit;
+    if (ip >= n) break;                                   /* ultima sequencia: so literais */
+    if (ip + 2 > n) return false;
+    uint32_t off = src[ip] | (uint32_t)src[ip + 1] << 8; ip += 2;
+    if (ml == 15) { uint32_t b; do { if (ip >= n) return false; b = src[ip++]; ml += b; } while (b == 255); }
+    ml += 4;
+    if (off == 0 || off > op || op + ml > dn) return false;
+    uint8_t *d = dst + op; const uint8_t *r = d - off;
+    if (off >= ml) memcpy(d, r, ml); else for (uint32_t k = 0; k < ml; k++) d[k] = r[k];
+    op += ml;
+  }
+  return op == dn;
+}
+static void cache_trim(const void *keep);
+
+typedef struct {
+  bool used; GLTexImage img; void *h; bool linear, repeat; TileGrid *grid; float su, sv, ou, ov; size_t bytes;
+  /* cache de texturas (TCB_TEXCACHE_KB / TCB_LOWMEM): indices CLUT8 comprimidos em RAM; o handle do backend e recriado sob demanda */
+  uint8_t *z; uint32_t zlen; uint8_t zkind; uint32_t *zclut; int znclut; uint32_t lastUse; size_t resBytes;
+} Tex;
 #define MAX_TEX 1024
 static Tex g_tex[MAX_TEX]; static GLuint g_bound;
+
+static void tex_cache_load(Tex *x) {
+  size_t n = (size_t)x->img.pw * x->img.ph;
+  uint8_t *idx = NULL;
+  if (x->zkind == 1) {                                   /* PTXC: o proprio zlib do arquivo */
+    int outn = 0; idx = (uint8_t *)stbi_zlib_decode_malloc((const char *)x->z, (int)x->zlen, &outn);
+    if (idx && (size_t)outn < n) { free(idx); idx = NULL; }
+  } else {
+    idx = (uint8_t *)malloc(n);
+    if (idx && !lz_unpack(x->z, x->zlen, idx, (uint32_t)n)) { free(idx); idx = NULL; }
+  }
+  if (!idx) { Log_wf("texcache", "falha ao descomprimir %dx%d", x->img.pw, x->img.ph); return; }
+  GLTexImage im = x->img; im.data = NULL; im.idx = idx; im.clut = x->zclut; im.nclut = x->znclut;
+  PROF_BEGIN(PROF_TEX); x->h = g_gl_backend->tex_create(&im); PROF_END(PROF_TEX); ap_prof_ntex++; ap_texcache_loads++;
+  free(idx);
+  if (x->h) { x->resBytes = n + 1024; g_cacheBytes += x->resBytes; }
+  cache_trim(x);
+}
+/* Descarrega as texturas do cache usadas ha mais tempo ate caber no orcamento (nunca as do quadro atual). */
+static void cache_trim(const void *keep) {
+  while (g_cacheBytes > (size_t)g_cacheBudget) {
+    Tex *old = NULL;
+    for (int i = 1; i < MAX_TEX; i++) { Tex *x = &g_tex[i];
+      if (x->used && x->z && x->h && x != keep && (uint32_t)(g_frameNo - x->lastUse) >= 2 && (!old || (int32_t)(x->lastUse - old->lastUse) < 0)) old = x; }
+    if (!old) break;
+    g_gl_backend->tex_destroy(old->h); old->h = NULL;
+    g_cacheBytes -= old->resBytes; old->resBytes = 0;
+  }
+}
+/* Poe uma textura CLUT8 recem-criada (img com idx/clut) no cache. zlib != NULL: indices ja comprimidos (PTXC). */
+static bool tex_cache_adopt(Tex *x, const GLTexImage *im, const uint8_t *zlib, uint32_t zlibLen) {
+  if (!cache_on() || !g_gl_backend || !im->idx || !im->clut || (size_t)im->pw * im->ph < 128 * 128) return false;
+  size_t n = (size_t)im->pw * im->ph;
+  uint32_t zl = 0; uint8_t *z;
+  if (zlib) { z = (uint8_t *)malloc(zlibLen); if (z) memcpy(z, zlib, zlibLen); zl = zlibLen; }
+  else z = lz_pack(im->idx, (uint32_t)n, &zl);
+  uint32_t *clut = (uint32_t *)malloc(256 * sizeof *clut);
+  if (!z || !clut) { free(z); free(clut); return false; }
+  memcpy(clut, im->clut, (size_t)(im->nclut < 256 ? im->nclut : 256) * 4);
+  x->z = z; x->zlen = zl; x->zkind = zlib ? 1 : 0; x->zclut = clut; x->znclut = im->nclut < 256 ? im->nclut : 256;
+  x->img = *im; x->img.data = NULL; x->img.idx = NULL; x->img.clut = NULL;
+  g_cacheZBytes += zl + 1024;
+  PROF_BEGIN(PROF_TEX); x->h = g_gl_backend->tex_create(im); PROF_END(PROF_TEX); ap_prof_ntex++;
+  x->lastUse = g_frameNo;
+  if (x->h) { x->resBytes = n + 1024; g_cacheBytes += x->resBytes; }
+  cache_trim(x);
+  return true;
+}
 
 /* ---------- texturas identicas compartilhadas ----------
  * O jogo carrega o mesmo recurso em varios slots (ex.: card000 nos slots 6..13 do baralho padrao do Treinamento):
@@ -181,6 +308,16 @@ static void *tex_create_shared(const GLTexImage *im) {
   if (h && g_nshared < MAX_TEX) g_shared[g_nshared++] = (SharedTex){ h, k1, k2, im->w, im->h, im->pw, im->ph, 1 };
   return h;
 }
+void ap_tex_dump(void) {                                   /* diagnostico: texturas vivas no backend (maiores primeiro) */
+  bool seen[MAX_TEX] = { false };
+  for (int r = 0; r < 40; r++) { int b = -1;
+    for (int i = 0; i < g_nshared; i++) if (!seen[i] && (b < 0 || g_shared[i].pw * g_shared[i].ph > g_shared[b].pw * g_shared[b].ph)) b = i;
+    if (b < 0) break; seen[b] = true;
+    int clut = 0; for (int t = 0; t < MAX_TEX; t++) if (g_tex[t].used && g_tex[t].h == g_shared[b].h) { clut = g_tex[t].bytes < (size_t)g_shared[b].pw * g_shared[b].ph * 2; break; }
+    Log_ef("texdump", "%dx%d (pot %dx%d) refs=%d %s", g_shared[b].w, g_shared[b].h_, g_shared[b].pw, g_shared[b].ph, g_shared[b].refs, clut ? "clut8" : "4444/8888");
+  }
+  Log_ef("texdump", "total %d texturas", g_nshared);
+}
 static void tex_destroy_shared(void *h) {
   if (!h || !g_gl_backend) return;
   for (int i = 0; i < g_nshared; i++) if (g_shared[i].h == h) {
@@ -192,9 +329,15 @@ static void tex_destroy_shared(void *h) {
 
 /* libera uma textura: simples (handle + copia) ou em tiles (um handle por tile) */
 static void tex_release(Tex *x) {
+  if (x->z) {                                            /* textura do cache */
+    if (x->h && g_gl_backend) { g_gl_backend->tex_destroy(x->h); g_cacheBytes -= x->resBytes; }
+    g_cacheZBytes -= x->zlen + 1024;
+    free(x->z); free(x->zclut); x->z = NULL; x->zclut = NULL; x->zlen = 0; x->resBytes = 0; x->h = NULL; x->bytes = 0;
+    return;
+  }
   if (x->grid) {
     for (int i = 0; i < x->grid->nx * x->grid->ny; i++)
-      if (x->grid->tiles[i].h && g_gl_backend) g_gl_backend->tex_destroy(x->grid->tiles[i].h);
+      { if (x->grid->tiles[i].h && g_gl_backend) g_gl_backend->tex_destroy(x->grid->tiles[i].h); g_tileBytes -= (size_t)x->grid->tiles[i].img.pw * x->grid->tiles[i].img.ph * 4; }
     TileGrid_free(x->grid); free(x->grid); x->grid = NULL;
   } else {
     tex_destroy_shared(x->h);
@@ -215,7 +358,7 @@ bool GLES_init(int w, int h) {
   if (!g_gl_backend) g_gl_backend = gles_backend_gu();
   return g_gl_backend && g_gl_backend->init(w, h);
 }
-void GLES_beginFrame(void) { if (g_gl_backend) g_gl_backend->begin(); }
+void GLES_beginFrame(void) { g_frameNo++; if (g_gl_backend) g_gl_backend->begin(); }
 void GLES_endFrame(void) { if (g_gl_backend) g_gl_backend->end(); }
 void GLES_shutdown(void) {
   for (int i = 0; i < MAX_TEX; i++) if (g_tex[i].used) { tex_release(&g_tex[i]); g_tex[i].used = false; }
@@ -276,13 +419,14 @@ void glTexImage2D(GLenum t, GLint lvl, GLint ifmt, GLsizei w, GLsizei h, GLint b
     x->grid = malloc(sizeof *x->grid);
     if (!x->grid || !TileGrid_build(x->grid, px, w, h, fmt)) { free(x->grid); x->grid = NULL; S.err = 0x0505; return; }
     if (g_gl_backend) for (int i = 0; i < x->grid->nx * x->grid->ny; i++) {
-      TexTile *tt = &x->grid->tiles[i]; PROF_BEGIN(PROF_TEX); tt->h = g_gl_backend->tex_create(&tt->img); PROF_END(PROF_TEX); ap_prof_ntex++;
+      TexTile *tt = &x->grid->tiles[i]; g_tileBytes += (size_t)tt->img.pw * tt->img.ph * 4; PROF_BEGIN(PROF_TEX); tt->h = g_gl_backend->tex_create(&tt->img); PROF_END(PROF_TEX); ap_prof_ntex++;
       free(tt->img.data); tt->img.data = NULL;         /* o backend ja tem a copia */
     }
     return;
   }
   if (!GLTex_prepare(&x->img, px, w, h, fmt)) { S.err = 0x0505; return; }          /* GL_OUT_OF_MEMORY */
   { UVMap uv; size_t by; tex_compact(&x->img, &uv, &by); x->su = uv.su; x->sv = uv.sv; x->ou = uv.ou; x->ov = uv.ov; x->bytes = by; g_texBytes += by; }
+  if (x->img.idx) { GLTexImage im = x->img; if (tex_cache_adopt(x, &im, NULL, 0)) { g_texBytes -= x->bytes; x->bytes = 0; free(im.idx); free(im.clut); free(im.data); return; } }
   x->h = tex_create_shared(&x->img);
   if (x->h) { free(x->img.data); x->img.data = NULL; free(x->img.idx); x->img.idx = NULL; free(x->img.clut); x->img.clut = NULL; }   /* o backend ja tem a copia: poupa RAM */
 }
@@ -307,6 +451,7 @@ static bool tex_image_bitmap_direct(GLenum target, GLint level, const Bitmap *bm
   Tex *x = &g_tex[g_bound]; tex_release(x);
   GLTexImage image = { .data = dst, .w = bmp->width, .h = bmp->height, .pw = pw, .ph = ph };
   { UVMap uv; size_t by; tex_compact(&image, &uv, &by); x->su = uv.su; x->sv = uv.sv; x->ou = uv.ou; x->ov = uv.ov; x->bytes = by; g_texBytes += by; }
+  if (image.idx && tex_cache_adopt(x, &image, NULL, 0)) { g_texBytes -= x->bytes; x->bytes = 0; x->grid = NULL; free(image.data); free(image.idx); free(image.clut); return true; }
   x->h = tex_create_shared(&image);
   /* submit() mapeia os UVs por su/sv/ou/ov (escala + deslocamento do recorte): sem isto era 0/0 = NaN e a textura saia ilegivel. */
   x->img = image; x->img.data = NULL; x->img.idx = NULL; x->img.clut = NULL; x->grid = NULL;
@@ -334,6 +479,8 @@ bool GLUtils_texImagePtxc(const uint8_t *d, int len) {
   Tex *x = &g_tex[g_bound]; tex_release(x);
   GLTexImage im = { .data = NULL, .w = cw, .h = ch, .pw = pw, .ph = ph, .idx = idx, .clut = clut, .nclut = n };
   x->su = (float)w / pw; x->sv = (float)h / ph; x->ou = -(float)x0 / pw; x->ov = -(float)y0 / ph;
+  x->grid = NULL;
+  if (tex_cache_adopt(x, &im, d + 28 + 4 * n, zl)) { free(idx); free(clut); return true; }
   x->bytes = (size_t)pw * ph + 512; g_texBytes += x->bytes;
   x->h = tex_create_shared(&im);
   x->img = im; x->img.idx = NULL; x->img.clut = NULL; x->grid = NULL;
@@ -479,7 +626,8 @@ static void submit(GLenum mode, int count, int first, const void *indices, GLenu
     Log_wf("GLES", "draw com %d vertices > %d: truncado", count, MAX_BATCH);
     count = mode == GL_TRIANGLES ? (MAX_BATCH / 3) * 3 : mode == GL_LINES ? (MAX_BATCH / 2) * 2 : MAX_BATCH;
   }
-  Tex *t = (c->textured && g_bound && g_tex[g_bound].used && (g_tex[g_bound].h || g_tex[g_bound].grid)) ? &g_tex[g_bound] : NULL;
+  Tex *t = (c->textured && g_bound && g_tex[g_bound].used && (g_tex[g_bound].h || g_tex[g_bound].grid || g_tex[g_bound].z)) ? &g_tex[g_bound] : NULL;
+  if (t && t->z) { t->lastUse = g_frameNo; if (!t->h) tex_cache_load(t); if (!t->h) t = NULL; }
   float su = t && !t->grid ? t->su : 1.f, sv = t && !t->grid ? t->sv : 1.f, ou = t && !t->grid ? t->ou : 0.f, ov = t && !t->grid ? t->ov : 0.f;
   uint32_t flat = pack(c->color);
   for (int i = 0; i < count; i++) {

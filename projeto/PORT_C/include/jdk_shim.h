@@ -422,187 +422,67 @@ static inline IntBuffer *IntBuffer_flip(IntBuffer *f) { if (f) { f->cap = f->pos
 static inline int32_t IntBuffer_get(IntBuffer *f, int32_t i) { return (f && i >= 0 && i < f->cap) ? f->d[i] : 0; }
 static inline const int32_t *IntBuffer_data(const IntBuffer *f) { return f ? f->d : NULL; }
 
-/* ============================ regex minimo ============================ */
-/* Suporta: literais, ., \d \s \w \. \\ \$ \( \) \[ \], classes [..] com ranges e negacao,
- * quantificadores * + ? {n,m}, grupos (..) (capturados por grupo), ancoras ^ $. */
-typedef struct Pattern { char pat[256]; } Pattern;
+/* ============================ java.util.regex ============================ */
+/* Motor em j2c_regex.c (grupos numerados como no Java, alternancia, {n,m}, preguicosos, (?i)). O padrao compilado vem do
+ * cache do motor: Pattern.compile dentro de lacos nao recompila nem aloca de novo. */
+#define Pattern_CASE_INSENSITIVE 2
+#define Pattern_MULTILINE 8
+#define Pattern_DOTALL 32
+typedef struct Pattern { J2CRx *rx; } Pattern;
 typedef struct Matcher {
-    char pat[256];
+    J2CRx *rx;
     const char *text; int32_t len;
     int32_t start, end;                  /* match atual */
-    int32_t gs[10], ge[10]; int32_t ngroups;
+    int32_t gs[J2C_RX_MAXG], ge[J2C_RX_MAXG];
     int32_t searchFrom; bool found;
 } Matcher;
 
-static inline Pattern *Pattern_compile(const char *p) { Pattern *q = (Pattern *)calloc(1, sizeof(Pattern)); snprintf(q->pat, sizeof q->pat, "%s", p ? p : ""); return q; }
-static inline Pattern *Pattern_compileFlags(const char *p, int32_t flags) { (void)flags; return Pattern_compile(p); }
-
-/* motor: retorna 1 se casou em text[i..], preenchendo *endOut */
-static int jdk_rx_match(const char *pat, const char *text, int *endOut, int32_t gs[10], int32_t ge[10], int ng);
-
-static int jdk_rx_atom(const char *pat, int pi, const char *text, int ti, int *nextPi) {
-    char c = pat[pi];
-    if (c == '\\') {
-        char e = pat[pi + 1];
-        int ok = 0;
-        switch (e) {
-            case 'd': ok = isdigit((unsigned char)text[ti]); break;
-            case 'D': ok = !isdigit((unsigned char)text[ti]); break;
-            case 's': ok = isspace((unsigned char)text[ti]); break;
-            case 'w': ok = isalnum((unsigned char)text[ti]) || text[ti] == '_'; break;
-            case 'n': ok = text[ti] == '\n'; break;
-            case 't': ok = text[ti] == '\t'; break;
-            default:  ok = text[ti] == e; break;
-        }
-        *nextPi = pi + 2;
-        return ok ? 1 : 0;
-    }
-    if (c == '.') { *nextPi = pi + 1; return text[ti] ? 1 : 0; }
-    if (c == '[') {
-        int j = pi + 1, neg = 0;
-        if (pat[j] == '^') { neg = 1; j++; }
-        int hit = 0;
-        while (pat[j] && pat[j] != ']') {
-            char lo = pat[j], hi = lo;
-            if (pat[j] == '\\' && pat[j + 1]) { lo = pat[j + 1]; j++; }
-            if (pat[j + 1] == '-' && pat[j + 2] && pat[j + 2] != ']') { hi = pat[j + 2]; j += 2; }
-            if ((unsigned char)text[ti] >= (unsigned char)lo && (unsigned char)text[ti] <= (unsigned char)hi) hit = 1;
-            j++;
-        }
-        *nextPi = j + 1;
-        return neg ? !hit : hit;
-    }
-    *nextPi = pi + 1;
-    return text[ti] == c;
+static inline Pattern *Pattern_compileFlags(const char *p, int32_t flags) {
+    Pattern *q = (Pattern *)calloc(1, sizeof(Pattern));
+    if (q) q->rx = j2c_rx_compile(p ? p : "", flags);
+    return q;
 }
-
-static int jdk_rx_seq(const char *pat, int pi, const char *text, int ti, int *endOut, int32_t gs[10], int32_t ge[10], int ng) {
-    for (;;) {
-        if (!pat[pi]) { *endOut = ti; return 1; }
-        if (pat[pi] == ')' || pat[pi] == '|') { *endOut = ti; return 1; }
-        if (pat[pi] == '$' && !pat[pi + 1]) { *endOut = ti; return text[ti] == 0; }
-        if (pat[pi] == '(') {
-            int close = pi + 1, depth = 1;
-            while (pat[close] && depth) { if (pat[close] == '(') depth++; else if (pat[close] == ')') depth--; close++; }
-            int g = (ng < 10) ? ng : 9;
-            int sub = pi + 1, subLen = close - 1 - sub;
-            char subpat[256]; if (subLen > 255) subLen = 255;
-            memcpy(subpat, pat + sub, (size_t)subLen); subpat[subLen] = 0;
-            /* tentativa gulosa simples: casa o subpadrao e segue */
-            int qmin = 1, qmax = 1;
-            int after = close;
-            if (pat[after] == '*') { qmin = 0; qmax = 999; after++; }
-            else if (pat[after] == '+') { qmin = 1; qmax = 999; after++; }
-            else if (pat[after] == '?') { qmin = 0; qmax = 1; after++; }
-            int ends[512], cnt = 0;
-            int e;
-            if (jdk_rx_match(subpat, text + ti, &e, gs, ge, ng + 1)) ends[cnt++] = ti + e;
-            for (int k = 0; k < cnt; k++) {
-                int st2 = ti; (void)st2;
-                int e2;
-                if (jdk_rx_seq(pat, after, text, ends[k], &e2, gs, ge, ng + 1)) {
-                    if (g < 10) { gs[g] = ti; ge[g] = ends[k]; }
-                    *endOut = e2; return 1;
-                }
-            }
-            if (qmin == 0) {
-                int e2;
-                if (jdk_rx_seq(pat, after, text, ti, &e2, gs, ge, ng)) { if (g < 10) { gs[g] = -1; ge[g] = -1; } *endOut = e2; return 1; }
-            }
-            return 0;
-        }
-        int nextPi = pi, ok = jdk_rx_atom(pat, pi, text, ti, &nextPi);
-        char q = pat[nextPi];
-        if (q == '*' || q == '+' || q == '?') {
-            int minc = (q == '+') ? 1 : 0, maxc = (q == '?') ? 1 : 999;
-            int ends[512], cnt = 0, p2 = ti;
-            ends[cnt++] = ti;
-            while (cnt < 511) {
-                int np2, okk = jdk_rx_atom(pat, pi, text, p2, &np2);
-                if (!okk) break;
-                p2 = np2; ends[cnt++] = p2;
-            }
-            for (int k = cnt - 1; k >= minc && k >= 0; k--) {
-                if (k > maxc) continue;
-                int e2;
-                if (jdk_rx_seq(pat, nextPi + 1, text, ends[k], &e2, gs, ge, ng)) { *endOut = e2; return 1; }
-            }
-            return 0;
-        }
-        if (!ok) return 0;
-        ti = nextPi; pi = nextPi;
-    }
-}
-
-static int jdk_rx_match(const char *pat, const char *text, int *endOut, int32_t gs[10], int32_t ge[10], int ng) {
-    /* Alternancia de nivel 0 ("a|b|c"): o motor de sequencia tratava '|' como fim do padrao, entao so a 1a alternativa casava
-     * (ex.: StageLimit "(-?\d+|left|right|both)" nunca lia left/right/both). Tenta cada alternativa, na ordem, como o Java. */
-    {
-        int depth = 0, inCls = 0, nalt = 0, cut[16];
-        for (int k = 0; pat[k]; k++) {
-            char ch = pat[k];
-            if (ch == '\\' && pat[k + 1]) { k++; continue; }
-            if (inCls) { if (ch == ']') inCls = 0; continue; }
-            if (ch == '[') inCls = 1;
-            else if (ch == '(') depth++;
-            else if (ch == ')') { if (depth > 0) depth--; }
-            else if (ch == '|' && depth == 0 && nalt < 15) cut[nalt++] = k;
-        }
-        if (nalt > 0) {
-            char alt[256]; int from = 0, plen = (int)strlen(pat);
-            for (int a = 0; a <= nalt; a++) {
-                int to = (a < nalt) ? cut[a] : plen, len = to - from;
-                if (len > 255) len = 255;
-                memcpy(alt, pat + from, (size_t)len); alt[len] = 0;
-                if (jdk_rx_match(alt, text, endOut, gs, ge, ng)) return 1;
-                from = to + 1;
-            }
-            return 0;
-        }
-    }
-    int anchor = 0, pi = 0;
-    if (pat[0] == '^') { anchor = 1; pi = 1; }
-    for (int i = 0; i < 10; i++) { gs[i] = -1; ge[i] = -1; }
-    int e;
-    if (jdk_rx_seq(pat, pi, text, 0, &e, gs, ge, ng)) { *endOut = e; return 1; }
-    if (anchor) return 0;
-    for (int i = 1; text[i - 1]; i++) {
-        for (int k = 0; k < 10; k++) { gs[k] = -1; ge[k] = -1; }
-        if (jdk_rx_seq(pat, pi, text, i, &e, gs, ge, ng)) { *endOut = e; return 1; }
-    }
-    return 0;
-}
+static inline Pattern *Pattern_compile(const char *p) { return Pattern_compileFlags(p, 0); }
+static inline bool Pattern_matches(const char *re, const char *text) { return Str_matches(text, re); }
 
 static inline Matcher *Pattern_matcher(Pattern *p, const char *text) {
     Matcher *m = (Matcher *)calloc(1, sizeof(Matcher));
-    snprintf(m->pat, sizeof m->pat, "%s", p ? p->pat : "");
-    m->text = text ? text : ""; m->len = (int32_t)strlen(m->text); m->searchFrom = 0;
+    if (!m) return NULL;
+    m->rx = p ? p->rx : NULL;
+    m->text = text ? text : ""; m->len = (int32_t)strlen(m->text); m->searchFrom = 0; m->start = m->end = -1;
     return m;
 }
 static inline bool Matcher_find(Matcher *m) {
     if (!m) return false;
-    int e;
-    int32_t gs[10], ge[10];
-    for (int32_t i = m->searchFrom; i <= m->len; i++) {
-        char *sub = (char *)m->text + i;
-        if (jdk_rx_match(m->pat, sub, &e, gs, ge, 0)) {
-            m->start = i; m->end = i + e;
-            for (int k = 0; k < 10; k++) { m->gs[k] = gs[k] >= 0 ? gs[k] + i : -1; m->ge[k] = ge[k] >= 0 ? ge[k] + i : -1; }
-            m->searchFrom = (m->end > m->start) ? m->end : m->end + 1;
-            m->found = true; return true;
-        }
-    }
-    m->found = false; return false;
+    if (m->searchFrom > m->len || !j2c_rx_exec(m->rx, m->text, m->len, m->searchFrom, false, false, m->gs, m->ge)) { m->found = false; return false; }
+    m->start = m->gs[0]; m->end = m->ge[0];
+    m->searchFrom = (m->end > m->start) ? m->end : m->end + 1;
+    m->found = true; return true;
 }
+static inline bool Matcher_matches(Matcher *m) {
+    if (!m) return false;
+    m->found = j2c_rx_exec(m->rx, m->text, m->len, 0, true, true, m->gs, m->ge);
+    if (m->found) { m->start = m->gs[0]; m->end = m->ge[0]; m->searchFrom = m->end; }
+    return m->found;
+}
+static inline bool Matcher_lookingAt(Matcher *m) {
+    if (!m) return false;
+    m->found = j2c_rx_exec(m->rx, m->text, m->len, 0, false, true, m->gs, m->ge);
+    if (m->found) { m->start = m->gs[0]; m->end = m->ge[0]; m->searchFrom = m->end > m->start ? m->end : m->end + 1; }
+    return m->found;
+}
+static inline int32_t Matcher_groupCount(Matcher *m) { return m ? j2c_rx_groups(m->rx) : 0; }
 static inline const char *Matcher_group(Matcher *m, int32_t g) {
-    if (!m || !m->found || g < 0 || g >= 10) return NULL;
+    if (!m || !m->found || g < 0 || g > j2c_rx_groups(m->rx)) return NULL;
     if (m->gs[g] < 0) return NULL;
     return Str_sub2(m->text, m->gs[g], m->ge[g]);
 }
-static inline int32_t Matcher_start(Matcher *m) { return m ? m->start : -1; }
-static inline int32_t Matcher_end(Matcher *m) { return m ? m->end : -1; }
-static inline bool Matcher_matches(Matcher *m) { return m ? (m->start == 0 && m->end == m->len) : false; }
-static inline const char *Matcher_replaceAll(Matcher *m, const char *r) { (void)m; return r; }
+static inline const char *Matcher_group0(Matcher *m) { return Matcher_group(m, 0); }
+static inline int32_t Matcher_start(Matcher *m) { return m && m->found ? m->start : -1; }
+static inline int32_t Matcher_end(Matcher *m) { return m && m->found ? m->end : -1; }
+static inline Matcher *Matcher_reset(Matcher *m) { if (m) { m->searchFrom = 0; m->found = false; } return m; }
+static inline const char *Matcher_replaceAll(Matcher *m, const char *r) { return m ? j2c_rx_replace(m->rx, m->text, r, true) : r; }
+static inline const char *Matcher_replaceFirst(Matcher *m, const char *r) { return m ? j2c_rx_replace(m->rx, m->text, r, false) : r; }
 
 /* ============================ utilidades ============================ */
 typedef struct SparseBooleanArray { int32_t n, cap; int32_t *k; bool *v; } SparseBooleanArray;

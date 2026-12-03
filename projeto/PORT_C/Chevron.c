@@ -32,8 +32,8 @@ void Chevron_onDraw(Chevron *self, Canvas * cv) {
     Bitmap * sprite = MenuSkin_bitmap(J2C_TODO("metodo desconhecido", "getContext"), "arrow_left");
     if ((sprite != NULL)) {
         {
-        float sz = fmin(w, h);
-        float sc = (sz / fmax(Bitmap_getWidth(sprite), Bitmap_getHeight(sprite)));
+        float sz = fminf(w, h);
+        float sc = (sz / J2C_maxI(Bitmap_getWidth(sprite), Bitmap_getHeight(sprite)));
         Canvas_save(cv);
         Canvas_translate(cv, (w / 2.0f), (h / 2.0f));
         Canvas_scale(cv, (self->right ? (-sc) : sc), sc);
@@ -44,7 +44,7 @@ void Chevron_onDraw(Chevron *self, Canvas * cv) {
     }
     float cx = (w / 2.0f);
     float cy = (h / 2.0f);
-    float s = (fmin(w, h) * 0.26f);
+    float s = (fminf(w, h) * 0.26f);
     float dir = (self->right ? 1.0f : (-1.0f));
     for (int32_t k = (-1); (k <= 1); (k += 2)) {
         {

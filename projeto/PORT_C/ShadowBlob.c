@@ -70,17 +70,17 @@ void ShadowBlob_load(void) {
                         } else if (Str_eq(k, "shadowmode")) {
                             (ShadowBlob_reflection = Str_eqIC(v, "reflection"));
                         } else if (Str_eq(k, "shadowwidth")) {
-                            (ShadowBlob_width = fmax(4, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
+                            (ShadowBlob_width = J2C_maxI(4, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
                         } else if (Str_eq(k, "shadowheight")) {
-                            (ShadowBlob_height = fmax(2, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
+                            (ShadowBlob_height = J2C_maxI(2, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
                         } else if (Str_eq(k, "shadowalpha")) {
-                            (ShadowBlob_alpha = fmax(0, fmin(255, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
+                            (ShadowBlob_alpha = J2C_maxI(0, J2C_minI(255, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
                         } else if (Str_eq(k, "shadowyoffset")) {
                             (ShadowBlob_yOffset = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
                         } else if (Str_eq(k, "shadowfadedist")) {
-                            (ShadowBlob_fadeDist = fmax(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
+                            (ShadowBlob_fadeDist = J2C_maxI(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
                         } else if (Str_eq(k, "shadowminscale")) {
-                            (ShadowBlob_minScale = fmax(0, fmin(100, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
+                            (ShadowBlob_minScale = J2C_maxI(0, J2C_minI(100, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
                         } else if (Str_eq(k, "shadowimage")) {
                             (ShadowBlob_image = J2C_strkeep(v));
                         }
@@ -125,10 +125,10 @@ void ShadowBlob_newFrame(void) {
     (ShadowBlob_frame++);
 }
 
-/* parcial: 2 TODO */
+/* O port nunca perde o contexto GL; GLES20.glIsTexture nao existe aqui (era um J2C_TODO que dava false), o que recriava a textura da sombra
+ * (bitmap 64x32 + textura) TODO quadro: vazamento de ~17 KB/quadro e custo extra. So confere se a textura existe. */
 bool ShadowBlob_texValid(void) {
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    return (((ShadowBlob_tex != NULL) && (AndroidGLTexture_GetImage(ShadowBlob_tex) != 0)) && ((!AndroidGLRender_isDeviceSupportGLES2()) || J2C_TODO("metodo de objeto sem tipo", "glIsTexture")));
+    return (ShadowBlob_tex != NULL) && (AndroidGLTexture_GetImage(ShadowBlob_tex) != 0);
 }
 
 /* parcial: 4 TODO */
@@ -203,11 +203,11 @@ void ShadowBlob_draw(GlobalWork * gw, int32_t p) {
             if ((air < 0)) {
                 (air = 0);
             }
-            float t = fmin(1.0f, (air / ((float)(ShadowBlob_fadeDist))));
+            float t = fminf(1.0f, (air / ((float)(ShadowBlob_fadeDist))));
             float k = (1.0f - (t * (1.0f - (ShadowBlob_minScale / 100.0f))));
-            int32_t w = fmax(2, ((int32_t)((ShadowBlob_width * k))));
-            int32_t h = fmax(1, ((int32_t)((ShadowBlob_height * k))));
-            int32_t a = fmax(0, fmin(255, ((int32_t)((ShadowBlob_alpha * k)))));
+            int32_t w = J2C_maxI(2, ((int32_t)((ShadowBlob_width * k))));
+            int32_t h = J2C_maxI(1, ((int32_t)((ShadowBlob_height * k))));
+            int32_t a = J2C_maxI(0, J2C_minI(255, ((int32_t)((ShadowBlob_alpha * k)))));
             int32_t gx = (((TCBManajer_PlayerXPos[p] - TCBManajer_iBackXPos) >> 16) + gw->iScreenDrawOffsetX);
             int32_t gy = ((((TCBManajer_PlayerYLimit[p] - TCBManajer_iBackYPos) >> 16) + gw->iScreenDrawOffsetY) + ShadowBlob_yOffset);
             Graphics2D * g = Graphics2D_getInstance();

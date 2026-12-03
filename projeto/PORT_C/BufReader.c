@@ -76,7 +76,7 @@ const char * BufReader_readString(BufReader *self, int32_t len, const char * enc
 /* completo: 0 TODO */
 void BufReader_setWindow(BufReader *self, BufReader * src, int32_t offset, int32_t length) {
     (self->buf = src->buf);
-    (self->count = (fmin((offset + length), (src->count - src->markPos)) + src->markPos));
+    (self->count = (J2C_minI((offset + length), (src->count - src->markPos)) + src->markPos));
     int32_t p = (src->markPos + offset);
     (self->pos = p);
     (self->markPos = p);
@@ -119,7 +119,7 @@ void BufReader_setBuffer(BufReader *self, int8_t * data, int32_t ignored1, int32
     (self->buf = data);
     (self->pos = 0);
     (self->markPos = 0);
-    (self->count = fmin((len + 0), J2C_ALEN(data)));
+    (self->count = J2C_minI((len + 0), J2C_ALEN(data)));
 }
 
 /* completo: 0 TODO */

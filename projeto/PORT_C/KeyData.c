@@ -220,8 +220,8 @@ bool KeyData_checkDoubleTap(KeyData *self, int32_t id, int32_t x, int32_t y) {
     int64_t delta = (now - self->lastDownTime[idx]);
     if (((delta > 0) && (delta < 250))) {
         {
-        int32_t dx = fabs((x - self->lastDownX[idx]));
-        int32_t dy = fabs((y - self->lastDownY[idx]));
+        int32_t dx = J2C_absI((x - self->lastDownX[idx]));
+        int32_t dy = J2C_absI((y - self->lastDownY[idx]));
         if (((dx < 40) && (dy < 40))) {
             {
             (self->lastDownTime[idx] = 0);
@@ -264,7 +264,7 @@ bool KeyData_checkTap(KeyData *self, int32_t id, int32_t x, int32_t y, int32_t i
         return false;
         }
     }
-    if (((fabs((x - self->lastDownX[idx])) > 40) || (fabs((y - self->lastDownY[idx])) > 40))) {
+    if (((J2C_absI((x - self->lastDownX[idx])) > 40) || (J2C_absI((y - self->lastDownY[idx])) > 40))) {
         {
         (self->tapCount[idx] = 1);
         (self->firstTapTime[idx] = now);

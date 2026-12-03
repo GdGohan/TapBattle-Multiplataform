@@ -78,6 +78,7 @@ void TCB_resize(int scale) {
   AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, GS_W, GS_H);
 }
 
+void TCB_touch_event(const void *me) { on_touch((const MotionEvent *)me, NULL); }
 void TCB_touch(int action, float x, float y) {
   MotionEvent me = {0}; me.action = action; me.pointerCount = 1; me.x[0] = x; me.y[0] = y; me.source = 0x1002;
   on_touch(&me, NULL);

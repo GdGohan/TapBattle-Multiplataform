@@ -56,7 +56,7 @@ const char * GdtExtractor_extractGdtStream(int8_t * data) {
             continue;
             }
         }
-        int32_t dump = fmin(16, (J2C_ALEN(data) - pos));
+        int32_t dump = J2C_minI(16, (J2C_ALEN(data) - pos));
         J2CSB_append(out, "{ $RAW:B[");
         for (int32_t i = 0; (i < dump); (i++)) {
             {
@@ -85,7 +85,7 @@ const char * GdtExtractor_decodeSJIS(int8_t * data, int32_t pos, int32_t len) {
 /* completo: 0 TODO */
 int32_t GdtExtractor_detectSJISString(int8_t * data, int32_t pos) {
     int32_t p = pos;
-    int32_t max = fmin(J2C_ALEN(data), (pos + 256));
+    int32_t max = J2C_minI(J2C_ALEN(data), (pos + 256));
     while (((p + 1) < max)) {
         {
         int32_t b1 = (data[p] & 0xFF);

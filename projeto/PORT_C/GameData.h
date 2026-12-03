@@ -4,6 +4,7 @@
 
 typedef struct GameData {
     int32_t __cls;
+    bool keepsSource;
     const char * NAME;
     const char * SUB;
     int8_t * * data;
@@ -48,6 +49,7 @@ bool GameData_isTexture(int8_t * data);
 bool GameData_isTextureEntry(int8_t * b, int32_t tag, int32_t off, int32_t len);
 bool GameData_binCnv__0(GameData *self, int8_t * bArr, int32_t i, int32_t i2);
 bool GameData_binCnv__1(GameData *self, int32_t i, int8_t * bArr, int32_t i2, int32_t i3);
+void GameData_releaseTables(GameData *self);
 void GameData_Dispose(GameData *self, GlobalWork * globalWork);
 bool GameData_Init__0(GameData *self, GlobalWork * globalWork, int8_t * bArr, int32_t i, int32_t i2);
 bool GameData_Init__1(GameData *self, GlobalWork * globalWork, const char * str, int32_t i, int32_t i2);

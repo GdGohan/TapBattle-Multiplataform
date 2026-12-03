@@ -319,7 +319,7 @@ int8_t * DumpMigrator_buildLegacyDac(const char * text) {
     Matcher * m = J2C_TODO("metodo de objeto sem tipo", "matcher");
     int32_t max = (-1);
     while (Matcher_find(m)) {
-        (max = fmax(max, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))))));
+        (max = J2C_maxI(max, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))))));
     }
     int32_t anoCount = ((max < 0) ? 0 : (max + 1));
     if ((anoCount <= 0)) {

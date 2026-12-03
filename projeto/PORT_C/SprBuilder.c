@@ -240,7 +240,7 @@ LayerBlock * SprBuilder_parseLayerBlock(const char * layerText, ErrCtx * ctx) {
 RawFr * SprBuilder_parseRawFr(const char * frText, ErrCtx * ctx) {
     RawFr * fr = RawFr_new();
     int32_t rawTime = SprBuilder_extractIntChecked(frText, SprBuilder_TIME_P, "$TIME", ctx, 0, Integer_MAX_VALUE);
-    (fr->time = fmax(1, rawTime));
+    (fr->time = J2C_maxI(1, rawTime));
     (fr->img = SprBuilder_extractIntChecked(frText, SprBuilder_IMG_P, "$IMG", ctx, Integer_MIN_VALUE, Integer_MAX_VALUE));
     double * crop = SprBuilder_extractRect(frText, SprBuilder_CROP_P, "$CROP", ctx);
     (fr->cropX = crop[0]);
@@ -760,13 +760,13 @@ void SprBuilder__clinit(void) {
     SprBuilder_START_P = Pattern_compile("\\$START\\s*:\\s*(\\d+)");
     SprBuilder_TIME_P = Pattern_compile("\\$TIME\\s*:\\s*(\\d+)");
     SprBuilder_IMG_P = Pattern_compile("\\$IMG\\s*:\\s*(-?\\d+)");
-    SprBuilder_TRANSITION_P = Pattern_compileFlags("\\$TRANSITION\\s*:\\s*(yes|not|-?\\d+(?:\\.\\d+)?)", J2C_TODO("campo externo estatico", "Pattern.CASE_INSENSITIVE"));
+    SprBuilder_TRANSITION_P = Pattern_compileFlags("\\$TRANSITION\\s*:\\s*(yes|not|-?\\d+(?:\\.\\d+)?)", Pattern_CASE_INSENSITIVE);
     SprBuilder_OPACITY_P = Pattern_compile("\\$OPACITY\\s*:\\s*(\\d+)");
     SprBuilder_MODE_P = Pattern_compile("\\$MODE\\s*:\\s*(\\d+)");
     SprBuilder_ROT_P = Pattern_compile("\\$ROT\\s*:\\s*(-?\\d+(?:\\.\\d+)?)");
     SprBuilder_FLIP_P = Pattern_compile("\\$FLIP\\s*:\\s*\\{([^}]*)\\}");
-    SprBuilder_FIELD_FLIP_X_P = Pattern_compileFlags("\\$X\\s*:\\s*(yes|not|1|0)", J2C_TODO("campo externo estatico", "Pattern.CASE_INSENSITIVE"));
-    SprBuilder_FIELD_FLIP_Y_P = Pattern_compileFlags("\\$Y\\s*:\\s*(yes|not|1|0)", J2C_TODO("campo externo estatico", "Pattern.CASE_INSENSITIVE"));
+    SprBuilder_FIELD_FLIP_X_P = Pattern_compileFlags("\\$X\\s*:\\s*(yes|not|1|0)", Pattern_CASE_INSENSITIVE);
+    SprBuilder_FIELD_FLIP_Y_P = Pattern_compileFlags("\\$Y\\s*:\\s*(yes|not|1|0)", Pattern_CASE_INSENSITIVE);
     SprBuilder_CROP_P = Pattern_compile("\\$CROP\\s*:\\s*\\[([^\\]]+)\\]");
     SprBuilder_MID_P = Pattern_compile("\\$MID\\s*:\\s*\\[([^\\]]+)\\]");
     SprBuilder_FIELD_X_P = Pattern_compile("\\$X\\s*:\\s*(-?\\d+)");

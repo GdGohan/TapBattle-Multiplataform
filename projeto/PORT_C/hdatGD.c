@@ -510,9 +510,9 @@ void hdatGD_exHDAT146(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
     BufferedWriter_write(w, "      },\n");
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int8_t * hdatGD_bdHDAT146(const char * block, ErrorReporter * reporter) {
-    Pattern * pEntrada = Pattern_compileFlags("\\$ENTRADA_(\\d+):\\s*\\{\\$DESCONHECIDO:\\s*(-?[\\d.]+),\\s*\\$NUM_ICONES:\\s*(-?[\\d.]+),\\s*\\$POSICOES:\\s*\\[(.*?)\\]\\}", J2C_TODO("campo externo estatico", "Pattern.DOTALL"));
+    Pattern * pEntrada = Pattern_compileFlags("\\$ENTRADA_(\\d+):\\s*\\{\\$DESCONHECIDO:\\s*(-?[\\d.]+),\\s*\\$NUM_ICONES:\\s*(-?[\\d.]+),\\s*\\$POSICOES:\\s*\\[(.*?)\\]\\}", Pattern_DOTALL);
     Pattern * pPos = Pattern_compile("\\{\\$X:\\s*(-?[\\d.]+),\\s*\\$Y:\\s*(-?[\\d.]+)\\}");
     int32_t maxEntrada = (-1);
     Matcher * mCount = Pattern_matcher(pEntrada, block);
@@ -739,9 +739,9 @@ void hdatGD_exHDAT153(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
     BufferedWriter_write(w, "      },\n");
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int8_t * hdatGD_bdHDAT153(const char * block, ErrorReporter * reporter) {
-    Pattern * pRound = Pattern_compileFlags("\\$ROUND_(\\d+):\\{(.*?)\\n\\s*\\},", J2C_TODO("campo externo estatico", "Pattern.DOTALL"));
+    Pattern * pRound = Pattern_compileFlags("\\$ROUND_(\\d+):\\{(.*?)\\n\\s*\\},", Pattern_DOTALL);
     Pattern * pEsfera = Pattern_compile(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("\\$ESFERA_(\\d+):\\s*\\{", "\\$PLAYER_TYPE:\\s*(-?[\\d.]+)"), ",\\s*\\$DIFICULDADE:\\s*(-?[\\d.]+)"), ",\\s*\\$SCORE_MIN:\\s*(-?[\\d.]+)"), ",\\s*\\$COMBO_MIN:\\s*(-?[\\d.]+)"), ",\\s*\\$SEM_DERROTA:\\s*(-?[\\d.]+)"), ",\\s*\\$TEMPO_LIMITE:\\s*(-?[\\d.]+)"), ",\\s*\\$DESCONHECIDO_6:\\s*(-?[\\d.]+)"), ",\\s*\\$DESCONHECIDO_7:\\s*(-?[\\d.]+)"), ",\\s*\\$MODO_FLAG:\\s*(-?[\\d.]+)"), ",\\s*\\$DESCONHECIDO_9:\\s*(-?[\\d.]+)"), ",\\s*\\$NUM_ESFERA:\\s*(-?[\\d.]+)\\}"));
     int32_t maxRound = (-1);
     Matcher * mR = Pattern_matcher(pRound, block);
@@ -823,9 +823,9 @@ void hdatGD_exHDAT156(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
     BufferedWriter_write(w, "      },\n");
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int8_t * hdatGD_bdHDAT156(const char * block, ErrorReporter * reporter) {
-    Pattern * pLinha = Pattern_compileFlags("\\$LINHA_(\\d+):\\s*\\{\\$NUM_BOTOES:\\s*(-?[\\d.]+),\\s*\\$BOTOES:\\s*\\[(.*?)\\]\\}", J2C_TODO("campo externo estatico", "Pattern.DOTALL"));
+    Pattern * pLinha = Pattern_compileFlags("\\$LINHA_(\\d+):\\s*\\{\\$NUM_BOTOES:\\s*(-?[\\d.]+),\\s*\\$BOTOES:\\s*\\[(.*?)\\]\\}", Pattern_DOTALL);
     Pattern * pBotao = Pattern_compile("\\{\\$POS_X:\\s*(-?[\\d.]+),\\s*\\$POS_Y:\\s*(-?[\\d.]+),\\s*\\$DELAY:\\s*(-?[\\d.]+),\\s*\\$JANELA:\\s*(-?[\\d.]+)\\}");
     int32_t maxLinha = (-1);
     Matcher * mCount = Pattern_matcher(pLinha, block);

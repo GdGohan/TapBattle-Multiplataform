@@ -27,8 +27,8 @@ int32_t SagaCarouselView_anon1_compare(SagaCarouselView_anon1 *self, void * a, v
     if ((diffB > (self->childCount / 2.0f))) {
         (diffB -= self->childCount);
     }
-    float distA = fabs(diffA);
-    float distB = fabs(diffB);
+    float distA = fabsf(diffA);
+    float distB = fabsf(diffB);
     return J2C_cmpD(distB, distA);
 }
 

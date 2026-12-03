@@ -10,7 +10,7 @@ void AlphaDecoder___init(AlphaDecoder *self, WebmAlpha * idx, int8_t * data) {
     if (!self) return;
     (self->idx = idx);
     (self->data = data);
-    (self->wrapBackUs = fmax(20000LL, (idx->durationUs / 2)));
+    (self->wrapBackUs = J2C_maxL(20000LL, (idx->durationUs / 2)));
     (self->cacheMode = (((((int64_t)(idx->width)) * idx->height) * idx->count) <= AlphaDecoder_MAX_CACHE_BYTES));
     (self->cacheArr = (self->cacheMode ? J2C_NEWARR(Frame *, (idx->count + 16)) : NULL));
     Log_i(AlphaDecoder_TAG, J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("alpha ", Str_valueOfI((int32_t)(idx->width))), "x"), Str_valueOfI((int32_t)(idx->height))), " frames="), Str_valueOfI((int32_t)(idx->count))), " modo="), (self->cacheMode ? "cache" : "streaming")));
@@ -420,8 +420,8 @@ void AlphaDecoder_runCache(AlphaDecoder *self) {
                     if ((m < 3)) {
                         (blank++);
                     }
-                    (lo = fmin(lo, m));
-                    (hi = fmax(hi, m));
+                    (lo = J2C_minI(lo, m));
+                    (hi = J2C_maxI(hi, m));
                     if ((n <= 150)) {
                         J2C_TODO("String.append");
                     }

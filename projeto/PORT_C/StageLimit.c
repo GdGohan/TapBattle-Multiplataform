@@ -2,6 +2,11 @@
 #include "j2c_all.h"
 
 bool StageLimit_armed;
+int32_t StageLimit_STAGE_END;
+int32_t StageLimit_STAGE_CENTER;
+int32_t StageLimit_baseMin;
+int32_t StageLimit_baseMax;
+bool * StageLimit_prevWall;
 J2CList * StageLimit_all;
 J2CList * StageLimit_active;
 int64_t StageLimit_stamp;
@@ -20,7 +25,7 @@ StageLimit *StageLimit_new(void) {
     return self;
 }
 
-/* parcial: 6 TODO */
+/* parcial: 8 TODO */
 void StageLimit_load(void) {
     File * f = Utility_getFile("Config/StageLimit.dac");
     if ((!File_isFile(f))) {
@@ -61,7 +66,7 @@ void StageLimit_load(void) {
                     continue;
                 }
                 Wall * w = Wall_new();
-                Matcher * mt = Pattern_matcher(StageLimit_KV, line);
+                Matcher * mt = Pattern_matcher(StageLimit_KV, Str_toLower(line));
                 while (Matcher_find(mt)) {
                     {
                     const char * k = Str_toLower(Matcher_group(mt, 1));
@@ -76,19 +81,21 @@ void StageLimit_load(void) {
                             } else if (Str_eq(k, "back")) {
                                 (w->back = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
                             } else if (Str_eq(k, "hp")) {
-                                (w->hp = fmax(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
+                                (w->hp = J2C_maxI(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
                             } else if (Str_eq(k, "dmg")) {
-                                (w->dmg = fmax(0, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
+                                (w->dmg = J2C_maxI(0, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
                             } else if (Str_eq(k, "edge")) {
-                                (w->edge = fmax(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
+                                (w->edge = J2C_maxI(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
                             } else if (Str_eq(k, "tile")) {
                                 (w->tile = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
                             } else if (Str_eq(k, "step")) {
-                                (w->step = fmax(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
+                                (w->step = J2C_maxI(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
                             } else if (Str_eq(k, "max")) {
-                                (w->max = fmax(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
+                                (w->max = J2C_maxI(1, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
                             } else if (Str_eq(k, "se")) {
                                 (w->se = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
+                            } else if (Str_eq(k, "limit")) {
+                                (w->limit = J2C_maxI(0, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
                             }
                             J2C_ex_pop(&j2c_tf2);
                         } else {
@@ -136,9 +143,11 @@ void StageLimit_roundStart(int32_t backNo, int32_t * life) {
     for (int32_t i = 0; (i < 2); (i++)) {
         {
         (StageLimit_prev[i] = life[i]);
-        (StageLimit_maxLife[i] = fmax(1, life[i]));
+        (StageLimit_maxLife[i] = J2C_maxI(1, life[i]));
         }
     }
+    (StageLimit_prevWall[0] = (StageLimit_prevWall[1] = false));
+    StageLimit_applyLimits();
     (StageLimit_armed = (!(J2CList_size(StageLimit_active) == 0)));
 }
 
@@ -146,14 +155,74 @@ void StageLimit_roundStart(int32_t backNo, int32_t * life) {
 void StageLimit_disarm(void) {
     (StageLimit_armed = false);
     J2CList_clear(StageLimit_active);
+    (StageLimit_baseMin = 0);
+    (StageLimit_baseMax = StageLimit_STAGE_END);
 }
 
 /* completo: 0 TODO */
-Wall * StageLimit_tick(int32_t * life, int32_t * playerX, int32_t backX) {
+void StageLimit_applyLimits(void) {
+    int32_t lo = 0;
+    int32_t hi = StageLimit_STAGE_END;
+    for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(StageLimit_active); j2c_iNone++) {
+        Wall * w = (Wall *)J2CList_get(StageLimit_active, j2c_iNone);
+        {
+        if (((w->limit <= 0) || (w->breaks >= w->max))) {
+            continue;
+        }
+        int32_t d = (w->limit << 16);
+        if ((w->side != 1)) {
+            (lo = J2C_maxI(lo, (StageLimit_STAGE_CENTER - d)));
+        }
+        if ((w->side != 0)) {
+            (hi = J2C_minI(hi, (StageLimit_STAGE_CENTER + d)));
+        }
+        }
+    }
+    (StageLimit_baseMin = J2C_minI(lo, StageLimit_STAGE_CENTER));
+    (StageLimit_baseMax = J2C_maxI(hi, StageLimit_STAGE_CENTER));
+}
+
+/* completo: 0 TODO */
+bool StageLimit_limited(Wall * w, bool left) {
+    return (((w->limit > 0) && (w->breaks < w->max)) && (left ? (w->side != 1) : (w->side != 0)));
+}
+
+/* completo: 0 TODO */
+Wall * StageLimit_tick(int32_t * life, int32_t * playerX, int32_t backX, int32_t baseX, bool * damageWall) {
     if ((!StageLimit_armed)) {
         return NULL;
     }
     Wall * broken = NULL;
+    bool release = false;
+    for (int32_t p = 0; (p < 2); (p++)) {
+        {
+        bool hit = (damageWall[p] && (!StageLimit_prevWall[p]));
+        (StageLimit_prevWall[p] = damageWall[p]);
+        if ((!hit)) {
+            continue;
+        }
+        bool left = (((playerX[p] - backX) >> 16) < 240);
+        if ((left ? (baseX > StageLimit_baseMin) : (baseX < StageLimit_baseMax))) {
+            continue;
+        }
+        for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(StageLimit_active); j2c_iNone++) {
+            Wall * w = (Wall *)J2CList_get(StageLimit_active, j2c_iNone);
+            {
+            if ((!StageLimit_limited(w, left))) {
+                continue;
+            }
+            (w->breaks++);
+            (w->curHp = w->hp);
+            if ((w->breaks >= w->max)) {
+                (release = true);
+            }
+            if ((broken == NULL)) {
+                (broken = w);
+            }
+            }
+        }
+        }
+    }
     for (int32_t p = 0; (p < 2); (p++)) {
         {
         int32_t dmg = (StageLimit_prev[p] - life[p]);
@@ -178,6 +247,9 @@ Wall * StageLimit_tick(int32_t * life, int32_t * playerX, int32_t backX) {
                 {
                 (w->breaks++);
                 (w->curHp = w->hp);
+                if (((w->limit > 0) && (w->breaks >= w->max))) {
+                    (release = true);
+                }
                 if ((broken == NULL)) {
                     (broken = w);
                 }
@@ -187,16 +259,24 @@ Wall * StageLimit_tick(int32_t * life, int32_t * playerX, int32_t backX) {
         }
         }
     }
+    if (release) {
+        StageLimit_applyLimits();
+    }
     return broken;
 }
 
 void StageLimit__clinit(void) {
     StageLimit_armed = false;
+    StageLimit_STAGE_END = 62849024;
+    StageLimit_STAGE_CENTER = 31457280;
+    StageLimit_baseMin = 0;
+    StageLimit_baseMax = StageLimit_STAGE_END;
+    StageLimit_prevWall = J2C_ARRLIT(bool, 2, false, false);
     StageLimit_all = J2CList_new();
     StageLimit_active = J2CList_new();
-    StageLimit_stamp = INT64_MIN;
+    StageLimit_stamp = Long_MIN_VALUE;
     StageLimit_prev = J2C_ARRLIT(int32_t, 2, (-1), (-1));
     StageLimit_maxLife = J2C_ARRLIT(int32_t, 2, 1, 1);
-    StageLimit_KV = Pattern_compileFlags("([A-Za-z]+):\\s*(-?\\d+|left|right|both)", J2C_TODO("campo externo estatico", "Pattern.CASE_INSENSITIVE"));
+    StageLimit_KV = Pattern_compile("([a-z]+):\\s*(-?\\d+|left|right|both)");
 }
 

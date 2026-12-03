@@ -36,9 +36,27 @@ gere a ISO com nomes longos (Joliet/UDF) ou renomeie para maiúsculas e avise pa
 
 ## Memória
 
-O PS2 tem 32 MB de RAM e 4 MB de VRAM. `TCB_LOWMEM` mantém as texturas CLUT8 como índices, com a paleta no rasterizador.
-O heap do jogo chega a cerca de 37 MB até o título (`projeto/DOCUMENTATION/HISTORICO.md`), então **o build ainda deve
-estourar a memória**. Falta o carregamento por demanda dos `.pac`.
+O PS2 tem 32 MB de RAM e 4 MB de VRAM. `TCB_LOWMEM` liga:
+
+- **Texturas CLUT8**: toda imagem a partir de 32×32 vira índice de 8 bits + paleta (o rasterizador lê a paleta).
+- **Cache de texturas** (`TCB_TEXCACHE_KB`, padrão 4096 no LOWMEM): as páginas de sprite ficam comprimidas (LZ) e só as
+  usadas recentemente ficam descomprimidas. As que ficam 2 quadros sem uso são descartadas, das mais antigas para as mais novas.
+- **Liberação imediata** dos buffers temporários de `.pac` (gamedata, text00, seções `spr` dos lutadores); o port em C não tem GC.
+- **Efeitos sonoros mono** quando os dois canais são iguais (metade da RAM de PCM).
+
+Medido numa luta 1×1 (build de PC com `-DTCB_LOWMEM`, rasterizador por software), memória do jogo, sem SDL/sistema:
+
+| | antes | agora |
+|---|---|---|
+| heap Java/J2C | 12,7 MB | 5,9 MB |
+| texturas | 18,7 MB | 3,9 MB descomprimidas + 3,5 MB comprimidas |
+| PCM (efeitos) | 3,1 MB | 1,55 MB |
+| bitmaps | 2 MB | 2 MB |
+| **total** | **~39 MB** | **~17 MB** |
+
+A imagem é idêntica bit a bit à do build sem cache (hash do framebuffer conferido nos quadros 0, 150 e 600).
+O orçamento pode ser trocado na compilação (`-DTCB_TEXCACHE_KB=2048`) ou pela variável de ambiente de mesmo nome;
+um orçamento menor gasta mais CPU recomprimindo ao trocar de golpe. Ainda não foi medido num PS2 real.
 
 ## Rodar no PCSX2
 

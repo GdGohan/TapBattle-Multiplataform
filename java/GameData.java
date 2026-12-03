@@ -28,6 +28,8 @@ import com.gdgohan.tapbattle.apk.build.*;
 import com.zue.gd.util.*;
 
 public class GameData {
+    /** true se o ultimo Init(byte[]) guardou referencia ao buffer de origem (video com alfa): o chamador nao pode liberar. */
+    public boolean keepsSource;
     public static final int SOUND_MAX = 30;
     public static final int TYPE_ACT = 1;
     public static final int TYPE_BIN = 2;
@@ -101,6 +103,8 @@ public class GameData {
         public byte[][] pData = new byte[1][];
         public List<AndroidGLModel.AndroidGLModelWithTransform> models2 = new ArrayList<>();
         public int id = -1;
+        /** true se o ultimo Init(byte[]) guardou referencia ao buffer (video com alfa): o chamador nao pode liberar. */
+        public boolean keepsSource;
 
         public ArrayList<AndroidGLTexture> getImageList() {
             return _imageList;
@@ -119,7 +123,7 @@ public class GameData {
             models2.clear();
         }
 
-        public void Dispose(GlobalWork globalWork) {
+    public void Dispose(GlobalWork globalWork) {
             Clear(globalWork);
             this.pData = null;
             this._imageList = null;
@@ -133,6 +137,7 @@ public class GameData {
         public boolean Init(GlobalWork globalWork, byte[] bArr) {
             try {
                 Clear(globalWork);
+                this.keepsSource = false;
                 if (bArr == null) {
                     return false;
                 }
@@ -145,6 +150,7 @@ public class GameData {
                     int i7 = i3 + 8;
                     if (isTextureEntry(bArr, i7, i6, i5)
                             || (bArr[i7] == 103 && bArr[i7 + 1] == 105 && bArr[i7 + 2] == 102)) { // tag "gif"
+                        if (FormatDetector.isVideo(FormatDetector.detect(bArr, i6, i5))) this.keepsSource = true; // video com alfa le o buffer depois
                         AndroidGLTexture androidGLTexture = new AndroidGLTexture();
                         if (!androidGLTexture.loadTexture(globalWork.gl, bArr, i6, i5, true, id)) {
                             return false;
@@ -324,10 +330,7 @@ public class GameData {
     }
 
     private boolean binCnv(byte[] bArr, int i, int i2) {
-        this.piGameData = null;
-        this.piGameDataPos = null;
-        this.piGameDataXSize = null;
-        this.piGameDataYSize = null;
+        releaseTables();
         try {
             this.piGameData = new short[i2];
             for (int i3 = 0; i3 < i2; i3++) {
@@ -352,10 +355,7 @@ public class GameData {
     }
 
     private boolean binCnv(int i, byte[] bArr, int i2, int i3) {
-        this.piGameData = null;
-        this.piGameDataPos = null;
-        this.piGameDataXSize = null;
-        this.piGameDataYSize = null;
+        releaseTables();
         try {
             this.piGameData = new short[i3];
             for (int i4 = 0; i4 < i3; i4++) {
@@ -379,11 +379,21 @@ public class GameData {
         }
     }
 
-    public void Dispose(GlobalWork globalWork) {
+    /** Solta as tabelas do bin. No port C (sem GC) devolve a memoria: cada InitGameData refazia ~170 KB sem liberar a anterior.
+     *  Seguro porque ninguem guarda alias delas (todo acesso e via gd.piGameData[...]). */
+    protected void releaseTables() {
+        Utility.freeArray(this.piGameData);
+        Utility.freeArray(this.piGameDataPos);
+        Utility.freeArray(this.piGameDataXSize);
+        Utility.freeArray(this.piGameDataYSize);
         this.piGameData = null;
         this.piGameDataPos = null;
         this.piGameDataXSize = null;
         this.piGameDataYSize = null;
+    }
+
+    public void Dispose(GlobalWork globalWork) {
+        releaseTables();
         if (this.sprite != null) {
             this.sprite.Dispose(globalWork);
             this.sprite = null;
@@ -429,6 +439,7 @@ public class GameData {
         }
         byte[] bArr2;
         Dispose(globalWork);
+        this.keepsSource = false;
         if (bArr == null) {
             return false;
         }
@@ -441,6 +452,7 @@ public class GameData {
             int i9 = i5 + 8;
             if (isTextureEntry(bArr, i9, i8, i7)) {
                 if ((i2 & 1) == 0) {
+                    if (FormatDetector.isVideo(FormatDetector.detect(bArr, i8, i7))) this.keepsSource = true; // video com alfa le o buffer depois
                     AndroidGLTexture androidGLTexture = new AndroidGLTexture();
                     androidGLTexture.loadTexture(globalWork.gl, bArr, i8, i7, true, id);
                     this.imageList.add(androidGLTexture);
@@ -501,6 +513,7 @@ public class GameData {
                     this.sprite = new SpriteData();
                     this.sprite.id = id;
                     this.sprite.Init(globalWork, bArr2);
+                    if (!this.sprite.keepsSource) Utility.freeArray(bArr2);   // port C (sem GC): copia temporaria da secao spr (MBs por lutador)
                 }
             } else if (bArr[i9] == 119 && bArr[i9 + 1] == 97 && bArr[i9 + 2] == 118 && (i2 & 64) == 0) {
                 this.sound[this.iSoundCount] = null;

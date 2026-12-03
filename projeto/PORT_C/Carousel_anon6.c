@@ -21,7 +21,7 @@ bool Carousel_anon6_onDown(Carousel_anon6 *self, MotionEvent * e) {
 
 /* completo: 0 TODO */
 bool Carousel_anon6_onFling(Carousel_anon6 *self, MotionEvent * a, MotionEvent * b, float vx, float vy) {
-    if (((fabs(vx) > 600) && (fabs(vx) > (fabs(vy) * 1.5f)))) {
+    if (((fabsf(vx) > 600) && (fabsf(vx) > (fabsf(vy) * 1.5f)))) {
         {
         Carousel_go(self->j2c_outer, ((vx < 0) ? 1 : (-1)));
         return true;

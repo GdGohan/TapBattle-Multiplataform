@@ -101,7 +101,7 @@ void Screen_show(Screen *self) {
     Screen_build(self, self->overlay->root);
     Overlay_show(self->overlay);
     MenuKit_playSound(self->ctx, "select_music.ogg");
-    ListView_setSelection(self->list, fmax(0, (self->cursor - 2)));
+    ListView_setSelection(self->list, J2C_maxI(0, (self->cursor - 2)));
     if ((!(J2CList_size(self->gallery) == 0))) {
         Screen_shiftGallery(self, 0);
     } else {
@@ -339,8 +339,8 @@ void Screen_onTick(Screen *self) {
     if ((pos < 0)) {
         (pos = 0);
     }
-    float fade = fmin(1.0f, fmin((pos / ((float)(MusicMenu_FADE_IN_MS))), ((self->previewLen - pos) / ((float)(MusicMenu_FADE_OUT_MS)))));
-    float v = (self->volume * fmax(0.0f, fade));
+    float fade = fminf(1.0f, fminf((pos / ((float)(MusicMenu_FADE_IN_MS))), ((self->previewLen - pos) / ((float)(MusicMenu_FADE_OUT_MS)))));
+    float v = (self->volume * fmaxf(0.0f, fade));
     MediaPlayer_setVolume(p, v, v);
     View_setScaleX(self->progress, (pos / ((float)(self->previewLen))));
     Handler_postDelayed(MenuKit_ui(), (Runnable)j2c_tramp_Runnable_run_0, self->tick, (int64_t)(MusicMenu_TICK_MS));

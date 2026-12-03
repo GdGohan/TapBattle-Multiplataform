@@ -275,7 +275,7 @@ void NewMenu_drawSlots(GlobalWork * gw) {
         int32_t iconId = NewMenu_textureOf(gl, e, J2C_concat(J2C_concat("Store/char", Utility_InttoString(2, id)), ".png"), loads, now);
         if ((iconId != 0)) {
             {
-            Graphics2D_drawTexture__0(g, gl, iconId, (x + NewMenu_padding), (y + NewMenu_padding), fmax(1, (w - (NewMenu_padding * 2))), fmax(1, (h - (NewMenu_padding * 2))), 0.0f, 0.0f, 1.0f, 1.0f);
+            Graphics2D_drawTexture__0(g, gl, iconId, (x + NewMenu_padding), (y + NewMenu_padding), J2C_maxI(1, (w - (NewMenu_padding * 2))), J2C_maxI(1, (h - (NewMenu_padding * 2))), 0.0f, 0.0f, 1.0f, 1.0f);
             }
         }
         if ((!NewMenu_behindSel)) {
@@ -535,11 +535,11 @@ void NewMenu_applyKey(Elem * e, const char * k, const char * v) {
             } else if (Str_eq(k, "dy")) {
                 (e->pdy = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
             } else if (Str_eq(k, "sx")) {
-                (e->sx = fmax(1, fmin(1000, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
+                (e->sx = J2C_maxI(1, J2C_minI(1000, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
             } else if (Str_eq(k, "sy")) {
-                (e->sy = fmax(1, fmin(1000, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
+                (e->sy = J2C_maxI(1, J2C_minI(1000, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
             } else if (Str_eq(k, "scale")) {
-                (e->sx = (e->sy = fmax(1, fmin(1000, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))))));
+                (e->sx = (e->sy = J2C_maxI(1, J2C_minI(1000, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))))));
             } else if (Str_eq(k, "visible")) {
                 (e->pvisible = (!Str_eqIC(v, "false")));
             } else if ((Str_eq(k, "w") || Str_eq(k, "width"))) {
@@ -547,17 +547,17 @@ void NewMenu_applyKey(Elem * e, const char * k, const char * v) {
             } else if ((Str_eq(k, "h") || Str_eq(k, "height"))) {
                 (e->h = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
             } else if (Str_eq(k, "size")) {
-                (e->size = fmax(4, fmin(120, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
+                (e->size = J2C_maxI(4, J2C_minI(120, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
             } else if (Str_eq(k, "color")) {
                 (e->color = NewMenu_parseColor(v, 0xFFFFFFFF));
             } else if (Str_eq(k, "outline")) {
                 (e->outline = NewMenu_parseColor(v, 0xFF000000));
             } else if ((Str_eq(k, "outlinew") || Str_eq(k, "outlinewidth"))) {
-                (e->outlineW = fmax(0, fmin(12, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
+                (e->outlineW = J2C_maxI(0, J2C_minI(12, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
             } else if (Str_eq(k, "alpha")) {
-                (e->alpha = fmax(0, fmin(255, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
+                (e->alpha = J2C_maxI(0, J2C_minI(255, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))))));
             } else if (Str_eq(k, "pad")) {
-                (e->pad = fmax(0, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
+                (e->pad = J2C_maxI(0, ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10))))));
             } else if (Str_eq(k, "bold")) {
                 (e->bold = Str_eqIC(v, "true"));
             }
@@ -1906,8 +1906,8 @@ void NewMenu_drawTiled(GL10 * gl, Graphics2D * g, AndroidGLTexture * t, int32_t 
         (py += (e->parCur * e->paray));
         }
     }
-    int32_t cx = fmin(64, ((bw / tw) + 3));
-    int32_t cy = fmin(64, ((bh / th) + 3));
+    int32_t cx = J2C_minI(64, ((bw / tw) + 3));
+    int32_t cy = J2C_minI(64, ((bh / th) + 3));
     int32_t * xa = J2C_NEWARR(int32_t, cx);
     int32_t * xb = J2C_NEWARR(int32_t, cx);
     int32_t * ya = J2C_NEWARR(int32_t, cy);
@@ -2037,14 +2037,14 @@ void NewMenu_drawFit(GL10 * gl, Graphics2D * g, AndroidGLTexture * t, int32_t id
     }
     if (Str_eq(e->fit, "cover")) {
         {
-        float s = fmax((bw / ((float)(tw))), (bh / ((float)(th))));
+        float s = fmaxf((bw / ((float)(tw))), (bh / ((float)(th))));
         float uw = (bw / (tw * s));
         float uh = (bh / (th * s));
         Graphics2D_drawTexture__0(g, gl, id, x, y, bw, bh, ((1.0f - uw) / 2.0f), ((1.0f - uh) / 2.0f), uw, uh);
         return;
         }
     }
-    float s = fmin((bw / ((float)(tw))), (bh / ((float)(th))));
+    float s = fminf((bw / ((float)(tw))), (bh / ((float)(th))));
     int32_t dw = fmax(1, lround((tw * s)));
     int32_t dh = fmax(1, lround((th * s)));
     const char * al = ((Str_len(e->align) == 0) ? "center" : e->align);
@@ -2113,9 +2113,9 @@ const char * NewMenu_expand(const char * s, GlobalWork * gw) {
     int32_t count = TCBManajer_cstatusCount;
     int32_t * order = TCBManajer_newMenuOrder;
     int32_t pos = (((((order != NULL) && (cur >= 0)) && (cur < J2C_ALEN(order))) && (order[cur] >= 0)) ? order[cur] : cur);
-    int32_t per = fmax(1, J2C_ALEN(NewMenu_slots));
+    int32_t per = J2C_maxI(1, J2C_ALEN(NewMenu_slots));
     if (Str_contains(s, "{index}")) {
-        (s = Str_replace(s, "{index}", Str_valueOfD(fmin((pos + 1), fmax(count, 1)))));
+        (s = Str_replace(s, "{index}", Str_valueOfI(J2C_minI((pos + 1), J2C_maxI(count, 1)))));
     }
     if (Str_contains(s, "{total}")) {
         (s = Str_replace(s, "{total}", Str_valueOfI(count)));
@@ -2127,7 +2127,7 @@ const char * NewMenu_expand(const char * s, GlobalWork * gw) {
         (s = Str_replace(s, "{page}", Str_valueOfI(((pos / per) + 1))));
     }
     if (Str_contains(s, "{pages}")) {
-        (s = Str_replace(s, "{pages}", Str_valueOfD(fmax(1, (((count + per) - 1) / per)))));
+        (s = Str_replace(s, "{pages}", Str_valueOfI(J2C_maxI(1, (((count + per) - 1) / per)))));
     }
     if (Str_contains(s, "{name}")) {
         (s = Str_replace(s, "{name}", NewMenu_nameOf(cur)));
@@ -2204,8 +2204,8 @@ void NewMenu_buildText(GL10 * gl, Elem * e, const char * s, const char * key) {
             FontMetrics * fm = Paint_getFontMetricsObject(p);
             int32_t volatile tw = (((int32_t)(ceil(Paint_measureText(p, s)))) + (pad * 2));
             int32_t volatile th = (((int32_t)(ceil(((intptr_t)(J2C_TODO("campo de objeto externo", "FontMetrics.descent")) - (intptr_t)(J2C_TODO("campo de objeto externo", "FontMetrics.ascent")))))) + (pad * 2));
-            (tw = fmax(2, fmin(2048, tw)));
-            (th = fmax(2, fmin(1024, th)));
+            (tw = J2C_maxI(2, J2C_minI(2048, tw)));
+            (th = J2C_maxI(2, J2C_minI(1024, th)));
             (bmp = Bitmap_createBitmap(tw, th, Bitmap_Config_ARGB_8888));
             Canvas * c = Canvas_new(bmp);
             float baseY = ((intptr_t)(pad) - (intptr_t)(J2C_TODO("campo de objeto externo", "FontMetrics.ascent")));
@@ -2272,7 +2272,7 @@ bool NewMenu_visible(void) {
 
 /* completo: 0 TODO */
 int32_t NewMenu_currentPage(int32_t count, int32_t per) {
-    (per = fmax(1, per));
+    (per = J2C_maxI(1, per));
     int32_t cur = NewMenu_tcb->_work[0];
     int32_t * order = TCBManajer_newMenuOrder;
     int32_t pos = (-1);
@@ -2292,8 +2292,8 @@ int32_t NewMenu_currentPage(int32_t count, int32_t per) {
         (pos = before);
         }
     }
-    int32_t last = fmax(0, ((count - 1) / per));
-    return fmin((pos / per), last);
+    int32_t last = J2C_maxI(0, ((count - 1) / per));
+    return J2C_minI((pos / per), last);
 }
 
 /* completo: 0 TODO */

@@ -61,6 +61,15 @@ int32_t * Utility_ZoomIn;
 int32_t * Utility_ZoomOut;
 J2CMap * Utility_LINE_CACHE;
 Pattern * Utility_CHAR_RE;
+int32_t * Utility_dacChr;
+int32_t * Utility_dacAno;
+const char * * * Utility_dacVal;
+void * Utility_dacSrc;
+int64_t Utility_dacChecked;
+int32_t Utility_dacLen;
+void * Utility_airSrc;
+int32_t * Utility_airIds;
+int32_t Utility_airCnt;
 void Utility___init(Utility *self) {
     if (!self) return;
 }
@@ -344,18 +353,27 @@ int32_t Utility_getChrBgEffectAno(int32_t i) {
 
 /* completo: 0 TODO */
 J2CList * Utility_cachedLines(const char * rel) {
+    int64_t nowMs = J2C_millis();
+    void * * hit0 = ((void * *)(J2CMap_get(Utility_LINE_CACHE, ((const void *)(rel)))));
+    if (((((hit0 != NULL) && (J2C_ALEN(hit0) > 3)) && (nowMs >= J2C_unboxl(((void *)(hit0[3]))))) && ((nowMs - J2C_unboxl(((void *)(hit0[3])))) < 1000LL))) {
+        {
+        J2CList * fast = ((J2CList *)(hit0[2]));
+        return fast;
+        }
+    }
     File * f = Utility_getFile(rel);
     if ((!File_exists(f))) {
         {
-        J2CMap_remove(Utility_LINE_CACHE, ((const void *)(rel)));
+        J2CMap_putK(Utility_LINE_CACHE, ((const void *)((void *)(J2C_strkeep(rel)))), (void *)((void *)(J2C_ARRLIT(void *, 4, J2C_boxl((-1LL)), J2C_boxl((-1LL)), NULL, J2C_boxl(nowMs)))), J2C_K_STR);
         return NULL;
         }
     }
     int64_t m = File_lastModified(f);
     int64_t len = File_length(f);
     void * * hit = ((void * *)(J2CMap_get(Utility_LINE_CACHE, ((const void *)(rel)))));
-    if ((((hit != NULL) && (((void *)(hit[0])) == m)) && (((void *)(hit[1])) == len))) {
+    if (((((hit != NULL) && (((void *)(hit[0])) == m)) && (((void *)(hit[1])) == len)) && (hit[2] != NULL))) {
         {
+        (hit[3] = J2C_boxl(nowMs));
         J2CList * cached = ((J2CList *)(hit[2]));
         return cached;
         }
@@ -383,7 +401,7 @@ J2CList * Utility_cachedLines(const char * rel) {
             }
         }
     }
-    J2CMap_putK(Utility_LINE_CACHE, ((const void *)((void *)(J2C_strkeep(rel)))), (void *)((void *)(J2C_ARRLIT(void *, 3, J2C_boxl(m), J2C_boxl(len), out))), J2C_K_STR);
+    J2CMap_putK(Utility_LINE_CACHE, ((const void *)((void *)(J2C_strkeep(rel)))), (void *)((void *)(J2C_ARRLIT(void *, 4, J2C_boxl(m), J2C_boxl(len), out, J2C_boxl(nowMs)))), J2C_K_STR);
     return out;
 }
 
@@ -394,37 +412,84 @@ const char * Utility_dacField(const char * line, const char * key) {
 }
 
 /* completo: 0 TODO */
-const char * Utility_dacLine(int32_t chr, int32_t ano) {
-    J2CList * lines = Utility_cachedLines("Config/Xml.dac");
-    if ((lines == NULL)) {
-        return NULL;
-    }
-    for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(lines); j2c_iNone++) {
-        const char * line = (const char *)J2CList_get(lines, j2c_iNone);
+void Utility_dacIndexRebuild(J2CList * lines) {
+    int32_t n = J2CList_size(lines);
+    int32_t * chrs = J2C_NEWARR(int32_t, n);
+    int32_t * anos = J2C_NEWARR(int32_t, n);
+    const char * * * vals = J2C_NEWARR2(const char * *, n, 0);
+    int32_t cnt = 0;
+    for (int32_t li = 0; (li < n); (li++)) {
         {
+        const char * line = ((const char *)(J2CList_get(lines, li)));
         Matcher * m = Pattern_matcher(Utility_CHAR_RE, Str_trim(line));
-        if (((!Matcher_find(m)) || (((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10)))) != chr))) {
+        if ((!Matcher_find(m))) {
             continue;
         }
+        int32_t c = ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))));
+        int32_t volatile a;
         {
             J2CExFrame j2c_tf1;
             static const int32_t j2c_tc1[] = { J2C_EX_RuntimeException };
             J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
             if (setjmp(j2c_tf1.jb) == 0) {
-                if ((((int32_t)(J2C_parseIntRadix((const char *)(Utility_dacField(line, "ANO")), (int32_t)(10)))) == ano)) {
-                    const char * j2c_return_2 = line;
-                    J2C_ex_pop(&j2c_tf1);
-                    return j2c_return_2;
-                }
+                (a = ((int32_t)(J2C_parseIntRadix((const char *)(Utility_dacField(line, "ANO")), (int32_t)(10)))));
                 J2C_ex_pop(&j2c_tf1);
             } else {
                 void *j2c_te1 = j2c_tf1.exc;
                 if (J2C_ex_is(j2c_te1, J2C_EX_RuntimeException)) {
                     void * e = j2c_te1;
                     (void)e;
+                    continue;
                 }
             }
         }
+        bool dup = false;
+        for (int32_t k = 0; (k < cnt); (k++)) {
+            if (((chrs[k] == c) && (anos[k] == a))) {
+                {
+                (dup = true);
+                break;
+                }
+            }
+        }
+        if (dup) {
+            continue;
+        }
+        (chrs[cnt] = c);
+        (anos[cnt] = a);
+        (vals[cnt] = J2C_ARRLIT(const char *, 3, J2C_strkeep(Utility_dacField(line, "XML")), J2C_strkeep(Utility_dacField(line, "DFXML")), J2C_strkeep(Utility_dacField(line, "LIFE"))));
+        (cnt++);
+        }
+    }
+    (Utility_dacChr = chrs);
+    (Utility_dacAno = anos);
+    (Utility_dacVal = vals);
+    (Utility_dacLen = cnt);
+}
+
+/* completo: 0 TODO */
+const char * * Utility_dacEntry(int32_t chr, int32_t ano) {
+    int64_t now = J2C_millis();
+    if ((((now - Utility_dacChecked) > 1000LL) || (now < Utility_dacChecked))) {
+        {
+        (Utility_dacChecked = now);
+        J2CList * lines = Utility_cachedLines("Config/Xml.dac");
+        if ((lines == NULL)) {
+            {
+            (Utility_dacSrc = NULL);
+            (Utility_dacLen = 0);
+            }
+        } else if ((lines != Utility_dacSrc)) {
+            {
+            (Utility_dacSrc = lines);
+            Utility_dacIndexRebuild(lines);
+            }
+        }
+        }
+    }
+    for (int32_t k = 0; (k < Utility_dacLen); (k++)) {
+        if (((Utility_dacChr[k] == chr) && (Utility_dacAno[k] == ano))) {
+            return Utility_dacVal[k];
         }
     }
     return NULL;
@@ -432,21 +497,21 @@ const char * Utility_dacLine(int32_t chr, int32_t ano) {
 
 /* completo: 0 TODO */
 const char * Utility_getAnim(int32_t chr, int32_t ano) {
-    const char * l = Utility_dacLine(chr, ano);
-    const char * v = ((l == NULL) ? NULL : Utility_dacField(l, "XML"));
+    const char * * e = Utility_dacEntry(chr, ano);
+    const char * v = ((e == NULL) ? NULL : e[0]);
     return (((v == NULL) || Str_isEmpty(v)) ? NULL : v);
 }
 
 /* completo: 0 TODO */
 const char * Utility_getFinalAnim(int32_t chr, int32_t ano) {
-    const char * l = Utility_dacLine(chr, ano);
-    return ((l == NULL) ? NULL : Utility_dacField(l, "DFXML"));
+    const char * * e = Utility_dacEntry(chr, ano);
+    return ((e == NULL) ? NULL : e[1]);
 }
 
 /* completo: 0 TODO */
 const char * Utility_getFinalLifeAnim(int32_t chr, int32_t ano) {
-    const char * l = Utility_dacLine(chr, ano);
-    return ((l == NULL) ? NULL : Utility_dacField(l, "LIFE"));
+    const char * * e = Utility_dacEntry(chr, ano);
+    return ((e == NULL) ? NULL : e[2]);
 }
 
 /* completo: 0 TODO */
@@ -458,15 +523,44 @@ bool Utility_isAirBack(int32_t i) {
     if ((lines == NULL)) {
         return false;
     }
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    for (int32_t li = 0; (li < J2CList_size(lines)); (li++)) {
+    if ((lines != Utility_airSrc)) {
         {
-        const char * line = ((const char *)(J2CList_get(lines, li)));
-        if (Str_eq(line, J2C_concat(Str_valueOfI((int32_t)(i)), "=false"))) {
-            return true;
-        } else {
-            continue;
+        (Utility_airSrc = lines);
+        int32_t n = J2CList_size(lines);
+        int32_t * volatile ids = J2C_NEWARR(int32_t, n);
+        int32_t volatile c = 0;
+        for (int32_t li = 0; (li < n); (li++)) {
+            {
+            const char * line = ((const char *)(J2CList_get(lines, li)));
+            if (Str_endsWith(line, "=false")) {
+                {
+                {
+                    J2CExFrame j2c_tf1;
+                    static const int32_t j2c_tc1[] = { J2C_EX_RuntimeException };
+                    J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
+                    if (setjmp(j2c_tf1.jb) == 0) {
+                        (ids[c] = ((int32_t)(J2C_parseIntRadix((const char *)(Str_sub2(line, 0, (Str_len(line) - 6))), (int32_t)(10)))));
+                        (c++);
+                        J2C_ex_pop(&j2c_tf1);
+                    } else {
+                        void *j2c_te1 = j2c_tf1.exc;
+                        if (J2C_ex_is(j2c_te1, J2C_EX_RuntimeException)) {
+                            void * e = j2c_te1;
+                            (void)e;
+                        }
+                    }
+                }
+                }
+            }
+            }
         }
+        (Utility_airIds = ids);
+        (Utility_airCnt = c);
+        }
+    }
+    for (int32_t k = 0; (k < Utility_airCnt); (k++)) {
+        if ((Utility_airIds[k] == i)) {
+            return true;
         }
     }
     return false;
@@ -481,7 +575,7 @@ bool Utility_useShadow(void) {
     File * saveFile = Utility_getFile("Config/NewShadow.dac");
     if ((!File_exists(saveFile))) {
         {
-        return false;
+        return (Utility_check[14] = false);
         }
     }
     {
@@ -506,7 +600,7 @@ bool Utility_useShadow(void) {
                 }
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[14] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -518,7 +612,7 @@ bool Utility_useShadow(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[14] = false);
             }
         }
     }
@@ -533,7 +627,7 @@ bool Utility_loadPalette__0(void) {
     File * saveFile = Utility_getFile("Config/Palette.dac");
     if ((!File_exists(saveFile))) {
         {
-        return false;
+        return (Utility_check[4] = false);
         }
     }
     {
@@ -558,7 +652,7 @@ bool Utility_loadPalette__0(void) {
                 }
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[4] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -570,7 +664,7 @@ bool Utility_loadPalette__0(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[4] = false);
             }
         }
     }
@@ -1126,7 +1220,7 @@ bool Utility_HideGamepad(void) {
     File * saveFile = Utility_getFile("Config/HideGamepad.ini");
     if ((!File_exists(saveFile))) {
         {
-        return false;
+        return (Utility_check[13] = false);
         }
     }
     {
@@ -1145,7 +1239,7 @@ bool Utility_HideGamepad(void) {
                 return j2c_return_2;
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[13] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -1157,7 +1251,7 @@ bool Utility_HideGamepad(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[13] = false);
             }
         }
     }
@@ -1293,7 +1387,7 @@ bool Utility_useNewGdtBGM(void) {
     File * saveFile = Utility_getFile("Config/BattleBgm.dac");
     if ((!File_exists(saveFile))) {
         {
-        return false;
+        return (Utility_check[11] = false);
         }
     }
     {
@@ -1312,7 +1406,7 @@ bool Utility_useNewGdtBGM(void) {
                 return j2c_return_2;
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[11] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -1324,7 +1418,7 @@ bool Utility_useNewGdtBGM(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[11] = false);
             }
         }
     }
@@ -1339,7 +1433,7 @@ bool Utility_useStory(void) {
     File * saveFile = Utility_getFile("Config/StoryMode.ini");
     if ((!File_exists(saveFile))) {
         {
-        return false;
+        return (Utility_check[9] = false);
         }
     }
     {
@@ -1358,7 +1452,7 @@ bool Utility_useStory(void) {
                 return j2c_return_2;
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[9] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -1370,7 +1464,7 @@ bool Utility_useStory(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[9] = false);
             }
         }
     }
@@ -1424,7 +1518,7 @@ bool Utility_backScroll(void) {
     File * saveFile = Utility_getFile("Config/BackScroll.sav");
     if ((!File_exists(saveFile))) {
         {
-        return true;
+        return (Utility_check[10] = true);
         }
     }
     {
@@ -1443,7 +1537,7 @@ bool Utility_backScroll(void) {
                 return j2c_return_2;
                 }
             }
-            bool j2c_return_3 = true;
+            bool j2c_return_3 = (Utility_check[10] = true);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -1455,7 +1549,7 @@ bool Utility_backScroll(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return true;
+                return (Utility_check[10] = true);
             }
         }
     }
@@ -2434,7 +2528,7 @@ bool Utility_useZeni(void) {
     if ((!File_exists(saveFile))) {
         {
         Utility_saveZeni(0);
-        return true;
+        return (Utility_check[8] = true);
         }
     }
     {
@@ -2453,7 +2547,7 @@ bool Utility_useZeni(void) {
                 return j2c_return_2;
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[8] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -2465,7 +2559,7 @@ bool Utility_useZeni(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[8] = false);
             }
         }
     }
@@ -2583,7 +2677,7 @@ bool Utility_useTitleSound(void) {
             BufferedWriter_write(writer, "TitleSound=true");
             BufferedWriter_close(writer);
         }
-        return true;
+        return (Utility_check[7] = true);
         }
     } else {
         {
@@ -2599,7 +2693,7 @@ bool Utility_useTitleSound(void) {
                     if (Str_eq(line, "TitleSound=true")) {
                         {
                         (Utility_check[7] = true);
-                        bool j2c_return_2 = true;
+                        bool j2c_return_2 = (Utility_check[7] = true);
                         BufferedReader_close(reader);
                         J2C_ex_pop(&j2c_tf1);
                         return j2c_return_2;
@@ -2607,7 +2701,7 @@ bool Utility_useTitleSound(void) {
                     }
                     }
                 }
-                bool j2c_return_3 = false;
+                bool j2c_return_3 = (Utility_check[7] = false);
                 BufferedReader_close(reader);
                 J2C_ex_pop(&j2c_tf1);
                 return j2c_return_3;
@@ -2619,7 +2713,7 @@ bool Utility_useTitleSound(void) {
                     void * e = j2c_te1;
                     (void)e;
                     J2C_ex_printStackTrace(e);
-                    return false;
+                    return (Utility_check[7] = false);
                 }
             }
         }
@@ -2704,7 +2798,7 @@ bool Utility_DebugMode2(void) {
                     {
                     (Utility_check[5] = true);
                     (VideoLog_DEBUG = true);
-                    bool j2c_return_2 = true;
+                    bool j2c_return_2 = (Utility_check[5] = true);
                     BufferedReader_close(reader);
                     J2C_ex_pop(&j2c_tf1);
                     return j2c_return_2;
@@ -2712,7 +2806,7 @@ bool Utility_DebugMode2(void) {
                 }
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[5] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -2724,7 +2818,7 @@ bool Utility_DebugMode2(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[5] = false);
             }
         }
     }
@@ -2749,7 +2843,7 @@ bool Utility_DebugProfile(void) {
                 if (Str_eq(line, "Profile=true")) {
                     {
                     (Utility_check[16] = true);
-                    bool j2c_return_2 = true;
+                    bool j2c_return_2 = (Utility_check[16] = true);
                     BufferedReader_close(reader);
                     J2C_ex_pop(&j2c_tf1);
                     return j2c_return_2;
@@ -2757,7 +2851,7 @@ bool Utility_DebugProfile(void) {
                 }
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[16] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -2769,7 +2863,7 @@ bool Utility_DebugProfile(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[16] = false);
             }
         }
     }
@@ -2794,7 +2888,7 @@ bool Utility_ShowCase(void) {
                 if (Str_eq(line, "ShowCase=true")) {
                     {
                     (Utility_check[0] = true);
-                    bool j2c_return_2 = true;
+                    bool j2c_return_2 = (Utility_check[0] = true);
                     BufferedReader_close(reader);
                     J2C_ex_pop(&j2c_tf1);
                     return j2c_return_2;
@@ -2802,7 +2896,7 @@ bool Utility_ShowCase(void) {
                 }
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[0] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -2814,7 +2908,7 @@ bool Utility_ShowCase(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[0] = false);
             }
         }
     }
@@ -2839,7 +2933,7 @@ bool Utility_ShowTouchPos(void) {
                 if (Str_eq(line, "ShowTouchPos=true")) {
                     {
                     (Utility_check[12] = true);
-                    bool j2c_return_2 = true;
+                    bool j2c_return_2 = (Utility_check[12] = true);
                     BufferedReader_close(reader);
                     J2C_ex_pop(&j2c_tf1);
                     return j2c_return_2;
@@ -2847,7 +2941,7 @@ bool Utility_ShowTouchPos(void) {
                 }
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[12] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -2859,7 +2953,7 @@ bool Utility_ShowTouchPos(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[12] = false);
             }
         }
     }
@@ -2881,7 +2975,7 @@ bool Utility_ZipMode(void) {
             BufferedWriter_write(writer, "\nZipMode=false");
             BufferedWriter_close(writer);
         }
-        return false;
+        return (Utility_check[1] = false);
         }
     } else {
         {
@@ -2897,7 +2991,7 @@ bool Utility_ZipMode(void) {
                     if (Str_eq(line, "ZipMode=true")) {
                         {
                         (Utility_check[1] = true);
-                        bool j2c_return_2 = true;
+                        bool j2c_return_2 = (Utility_check[1] = true);
                         BufferedReader_close(reader);
                         J2C_ex_pop(&j2c_tf1);
                         return j2c_return_2;
@@ -2905,7 +2999,7 @@ bool Utility_ZipMode(void) {
                     }
                     }
                 }
-                bool j2c_return_3 = false;
+                bool j2c_return_3 = (Utility_check[1] = false);
                 BufferedReader_close(reader);
                 J2C_ex_pop(&j2c_tf1);
                 return j2c_return_3;
@@ -2917,7 +3011,7 @@ bool Utility_ZipMode(void) {
                     void * e = j2c_te1;
                     (void)e;
                     J2C_ex_printStackTrace(e);
-                    return false;
+                    return (Utility_check[1] = false);
                 }
             }
         }
@@ -2933,7 +3027,7 @@ bool Utility_UseIconsMenu(void) {
     (Utility_firstRead[6] = true);
     File * saveFile = Utility_getFile("Config/Icons.dac");
     if ((!File_exists(saveFile))) {
-        return false;
+        return (Utility_check[6] = false);
     }
     {
         J2CExFrame j2c_tf1;
@@ -2947,7 +3041,7 @@ bool Utility_UseIconsMenu(void) {
                 if (Str_eq(line, "UseMenu=true")) {
                     {
                     (Utility_check[6] = true);
-                    bool j2c_return_2 = true;
+                    bool j2c_return_2 = (Utility_check[6] = true);
                     BufferedReader_close(reader);
                     J2C_ex_pop(&j2c_tf1);
                     return j2c_return_2;
@@ -2955,7 +3049,7 @@ bool Utility_UseIconsMenu(void) {
                 }
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[6] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -2967,7 +3061,7 @@ bool Utility_UseIconsMenu(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[6] = false);
             }
         }
     }
@@ -2981,7 +3075,7 @@ bool Utility_PersistentMenu(void) {
     (Utility_firstRead[3] = true);
     File * saveFile = Utility_getFile("Config/Icons.dac");
     if ((!File_exists(saveFile))) {
-        return false;
+        return (Utility_check[3] = false);
     }
     {
         J2CExFrame j2c_tf1;
@@ -2995,7 +3089,7 @@ bool Utility_PersistentMenu(void) {
                 if (Str_contains(line, "PersistentMenu=true")) {
                     {
                     (Utility_check[3] = true);
-                    bool j2c_return_2 = true;
+                    bool j2c_return_2 = (Utility_check[3] = true);
                     BufferedReader_close(reader);
                     J2C_ex_pop(&j2c_tf1);
                     return j2c_return_2;
@@ -3003,7 +3097,7 @@ bool Utility_PersistentMenu(void) {
                 }
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[3] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -3015,7 +3109,7 @@ bool Utility_PersistentMenu(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[3] = false);
             }
         }
     }
@@ -3474,7 +3568,7 @@ bool Utility_isCustomZoom(void) {
                 if (Str_startsWith(line, "CAMERAZOOM:")) {
                     {
                     (Utility_check[2] = true);
-                    bool j2c_return_2 = true;
+                    bool j2c_return_2 = (Utility_check[2] = true);
                     BufferedReader_close(reader);
                     J2C_ex_pop(&j2c_tf1);
                     return j2c_return_2;
@@ -3482,7 +3576,7 @@ bool Utility_isCustomZoom(void) {
                 }
                 }
             }
-            bool j2c_return_3 = false;
+            bool j2c_return_3 = (Utility_check[2] = false);
             BufferedReader_close(reader);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_3;
@@ -3494,7 +3588,7 @@ bool Utility_isCustomZoom(void) {
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                return false;
+                return (Utility_check[2] = false);
             }
         }
     }
@@ -3708,6 +3802,11 @@ bool Utility_deleteFile(Context * context, const char * str) {
     }
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     return Context_deleteFile(context, str);
+}
+
+void Utility_freeArray(void * array) {
+    /* Java: no-op (GC). Port C: devolve na hora um array temporario de J2C_arrnew (J2C_mem_free ignora ponteiro alheio). */
+    J2C_arrfree(array);
 }
 
 int8_t * Utility_getBytes(InputStream * inputStream) {
@@ -4096,5 +4195,14 @@ void Utility__clinit(void) {
     Utility_buttons = J2CMap_new();
     Utility_LINE_CACHE = J2CMap_new();
     Utility_CHAR_RE = J2C_TODO("metodo de objeto sem tipo", "compile");
+    Utility_dacChr = J2C_NEWARR(int32_t, 0);
+    Utility_dacAno = J2C_NEWARR(int32_t, 0);
+    Utility_dacVal = J2C_NEWARR2(const char * *, 0, 0);
+    Utility_dacSrc = NULL;
+    Utility_dacChecked = (-100000LL);
+    Utility_dacLen = 0;
+    Utility_airSrc = NULL;
+    Utility_airIds = J2C_NEWARR(int32_t, 0);
+    Utility_airCnt = 0;
 }
 

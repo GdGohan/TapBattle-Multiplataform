@@ -1769,7 +1769,7 @@ def call_ct(e, ctx):
         return f'{sym}({receiver}{", " if codes else ""}{", ".join(codes)})', sig['rt']
     parts = q.split('.')
     if parts[0] == 'Math':
-        return math_call(m, codes), 'double'
+        return math_call_typed(m, codes, types)
     if parts[0] == 'System':
         return system_call(m, codes), None
     if parts == ['String']:
@@ -1914,6 +1914,24 @@ def boxed_static_call(cls, method, codes, ctx, types=None):
     if st:
         return f'{st[0]}({", ".join(codes)})', st[1]
     return t_todo(ctx, 'Java boxed static API', f'{cls}.{method}'), None
+
+
+_INTISH = ('int', 'short', 'byte', 'char')
+
+
+def math_call_typed(m, codes, types):
+    """Math.min/max/abs com o tipo do Java: int -> int (J2C_minI...), long -> long, float -> float; resto como antes (double).
+    Antes tudo virava fmin/fmax/fabs em double: lento sem FPU de precisao dupla (PSP/PS2) e com divisao em double depois."""
+    ts = list(types or [])
+    if m in ('min', 'max', 'abs') and ts and len(ts) == len(codes) and all(t is not None for t in ts):
+        if all(t in _INTISH for t in ts):
+            return f'J2C_{m}I({", ".join(codes)})', 'int'
+        if all(t in _INTISH + ('long',) for t in ts):
+            return f'J2C_{m}L({", ".join(codes)})', 'long'
+        if all(t in _INTISH + ('long', 'float') for t in ts) and 'float' in ts:
+            f = {'min': 'fminf', 'max': 'fmaxf', 'abs': 'fabsf'}[m]
+            return f'{f}({", ".join(codes)})', 'float'
+    return math_call(m, codes), 'double'
 
 
 def math_call(m, codes):

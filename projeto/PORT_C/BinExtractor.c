@@ -64,8 +64,8 @@ void BinExtractor_process(const char * pacName, const char * fileName, int8_t * 
             BufferedWriter_write(w, J2C_concat(J2C_concat("BIN_CNV_ {$COUNT: ", Str_valueOfI((int32_t)(count))), ",\n"));
             for (int32_t i = 0; (i < count); (i++)) {
                 {
-                int32_t start = fmax(0, fmin(offsets[i], J2C_ALEN(data)));
-                int32_t end = fmax(start, fmin(offsets[(i + 1)], J2C_ALEN(data)));
+                int32_t start = J2C_maxI(0, J2C_minI(offsets[i], J2C_ALEN(data)));
+                int32_t end = J2C_maxI(start, J2C_minI(offsets[(i + 1)], J2C_ALEN(data)));
                 int32_t size = (end - start);
                 BufferedWriter_write(w, J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("   $HDAT_", Str_valueOfI((int32_t)(i))), ":{$info:{$COL: "), Str_valueOfI((int32_t)(cols[i]))), ", $ROW: "), Str_valueOfI((int32_t)(rows[i]))), ", $SZ: &"), Str_format("%08X", (int64_t)(size))), "},\n"));
                 if ((size > 0)) {
@@ -285,7 +285,7 @@ void BinExtractor_writeText(BufferedWriter * w, int8_t * data, int32_t ysize) {
             (ptr += 2);
             if ((strLen > 0)) {
                 {
-                int32_t available = fmin(strLen, (len - ptr));
+                int32_t available = J2C_minI(strLen, (len - ptr));
                 (chunk = J2C_NEWARR(int8_t, available));
                 J2C_arraycopy(data, ptr, chunk, 0, available, sizeof(*(chunk)));
                 (ptr += available);

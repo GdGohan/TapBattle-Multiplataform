@@ -27,7 +27,7 @@ enum {
   MotionEvent_AXIS_X = 0, MotionEvent_AXIS_Y = 1, MotionEvent_AXIS_Z = 11, MotionEvent_AXIS_RZ = 14,
   MotionEvent_AXIS_HAT_X = 15, MotionEvent_AXIS_HAT_Y = 16
 };
-#define AP_MAX_POINTERS 2
+#define AP_MAX_POINTERS 5   /* multitoque: o jogo guarda ate 5 toques (KeyData) */
 typedef struct {
   int   action;
   int   pointerCount;

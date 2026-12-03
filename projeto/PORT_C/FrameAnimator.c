@@ -21,7 +21,7 @@ FrameAnimator *FrameAnimator_new(ImageView * view, ImageDecoder * decoder) {
 
 /* completo: 0 TODO */
 void FrameAnimator_start(FrameAnimator *self) {
-    Handler_postDelayed(StoryMode_animHandler, (Runnable)FrameAnimator_run, self, (int64_t)(fmax(ImageDecoder_getDelay(self->decoder, 0), 20)));
+    Handler_postDelayed(StoryMode_animHandler, (Runnable)FrameAnimator_run, self, (int64_t)(J2C_maxI(ImageDecoder_getDelay(self->decoder, 0), 20)));
 }
 
 /* completo: 0 TODO */
@@ -36,7 +36,7 @@ void FrameAnimator_run(FrameAnimator *self) {
         return;
     }
     ImageView_setImageBitmap(self->view, ImageDecoder_getFrame(self->decoder, self->index));
-    int32_t delay = fmax(ImageDecoder_getDelay(self->decoder, self->index), 20);
+    int32_t delay = J2C_maxI(ImageDecoder_getDelay(self->decoder, self->index), 20);
     (self->index++);
     if ((self->index >= ImageDecoder_getFrameCount(self->decoder))) {
         {

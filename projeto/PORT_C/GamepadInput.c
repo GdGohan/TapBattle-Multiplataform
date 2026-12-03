@@ -210,7 +210,7 @@ float GamepadInput_getCenteredAxis(GamepadInput *self, MotionEvent * e, int32_t 
     }
     float value = MotionEvent_getAxisValue(e, axis);
     float dead = J2C_TODO("metodo de objeto externo", "MotionRange.getFlat");
-    if ((fabs(value) < dead)) {
+    if ((fabsf(value) < dead)) {
         return 0.0f;
     }
     return value;

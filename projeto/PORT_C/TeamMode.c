@@ -169,7 +169,7 @@ int32_t TeamMode_leader(int32_t side) {
 /* completo: 0 TODO */
 void TeamMode_toastPick(int32_t side) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    int32_t n = fmin((TeamMode_count[side] + 1), TeamMode_size);
+    int32_t n = J2C_minI((TeamMode_count[side] + 1), TeamMode_size);
     Utility_showToast__1(J2C_concat(J2C_concat(J2C_concat(J2C_concat(((side == 0) ? ExtraModes_tr("Sua equipe", "Your team") : "CPU"), ": "), Str_valueOfI((int32_t)(n))), "/"), Str_valueOfI((int32_t)(TeamMode_size))));
 }
 

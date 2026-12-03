@@ -38,7 +38,7 @@ void EqView_onDraw(EqView *self, Canvas * cv) {
     float bw = (w / ((J2C_ALEN(self->phase) * 2.0f) - 1.0f));
     for (int32_t i = 0; (i < J2C_ALEN(self->phase)); (i++)) {
         {
-        float v = (0.3f + (0.7f * fabs(((float)(sinf(((self->t * self->rate[i]) + self->phase[i])))))));
+        float v = (0.3f + (0.7f * fabsf(((float)(sinf(((self->t * self->rate[i]) + self->phase[i])))))));
         float left = ((i * bw) * 2.0f);
         Canvas_drawRect(cv, left, (h * (1.0f - v)), (left + bw), h, self->paint);
         }

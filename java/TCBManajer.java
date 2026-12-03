@@ -7138,13 +7138,13 @@ public class TCBManajer {
                   try { Thread.sleep(10L); } catch (InterruptedException e) { break; }
                }
             }
-            // Stage limit: parede da borda do cenario; ao quebrar avanca os frames do back spr
-            if (StageLimit.armed) {
-               StageLimit.Wall bw = StageLimit.tick(Life, PlayerXPos, iBackXPos);
-               if (bw != null) {
-                  this.advanceBackSprites(var1, bw.tile, bw.step);
-                  if (bw.se >= 0) this.PlaySE2(var1, bw.se);
-               }
+         }
+         // Stage limit: parede da borda do cenario (vale tambem no treino); ao quebrar avanca os frames do back spr
+         if (StageLimit.armed) {
+            StageLimit.Wall bw = StageLimit.tick(Life, PlayerXPos, iBackXPos, iBaseXPos, DamageWall);
+            if (bw != null) {
+               this.advanceBackSprites(var1, bw.tile, bw.step);
+               if (bw.se >= 0) this.PlaySE2(var1, bw.se);
             }
          }
          if (iPlayMode == 2) {
@@ -16628,7 +16628,7 @@ public class TCBManajer {
                   }
                }
 
-               if ((tcbPlayer[var2].md < 911 || tcbPlayer[var2].md > 915) && iBackXOffset == 0 && tcbPlayer[var2].obj.ano != 88 && !ScreenEdgeOff[var2] && (iBaseXPos == 0 && PlayerXPos[var2] < var3 || iBaseXPos == 62849024 && PlayerXPos[var2] > var7)) {
+               if ((tcbPlayer[var2].md < 911 || tcbPlayer[var2].md > 915) && iBackXOffset == 0 && tcbPlayer[var2].obj.ano != 88 && !ScreenEdgeOff[var2] && (iBaseXPos <= StageLimit.baseMin && PlayerXPos[var2] < var3 || iBaseXPos >= StageLimit.baseMax && PlayerXPos[var2] > var7)) {
                   if (PlayerXPos[var2] < iBackXPos - var11) {
                      tcbPlayer[var2].md = 932;
                   } else if (PlayerXPos[var2] >= iBackXPos + 31457280 + var11) {
@@ -16779,12 +16779,12 @@ public class TCBManajer {
                   var7 = 1 - var2;
                   var11 = PlayerXPos[var7];
                   var10 = this.ChrGameData[var7 + 3].piGameData[this.ChrGameData[var7 + 3].piGameDataPos[3] + this.ChrGameData[var7 + 3].piGameDataXSize[3] * 0 + 3] / 2;
-                  if (iBaseXPos + var24[var2] <= 0) {
-                     var24[var2] = -iBaseXPos;
+                  if (iBaseXPos + var24[var2] <= StageLimit.baseMin) {
+                     var24[var2] = StageLimit.baseMin - iBaseXPos;
                   }
 
-                  if (iBaseXPos + var24[var2] >= 62849024) {
-                     var24[var2] = 62849024 - iBaseXPos;
+                  if (iBaseXPos + var24[var2] >= StageLimit.baseMax) {
+                     var24[var2] = StageLimit.baseMax - iBaseXPos;
                   }
 
                   if (!bScrollLock && !bBlackOut) {
@@ -22761,7 +22761,7 @@ public class TCBManajer {
                   if (Utility.DebugMode2()) Utility.showToast(ExceptionReturn(e), true);
                   return;
                   }
-                  if ((PlayerXPos[var4] <= iBackXPos + var15 && (iBaseXPos <= var15 || bForceWall) || PlayerXPos[var4] >= iBackXPos + 31391744 - var15 && (iBaseXPos + var15 >= 62849024 || bForceWall)) && (PlayerState[0] & 1) == 0 && (PlayerState[1] & 1) == 0 && DamageYSpeed[var4] <= 0) {
+                  if ((PlayerXPos[var4] <= iBackXPos + var15 && (iBaseXPos - StageLimit.baseMin <= var15 || bForceWall) || PlayerXPos[var4] >= iBackXPos + 31391744 - var15 && (iBaseXPos + var15 >= StageLimit.baseMax || bForceWall)) && (PlayerState[0] & 1) == 0 && (PlayerState[1] & 1) == 0 && DamageYSpeed[var4] <= 0) {
                      objExec.ano = 0;
                      DamageWall[var4] = true;
                      DamageType[var4] = var19;
@@ -23041,7 +23041,7 @@ public class TCBManajer {
                   if (Utility.DebugMode2()) Utility.showToast(ExceptionReturn(e), true);
                   return;
                   }
-                  if ((PlayerXPos[var4] <= iBackXPos + var6 && (iBaseXPos <= var6 || var17 == 3 || bForceWall) || PlayerXPos[var4] >= iBackXPos + 31391744 - var6 && (iBaseXPos + var6 >= 62849024 || var17 == 3 || bForceWall)) && (PlayerState[0] & 1) == 0 && (PlayerState[1] & 1) == 0) {
+                  if ((PlayerXPos[var4] <= iBackXPos + var6 && (iBaseXPos - StageLimit.baseMin <= var6 || var17 == 3 || bForceWall) || PlayerXPos[var4] >= iBackXPos + 31391744 - var6 && (iBaseXPos + var6 >= StageLimit.baseMax || var17 == 3 || bForceWall)) && (PlayerState[0] & 1) == 0 && (PlayerState[1] & 1) == 0) {
                      DamageWall[var4] = true;
                      if (var2 >= 30) {
                         var2 -= 30;
@@ -31059,7 +31059,9 @@ public class TCBManajer {
           this.pGameData = compGD.loadSpecial(var1, "gamedata", 3, 0);
           //this.pGameData.InitFromFolder(var1, dumpFolder, 3);
       } else {
-          this.pGameData.Init(var1, this.GetResData2(var1, 14, 0), 3, 0);
+          byte[] gdRaw = this.GetResData2(var1, 14, 0);
+          this.pGameData.Init(var1, gdRaw, 3, 0);
+          if (!this.pGameData.keepsSource) Utility.freeArray(gdRaw);   // port C (sem GC): o .pac inteiro ficava na RAM a cada InitGameData
       }
       if (this.pTextData != null) {
          this.pTextData.Dispose(var1);
@@ -31077,7 +31079,9 @@ public class TCBManajer {
           this.pTextData = compText.loadSpecial(var1, "text00", 3, 0);
           //this.pTextData.InitFromFolder(var1, dumpFolder, 3);
       } else {
-          this.pTextData.Init(var1, this.GetResData2(var1, 15, 0), 3, 0);
+          byte[] txRaw = this.GetResData2(var1, 15, 0);
+          this.pTextData.Init(var1, txRaw, 3, 0);
+          if (!this.pTextData.keepsSource) Utility.freeArray(txRaw);
       }
       return true;
    }
@@ -35085,9 +35089,12 @@ public void checkGLError(GlobalWork gw, String label) {
           if (var2 == 3 || var2 == 4) {
               int lf = -1;
               String fa = Utility.getFinalAnim(LoadData[var2], var3);
-              try {
-                lf = Integer.parseInt(Utility.getFinalLifeAnim(LoadData[var2], var3));
-              } catch (Exception e) {
+              String lfs = Utility.getFinalLifeAnim(LoadData[var2], var3);
+              if (lfs != null && !lfs.isEmpty()) {   // sem lancar excecao a cada quadro quando nao ha LIFE (a excecao vazava memoria no port)
+                try {
+                  lf = Integer.parseInt(lfs);
+                } catch (Exception e) {
+                }
               }
               String getAnim = lf > -1 && fa != null && !fa.isEmpty() && Life[var2 - 3] <= lf ? fa : Utility.getAnim(LoadData[var2], var3);
               if (getAnim != null && !getAnim.isEmpty()) xmlAnim = getAnim;

@@ -110,7 +110,7 @@ void SagaCarouselView_setEpisodes(SagaCarouselView *self, J2CList * episodes) {
 void SagaCarouselView_dispatchDraw(SagaCarouselView *self, Canvas * canvas) {
     float centerX = (J2C_TODO("metodo desconhecido", "getWidth") / 2.0f);
     float centerY = (J2C_TODO("metodo desconhecido", "getHeight") / 2.0f);
-    float radius = fmin(SagaCarouselView_dp(self, 250), (J2C_TODO("metodo desconhecido", "getWidth") * 0.34f));
+    float radius = fminf(SagaCarouselView_dp(self, 250), (J2C_TODO("metodo desconhecido", "getWidth") * 0.34f));
     int32_t count = J2C_TODO("metodo desconhecido", "getChildCount");
     if ((count == 0)) {
         return;
@@ -127,7 +127,7 @@ void SagaCarouselView_dispatchDraw(SagaCarouselView *self, Canvas * canvas) {
         if ((diff > (count / 2.0f))) {
             (diff -= count);
         }
-        float distanceFromCenter = fabs(diff);
+        float distanceFromCenter = fabsf(diff);
         float scale = (1.2f - (distanceFromCenter * 0.3f));
         if ((scale < 0.6f)) {
             (scale = 0.6f);

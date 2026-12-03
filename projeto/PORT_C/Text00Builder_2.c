@@ -142,6 +142,6 @@ void Text00Builder_2__clinit(void) {
     Text00Builder_2_IO_BUFFER = ((2 * 1024) * 1024);
     Text00Builder_2_COL_PATTERN = Pattern_compile("\\$COL:\\s*(\\d+)");
     Text00Builder_2_ROW_PATTERN = Pattern_compile("\\$ROW:\\s*(\\d+)");
-    Text00Builder_2_TEXT_PATTERN = Pattern_compileFlags("\\$T_\\d+:\\\"(.*?)\\\",", J2C_TODO("campo externo estatico", "Pattern.DOTALL"));
+    Text00Builder_2_TEXT_PATTERN = Pattern_compileFlags("\\$T_\\d+:\\\"(.*?)\\\",", Pattern_DOTALL);
 }
 

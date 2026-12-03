@@ -73,10 +73,10 @@ void hdatBack_exHDAT0(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
     BufferedWriter_write(w, "      },\n");
 }
 
-/* parcial: 3 TODO */
+/* parcial: 2 TODO */
 int8_t * hdatBack_bdHDAT0(const char * block, int32_t xsize, int32_t ysize, ErrorReporter * reporter) {
-    int32_t w = fmax(xsize, 0);
-    int32_t h = fmax(ysize, 1);
+    int32_t w = J2C_maxI(xsize, 0);
+    int32_t h = J2C_maxI(ysize, 1);
     int8_t * out = J2C_NEWARR(int8_t, (w * h));
     Matcher * mBase = Pattern_matcher(Pattern_compile("\\$PATTERN_POR_COLUNA:\\[([^\\]]*)\\]"), block);
     if (Matcher_find(mBase)) {
@@ -101,7 +101,7 @@ int8_t * hdatBack_bdHDAT0(const char * block, int32_t xsize, int32_t ysize, Erro
         }
         }
     }
-    Matcher * mExtra = Pattern_matcher(Pattern_compileFlags("\\$LINHAS_EXTRAS_RAW:B\\[(.*?)\\]", J2C_TODO("campo externo estatico", "Pattern.DOTALL")), block);
+    Matcher * mExtra = Pattern_matcher(Pattern_compileFlags("\\$LINHAS_EXTRAS_RAW:B\\[(.*?)\\]", Pattern_DOTALL), block);
     if (Matcher_find(mExtra)) {
         {
         Matcher * hex = Pattern_matcher(Pattern_compile("&([0-9A-Fa-f]{2})"), Matcher_group(mExtra, 1));
@@ -123,7 +123,7 @@ void hdatBack_exHDAT2(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
     BufferedWriter_write(w, J2C_concat(J2C_concat("         $SCROLL_LENTO: ", Str_valueOfI((int32_t)(((J2C_ALEN(data) > 1) ? (data[1] & 0xFF) : 0)))), ",  // prio 200, 12/tick\n"));
     BufferedWriter_write(w, "      },\n");
     int32_t used = 2;
-    int32_t total = (fmax(xsize, 0) * fmax(ysize, 1));
+    int32_t total = (J2C_maxI(xsize, 0) * J2C_maxI(ysize, 1));
     if (((total > used) && (J2C_ALEN(data) > used))) {
         {
         BufferedWriter_write(w, "      $EXTRA_RAW:B[\n");
@@ -144,10 +144,10 @@ void hdatBack_exHDAT2(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
     }
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int8_t * hdatBack_bdHDAT2(const char * block, int32_t xsize, int32_t ysize, ErrorReporter * reporter) {
-    int32_t w = fmax(xsize, 2);
-    int32_t h = fmax(ysize, 1);
+    int32_t w = J2C_maxI(xsize, 2);
+    int32_t h = J2C_maxI(ysize, 1);
     int8_t * out = J2C_NEWARR(int8_t, (w * h));
     Matcher * mA = Pattern_matcher(Pattern_compile("\\$SCROLL_RAPIDO:\\s*(-?[\\d.]+)"), block);
     if (Matcher_find(mA)) {
@@ -175,7 +175,7 @@ int8_t * hdatBack_bdHDAT2(const char * block, int32_t xsize, int32_t ysize, Erro
         ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(CompileError_builder(), "$SCROLL_LENTO"), 2), "$SCROLL_CENARIO_CUTSCENE presente, mas $SCROLL_LENTO não foi encontrado"));
         }
     }
-    Matcher * mExtra = Pattern_matcher(Pattern_compileFlags("\\$EXTRA_RAW:B\\[(.*?)\\]", J2C_TODO("campo externo estatico", "Pattern.DOTALL")), block);
+    Matcher * mExtra = Pattern_matcher(Pattern_compileFlags("\\$EXTRA_RAW:B\\[(.*?)\\]", Pattern_DOTALL), block);
     if (Matcher_find(mExtra)) {
         {
         Matcher * hex = Pattern_matcher(Pattern_compile("&([0-9A-Fa-f]{2})"), Matcher_group(mExtra, 1));

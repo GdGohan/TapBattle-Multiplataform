@@ -27,7 +27,7 @@ FxView *FxView_new(Context * c, bool solid) {
 /* parcial: 4 TODO */
 void FxView_onSizeChanged(FxView *self, int32_t w, int32_t h, int32_t ow, int32_t oh) {
     Paint_setShader(self->bg, LinearGradient_new(0, 0, 0, h, 0xFF0C8F0C, 0xFF065206, J2C_TODO("campo de objeto sem tipo", "CLAMP")));
-    Paint_setShader(self->vignette, RadialGradient_new((w / 2.0f), (h / 2.0f), (fmax(w, h) * 0.7f), J2C_ARRLIT(int32_t, 3, 0x00000000, 0x00000000, 0xA0000000), J2C_ARRLIT(float, 3, 0.0f, 0.6f, 1.0f), J2C_TODO("campo de objeto sem tipo", "CLAMP")));
+    Paint_setShader(self->vignette, RadialGradient_new((w / 2.0f), (h / 2.0f), (J2C_maxI(w, h) * 0.7f), J2C_ARRLIT(int32_t, 3, 0x00000000, 0x00000000, 0xA0000000), J2C_ARRLIT(float, 3, 0.0f, 0.6f, 1.0f), J2C_TODO("campo de objeto sem tipo", "CLAMP")));
 }
 
 /* parcial: 2 TODO */
@@ -57,7 +57,7 @@ void FxView_onDraw(FxView *self, Canvas * cv) {
         Bitmap * grid = MenuSkin_bitmap(J2C_TODO("metodo desconhecido", "getContext"), "bg_grid");
         if ((grid != NULL)) {
             {
-            float sc = fmax((w / ((float)(Bitmap_getWidth(grid)))), (h / ((float)(Bitmap_getHeight(grid)))));
+            float sc = fmaxf((w / ((float)(Bitmap_getWidth(grid)))), (h / ((float)(Bitmap_getHeight(grid)))));
             float dw = (Bitmap_getWidth(grid) * sc);
             float dh = (Bitmap_getHeight(grid) * sc);
             Rect_set(self->dst, ((int32_t)(((w - dw) / 2.0f))), ((int32_t)(((h - dh) / 2.0f))), ((int32_t)(((w + dw) / 2.0f))), ((int32_t)(((h + dh) / 2.0f))));

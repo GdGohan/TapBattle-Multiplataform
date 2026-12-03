@@ -1,19 +1,19 @@
-classes: 594  traduzidas: 594  metodos: 3136
-completos: 2438  revisar: 0  parciais: 698
+classes: 594  traduzidas: 594  metodos: 3141
+completos: 2447  revisar: 0  parciais: 694
 
 TODOs por motivo:
-     752  nome desconhecido
+     753  nome desconhecido
      728  metodo de objeto sem tipo
-     533  campo de objeto sem tipo
+     534  campo de objeto sem tipo
      443  metodo desconhecido
      358  metodo de objeto externo
      210  API externa sem esse metodo
      188  new de classe externa
      132  metodo inexistente
       73  super sem base traduzida
-      62  campo externo estatico
       57  API externa sem stub
       53  campo inexistente
+      50  campo externo estatico
       40  String.append
       33  campo estatico inexistente
       24  close de recurso sem stub
@@ -92,7 +92,6 @@ Por classe (parciais):
   BluetoothConnect: 13 TODO
   Listview1Adapter: 13 TODO
   NinePatchLoader: 12 TODO
-  hdatGD: 12 TODO
   PacBuilder: 12 TODO
   BluetoothsearchActivity: 12 TODO
   PacExtractor: 12 TODO
@@ -114,7 +113,9 @@ Por classe (parciais):
   Carousel: 9 TODO
   MusicPlayerActivity: 9 TODO
   ShadowBlob: 9 TODO
+  hdatGD: 9 TODO
   Perf: 8 TODO
+  StageLimit: 8 TODO
   ThreePartDrawable: 8 TODO
   smap_anon2: 8 TODO
   smap_anon3: 8 TODO
@@ -139,7 +140,6 @@ Por classe (parciais):
   Backdrop: 6 TODO
   EqView: 6 TODO
   OnlineManajer: 6 TODO
-  StageLimit: 6 TODO
   StringTexture: 6 TODO
   TournamentBracketView: 6 TODO
   Printer: 6 TODO
@@ -155,7 +155,6 @@ Por classe (parciais):
   PreBattle: 4 TODO
   LogBuilder: 4 TODO
   VideoLog: 4 TODO
-  hdatBack: 4 TODO
   BuildBinary: 4 TODO
   BluetoothController: 4 TODO
   BluetoothSearch_anon1: 4 TODO
@@ -207,6 +206,7 @@ Por classe (parciais):
   MusicItemClickListener: 2 TODO
   NetworkClientThread: 2 TODO
   touhouflowerstap$2: 2 TODO
+  hdatBack: 2 TODO
   BinBuilder: 2 TODO
   ConnectThread: 2 TODO
   ConnectedThread: 2 TODO

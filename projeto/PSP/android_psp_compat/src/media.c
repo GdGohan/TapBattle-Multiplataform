@@ -153,7 +153,7 @@ static Decoder *dec_open(Sec src) {
 
 /* ======================= Vozes ======================= */
 typedef enum { VK_NONE, VK_STREAM, VK_PCM, VK_RING } VKind;
-typedef struct { int16_t *data; int64_t frames; int rate; } Pcm;
+typedef struct { int16_t *data; int64_t frames; int rate; int mono; } Pcm;   /* mono: 1 amostra por quadro (L == R no arquivo) */
 typedef struct Voice {
   VKind kind; bool playing, loopForever, finished, primed; int loopsLeft;
   float vl, vr, pitch; uint32_t gen, seq;
@@ -202,7 +202,7 @@ static int next_frame(Voice *v, int16_t out[2]) {
         if (v->pcm->frames > 0 && (v->loopForever || v->loopsLeft > 0)) { if (!v->loopForever) v->loopsLeft--; v->pcmPos = 0; }
         else return -1;
       }
-      out[0] = v->pcm->data[v->pcmPos * 2]; out[1] = v->pcm->data[v->pcmPos * 2 + 1]; v->pcmPos++; return 1;
+      if (v->pcm->mono) out[0] = out[1] = v->pcm->data[v->pcmPos]; else { out[0] = v->pcm->data[v->pcmPos * 2]; out[1] = v->pcm->data[v->pcmPos * 2 + 1]; } v->pcmPos++; return 1;
     case VK_RING:
       if (v->ringCount == 0) return 0;
       out[0] = v->ring[v->ringR * 2]; out[1] = v->ring[v->ringR * 2 + 1]; v->ringR = (v->ringR + 1) % v->ringCap; v->ringCount--; return 1;
@@ -426,6 +426,7 @@ void MediaPlayer_setOnErrorListener(MediaPlayer *mp, MediaPlayer_ErrorListener l
 #define SP_MAX_SOUNDS 128
 #define SP_MAX_FRAMES (OUT_RATE * 20)           /* ~20 s por efeito (limita RAM) */
 struct SoundPool { Pcm snd[SP_MAX_SOUNDS]; int n, maxStreams; };
+size_t ap_pcm_bytes;                            /* estatistica: PCM dos SoundPools vivos */
 SoundPool *SoundPool_new(int maxStreams) { SoundPool *s = calloc(1, sizeof *s); if (s) s->maxStreams = maxStreams > 0 ? maxStreams : 8; return s; }
 static int sp_load(SoundPool *sp, FILE *fp, long off, long len, bool own) {
   if (sp->n >= SP_MAX_SOUNDS) { if (own) fclose(fp); return 0; }
@@ -439,7 +440,12 @@ static int sp_load(SoundPool *sp, FILE *fp, long off, long len, bool own) {
     int want = (int)((cap - n) < BLK ? (cap - n) : BLK); if (want <= 0) break;
     int r = d->read(d, buf + n * 2, want); if (r <= 0) break; n += r;
   }
-  Pcm *p = &sp->snd[sp->n]; p->data = buf; p->frames = n; p->rate = d->rate; d->close(d); return ++sp->n;
+  /* efeito mono (o decodificador sempre entrega estereo, L == R): guarda 1 canal, metade da RAM */
+  int mono = n > 0; for (int64_t k = 0; k < n && mono; k++) if (buf[k * 2] != buf[k * 2 + 1]) mono = 0;
+  if (mono) for (int64_t k = 0; k < n; k++) buf[k] = buf[k * 2];
+  size_t keep = (size_t)n * (mono ? 2 : 4);
+  if (n > 0 && keep < (size_t)cap * 4) { int16_t *nb = realloc(buf, keep); if (nb) buf = nb; }   /* devolve a folga do buffer (cap e estimado) */
+  Pcm *p = &sp->snd[sp->n]; p->data = buf; p->frames = n; p->rate = d->rate; p->mono = mono; d->close(d); ap_pcm_bytes += keep; return ++sp->n;
 }
 int SoundPool_load(SoundPool *sp, const char *path, int prio) {
   (void)prio; if (!sp) return 0; FILE *fp = fopen(path, "rb"); if (!fp) { Log_ef("SoundPool", "nao abriu %s", path); return 0; }
@@ -471,7 +477,7 @@ void SoundPool_stop(SoundPool *sp, int sid) {
 void SoundPool_release(SoundPool *sp) {
   if (!sp) return; ap_plat_audio_lock();
   for (int i = 0; i < MAX_VOICES; i++) if (g_v[i].kind == VK_PCM && g_v[i].owner == sp) voice_free(&g_v[i]);
-  ap_plat_audio_unlock(); for (int i = 0; i < sp->n; i++) free(sp->snd[i].data); free(sp);
+  ap_plat_audio_unlock(); for (int i = 0; i < sp->n; i++) { ap_pcm_bytes -= (size_t)sp->snd[i].frames * (sp->snd[i].mono ? 2 : 4); free(sp->snd[i].data); } free(sp);
 }
 
 /* ======================= AudioTrack ======================= */

@@ -371,7 +371,7 @@ int32_t StoryMode_rangeFrom(void) {
 int32_t StoryMode_rangeTo(void) {
     StoryCharacter * ch = ((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)}))));
     int32_t n = ((ch == NULL) ? 0 : J2CList_size(ch->frames));
-    return ((StoryMode_storyEnd > 0) ? fmin(StoryMode_storyEnd, n) : n);
+    return ((StoryMode_storyEnd > 0) ? J2C_minI(StoryMode_storyEnd, n) : n);
 }
 
 /* completo: 0 TODO */
@@ -464,7 +464,7 @@ bool StoryMode_showBattleDialog(int32_t startFrame, int32_t count) {
     (StoryMode_savedLimit = StoryMode_currentDialogLimit);
     (StoryMode_savedEpilogue = StoryMode_epiloguePending);
     (StoryMode_nonBlockingTrigger = (!((StoryFrame *)(J2CList_get(ch->frames, idx)))->triggerp));
-    (StoryMode_battleLimit = (StoryMode_nonBlockingTrigger ? 1 : fmax(1, fmin(count, (J2CList_size(ch->frames) - idx)))));
+    (StoryMode_battleLimit = (StoryMode_nonBlockingTrigger ? 1 : J2C_maxI(1, J2C_minI(count, (J2CList_size(ch->frames) - idx)))));
     StoryMode_pauseGameplay(false, idx);
     StoryMode_showAt((idx - 1));
     return true;
@@ -627,7 +627,7 @@ void StoryMode_pauseGameplay(bool z, int32_t i) {
 void StoryMode_startTriggerTimer(int32_t seconds) {
     StoryMode_stopTriggerTimer();
     (StoryMode_triggerRunnable = StoryMode_anon4_new());
-    Handler_postDelayed(StoryMode_triggerHandler, (Runnable)j2c_tramp_Runnable_run_0, StoryMode_triggerRunnable, (int64_t)((fmax(1, seconds) * 1000LL)));
+    Handler_postDelayed(StoryMode_triggerHandler, (Runnable)j2c_tramp_Runnable_run_0, StoryMode_triggerRunnable, (int64_t)((J2C_maxI(1, seconds) * 1000LL)));
 }
 
 /* completo: 0 TODO */

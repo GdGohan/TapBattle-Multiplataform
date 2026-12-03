@@ -13,6 +13,7 @@ typedef struct Wall {
     int32_t step;
     int32_t max;
     int32_t se;
+    int32_t limit;
     int32_t curHp;
     int32_t breaks;
 } Wall;

@@ -157,6 +157,7 @@ bool GameData_InitNoDispose(GameData *self, GlobalWork * globalWork, int8_t * bA
                 (self->sprite = SpriteData_new());
                 (self->sprite->id = self->id);
                 SpriteData_Init__1(self->sprite, globalWork, bArr2);
+                if (!self->sprite->keepsSource) J2C_arrfree(bArr2);   /* copia temporaria da secao spr: o SpriteData ja copiou o bin e subiu as texturas */
                 }
             }
             }
@@ -314,10 +315,7 @@ bool GameData_isTextureEntry(int8_t * b, int32_t tag, int32_t off, int32_t len) 
 
 /* completo: 0 TODO */
 bool GameData_binCnv__0(GameData *self, int8_t * bArr, int32_t i, int32_t i2) {
-    (self->piGameData = NULL);
-    (self->piGameDataPos = NULL);
-    (self->piGameDataXSize = NULL);
-    (self->piGameDataYSize = NULL);
+    GameData_releaseTables(self);
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     (self->piGameData = J2C_NEWARR(int16_t, i2));
     for (int32_t i3 = 0; (i3 < i2); (i3++)) {
@@ -344,10 +342,7 @@ bool GameData_binCnv__0(GameData *self, int8_t * bArr, int32_t i, int32_t i2) {
 
 /* completo: 0 TODO */
 bool GameData_binCnv__1(GameData *self, int32_t i, int8_t * bArr, int32_t i2, int32_t i3) {
-    (self->piGameData = NULL);
-    (self->piGameDataPos = NULL);
-    (self->piGameDataXSize = NULL);
-    (self->piGameDataYSize = NULL);
+    GameData_releaseTables(self);
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     (self->piGameData = J2C_NEWARR(int16_t, i3));
     for (int32_t i4 = 0; (i4 < i3); (i4++)) {
@@ -373,11 +368,20 @@ bool GameData_binCnv__1(GameData *self, int32_t i, int8_t * bArr, int32_t i2, in
 }
 
 /* completo: 0 TODO */
-void GameData_Dispose(GameData *self, GlobalWork * globalWork) {
+void GameData_releaseTables(GameData *self) {
+    Utility_freeArray(self->piGameData);
+    Utility_freeArray(self->piGameDataPos);
+    Utility_freeArray(self->piGameDataXSize);
+    Utility_freeArray(self->piGameDataYSize);
     (self->piGameData = NULL);
     (self->piGameDataPos = NULL);
     (self->piGameDataXSize = NULL);
     (self->piGameDataYSize = NULL);
+}
+
+/* completo: 0 TODO */
+void GameData_Dispose(GameData *self, GlobalWork * globalWork) {
+    GameData_releaseTables(self);
     if ((self->sprite != NULL)) {
         {
         SpriteData_Dispose(self->sprite, globalWork);
@@ -440,6 +444,7 @@ bool GameData_Init__0(GameData *self, GlobalWork * globalWork, int8_t * bArr, in
     }
     int8_t * bArr2;
     GameData_Dispose(self, globalWork);
+    (self->keepsSource = false);
     if ((bArr == NULL)) {
         {
         return false;
@@ -457,6 +462,9 @@ bool GameData_Init__0(GameData *self, GlobalWork * globalWork, int8_t * bArr, in
             {
             if (((i2 & 1) == 0)) {
                 {
+                if (FormatDetector_isVideo__0(FormatDetector_detect__1(bArr, i8, i7))) {
+                    (self->keepsSource = true);
+                }
                 AndroidGLTexture * androidGLTexture = AndroidGLTexture_new__1();
                 AndroidGLTexture_loadTexture__3(androidGLTexture, globalWork->gl, bArr, i8, i7, true, self->id);
                 J2CList_add(self->imageList, (void *)(androidGLTexture));
@@ -557,6 +565,9 @@ bool GameData_Init__0(GameData *self, GlobalWork * globalWork, int8_t * bArr, in
                 (self->sprite = SpriteData_new());
                 (self->sprite->id = self->id);
                 SpriteData_Init__1(self->sprite, globalWork, bArr2);
+                if ((!self->sprite->keepsSource)) {
+                    Utility_freeArray(bArr2);
+                }
                 }
             }
             }

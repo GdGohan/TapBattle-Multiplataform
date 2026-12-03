@@ -282,7 +282,7 @@ void BinBuilder_2__clinit(void) {
     BinBuilder_2_COUNT_PATTERN = Pattern_compile("\\$COUNT:\\s*(\\d+)");
     BinBuilder_2_COL_PATTERN = Pattern_compile("\\$COL:\\s*(\\d+)");
     BinBuilder_2_ROW_PATTERN = Pattern_compile("\\$ROW:\\s*(\\d+)");
-    BinBuilder_2_TXT_PATTERN = Pattern_compileFlags("\\$T_\\d+:\\s*\"(.*?)\",", J2C_TODO("campo externo estatico", "Pattern.DOTALL"));
+    BinBuilder_2_TXT_PATTERN = Pattern_compileFlags("\\$T_\\d+:\\s*\"(.*?)\",", Pattern_DOTALL);
     BinBuilder_2_RAW_PATTERN = Pattern_compile("&([0-9A-Fa-f]{2})");
     BinBuilder_2_SOUND_PATTERN = Pattern_compile("\\$id:\\s*(-?\\d+),\\s*\\$loop:\\s*(\\d+)");
     BinBuilder_2_INIT_CHAR_PATTERN = Pattern_compile(J2C_concat(J2C_concat(J2C_concat(J2C_concat("\\$level:(\\d+),\\s*\\$exp:(\\d+),\\s*", "\\$card1:(\\d+),\\s*\\$card2:(\\d+),\\s*"), "\\$card3:(\\d+),\\s*\\$card4:(\\d+),\\s*"), "\\$card5:(\\d+),\\s*\\$card6:(\\d+),\\s*"), "\\$card7:(\\d+),\\s*\\$card8:(\\d+)"));

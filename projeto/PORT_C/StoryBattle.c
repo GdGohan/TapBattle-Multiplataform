@@ -63,7 +63,7 @@ Trig * StoryBattle_parse(const char * raw) {
             if ((dash > 0)) {
                 {
                 (t->start = ((int32_t)(J2C_parseIntRadix((const char *)(Str_sub2(fr, 0, dash)), (int32_t)(10)))));
-                (t->count = fmax(1, ((((int32_t)(J2C_parseIntRadix((const char *)(Str_sub(fr, (dash + 1))), (int32_t)(10)))) - t->start) + 1)));
+                (t->count = J2C_maxI(1, ((((int32_t)(J2C_parseIntRadix((const char *)(Str_sub(fr, (dash + 1))), (int32_t)(10)))) - t->start) + 1)));
                 }
             } else {
                 {
@@ -126,7 +126,7 @@ void StoryBattle_disarm(void) {
 void StoryBattle_roundStart(int32_t * life, int32_t * combo, int32_t timer) {
     for (int32_t i = 0; (i < 2); (i++)) {
         {
-        (StoryBattle_startLife[i] = fmax(1, life[i]));
+        (StoryBattle_startLife[i] = J2C_maxI(1, life[i]));
         (StoryBattle_lastCombo[i] = combo[i]);
         }
     }

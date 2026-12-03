@@ -145,7 +145,7 @@ static void b_blend(bool en, GLenum s, GLenum d) { g_blend = en; g_bs = s; g_bd 
 static inline u32 morton(u32 x, u32 y) { return (x & 1) | ((y & 1) << 1) | ((x & 2) << 1) | ((y & 2) << 2) | ((x & 4) << 2) | ((y & 4) << 3); }
 static int pow2(int v) { int p = 8; while (p < v) p <<= 1; return p; }
 static void *b_tex_create(const GLTexImage *img) {
-  if (!img || !img->data) return NULL;
+  if (!img || (!img->data && !(img->idx && img->clut))) return NULL;   /* ABGR8888 ou CLUT8 (idx + paleta ABGR, gles_core compact) */
   int pw = pow2(img->pw), ph = pow2(img->ph);
   if (pw > 1024 || ph > 1024) return NULL;
   C3Tex *t = (C3Tex *)calloc(1, sizeof *t); if (!t) return NULL;
@@ -157,7 +157,7 @@ static void *b_tex_create(const GLTexImage *img) {
     u16 *tile = tmp + ((size_t)ty * (pw / 8) + tx) * 64;
     for (int py = 0; py < 8; py++) { int y = ty * 8 + py; if (y >= img->ph) break;
       for (int px = 0; px < 8; px++) { int x = tx * 8 + px; if (x >= img->pw) break;
-        u32 c = img->data[(size_t)y * img->pw + x];                         /* ABGR8888 (R no byte baixo) */
+        u32 c = img->data ? img->data[(size_t)y * img->pw + x] : img->clut[img->idx[(size_t)y * img->pw + x]];   /* ABGR8888 (R no byte baixo) */
         tile[morton((u32)px, (u32)py)] = (u16)(((c & 0xF0u) << 8) | ((c & 0xF000u) >> 4) | ((c & 0xF00000u) >> 16) | ((c >> 28) & 0xFu));   /* RGBA4444: R<<12 | G<<8 | B<<4 | A */
       } }
   }
@@ -214,7 +214,9 @@ static void b_draw(GLenum mode, const GLVertex *v, int n, bool textured) {
     default: break;
   }
 }
-static const GLBackend B = { b_init, b_shutdown, b_begin, b_end, b_clear, b_scissor, b_blend, b_tex_create, b_tex_destroy, b_tex_bind, b_draw, false, NULL };
+/* compact = true: o gles_core recorta e quantiza (CLUT8); aqui a paleta vira RGBA4444 na criacao (o PICA200 nao tem textura com paleta).
+ * Com isso o cache de texturas (TCB_TEXCACHE_KB) guarda as paginas de sprite comprimidas e so as recentes ocupam memoria linear. */
+static const GLBackend B = { b_init, b_shutdown, b_begin, b_end, b_clear, b_scissor, b_blend, b_tex_create, b_tex_destroy, b_tex_bind, b_draw, true, NULL };
 const GLBackend *gles_backend_c3d(void) { return &B; }
 #else
 const GLBackend *gles_backend_c3d(void) { return NULL; }

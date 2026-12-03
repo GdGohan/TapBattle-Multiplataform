@@ -293,7 +293,7 @@ int8_t * SoundEffect_toPcm16(SoundEffect *self, int8_t * d, WavInfo * w, int32_t
     int32_t bytes = (w->bits / 8);
     int32_t ch = w->ch;
     int32_t frame = (bytes * ch);
-    int32_t frames = (fmin(w->dataLen, (J2C_ALEN(d) - w->dataOff)) / frame);
+    int32_t frames = (J2C_minI(w->dataLen, (J2C_ALEN(d) - w->dataOff)) / frame);
     int32_t oc = ((ch == 1) ? 1 : 2);
     (outCh[0] = oc);
     int8_t * out = J2C_NEWARR(int8_t, ((frames * oc) * 2));
@@ -391,7 +391,7 @@ AudioTrack * SoundEffect_trackFor(SoundEffect *self, int32_t voice, int32_t rate
     }
     (self->at[voice] = NULL);
     int32_t chCfg = ((ch == 1) ? AudioFormat_CHANNEL_OUT_MONO : AudioFormat_CHANNEL_OUT_STEREO);
-    int32_t r = fmax(4000, fmin(192000, rate));
+    int32_t r = J2C_maxI(4000, J2C_minI(192000, rate));
     int32_t min = AudioTrack_getMinBufferSizeCompat(r, chCfg, AudioFormat_ENCODING_PCM_16BIT);
     if ((min <= 0)) {
         return NULL;

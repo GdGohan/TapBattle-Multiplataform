@@ -348,7 +348,7 @@ void hdatChar_exHDAT2(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t 
             (ptr += 2);
             if ((strLen > 0)) {
                 {
-                int32_t available = fmin(strLen, (len - ptr));
+                int32_t available = J2C_minI(strLen, (len - ptr));
                 (chunk = J2C_NEWARR(int8_t, available));
                 J2C_arraycopy(data, ptr, chunk, 0, available, sizeof(*(chunk)));
                 (ptr += available);
@@ -705,7 +705,7 @@ int8_t * hdatChar_bdHDAT6(const char * block, int32_t xsize, ErrorReporter * rep
     Matcher * mCount = Pattern_matcher(Pattern_compile("\\$SEQ_(\\d+)"), block);
     while (Matcher_find(mCount)) {
         {
-        (maxSeq = fmax(maxSeq, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(mCount, 1)), (int32_t)(10))))));
+        (maxSeq = J2C_maxI(maxSeq, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(mCount, 1)), (int32_t)(10))))));
         }
     }
     for (int32_t i = 0; (i <= maxSeq); (i++)) {
@@ -1021,7 +1021,7 @@ void hdatChar_exHDAT38(BufferedWriter * w, int8_t * data, int32_t xsize, int32_t
 
 /* completo: 0 TODO */
 int8_t * hdatChar_bdHDAT38(const char * block, int32_t xsize, int32_t ysize, ErrorReporter * reporter) {
-    int8_t * data = J2C_NEWARR(int8_t, fmax(2, (xsize * ysize)));
+    int8_t * data = J2C_NEWARR(int8_t, J2C_maxI(2, (xsize * ysize)));
     void * v = hdatChar_extractOptionalChecked(block, "\\$CARTA_RECOMPENSA_ARCADE:\\s*(-?[\\d.]+)", "$CARTA_RECOMPENSA_ARCADE", 38, 0, 65535, reporter);
     if ((v != NULL)) {
         {
@@ -1132,7 +1132,7 @@ int8_t * hdatChar_buildIndexedRows(const char * block, int32_t xsize, int32_t ys
             ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), J2C_concat("$", label)), hdatIndex), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$", label), " tem "), Str_valueOfI((int32_t)(J2C_ALEN(vals)))), " valores, mas XSIZE é "), Str_valueOfI((int32_t)(xsize))), " — valores excedentes serão descartados")));
             }
         }
-        for (int32_t col = 0; (col < fmin(J2C_ALEN(vals), xsize)); (col++)) {
+        for (int32_t col = 0; (col < J2C_minI(J2C_ALEN(vals), xsize)); (col++)) {
             {
             void * v = hdatChar_checkedRawGroup(Str_trim(vals[col]), J2C_concat(J2C_concat(J2C_concat(J2C_concat("$", label), "["), Str_valueOfI((int32_t)(col))), "]"), hdatIndex, 0, 255, reporter, Matcher_group(m, NULL));
             if ((v != NULL)) {

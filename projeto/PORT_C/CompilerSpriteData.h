@@ -8,6 +8,7 @@ typedef struct CompilerSpriteData {
     int8_t * * pData;
     J2CList * models2;
     int32_t id;
+    bool keepsSource;
     const char * folderPath;
 } CompilerSpriteData;
 

@@ -127,6 +127,30 @@ static void finger_to_game(float nx, float ny, float *x, float *y) {
   SDL_GetWindowSize(g_win, &ww, &wh);
   SDL_RenderWindowToLogical(g_ren, (int)(nx * ww), (int)(ny * wh), &lx, &ly); clamp_game(lx, ly, x, y);
 }
+/* Dedos ativos -> MotionEvent do Android com varios ponteiros (AndroidGLView.onTouchEvent: 0=DOWN, 5=POINTER_DOWN, 2=MOVE, 6=POINTER_UP, 1=UP).
+ * Cada dedo ocupa um "slot" 0..4 que vira o pointerId; os ponteiros do evento seguem a ordem dos slots. */
+#define FMAX 5
+static SDL_FingerID g_fid[FMAX]; static bool g_fused[FMAX]; static float g_fx[FMAX], g_fy[FMAX];
+static void finger_event(Uint32 type, SDL_FingerID id, float x, float y) {
+  int s = -1;
+  for (int i = 0; i < FMAX; i++) if (g_fused[i] && g_fid[i] == id) { s = i; break; }
+  if (s < 0) {
+    if (type != SDL_FINGERDOWN) return;                       /* MOVE/UP de um dedo que nao conhecemos */
+    for (int i = 0; i < FMAX; i++) if (!g_fused[i]) { s = i; break; }
+    if (s < 0) return;                                         /* mais de 5 dedos: ignora */
+    g_fused[s] = true; g_fid[s] = id;
+  }
+  g_fx[s] = x; g_fy[s] = y;
+  MotionEvent me; memset(&me, 0, sizeof me); me.source = 0x1002;
+  int idx = 0, n = 0;
+  for (int i = 0; i < FMAX; i++) if (g_fused[i]) { if (i == s) idx = n; me.pointerId[n] = i; me.x[n] = g_fx[i]; me.y[n] = g_fy[i]; n++; }
+  me.pointerCount = n; me.actionIndex = idx;
+  if (type == SDL_FINGERDOWN) me.action = (n == 1) ? MotionEvent_ACTION_DOWN : (5 | (idx << 8));
+  else if (type == SDL_FINGERUP) me.action = (n == 1) ? MotionEvent_ACTION_UP : (6 | (idx << 8));
+  else me.action = MotionEvent_ACTION_MOVE;
+  TCB_touch_event(&me);
+  if (type == SDL_FINGERUP) g_fused[s] = false;
+}
 #endif
 /* Teste: TCB_CLICK="quadro:x:y;..." injeta cliques do mouse em PIXELS DA JANELA pela fila do SDL (SDL_PushEvent
  * passa pelo mesmo filtro que converte para coordenadas logicas), segurando 3 quadros. */
@@ -243,9 +267,9 @@ static void events(void) {
       case SDL_MOUSEBUTTONUP: if (e.button.which == SDL_TOUCH_MOUSEID || !g_mouseDown) break;
         g_mouseDown = false; clamp_game((float)e.button.x, (float)e.button.y, &x, &y); TCB_touch(MotionEvent_ACTION_UP, x, y); break;
 #ifndef TCB_SDL12
-      case SDL_FINGERDOWN: case SDL_FINGERMOTION: case SDL_FINGERUP: {   /* toque real (celular, Switch, Vita) */
+      case SDL_FINGERDOWN: case SDL_FINGERMOTION: case SDL_FINGERUP: {   /* toque real (celular, Switch, Vita): MULTITOQUE (ate 5 dedos) */
         finger_to_game(e.tfinger.x, e.tfinger.y, &x, &y);
-        TCB_touch(e.type == SDL_FINGERDOWN ? MotionEvent_ACTION_DOWN : e.type == SDL_FINGERUP ? MotionEvent_ACTION_UP : MotionEvent_ACTION_MOVE, x, y);
+        finger_event(e.type, e.tfinger.fingerId, x, y);
         break; }
 #endif
       default: break;
@@ -576,7 +600,7 @@ int main(int argc, char **argv) {
   if (!g_ren) { fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError()); return 1; }
   /* GPU nos PCs (SDL_Renderer acelerado); software nos demais (celular/consoles/web) ou com --soft / TCB_RENDERER=soft. */
   { bool want = true;
-#if defined(__ANDROID__) || defined(__EMSCRIPTEN__) || defined(TCB_SDL12) || defined(TCB_LOWMEM) || defined(__vita__) || defined(__SWITCH__) || defined(__WIIU__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
+#if defined(__EMSCRIPTEN__) || defined(TCB_SDL12) || defined(TCB_LOWMEM) || defined(__vita__) || defined(__SWITCH__) || defined(__WIIU__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
     want = false;
 #endif
 #if defined(__APPLE__) && defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE          /* iOS: SDL.h ja inclui TargetConditionals.h */

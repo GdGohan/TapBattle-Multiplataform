@@ -106,16 +106,16 @@ void TournamentBracketView_onDraw(TournamentBracketView *self, Canvas * cv) {
     }
     float colW = (w / ((2 * self->rounds) + 1));
     float rowH = (h / (self->size / 2.0f));
-    float box = fmin((colW * 0.78f), (rowH * 0.88f));
-    int32_t newPx = fmax(8, (((int32_t)(box)) - 4));
+    float box = fminf((colW * 0.78f), (rowH * 0.88f));
+    int32_t newPx = J2C_maxI(8, (((int32_t)(box)) - 4));
     if ((newPx != self->iconPx)) {
         {
         (self->iconPx = newPx);
         J2CMap_clear(self->icons);
         }
     }
-    Paint_setTextSize(self->text, fmax(9.0f, (box * 0.34f)));
-    float stroke = fmax(2.0f, (box * 0.07f));
+    Paint_setTextSize(self->text, fmaxf(9.0f, (box * 0.34f)));
+    float stroke = fmaxf(2.0f, (box * 0.07f));
     for (int32_t L = 0; (L < self->rounds); (L++)) {
         {
         int32_t n = (self->size >> L);

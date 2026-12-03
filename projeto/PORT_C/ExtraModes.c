@@ -588,7 +588,7 @@ void ExtraModes_begin(int32_t player, int32_t diff, int32_t * avail) {
     (ExtraModes_started = true);
     (ExtraModes_cleared = false);
     (ExtraModes_playerChar = player);
-    (ExtraModes_difficulty = fmax(0, fmin(2, diff)));
+    (ExtraModes_difficulty = J2C_maxI(0, J2C_minI(2, diff)));
     if (((avail == NULL) || (J2C_ALEN(avail) == 0))) {
         (avail = J2C_ARRLIT(int32_t, 1, player));
     }
@@ -700,7 +700,7 @@ int32_t ExtraModes_getCpu(int32_t stage) {
     if ((J2C_ALEN(ExtraModes_opponents) == 0)) {
         return (-1);
     }
-    return ExtraModes_opponents[(int32_t)fmax(0, fmin(stage, (J2C_ALEN(ExtraModes_opponents) - 1)))];
+    return ExtraModes_opponents[J2C_maxI(0, J2C_minI(stage, (J2C_ALEN(ExtraModes_opponents) - 1)))];
 }
 
 /* completo: 0 TODO */
@@ -719,8 +719,8 @@ int32_t ExtraModes_cpuLevel(int32_t stage, int32_t base) {
     }
     int32_t * lo = J2C_ARRLIT(int32_t, 3, 1, 2, 4);
     int32_t * hi = J2C_ARRLIT(int32_t, 3, 3, 5, 7);
-    int32_t span = fmax(1, (ExtraModes_fights - 1));
-    return (lo[ExtraModes_difficulty] + (((hi[ExtraModes_difficulty] - lo[ExtraModes_difficulty]) * fmin(stage, span)) / span));
+    int32_t span = J2C_maxI(1, (ExtraModes_fights - 1));
+    return (lo[ExtraModes_difficulty] + (((hi[ExtraModes_difficulty] - lo[ExtraModes_difficulty]) * J2C_minI(stage, span)) / span));
 }
 
 /* completo: 0 TODO */

@@ -4397,7 +4397,7 @@ bool TCBManajer_CommonNormal(TCBManajer *self, GlobalWork * var1, bool volatile 
                 if (var2) {
                     {
                     (var18 = 0);
-                    if (((((((TCBManajer_PlayerYPos[var10] != 15728640) && (fabs(TCBManajer_objExec->iYSpeed) < 131072)) && ((TCBManajer_JoyTrig[var10] == 1) || (TCBManajer_JoyTrig[var10] == 32))) && (TCBManajer_objExec->ano >= 10)) && (TCBManajer_objExec->ano <= 12)) && TCBManajer_AirType[var10])) {
+                    if (((((((TCBManajer_PlayerYPos[var10] != 15728640) && (J2C_absI(TCBManajer_objExec->iYSpeed) < 131072)) && ((TCBManajer_JoyTrig[var10] == 1) || (TCBManajer_JoyTrig[var10] == 32))) && (TCBManajer_objExec->ano >= 10)) && (TCBManajer_objExec->ano <= 12)) && TCBManajer_AirType[var10])) {
                         {
                         (TCBManajer_PlayerAir[var10] = true);
                         j2c_virt_AttackEnd_1((void *)(self), var1);
@@ -8792,16 +8792,16 @@ void TCBManajer_Game1(TCBManajer *self, GlobalWork * var1, int32_t var2) {
                 }
                 }
             }
-            if (StageLimit_armed) {
+            }
+        }
+        if (StageLimit_armed) {
+            {
+            Wall * bw = StageLimit_tick(TCBManajer_Life, TCBManajer_PlayerXPos, TCBManajer_iBackXPos, TCBManajer_iBaseXPos, TCBManajer_DamageWall);
+            if ((bw != NULL)) {
                 {
-                Wall * bw = StageLimit_tick(TCBManajer_Life, TCBManajer_PlayerXPos, TCBManajer_iBackXPos);
-                if ((bw != NULL)) {
-                    {
-                    TCBManajer_advanceBackSprites(self, var1, bw->tile, bw->step);
-                    if ((bw->se >= 0)) {
-                        TCBManajer_PlaySE2(self, var1, bw->se);
-                    }
-                    }
+                TCBManajer_advanceBackSprites(self, var1, bw->tile, bw->step);
+                if ((bw->se >= 0)) {
+                    TCBManajer_PlaySE2(self, var1, bw->se);
                 }
                 }
             }
@@ -12995,8 +12995,8 @@ void TCBManajer_Game12(TCBManajer *self, GlobalWork * var1, int32_t volatile var
         }
         if ((ExtraModes_mode != ExtraModes_NONE)) {
             {
-            (TCBManajer_CPULevel[1] = fmax(0, fmin(7, ExtraModes_cpuLevel(TCBManajer_iStage, TCBManajer_CPULevel[1]))));
-            (TCBManajer_Level[1] = fmin(98, ExtraModes_cardLevel(TCBManajer_iStage, TCBManajer_Level[1])));
+            (TCBManajer_CPULevel[1] = J2C_maxI(0, J2C_minI(7, ExtraModes_cpuLevel(TCBManajer_iStage, TCBManajer_CPULevel[1]))));
+            (TCBManajer_Level[1] = J2C_minI(98, ExtraModes_cardLevel(TCBManajer_iStage, TCBManajer_Level[1])));
             }
         }
         if (((TCBManajer_iPlayMode == 0) && (j2c_virt_isMission_1((void *)(self), var1) == 0))) {
@@ -20303,7 +20303,7 @@ void TCBManajer_Game17(TCBManajer *self, GlobalWork * var1, int32_t volatile var
                             }
                             }
                         }
-                        if (((((((TCBManajer_tcbPlayer[var2]->md < 911) || (TCBManajer_tcbPlayer[var2]->md > 915)) && (TCBManajer_iBackXOffset == 0)) && (TCBManajer_tcbPlayer[var2]->obj->ano != 88)) && (!TCBManajer_ScreenEdgeOff[var2])) && (((TCBManajer_iBaseXPos == 0) && (TCBManajer_PlayerXPos[var2] < var3)) || ((TCBManajer_iBaseXPos == 62849024) && (TCBManajer_PlayerXPos[var2] > var7))))) {
+                        if (((((((TCBManajer_tcbPlayer[var2]->md < 911) || (TCBManajer_tcbPlayer[var2]->md > 915)) && (TCBManajer_iBackXOffset == 0)) && (TCBManajer_tcbPlayer[var2]->obj->ano != 88)) && (!TCBManajer_ScreenEdgeOff[var2])) && (((TCBManajer_iBaseXPos <= StageLimit_baseMin) && (TCBManajer_PlayerXPos[var2] < var3)) || ((TCBManajer_iBaseXPos >= StageLimit_baseMax) && (TCBManajer_PlayerXPos[var2] > var7))))) {
                             {
                             if ((TCBManajer_PlayerXPos[var2] < (TCBManajer_iBackXPos - var11))) {
                                 {
@@ -20500,14 +20500,14 @@ void TCBManajer_Game17(TCBManajer *self, GlobalWork * var1, int32_t volatile var
                             (var7 = (1 - var2));
                             (var11 = TCBManajer_PlayerXPos[var7]);
                             (var10 = (self->ChrGameData[(var7 + 3)]->piGameData[((self->ChrGameData[(var7 + 3)]->piGameDataPos[3] + (self->ChrGameData[(var7 + 3)]->piGameDataXSize[3] * 0)) + 3)] / 2));
-                            if (((TCBManajer_iBaseXPos + var24[var2]) <= 0)) {
+                            if (((TCBManajer_iBaseXPos + var24[var2]) <= StageLimit_baseMin)) {
                                 {
-                                (var24[var2] = (-TCBManajer_iBaseXPos));
+                                (var24[var2] = (StageLimit_baseMin - TCBManajer_iBaseXPos));
                                 }
                             }
-                            if (((TCBManajer_iBaseXPos + var24[var2]) >= 62849024)) {
+                            if (((TCBManajer_iBaseXPos + var24[var2]) >= StageLimit_baseMax)) {
                                 {
-                                (var24[var2] = (62849024 - TCBManajer_iBaseXPos));
+                                (var24[var2] = (StageLimit_baseMax - TCBManajer_iBaseXPos));
                                 }
                             }
                             if (((!TCBManajer_bScrollLock) && (!TCBManajer_bBlackOut))) {
@@ -22671,7 +22671,7 @@ void TCBManajer_Game3(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
                     }
                 } else {
                     {
-                    j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24626, 374, 16, (((TCBManajer_newMenuOrder != NULL) && (TCBManajer_newMenuOrder[TCBManajer_tcbNow->_work[0]] != (-1))) ? fmin((TCBManajer_newMenuOrder[TCBManajer_tcbNow->_work[0]] + 1), TCBManajer_cstatusCount) : (TCBManajer_tcbNow->_work[0] + 1)), 3, 14, 100, 12338, 0, 0, 0);
+                    j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24626, 374, 16, (((TCBManajer_newMenuOrder != NULL) && (TCBManajer_newMenuOrder[TCBManajer_tcbNow->_work[0]] != (-1))) ? J2C_minI((TCBManajer_newMenuOrder[TCBManajer_tcbNow->_work[0]] + 1), TCBManajer_cstatusCount) : (TCBManajer_tcbNow->_work[0] + 1)), 3, 14, 100, 12338, 0, 0, 0);
                     j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24626, 0, 140, 12339, 0, 412, 16);
                     j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24626, 424, 16, TCBManajer_cstatusCount, 3, 14, 100, 12338, 1, 0, 0);
                     j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24586, 7, 1, 12298, 0, 144, 56);
@@ -22884,7 +22884,7 @@ void TCBManajer_Game3(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
                 (TCBManajer_LoadFilter[3] = 251);
                 TCBManajer_SetLoad(self, var1, true);
                 TCBManajer_InitCharCard(self, var1, 0, TCBManajer_bCharIndex[TCBManajer_tcbNow->_work[0]], false, 0);
-                j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24626, 374, 16, (((TCBManajer_newMenuOrder != NULL) && (TCBManajer_newMenuOrder[TCBManajer_tcbNow->_work[0]] != (-1))) ? fmin((TCBManajer_newMenuOrder[TCBManajer_tcbNow->_work[0]] + 1), TCBManajer_cstatusCount) : (TCBManajer_tcbNow->_work[0] + 1)), 3, 14, 100, 12338, 0, 0, 0);
+                j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24626, 374, 16, (((TCBManajer_newMenuOrder != NULL) && (TCBManajer_newMenuOrder[TCBManajer_tcbNow->_work[0]] != (-1))) ? J2C_minI((TCBManajer_newMenuOrder[TCBManajer_tcbNow->_work[0]] + 1), TCBManajer_cstatusCount) : (TCBManajer_tcbNow->_work[0] + 1)), 3, 14, 100, 12338, 0, 0, 0);
                 j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24626, 0, 140, 12339, 0, 412, 16);
                 j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24626, 424, 16, TCBManajer_cstatusCount, 3, 14, 100, 12338, 1, 0, 0);
                 j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24626, TCBManajer_tcbNow->_work[2], self->CharAct_Name[(TCBManajer_iLanguage + 4)], 12329, 0, 136, (var23 + 231));
@@ -23395,7 +23395,7 @@ void TCBManajer_Game3(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
             j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24616, 0, 254, 12348, 0, 403, 186);
             }
         }
-        j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24616, 338, 186, fabs((var16 - TCBManajer_tcbNow->_work[14])), 5, 14, 100, 12358, 0, 0, 0);
+        j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24616, 338, 186, J2C_absI((var16 - TCBManajer_tcbNow->_work[14])), 5, 14, 100, 12358, 0, 0, 0);
         if ((var2 > TCBManajer_tcbNow->_work[15])) {
             {
             j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24616, 0, 253, 12348, 0, 403, 215);
@@ -23405,7 +23405,7 @@ void TCBManajer_Game3(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
             j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24616, 0, 254, 12348, 0, 403, 215);
             }
         }
-        j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24616, 338, 215, fabs((var2 - TCBManajer_tcbNow->_work[15])), 5, 14, 100, 12358, 0, 0, 0);
+        j2c_virt_CreateValueObjectB_12((void *)(self), var1, 24616, 338, 215, J2C_absI((var2 - TCBManajer_tcbNow->_work[15])), 5, 14, 100, 12358, 0, 0, 0);
         (TCBManajer_tcbNow->md = 1036);
         (TCBManajer_tcbNow->lp = 0);
         break;
@@ -24167,14 +24167,14 @@ void TCBManajer_Game3(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
         int8_t var15 = var14;
         if ((TCBManajer_tcbNow->_work[21] != 0)) {
             {
-            if ((fabs(TCBManajer_tcbNow->_work[21]) == 2)) {
+            if ((J2C_absI(TCBManajer_tcbNow->_work[21]) == 2)) {
                 {
                 (var15 = 12);
                 }
             } else {
                 {
                 (var15 = var14);
-                if ((fabs(TCBManajer_tcbNow->_work[21]) == 1)) {
+                if ((J2C_absI(TCBManajer_tcbNow->_work[21]) == 1)) {
                     {
                     (var15 = 16);
                     }
@@ -28134,7 +28134,7 @@ void TCBManajer_Game5(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
                     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
                     TCBManajer_waitWhileChrLoading();
                     (var15 = ((self->ChrGameData[(var4 + 3)]->piGameData[((self->ChrGameData[(var4 + 3)]->piGameDataPos[3] + (self->ChrGameData[(var4 + 3)]->piGameDataXSize[3] * 0)) + 3)] / 2) << 16));
-                    if (((((((TCBManajer_PlayerXPos[var4] <= (TCBManajer_iBackXPos + var15)) && ((TCBManajer_iBaseXPos <= var15) || TCBManajer_bForceWall)) || ((TCBManajer_PlayerXPos[var4] >= ((TCBManajer_iBackXPos + 31391744) - var15)) && (((TCBManajer_iBaseXPos + var15) >= 62849024) || TCBManajer_bForceWall))) && ((TCBManajer_PlayerState[0] & 1) == 0)) && ((TCBManajer_PlayerState[1] & 1) == 0)) && (TCBManajer_DamageYSpeed[var4] <= 0))) {
+                    if (((((((TCBManajer_PlayerXPos[var4] <= (TCBManajer_iBackXPos + var15)) && (((TCBManajer_iBaseXPos - StageLimit_baseMin) <= var15) || TCBManajer_bForceWall)) || ((TCBManajer_PlayerXPos[var4] >= ((TCBManajer_iBackXPos + 31391744) - var15)) && (((TCBManajer_iBaseXPos + var15) >= StageLimit_baseMax) || TCBManajer_bForceWall))) && ((TCBManajer_PlayerState[0] & 1) == 0)) && ((TCBManajer_PlayerState[1] & 1) == 0)) && (TCBManajer_DamageYSpeed[var4] <= 0))) {
                         {
                         (TCBManajer_objExec->ano = 0);
                         (TCBManajer_DamageWall[var4] = true);
@@ -28512,7 +28512,7 @@ void TCBManajer_Game5(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
                             /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
                             TCBManajer_waitWhileChrLoading();
                             (var6 = ((self->ChrGameData[(var4 + 3)]->piGameData[((self->ChrGameData[(var4 + 3)]->piGameDataPos[3] + (self->ChrGameData[(var4 + 3)]->piGameDataXSize[3] * 0)) + 3)] / 2) << 16));
-                            if ((((((TCBManajer_PlayerXPos[var4] <= (TCBManajer_iBackXPos + var6)) && (((TCBManajer_iBaseXPos <= var6) || (var17 == 3)) || TCBManajer_bForceWall)) || ((TCBManajer_PlayerXPos[var4] >= ((TCBManajer_iBackXPos + 31391744) - var6)) && ((((TCBManajer_iBaseXPos + var6) >= 62849024) || (var17 == 3)) || TCBManajer_bForceWall))) && ((TCBManajer_PlayerState[0] & 1) == 0)) && ((TCBManajer_PlayerState[1] & 1) == 0))) {
+                            if ((((((TCBManajer_PlayerXPos[var4] <= (TCBManajer_iBackXPos + var6)) && ((((TCBManajer_iBaseXPos - StageLimit_baseMin) <= var6) || (var17 == 3)) || TCBManajer_bForceWall)) || ((TCBManajer_PlayerXPos[var4] >= ((TCBManajer_iBackXPos + 31391744) - var6)) && ((((TCBManajer_iBaseXPos + var6) >= StageLimit_baseMax) || (var17 == 3)) || TCBManajer_bForceWall))) && ((TCBManajer_PlayerState[0] & 1) == 0)) && ((TCBManajer_PlayerState[1] & 1) == 0))) {
                                 {
                                 (TCBManajer_DamageWall[var4] = true);
                                 if ((var2 >= 30)) {
@@ -30946,7 +30946,7 @@ void TCBManajer_Game6(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
             (TCBManajer_bForceWall = false);
             (TCBManajer_iScrollTarget = (-1));
             (TCBManajer_bEffectFullScreen = false);
-            (TCBManajer_iCPUDist = fabs(((TCBManajer_PlayerXPos[0] >> 16) - (TCBManajer_PlayerXPos[1] >> 16))));
+            (TCBManajer_iCPUDist = J2C_absI(((TCBManajer_PlayerXPos[0] >> 16) - (TCBManajer_PlayerXPos[1] >> 16))));
             if ((TCBManajer_iBackShake != 0)) {
                 {
                 (--TCBManajer_iBackShake);
@@ -31999,7 +31999,7 @@ void TCBManajer_Game7(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
             {
             if ((((TCBManajer_iPlayMode != 8) && (var2 == 1)) && (TCBManajer_iTCBReqNum[var20] != 0))) {
                 {
-                fabs((TCBManajer_tcbPlayer[var2]->obj->x - TCBManajer_tcbReqHit[((var20 * 16) + 0)]->obj->x));
+                J2C_absI((TCBManajer_tcbPlayer[var2]->obj->x - TCBManajer_tcbReqHit[((var20 * 16) + 0)]->obj->x));
                 }
             }
             (TCBManajer_CPUSeqNo[var2] = 0);
@@ -32084,7 +32084,7 @@ void TCBManajer_Game7(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
                     {
                     (TCBManajer_PlayerKey[var20] = 0);
                     (TCBManajer_JoyTrig[var20] = 0);
-                    if (((((TCBManajer_iControlType[TCBManajer_iPlayerNo] == 2) && (TCBManajer_iMissionPross == 4)) && (((intptr_t)fabs(((TCBManajer_tcbPlayer[1]->obj->x - TCBManajer_tcbPlayer[0]->obj->x) >> 16))) < 320)) && (TCBManajer_tcbPlayer[var23]->obj->ano == 0))) {
+                    if (((((TCBManajer_iControlType[TCBManajer_iPlayerNo] == 2) && (TCBManajer_iMissionPross == 4)) && (J2C_absI(((TCBManajer_tcbPlayer[1]->obj->x - TCBManajer_tcbPlayer[0]->obj->x) >> 16)) < 320)) && (TCBManajer_tcbPlayer[var23]->obj->ano == 0))) {
                         {
                         (TCBManajer_CPUSeqNo[var20] = 58);
                         (TCBManajer_tcbNow->md = 953);
@@ -32170,7 +32170,7 @@ void TCBManajer_Game7(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
                                 (var2 = var33);
                                 if ((TCBManajer_iTCBReqNum[var23] != 0)) {
                                     {
-                                    (var2 = (((intptr_t)fabs((TCBManajer_tcbPlayer[var20]->obj->x - TCBManajer_tcbReqHit[((var23 * 16) + 0)]->obj->x)) >> 16)));
+                                    (var2 = (J2C_absI((TCBManajer_tcbPlayer[var20]->obj->x - TCBManajer_tcbReqHit[((var23 * 16) + 0)]->obj->x)) >> 16));
                                     }
                                 }
                                 }
@@ -32584,7 +32584,7 @@ void TCBManajer_Game7(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
         (TCBManajer_JoyTrig[var22] = 0);
         if ((TCBManajer_iTCBReqNum[var20] != 0)) {
             {
-            (var2 = (((intptr_t)fabs((TCBManajer_tcbPlayer[var22]->obj->x - TCBManajer_tcbReqHit[((var20 * 16) + 0)]->obj->x)) >> 16)));
+            (var2 = (J2C_absI((TCBManajer_tcbPlayer[var22]->obj->x - TCBManajer_tcbReqHit[((var20 * 16) + 0)]->obj->x)) >> 16));
             }
         } else {
             {
@@ -38482,7 +38482,11 @@ bool TCBManajer_InitGameData(TCBManajer *self, GlobalWork * var1) {
         }
     } else {
         {
-        j2c_virt_Init_4((void *)(self->pGameData), var1, j2c_virt_GetResData2_3((void *)(self), var1, 14, 0), 3, 0);
+        int8_t * gdRaw = j2c_virt_GetResData2_3((void *)(self), var1, 14, 0);
+        j2c_virt_Init_4((void *)(self->pGameData), var1, gdRaw, 3, 0);
+        if ((!self->pGameData->keepsSource)) {
+            Utility_freeArray(gdRaw);
+        }
         }
     }
     if ((self->pTextData != NULL)) {
@@ -38499,7 +38503,11 @@ bool TCBManajer_InitGameData(TCBManajer *self, GlobalWork * var1) {
         }
     } else {
         {
-        j2c_virt_Init_4((void *)(self->pTextData), var1, j2c_virt_GetResData2_3((void *)(self), var1, 15, 0), 3, 0);
+        int8_t * txRaw = j2c_virt_GetResData2_3((void *)(self), var1, 15, 0);
+        j2c_virt_Init_4((void *)(self->pTextData), var1, txRaw, 3, 0);
+        if ((!self->pTextData->keepsSource)) {
+            Utility_freeArray(txRaw);
+        }
         }
     }
     return true;
@@ -38655,7 +38663,7 @@ int32_t TCBManajer_MissionClearCheck(TCBManajer *self, GlobalWork * var1, int32_
                     (TCBManajer_iMissionSubPross = 0);
                     goto J2C_BRK_1;
                 case 1:
-                    if ((((intptr_t)fabs(((TCBManajer_iMissionVal[0] - TCBManajer_tcbPlayer[0]->obj->x) >> 16))) > 100)) {
+                    if ((J2C_absI(((TCBManajer_iMissionVal[0] - TCBManajer_tcbPlayer[0]->obj->x) >> 16)) > 100)) {
                         {
                         j2c_virt__TKilx_3((void *)(self), var1, 20480, 20480);
                         j2c_virt_CreatePanelSingle_8((void *)(self), var1, 20480, 5, 391, 400, 0, 0, 0);
@@ -38794,7 +38802,7 @@ int32_t TCBManajer_MissionClearCheck(TCBManajer *self, GlobalWork * var1, int32_
                 case 1:
                     if ((TCBManajer_iMissionSubPross == 0)) {
                         {
-                        if ((((intptr_t)fabs(((TCBManajer_iMissionVal[0] - TCBManajer_tcbPlayer[0]->obj->x) >> 16))) > 100)) {
+                        if ((J2C_absI(((TCBManajer_iMissionVal[0] - TCBManajer_tcbPlayer[0]->obj->x) >> 16)) > 100)) {
                             {
                             (TCBManajer_iMissionSubPross = 1);
                             }
@@ -39560,7 +39568,7 @@ void TCBManajer_PlayerTail(TCBManajer *self, GlobalWork * var1) {
 /* completo: 0 TODO */
 bool TCBManajer_PushCheck(TCBManajer *self, GlobalWork * var1, int32_t var2, int32_t var3) {
     bool var4;
-    if ((fabs(((TCBManajer_tcbPlayer[0]->obj->x >> 16) - (TCBManajer_tcbPlayer[1]->obj->x >> 16))) >= 240)) {
+    if ((J2C_absI(((TCBManajer_tcbPlayer[0]->obj->x >> 16) - (TCBManajer_tcbPlayer[1]->obj->x >> 16))) >= 240)) {
         {
         if ((var2 == 0)) {
             {
@@ -40121,7 +40129,7 @@ bool TCBManajer_RushCheck(TCBManajer *self, GlobalWork * var1) {
 /* completo: 0 TODO */
 bool TCBManajer_RushGoCheck(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     int32_t var3 = (1 - var2);
-    int32_t var4 = fabs(((TCBManajer_tcbPlayer[var2]->obj->y - 15728640) - (TCBManajer_tcbPlayer[var3]->obj->y - 15728640)));
+    int32_t var4 = J2C_absI(((TCBManajer_tcbPlayer[var2]->obj->y - 15728640) - (TCBManajer_tcbPlayer[var3]->obj->y - 15728640)));
     bool var5;
     if (((((((TCBManajer_AICtrl[var2] && (var2 == 1)) && (TCBManajer_iTimer > 0)) && (TCBManajer_iTCBReqNum[var3] <= 0)) && ((TCBManajer_tcbPlayer[var2]->wFlag & 1) == 0)) && ((TCBManajer_tcbPlayer[var2]->wFlag & 4096) == 0)) && ((var4 >> 16) < 48))) {
         {
@@ -40641,7 +40649,7 @@ bool TCBManajer_teamSwitch(TCBManajer *self, GlobalWork * gw, int32_t side, int3
 
 /* completo: 0 TODO */
 void TCBManajer_teamEnter(TCBManajer *self, GlobalWork * gw, int32_t side, int32_t savedLife, int32_t savedSynchro) {
-    (TCBManajer_Life[side] = ((savedLife < 0) ? TCBManajer_PlayerLife[side] : fmin(savedLife, TCBManajer_PlayerLife[side])));
+    (TCBManajer_Life[side] = ((savedLife < 0) ? TCBManajer_PlayerLife[side] : J2C_minI(savedLife, TCBManajer_PlayerLife[side])));
     if ((TCBManajer_Life[side] <= 0)) {
         (TCBManajer_Life[side] = 1);
     }
@@ -42978,19 +42986,24 @@ void TCBManajer__SetActImpl(TCBManajer *self, GlobalWork * var1, int32_t var2, i
                 {
                 int32_t volatile lf = (-1);
                 const char * fa = Utility_getFinalAnim(TCBManajer_LoadData[var2], var3);
-                {
-                    J2CExFrame j2c_tf2;
-                    static const int32_t j2c_tc2[] = { J2C_EX_Exception };
-                    J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
-                    if (setjmp(j2c_tf2.jb) == 0) {
-                        (lf = ((int32_t)(J2C_parseIntRadix((const char *)(Utility_getFinalLifeAnim(TCBManajer_LoadData[var2], var3)), (int32_t)(10)))));
-                        J2C_ex_pop(&j2c_tf2);
-                    } else {
-                        void *j2c_te2 = j2c_tf2.exc;
-                        if (J2C_ex_is(j2c_te2, J2C_EX_Exception)) {
-                            void * e = j2c_te2;
-                            (void)e;
+                const char * lfs = Utility_getFinalLifeAnim(TCBManajer_LoadData[var2], var3);
+                if (((lfs != NULL) && (!Str_isEmpty(lfs)))) {
+                    {
+                    {
+                        J2CExFrame j2c_tf2;
+                        static const int32_t j2c_tc2[] = { J2C_EX_Exception };
+                        J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
+                        if (setjmp(j2c_tf2.jb) == 0) {
+                            (lf = ((int32_t)(J2C_parseIntRadix((const char *)(lfs), (int32_t)(10)))));
+                            J2C_ex_pop(&j2c_tf2);
+                        } else {
+                            void *j2c_te2 = j2c_tf2.exc;
+                            if (J2C_ex_is(j2c_te2, J2C_EX_Exception)) {
+                                void * e = j2c_te2;
+                                (void)e;
+                            }
                         }
+                    }
                     }
                 }
                 const char * getAnim = (((((lf > (-1)) && (fa != NULL)) && (!Str_isEmpty(fa))) && (TCBManajer_Life[(var2 - 3)] <= lf)) ? fa : Utility_getAnim(TCBManajer_LoadData[var2], var3));

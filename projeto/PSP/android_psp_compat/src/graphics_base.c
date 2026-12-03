@@ -40,12 +40,13 @@ ColorInt Color_HSVToColor(int alpha, const float hsv[3]) {
 }
 
 /* ---------------- Bitmap ---------------- */
+size_t ap_bmp_bytes;                                   /* estatistica: pixels de Bitmaps vivos */
 Bitmap *Bitmap_createBitmap(int w, int h, BitmapConfig cfg) {
   if (w <= 0 || h <= 0) { Log_e("Bitmap", "createBitmap: tamanho invalido"); return NULL; }
   Bitmap *b = calloc(1, sizeof *b); if (!b) return NULL;
   b->pixels = calloc((size_t)w * h, 4);
   if (!b->pixels) { free(b); Log_e("Bitmap", "sem memoria"); return NULL; }
-  b->width = w; b->height = h; b->config = cfg; return b;
+  b->width = w; b->height = h; b->config = cfg; ap_bmp_bytes += (size_t)w * h * 4; return b;
 }
 Bitmap *Bitmap_createBitmapSub(const Bitmap *s, int x, int y, int w, int h) {
   if (!s || s->recycled || x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > s->width || y + h > s->height) return NULL;
@@ -87,7 +88,7 @@ Bitmap *Bitmap_copy(const Bitmap *s, BitmapConfig cfg, bool m) {
   Bitmap *b = Bitmap_createBitmap(s->width, s->height, cfg); if (b) memcpy(b->pixels, s->pixels, (size_t)s->width * s->height * 4); return b;
 }
 int Bitmap_getByteCount(const Bitmap *b) { return b->recycled ? 0 : b->width * b->height * 4; }
-void Bitmap_recycle(Bitmap *b) { if (b && !b->recycled) { free(b->pixels); b->pixels = NULL; b->recycled = true; } }
+void Bitmap_recycle(Bitmap *b) { if (b && !b->recycled) { ap_bmp_bytes -= (size_t)b->width * b->height * 4; free(b->pixels); b->pixels = NULL; b->recycled = true; } }
 void Bitmap_destroy(Bitmap *b) { if (!b) return; Bitmap_recycle(b); free(b); }
 void Bitmap_eraseColor(Bitmap *b, ColorInt c) { if (b->recycled) return; for (size_t i = 0, n = (size_t)b->width * b->height; i < n; i++) b->pixels[i] = c; }
 void Bitmap_getPixels(const Bitmap *b, ColorInt *o, int off, int stride, int x, int y, int w, int h) {

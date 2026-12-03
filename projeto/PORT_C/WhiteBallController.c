@@ -85,10 +85,10 @@ void WhiteBallController_step(WhiteBallController *self, GlobalWork * gw, Gamepa
         (self->x += mx);
         (self->y += my);
         if ((sw > 0)) {
-            (self->x = fmax(0, fmin((sw - 1), self->x)));
+            (self->x = J2C_maxI(0, J2C_minI((sw - 1), self->x)));
         }
         if ((sh > 0)) {
-            (self->y = fmax(0, fmin((sh - 1), self->y)));
+            (self->y = J2C_maxI(0, J2C_minI((sh - 1), self->y)));
         }
         (self->use = true);
         }

@@ -385,7 +385,7 @@ int8_t * Compiler_readHeader(Compiler *self, File * f, int32_t size) {
         J2C_ex_push(&j2c_tf1, j2c_tc1, 0);
         if (setjmp(j2c_tf1.jb) == 0) {
             FileInputStream * in = FileInputStream_new(f);
-            int8_t * b = J2C_NEWARR(int8_t, fmin(size, ((int32_t)(File_length(f)))));
+            int8_t * b = J2C_NEWARR(int8_t, J2C_minI(size, ((int32_t)(File_length(f)))));
             InputStream_readArray(((InputStream *)(in)), b);
             int8_t * j2c_return_2 = b;
             FileInputStream_close(in);

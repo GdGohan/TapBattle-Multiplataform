@@ -4,6 +4,7 @@
 
 typedef struct Compiler {
     int32_t __cls;
+    bool keepsSource;
     const char * NAME;
     const char * SUB;
     int8_t * * data;

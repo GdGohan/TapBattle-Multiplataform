@@ -28,7 +28,7 @@ void OutlineText_onDraw(OutlineText *self, Canvas * cv) {
     float dy = 0.0f;
     if ((((intptr_t)(J2C_TODO("metodo desconhecido", "getGravity")) & (intptr_t)(J2C_TODO("campo externo estatico", "Gravity.VERTICAL_GRAVITY_MASK"))) == Gravity_CENTER_VERTICAL)) {
         {
-        (dy = fmax(0.0f, ((((intptr_t)(((intptr_t)(J2C_TODO("metodo desconhecido", "getHeight")) - (intptr_t)(J2C_TODO("metodo desconhecido", "getCompoundPaddingTop")))) - (intptr_t)(J2C_TODO("metodo desconhecido", "getCompoundPaddingBottom"))) - j2c_virt_getHeight_0((void *)(l))) / 2.0f)));
+        (dy = fmaxf(0.0f, ((((intptr_t)(((intptr_t)(J2C_TODO("metodo desconhecido", "getHeight")) - (intptr_t)(J2C_TODO("metodo desconhecido", "getCompoundPaddingTop")))) - (intptr_t)(J2C_TODO("metodo desconhecido", "getCompoundPaddingBottom"))) - j2c_virt_getHeight_0((void *)(l))) / 2.0f)));
         }
     }
     TextPaint * tp = J2C_TODO("metodo de objeto externo", "Layout.getPaint");

@@ -150,6 +150,7 @@ bool GameData_InitNoDispose(GameData *self, GlobalWork * globalWork, int8_t * bA
                 (self->sprite = SpriteData_new());
                 (self->sprite->id = self->id);
                 SpriteData_Init__1(self->sprite, globalWork, bArr2);
+                if (!self->sprite->keepsSource) J2C_arrfree(bArr2);   /* copia temporaria da secao spr: o SpriteData ja copiou o bin e subiu as texturas */
                 }
             }
             }

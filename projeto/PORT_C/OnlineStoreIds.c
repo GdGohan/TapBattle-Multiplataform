@@ -64,7 +64,7 @@ int32_t OnlineStoreIds_proximoId(Iterable * nomesDeArquivo) {
                 static const int32_t j2c_tc1[] = { J2C_EX_NumberFormatException };
                 J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
                 if (setjmp(j2c_tf1.jb) == 0) {
-                    (max = fmax(max, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))))));
+                    (max = J2C_maxI(max, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))))));
                     J2C_ex_pop(&j2c_tf1);
                 } else {
                     void *j2c_te1 = j2c_tf1.exc;
@@ -112,7 +112,7 @@ const char * OnlineStoreIds_nomeLocal(const char * url, int32_t posicao, int32_t
 }
 
 void OnlineStoreIds__clinit(void) {
-    OnlineStoreIds_CHARDEMO = Pattern_compileFlags("^chardemo(\\d+)\\.pac$", J2C_TODO("campo externo estatico", "Pattern.CASE_INSENSITIVE"));
+    OnlineStoreIds_CHARDEMO = Pattern_compileFlags("^chardemo(\\d+)\\.pac$", Pattern_CASE_INSENSITIVE);
     OnlineStoreIds_HEADER = Pattern_compile("^\\s*(\\d+)\\s*(-\\s*[rR])?\\s*$");
 }
 

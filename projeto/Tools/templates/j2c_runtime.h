@@ -209,7 +209,22 @@ void J2C_sortPtrs(void **v, int32_t n, J2CCmpFn f, void *obj, int kind);
 void J2C_sortPrim(void *arr, int kind);
 const char *Str_format(const char *fmt, ...);
 static inline const char *Str_valueOfObj(const void *p) { return p ? (const char *)p : "null"; }
-/* regex do subconjunto usado pelo jogo (j2c_regex.c) */
+/* Math.min/max/abs inteiros (j2c.py: math_call_typed). abs(INT_MIN) == INT_MIN como no Java, sem estouro com sinal. */
+static inline int32_t J2C_minI(int32_t a, int32_t b) { return a < b ? a : b; }
+static inline int32_t J2C_maxI(int32_t a, int32_t b) { return a > b ? a : b; }
+static inline int32_t J2C_absI(int32_t a) { return a < 0 ? (int32_t)(0u - (uint32_t)a) : a; }
+static inline int64_t J2C_minL(int64_t a, int64_t b) { return a < b ? a : b; }
+static inline int64_t J2C_maxL(int64_t a, int64_t b) { return a > b ? a : b; }
+static inline int64_t J2C_absL(int64_t a) { return a < 0 ? (int64_t)(0ull - (uint64_t)a) : a; }
+/* regex (j2c_regex.c): motor com grupos numerados como no Java; padroes compilados ficam em cache */
+#define J2C_RX_MAXG 32
+typedef struct J2CRx J2CRx;
+J2CRx *j2c_rx_compile(const char *src, int32_t flags);   /* flags do java.util.regex.Pattern: 2 = CASE_INSENSITIVE, 32 = DOTALL */
+bool j2c_rx_ok(const J2CRx *rx);
+int32_t j2c_rx_groups(const J2CRx *rx);
+bool j2c_rx_exec(const J2CRx *rx, const char *text, int32_t len, int32_t from, bool full, bool anchored, int32_t *s, int32_t *e);
+const char *j2c_rx_replace(const J2CRx *rx, const char *s, const char *rep, bool all);
+const char **Str_splitLimit(const char *s, const char *sep, int32_t limit);
 bool Str_matches(const char *s, const char *re);
 const char *Str_replaceAll(const char *s, const char *re, const char *rep);
 const char *Str_replaceFirst(const char *s, const char *re, const char *rep);
@@ -285,25 +300,9 @@ static inline int32_t Str_compareTo(const char *a, const char *b) {
     if (!a) return b ? -1 : 0; if (!b) return 1;
     return strcmp(a, b);
 }
-/* split: devolve array de String (com cabecalho de comprimento) */
-static inline const char **Str_split(const char *s, const char *sep) {
-    if (!s) return NULL;
-    int n = 0; char *tmp = J2C_mem_strdup(s); char *p = tmp;
-    size_t ls = sep && *sep ? strlen(sep) : 0;
-    if (!ls) { J2C_mem_free(tmp); const char **r = (const char **)J2C_arrnew(sizeof(char *), 1); r[0] = s; return r; }
-    for (;;) { n++; char *q = strstr(p, sep); if (!q) break; p = q + ls; }
-    const char **r = (const char **)J2C_arrnew(sizeof(char *), (size_t)n);
-    J2C_mem_free(tmp); tmp = J2C_mem_strdup(s); p = tmp;
-    for (int i = 0; i < n; i++) {
-        char *q = strstr(p, sep);
-        if (q) { *q = 0; r[i] = J2C_mem_strdup(p); p = q + ls; } else { r[i] = J2C_mem_strdup(p); }
-    }
-    J2C_mem_free(tmp); return r;
-}
-static inline const char **Str_splitMax(const char *s, const char *sep, int32_t max) {
-    (void)max;
-    return Str_split(s, sep);
-}
+/* split: String.split(regex[, limit]) do Java (regex; separador simples vai pelo caminho literal) */
+static inline const char **Str_split(const char *s, const char *sep) { return Str_splitLimit(s, sep, 0); }
+static inline const char **Str_splitMax(const char *s, const char *sep, int32_t max) { return Str_splitLimit(s, sep, max); }
 static inline const char *Str_fromChars(const uint16_t *cs, int32_t n) {
     if (n < 0) n = 0;
     char *d = J2C_stralloc((size_t)n + 1);

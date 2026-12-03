@@ -361,10 +361,7 @@ public class PrivGameData extends GameData {
 
     private boolean binCnv(int var1, ByteBuffer var2, int var3) {
         boolean var7 = true;
-        this.piGameData = null;
-        this.piGameDataPos = null;
-        this.piGameDataXSize = null;
-        this.piGameDataYSize = null;
+        releaseTables();
 
         boolean var6;
         label87: {

@@ -175,7 +175,7 @@ void VideoTexture_probeFbo(VideoTexture *self) {
                 (self->avgAlpha = al);
                 }
             }
-            if ((((self->probeN > 20) && (self->probeEvents < 60)) && ((fabs((luma - self->avgLuma)) > 25) || (fabs((al - self->avgAlpha)) > 25)))) {
+            if ((((self->probeN > 20) && (self->probeEvents < 60)) && ((fabsf((luma - self->avgLuma)) > 25) || (fabsf((al - self->avgAlpha)) > 25)))) {
                 {
                 (self->probeEvents++);
                 VideoLog_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("tex=", Str_valueOfI((int32_t)(self->targetTexId))), " TEXTURA MUDOU BRUSCO: luma "), Str_valueOfI((int32_t)(luma))), " (media "), Str_valueOfI((int32_t)(((int32_t)(self->avgLuma))))), ") alpha "), Str_valueOfI((int32_t)(al))), " (media "), Str_valueOfI((int32_t)(((int32_t)(self->avgAlpha))))), ") ord="), Str_valueOfL((int64_t)(self->colorOrd))));
@@ -733,7 +733,7 @@ void VideoTexture_draw(VideoTexture *self) {
 
 /* parcial: 4 TODO */
 int64_t VideoTexture_alphaTarget(VideoTexture *self, AlphaDecoder * a, int64_t posUs) {
-    int64_t target = fmax(0LL, self->colorOrd);
+    int64_t target = J2C_maxL(0LL, self->colorOrd);
     int32_t cnt = AlphaDecoder_frameCount(a);
     if ((cnt > 1)) {
         {
@@ -763,10 +763,10 @@ int64_t VideoTexture_alphaTarget(VideoTexture *self, AlphaDecoder * a, int64_t p
             int32_t * c = J2C_arrcopyOf(self->ordDiffs, (int32_t)J2C_ALEN(self->ordDiffs), sizeof(*(self->ordDiffs)));
             J2C_TODO("metodo de objeto sem tipo", "sort");
             int32_t med = c[(J2C_ALEN(c) / 2)];
-            if ((fabs(med) >= 2)) {
+            if ((J2C_absI(med) >= 2)) {
                 {
-                (self->colorOrd = fmax(0LL, (self->colorOrd + med)));
-                (target = fmax(0LL, self->colorOrd));
+                (self->colorOrd = J2C_maxL(0LL, (self->colorOrd + med)));
+                (target = J2C_maxL(0LL, self->colorOrd));
                 VideoLog_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("tex=", Str_valueOfI((int32_t)(self->targetTexId))), " ressincroniza alpha: "), ((med > 0) ? "+" : "")), Str_valueOfI((int32_t)(med))), " frames"));
                 }
             }

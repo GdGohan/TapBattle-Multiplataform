@@ -18,6 +18,7 @@ Wall *Wall_new(void) {
     self->step = 1;
     self->max = 1;
     self->se = (-1);
+    self->limit = 0;
     Wall___init(self);
     return self;
 }

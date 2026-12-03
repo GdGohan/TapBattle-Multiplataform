@@ -20,7 +20,7 @@ void FxView_anon1_run(FxView_anon1 *self) {
         return;
     }
     int64_t now = J2C_nanos();
-    float dt = ((self->j2c_outer->last == 0) ? 0.016f : fmin(0.05f, ((now - self->j2c_outer->last) / 1e9f)));
+    float dt = ((self->j2c_outer->last == 0) ? 0.016f : fminf(0.05f, ((now - self->j2c_outer->last) / 1e9f)));
     (self->j2c_outer->last = now);
     (self->j2c_outer->t += dt);
     J2C_TODO("metodo desconhecido", "invalidate");

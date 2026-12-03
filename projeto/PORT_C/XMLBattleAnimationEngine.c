@@ -142,7 +142,7 @@ void XMLBattleAnimationEngine_play(Context * context, const char * xmlPath, int3
                         }
                     } else if (Str_eq("cover", XMLBattleAnimationEngine_fitMode)) {
                         {
-                        (XMLBattleAnimationEngine_scaleFactor = fmax(sx, sy));
+                        (XMLBattleAnimationEngine_scaleFactor = fmaxf(sx, sy));
                         (XMLBattleAnimationEngine_scaleXFactor = XMLBattleAnimationEngine_scaleFactor);
                         (XMLBattleAnimationEngine_scaleYFactor = XMLBattleAnimationEngine_scaleFactor);
                         float scaledWidth = (XMLBattleAnimationEngine_baseWidth * XMLBattleAnimationEngine_scaleFactor);
@@ -152,7 +152,7 @@ void XMLBattleAnimationEngine_play(Context * context, const char * xmlPath, int3
                         }
                     } else {
                         {
-                        (XMLBattleAnimationEngine_scaleFactor = fmin(sx, sy));
+                        (XMLBattleAnimationEngine_scaleFactor = fminf(sx, sy));
                         (XMLBattleAnimationEngine_scaleXFactor = XMLBattleAnimationEngine_scaleFactor);
                         (XMLBattleAnimationEngine_scaleYFactor = XMLBattleAnimationEngine_scaleFactor);
                         float scaledWidth = (XMLBattleAnimationEngine_baseWidth * XMLBattleAnimationEngine_scaleFactor);
@@ -695,7 +695,7 @@ int32_t XMLBattleAnimationEngine_calculateTotalDuration(J2CList * list) {
     for (int32_t i = 0; (i < J2CList_size(list)); (i++)) {
         {
         AnimEvent * e = ((AnimEvent *)(J2CList_get(list, i)));
-        (max = fmax(max, (e->start + e->duration)));
+        (max = J2C_maxI(max, (e->start + e->duration)));
         }
     }
     return max;

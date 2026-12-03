@@ -408,7 +408,7 @@ Bitmap * IndexedImageHelper_applyPalette(Bitmap * indexMap, int32_t * palette, i
             }
         } else if ((basePalette != NULL)) {
             {
-            int32_t base = basePalette[(int32_t)fmin(idx, (J2C_ALEN(basePalette) - 1))];
+            int32_t base = basePalette[J2C_minI(idx, (J2C_ALEN(basePalette) - 1))];
             (pixels[i] = ((alpha << 24) | (base & 0x00FFFFFF)));
             }
         }

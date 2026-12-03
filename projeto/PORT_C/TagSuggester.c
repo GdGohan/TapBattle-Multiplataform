@@ -36,7 +36,7 @@ const char * TagSuggester_suggest(const char * typed, const char * * known) {
         }
         }
     }
-    int32_t limit = fmax(2, (Str_len(t) / 3));
+    int32_t limit = J2C_maxI(2, (Str_len(t) / 3));
     return (((best != NULL) && (bestD <= limit)) ? best : NULL);
 }
 
@@ -53,7 +53,7 @@ int32_t TagSuggester_dist(const char * a, const char * b) {
         for (int32_t j = 1; (j <= Str_len(b)); (j++)) {
             {
             int32_t cost = ((Str_charAt(a, (i - 1)) == Str_charAt(b, (j - 1))) ? 0 : 1);
-            (c[j] = fmin(fmin((c[(j - 1)] + 1), (p[j] + 1)), (p[(j - 1)] + cost)));
+            (c[j] = J2C_minI(J2C_minI((c[(j - 1)] + 1), (p[j] + 1)), (p[(j - 1)] + cost)));
             }
         }
         int32_t * tmp = p;

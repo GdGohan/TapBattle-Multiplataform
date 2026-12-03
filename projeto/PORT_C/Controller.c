@@ -150,7 +150,7 @@ int32_t Controller_GetRange(Controller *self, int32_t var1, int32_t var2) {
 
 /* completo: 0 TODO */
 int32_t Controller_GetSpeed(Controller *self, int32_t var1) {
-    return fabs(Controller_gamePad->buttonObj[var1]->Speed);
+    return J2C_absI(Controller_gamePad->buttonObj[var1]->Speed);
 }
 
 /* completo: 0 TODO */
@@ -257,8 +257,8 @@ void Controller_SetKey(Controller *self, KeyData * var1) {
             {
             if (((var1->X[var7] != 0) && (var1->Y[var7] != 0))) {
                 {
-                (var8 = fabs((self->TapSingleX - var1->X[var7])));
-                (var6 = fabs((self->TapSingleY - var1->Y[var7])));
+                (var8 = J2C_absI((self->TapSingleX - var1->X[var7])));
+                (var6 = J2C_absI((self->TapSingleY - var1->Y[var7])));
                 if (((var8 > 20) || (var6 > 20))) {
                     {
                     (self->TapNG = 1);
@@ -308,8 +308,8 @@ void Controller_SetKey(Controller *self, KeyData * var1) {
                     if ((var7 >= 0)) {
                         {
                         (self->OldID = (-1));
-                        (var6 = fabs((self->TapSingleX - var1->X[var7])));
-                        (var8 = fabs((self->TapSingleY - var1->Y[var7])));
+                        (var6 = J2C_absI((self->TapSingleX - var1->X[var7])));
+                        (var8 = J2C_absI((self->TapSingleY - var1->Y[var7])));
                         if (((var6 < 35) && (var8 < 35))) {
                             {
                             (self->TapX = var1->X[var7]);
@@ -405,8 +405,8 @@ void Controller_SetKey(Controller *self, KeyData * var1) {
                         {
                         (var2 = (((double)((var1->X[var6] - 10))) - ((double)(Controller_gamePad->buttonObj[var8]->Pos[0]))));
                         (var4 = (((double)((var1->Y[var6] - 10))) - ((double)(Controller_gamePad->buttonObj[var8]->Pos[1]))));
-                        int32_t var21 = fabs(((int32_t)(var2)));
-                        (var7 = fabs(((int32_t)(var4))));
+                        int32_t var21 = J2C_absI(((int32_t)(var2)));
+                        (var7 = J2C_absI(((int32_t)(var4))));
                         if ((((Controller_gamePad->buttonObj[var8]->Range[0] > var21) && (Controller_gamePad->buttonObj[var8]->Range[0] > var7)) && ((var21 > 16) || (var7 > 16)))) {
                             {
                             (var7 = (((int32_t)(((atan2(var4, var2) * 180.0) / Math_PI))) + 90));
@@ -507,8 +507,8 @@ void Controller_SetKey(Controller *self, KeyData * var1) {
                                 {
                                 (var2 = (((double)(var1->X[var7])) - ((double)(Controller_gamePad->buttonObj[var8]->PosRange[0]))));
                                 (var4 = (((double)(var1->Y[var7])) - ((double)(Controller_gamePad->buttonObj[var8]->PosRange[1]))));
-                                (var7 = fabs(((int32_t)(var2))));
-                                (var6 = fabs(((int32_t)(var4))));
+                                (var7 = J2C_absI(((int32_t)(var2))));
+                                (var6 = J2C_absI(((int32_t)(var4))));
                                 if (((var7 > 10) || (var6 > 10))) {
                                     {
                                     (var6 = (((int32_t)(((atan2(var4, var2) * 180.0) / Math_PI))) + 90));
@@ -637,7 +637,7 @@ void Controller_SetKey(Controller *self, KeyData * var1) {
                             {
                             if ((Controller_gamePad->buttonObj[var8]->GestureDirection < 0)) {
                                 {
-                                if ((fabs((var1->X[var7] - Controller_gamePad->buttonObj[var8]->PosRange[0])) > fabs((var1->Y[var7] - Controller_gamePad->buttonObj[var8]->PosRange[1])))) {
+                                if ((J2C_absI((var1->X[var7] - Controller_gamePad->buttonObj[var8]->PosRange[0])) > J2C_absI((var1->Y[var7] - Controller_gamePad->buttonObj[var8]->PosRange[1])))) {
                                     {
                                     if (((Controller_gamePad->buttonObj[var8]->PosRange[0] + 5) < var1->X[var7])) {
                                         {
@@ -750,8 +750,8 @@ void Controller_SetKey(Controller *self, KeyData * var1) {
                     }
                     if ((var1->ID[var6] >= 0)) {
                         {
-                        (var20 = fabs((Controller_gamePad->buttonObj[var8]->Pos[0] - var1->X[var6])));
-                        (var7 = fabs((Controller_gamePad->buttonObj[var8]->Pos[1] - var1->Y[var6])));
+                        (var20 = J2C_absI((Controller_gamePad->buttonObj[var8]->Pos[0] - var1->X[var6])));
+                        (var7 = J2C_absI((Controller_gamePad->buttonObj[var8]->Pos[1] - var1->Y[var6])));
                         if (((Controller_gamePad->buttonObj[var8]->Range[0] > var20) && (Controller_gamePad->buttonObj[var8]->Range[0] > var7))) {
                             {
                             (var18 = true);

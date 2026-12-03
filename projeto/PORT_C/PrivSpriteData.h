@@ -8,6 +8,7 @@ typedef struct PrivSpriteData {
     int8_t * * pData;
     J2CList * models2;
     int32_t id;
+    bool keepsSource;
 } PrivSpriteData;
 
 

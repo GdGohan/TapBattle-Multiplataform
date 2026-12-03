@@ -89,6 +89,17 @@ void J2C_mem_trace_dump(void) {
 #endif
 }
 #endif
+#ifdef TCB_MEMTRACE
+/* Os grupos (tamanho, 1o int32) que mais ocupam agora: onde esta o heap. */
+void J2C_mem_trace_top(int n) {
+    J2C_mem_trace_dump();
+    for (int r = 0; r < n; r++) { int b = -1;
+        for (int i = 0; i < MT_N; i++) if (mt[i].cnt && (b < 0 || (uint64_t)mt[i].size * mt[i].cnt > (uint64_t)mt[b].size * mt[b].cnt)) b = i;
+        if (b < 0) break;
+        fprintf(stderr, "[J2C-TOP] %luKB = %u x %uB (1o int32=%u / 0x%08x)\n", (unsigned long)((uint64_t)mt[b].size * mt[b].cnt >> 10), mt[b].cnt, mt[b].size, mt[b].cls, mt[b].cls);
+        mt[b].prev = mt[b].cnt; mt[b].cnt = 0; }
+}
+#endif
 void J2C_mem_get_stats(J2CMemStats *out) { if (out) *out = g_stats; }
 void J2C_mem_reset_peak(void) { g_stats.peak_bytes = g_stats.current_bytes; g_stats.largest_request = 0; }
 void J2C_mem_report(const char *tag) {

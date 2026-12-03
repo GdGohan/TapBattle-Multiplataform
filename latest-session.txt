@@ -1,0 +1,10 @@
+
+Não mexi ainda:
+- Toque desalinhado horizontalmente. A conversão de dedo usa o tamanho da janela, e a causa provável é o recorte da câmera/barras de proporção no celular. Não consegui confirmar sem o aparelho; vale testar de novo depois da mudança de resolução.
+- Volta do LAN multiplayer com código errado.
+- Versus com mais de 1v1 que crasha, e o contador que não muda na seleção.
+- Cenários e bobj que não carregam ao reiniciar a batalha.
+- Crash da tela de Tournament (NewMenu, MenuKit, TournamentBracketView).
+- Se a limitação de memória está afetando outros ports além dos de pouca RAM. Os ajustes de memória desta sessão (índice do Xml.dac, textura da sombra, cache de linhas) valem para todos os ports, mas não medi nenhum além do PC.
+
+Também não commitei nada. Nesta sessão alterei java/Utility.java, java/TCBManajer.java, o override novo Tools/overrides/ShadowBlob.c, platforms/3ds-gpu/vshader_blob.S e o CMakeLists.txt do 3ds-gpu, além de PORT_C, sdl_main.c, game_boot.c, game_boot.h e android_view.h. Quando voltar, retomo pelos crashes de menu e versus.

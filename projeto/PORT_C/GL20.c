@@ -516,7 +516,7 @@ void GL20_glLightfv__0(GL20 *self, int32_t light, int32_t pname, float * p, int3
 void GL20_glLightfv__1(GL20 *self, int32_t light, int32_t pname, FloatBuffer * b) {
     float * a = J2C_NEWARR(float, 4);
     int32_t p = FloatBuffer_position(b);
-    FloatBuffer_getBuf(b, a, 0, fmin(4, FloatBuffer_remaining(b)));
+    FloatBuffer_getBuf(b, a, 0, J2C_minI(4, FloatBuffer_remaining(b)));
     FloatBuffer_positionSet(b, p);
     GL20_glLightfv__0(self, light, pname, a, 0);
 }
@@ -567,7 +567,7 @@ void GL20_glLightModelfv__0(GL20 *self, int32_t pname, float * p, int32_t o) {
 void GL20_glLightModelfv__1(GL20 *self, int32_t pname, FloatBuffer * b) {
     float * a = J2C_NEWARR(float, 4);
     int32_t p = FloatBuffer_position(b);
-    FloatBuffer_getBuf(b, a, 0, fmin(4, FloatBuffer_remaining(b)));
+    FloatBuffer_getBuf(b, a, 0, J2C_minI(4, FloatBuffer_remaining(b)));
     FloatBuffer_positionSet(b, p);
     GL20_glLightModelfv__0(self, pname, a, 0);
 }
@@ -617,7 +617,7 @@ void GL20_glMaterialfv__0(GL20 *self, int32_t face, int32_t pname, float * p, in
 void GL20_glMaterialfv__1(GL20 *self, int32_t face, int32_t pname, FloatBuffer * b) {
     float * a = J2C_NEWARR(float, 4);
     int32_t p = FloatBuffer_position(b);
-    FloatBuffer_getBuf(b, a, 0, fmin(4, FloatBuffer_remaining(b)));
+    FloatBuffer_getBuf(b, a, 0, J2C_minI(4, FloatBuffer_remaining(b)));
     FloatBuffer_positionSet(b, p);
     GL20_glMaterialfv__0(self, face, pname, a, 0);
 }

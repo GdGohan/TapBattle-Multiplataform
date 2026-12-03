@@ -34,7 +34,7 @@ void WebmAlpha___init(WebmAlpha *self, int64_t * p, int32_t * o, int32_t * l, in
     (self->width = w);
     (self->height = h);
     int64_t last = ((n > 0) ? p[(n - 1)] : 0);
-    int64_t step = ((n > 1) ? fmax(1000, (p[(n - 1)] - p[(n - 2)])) : 33333);
+    int64_t step = ((n > 1) ? J2C_maxL(1000, (p[(n - 1)] - p[(n - 2)])) : 33333);
     (self->durationUs = (last + step));
 }
 

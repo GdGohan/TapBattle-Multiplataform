@@ -45,7 +45,7 @@ void ThreePartDrawable_draw(ThreePartDrawable *self, Canvas * canvas) {
     if ((self->center != NULL)) {
         {
         int32_t cx0 = leftW;
-        int32_t cx1 = fmax(leftW, (w - rightW));
+        int32_t cx1 = J2C_maxI(leftW, (w - rightW));
         if ((cx1 > cx0)) {
             {
             Rect_set(self->tmp, cx0, 0, cx1, h);

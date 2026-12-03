@@ -390,15 +390,25 @@ public class Utility {
 
     /** Linhas de um arquivo da pasta do jogo, ou null se ele não existir. Seguro para o loop do jogo. */
     public static synchronized java.util.List<String> cachedLines(String rel) {
+        // chamado todo quadro por varios sistemas (SetAct de personagem, sombra...): so reconfere o arquivo a cada 1 s
+        // (getFile/exists/lastModified alocam e fazem E/S; no PSP isso vazava memoria e custava ms por quadro)
+        long nowMs = System.currentTimeMillis();
+        Object[] hit0 = LINE_CACHE.get(rel);
+        if (hit0 != null && hit0.length > 3 && nowMs >= ((Long) hit0[3]).longValue() && nowMs - ((Long) hit0[3]).longValue() < 1000L) {
+            @SuppressWarnings("unchecked")
+            java.util.List<String> fast = (java.util.List<String>) hit0[2];
+            return fast;
+        }
         File f = getFile(rel);
         if (!f.exists()) {
-            LINE_CACHE.remove(rel);
+            LINE_CACHE.put(rel, new Object[]{Long.valueOf(-1L), Long.valueOf(-1L), null, Long.valueOf(nowMs)});
             return null;
         }
         long m = f.lastModified();
         long len = f.length();
         Object[] hit = LINE_CACHE.get(rel);
-        if (hit != null && ((Long) hit[0]).longValue() == m && ((Long) hit[1]).longValue() == len) {
+        if (hit != null && ((Long) hit[0]).longValue() == m && ((Long) hit[1]).longValue() == len && hit[2] != null) {
+            hit[3] = Long.valueOf(nowMs);
             @SuppressWarnings("unchecked")
             java.util.List<String> cached = (java.util.List<String>) hit[2];
             return cached;
@@ -411,7 +421,7 @@ public class Utility {
             e.printStackTrace();
             return null;
         }
-        LINE_CACHE.put(rel, new Object[]{Long.valueOf(m), Long.valueOf(len), out});
+        LINE_CACHE.put(rel, new Object[]{Long.valueOf(m), Long.valueOf(len), out, Long.valueOf(nowMs)});
         return out;
     }
     
@@ -426,57 +436,97 @@ public class Utility {
         return m.find() ? m.group(1) : null;
     }
     
-    /** Acha a linha do personagem + ANO; null se não houver. */
-    private static String dacLine(int chr, int ano) {
-        java.util.List<String> lines = cachedLines("Config/Xml.dac");
-        if (lines == null) return null;
-        for (String line : lines) {
+    // ---- indice do Xml.dac: (CHAR, ANO) -> {XML, DFXML, LIFE}. Antes cada SetAct de personagem varria o arquivo inteiro com regex
+    // (1,4 ms no PC, ~30 ms no PSP, por chamada, varias vezes por quadro). Agora o indice e montado 1x por versao do arquivo. ----
+    private static int[] dacChr = new int[0];
+    private static int[] dacAno = new int[0];
+    private static String[][] dacVal = new String[0][];
+    private static Object dacSrc = null;
+    private static long dacChecked = -100000L;
+
+    private static void dacIndexRebuild(java.util.List<String> lines) {
+        int n = lines.size();
+        int[] chrs = new int[n];
+        int[] anos = new int[n];
+        String[][] vals = new String[n][];
+        int cnt = 0;
+        for (int li = 0; li < n; li++) {
+            String line = lines.get(li);
             java.util.regex.Matcher m = CHAR_RE.matcher(line.trim());
-            if (!m.find() || Integer.parseInt(m.group(1)) != chr) continue;
-            try {
-                if (Integer.parseInt(dacField(line, "ANO")) == ano) return line;
-            } catch (RuntimeException e) { }
+            if (!m.find()) continue;
+            int c = Integer.parseInt(m.group(1));
+            int a;
+            try { a = Integer.parseInt(dacField(line, "ANO")); } catch (RuntimeException e) { continue; }
+            boolean dup = false;
+            for (int k = 0; k < cnt; k++) if (chrs[k] == c && anos[k] == a) { dup = true; break; }   // vale a primeira linha, como antes
+            if (dup) continue;
+            chrs[cnt] = c; anos[cnt] = a;
+            vals[cnt] = new String[] { dacField(line, "XML"), dacField(line, "DFXML"), dacField(line, "LIFE") };
+            cnt++;
         }
+        dacChr = chrs; dacAno = anos; dacVal = vals; dacLen = cnt;
+    }
+    private static int dacLen = 0;
+
+    /** {XML, DFXML, LIFE} da linha do personagem + ANO; null se nao houver. O arquivo so e reconferido a cada 1 s. */
+    private static String[] dacEntry(int chr, int ano) {
+        long now = System.currentTimeMillis();
+        if (now - dacChecked > 1000L || now < dacChecked) {
+            dacChecked = now;
+            java.util.List<String> lines = cachedLines("Config/Xml.dac");
+            if (lines == null) { dacSrc = null; dacLen = 0; }
+            else if (lines != dacSrc) { dacSrc = lines; dacIndexRebuild(lines); }
+        }
+        for (int k = 0; k < dacLen; k++) if (dacChr[k] == chr && dacAno[k] == ano) return dacVal[k];
         return null;
     }
 
     public static String getAnim(int chr, int ano) {
-        String l = dacLine(chr, ano);
-        String v = l == null ? null : dacField(l, "XML");
+        String[] e = dacEntry(chr, ano);
+        String v = e == null ? null : e[0];
         return (v == null || v.isEmpty()) ? null : v;
     }
     public static String getFinalAnim(int chr, int ano) {   // DFXML
-        String l = dacLine(chr, ano);
-        return l == null ? null : dacField(l, "DFXML");
+        String[] e = dacEntry(chr, ano);
+        return e == null ? null : e[1];
     }
     public static String getFinalLifeAnim(int chr, int ano) { // LIFE
-        String l = dacLine(chr, ano);
-        return l == null ? null : dacField(l, "LIFE");
+        String[] e = dacEntry(chr, ano);
+        return e == null ? null : e[2];
     }
-    
+
+    // indice do BackShadow.dac ("N=false"): montado 1x por versao do arquivo (isAirBack roda todo quadro, por lutador, no estado da sombra)
+    private static Object airSrc = null;
+    private static int[] airIds = new int[0];
+    private static int airCnt = 0;
     public static boolean isAirBack(int i) {
         if (i < 0) return false;
         java.util.List<String> lines = cachedLines("Config/BackShadow.dac");
         if (lines == null) return false;
-        try {
-            for (int li = 0; li < lines.size(); li++) {
+        if (lines != airSrc) {
+            airSrc = lines;
+            int n = lines.size();
+            int[] ids = new int[n];
+            int c = 0;
+            for (int li = 0; li < n; li++) {
                 String line = lines.get(li);
-                if (line.equals(i + "=false")) return true;
-                else continue;
+                if (line.endsWith("=false")) {
+                    try { ids[c] = Integer.parseInt(line.substring(0, line.length() - 6)); c++; } catch (RuntimeException e) { }
+                }
             }
-            return false;
-        } catch (RuntimeException e) {
-            e.printStackTrace();
-            return false;
+            airIds = ids;
+            airCnt = c;
         }
+        for (int k = 0; k < airCnt; k++) if (airIds[k] == i) return true;
+        return false;
     }
-    
+
     public static boolean useShadow() {
         if (firstRead[14]) return check[14];
         firstRead[14] = true;
         File saveFile = getFile("Config/NewShadow.dac");
         if (!saveFile.exists()) {
-            return false;
+            return check[14] = false;
         }
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
@@ -487,10 +537,10 @@ public class Utility {
                 }
                 else continue;
             }
-            return false;
+            return check[14] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[14] = false;
         }
     }
     
@@ -499,7 +549,7 @@ public class Utility {
         firstRead[4] = true;
         File saveFile = getFile("Config/Palette.dac");
         if (!saveFile.exists()) {
-            return false;
+            return check[4] = false;
         }
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
@@ -510,10 +560,10 @@ public class Utility {
                 }
                 else continue;
             }
-            return false;
+            return check[4] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[4] = false;
         }
     }
     
@@ -799,7 +849,7 @@ public class Utility {
         firstRead[13] = true;
         File saveFile = getFile("Config/HideGamepad.ini");
         if (!saveFile.exists()) {
-            return false;
+            return check[13] = false;
         }
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
@@ -807,10 +857,10 @@ public class Utility {
                 check[13] = line.equals("HideGamepad=true");
                 return check[13];
             }
-            return false;
+            return check[13] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[13] = false;
         }
     }
     
@@ -882,7 +932,7 @@ public class Utility {
         firstRead[11] = true;
         File saveFile = getFile("Config/BattleBgm.dac");
         if (!saveFile.exists()) {
-            return false;
+            return check[11] = false;
         }
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
@@ -890,10 +940,10 @@ public class Utility {
                 check[11] = line.equals("useBattleBGM=true");
                 return check[11];
             }
-            return false;
+            return check[11] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[11] = false;
         }
     }
 
@@ -902,7 +952,7 @@ public class Utility {
         firstRead[9] = true;
         File saveFile = getFile("Config/StoryMode.ini");
         if (!saveFile.exists()) {
-            return false;
+            return check[9] = false;
         }
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
@@ -910,10 +960,10 @@ public class Utility {
                 check[9] = line.equals("UseStory=true");
                 return check[9];
             }
-            return false;
+            return check[9] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[9] = false;
         }
     }
     
@@ -949,7 +999,7 @@ public class Utility {
         firstRead[10] = true;
         File saveFile = getFile("Config/BackScroll.sav");
         if (!saveFile.exists()) {
-            return true;
+            return check[10] = true;
         }
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
@@ -957,10 +1007,10 @@ public class Utility {
                 check[10] = line.equals("BackScroll=true");
                 return check[10];
             }
-            return true;
+            return check[10] = true;
         } catch (IOException e) {
             e.printStackTrace();
-            return true;
+            return check[10] = true;
         }
     }
     
@@ -1472,7 +1522,7 @@ public class Utility {
         File saveFile = getFile("Config/Zeni.sav");
         if (!saveFile.exists()) {
             saveZeni(0);
-            return true;
+            return check[8] = true;
         }
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
@@ -1480,10 +1530,10 @@ public class Utility {
                 check[8] = line.equals("UseZeni=true");
                 return check[8];
             }
-            return false;
+            return check[8] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[8] = false;
         }
     }
     
@@ -1544,20 +1594,20 @@ public class Utility {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return true;
+        return check[7] = true;
         } else {
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.equals("TitleSound=true")) {
                     check[7] = true;
-                    return true;
+                    return check[7] = true;
                 }
             }
-            return false;
+            return check[7] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[7] = false;
         }
         }
     }
@@ -1600,13 +1650,13 @@ public class Utility {
                 if (line.equals("DebugMode2=true")) {
                     check[5] = true;
                     VideoLog.DEBUG = true;
-                    return true;
+                    return check[5] = true;
                 }
             }
-            return false;
+            return check[5] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[5] = false;
         }
     }
     
@@ -1619,13 +1669,13 @@ public class Utility {
             while ((line = reader.readLine()) != null) {
                 if (line.equals("Profile=true")) {
                     check[16] = true;
-                    return true;
+                    return check[16] = true;
                 }
             }
-            return false;
+            return check[16] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[16] = false;
         }
     }
     
@@ -1638,13 +1688,13 @@ public class Utility {
             while ((line = reader.readLine()) != null) {
                 if (line.equals("ShowCase=true")) {
                     check[0] = true;
-                    return true;
+                    return check[0] = true;
                 }
             }
-            return false;
+            return check[0] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[0] = false;
         }
     }
     
@@ -1657,13 +1707,13 @@ public class Utility {
             while ((line = reader.readLine()) != null) {
                 if (line.equals("ShowTouchPos=true")) {
                     check[12] = true;
-                    return true;
+                    return check[12] = true;
                 }
             }
-            return false;
+            return check[12] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[12] = false;
         }
     }
     
@@ -1678,20 +1728,20 @@ public class Utility {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return false;
+        return check[1] = false;
         } else {
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.equals("ZipMode=true")) {
                     check[1] = true;
-                    return true;
+                    return check[1] = true;
                 }
             }
-            return false;
+            return check[1] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[1] = false;
         }
         }
     }
@@ -1700,19 +1750,19 @@ public class Utility {
         if (firstRead[6]) return check[6];
         firstRead[6] = true;
         File saveFile = getFile("Config/Icons.dac");
-        if (!saveFile.exists()) return false; // Icons.dac e opcional
+        if (!saveFile.exists()) return check[6] = false; // Icons.dac e opcional
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.equals("UseMenu=true")) {
                     check[6] = true;
-                    return true;
+                    return check[6] = true;
                 }
             }
-            return false;
+            return check[6] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[6] = false;
         }
     }
     
@@ -1720,19 +1770,19 @@ public class Utility {
         if (firstRead[3]) return check[3];
         firstRead[3] = true;
         File saveFile = getFile("Config/Icons.dac");
-        if (!saveFile.exists()) return false; // Icons.dac e opcional
+        if (!saveFile.exists()) return check[3] = false; // Icons.dac e opcional
         try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.contains("PersistentMenu=true")) {
                     check[3] = true;
-                    return true;
+                    return check[3] = true;
                 }
             }
-            return false;
+            return check[3] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[3] = false;
         }
     }
     
@@ -1961,13 +2011,13 @@ public class Utility {
             while ((line = reader.readLine()) != null) {
                 if (line.startsWith("CAMERAZOOM:")) {
                     check[2] = true;
-                    return true;
+                    return check[2] = true;
                 }
             }
-            return false;
+            return check[2] = false;
         } catch (IOException e) {
             e.printStackTrace();
-            return false;
+            return check[2] = false;
         }
     }
     
@@ -2152,6 +2202,13 @@ public class Utility {
             Log.e(TAG, "77:" + e2);
             return false;
         }
+    }
+
+    /**
+     * Libera um array temporario grande que ninguem mais referencia. No Java nao faz nada (o GC cuida);
+     * no port C (sem GC) devolve a memoria na hora. So use com arrays locais que nao foram guardados em lugar nenhum.
+     */
+    public static void freeArray(Object array) {
     }
 
     public static final byte[] getBytes(InputStream inputStream) throws IOException {

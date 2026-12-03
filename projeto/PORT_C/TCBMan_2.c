@@ -3892,7 +3892,7 @@ bool TCBMan_2_MissionText(TCBMan_2 *self, GlobalWork * var1, int32_t var2) {
 /* completo: 0 TODO */
 bool TCBMan_2_PushCheck(TCBMan_2 *self, GlobalWork * var1, int32_t var2, int32_t var3) {
     bool var4 = true;
-    if ((fabs(((TCBManajer_tcbPlayer[0]->obj->x >> 16) - (TCBManajer_tcbPlayer[1]->obj->x >> 16))) >= 240)) {
+    if ((J2C_absI(((TCBManajer_tcbPlayer[0]->obj->x >> 16) - (TCBManajer_tcbPlayer[1]->obj->x >> 16))) >= 240)) {
         {
         if ((var2 == 0)) {
             {
@@ -3978,7 +3978,7 @@ bool TCBMan_2_RushCheck(TCBMan_2 *self, GlobalWork * var1) {
 bool TCBMan_2_RushGoCheck(TCBMan_2 *self, GlobalWork * var1, int32_t var2) {
     bool var4 = true;
     int32_t var3 = (1 - var2);
-    if ((((((((!TCBManajer_AICtrl[var2]) || (var2 != 1)) || (TCBManajer_iTimer <= 0)) || (TCBManajer_iTCBReqNum[var3] > 0)) || ((TCBManajer_tcbPlayer[var2]->wFlag & 1) != 0)) || ((TCBManajer_tcbPlayer[var2]->wFlag & 4096) != 0)) || ((((intptr_t)fabs(((TCBManajer_tcbPlayer[var2]->obj->y - 15728640) - (TCBManajer_tcbPlayer[var3]->obj->y - 15728640))) >> 16)) >= 48))) {
+    if ((((((((!TCBManajer_AICtrl[var2]) || (var2 != 1)) || (TCBManajer_iTimer <= 0)) || (TCBManajer_iTCBReqNum[var3] > 0)) || ((TCBManajer_tcbPlayer[var2]->wFlag & 1) != 0)) || ((TCBManajer_tcbPlayer[var2]->wFlag & 4096) != 0)) || ((J2C_absI(((TCBManajer_tcbPlayer[var2]->obj->y - 15728640) - (TCBManajer_tcbPlayer[var3]->obj->y - 15728640))) >> 16) >= 48))) {
         {
         (var4 = false);
         }

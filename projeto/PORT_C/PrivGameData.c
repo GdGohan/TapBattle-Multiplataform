@@ -157,10 +157,7 @@ bool PrivGameData_Init__1(PrivGameData *self, GlobalWork * var1, const char * va
 /* completo: 0 TODO */
 bool PrivGameData_binCnv(PrivGameData *self, int32_t var1, ByteBuffer * var2, int32_t var3) {
     bool var7 = true;
-    (self->piGameData = NULL);
-    (self->piGameDataPos = NULL);
-    (self->piGameDataXSize = NULL);
-    (self->piGameDataYSize = NULL);
+    GameData_releaseTables(self);
     bool var6;
     {
     bool var10001;

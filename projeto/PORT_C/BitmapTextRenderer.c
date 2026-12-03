@@ -153,7 +153,7 @@ RectF * BitmapTextRenderer_drawString(BitmapTextRenderer *self, const char * str
         uint16_t c = Str_charAt(str, i);
         if ((c == '\n')) {
             {
-            (totalWidth = fmax(totalWidth, drawX));
+            (totalWidth = fmaxf(totalWidth, drawX));
             (drawX = startX);
             (drawY += maxLineHeight);
             (maxLineHeight = size);
@@ -192,12 +192,12 @@ RectF * BitmapTextRenderer_drawString(BitmapTextRenderer *self, const char * str
                     }
                 }
                 (drawX += (baseFont->charWidth * scale));
-                (maxLineHeight = fmax(maxLineHeight, (baseFont->charHeight * scale)));
+                (maxLineHeight = fmaxf(maxLineHeight, (baseFont->charHeight * scale)));
                 }
             } else {
                 {
                 (drawX += size);
-                (maxLineHeight = fmax(maxLineHeight, size));
+                (maxLineHeight = fmaxf(maxLineHeight, size));
                 }
             }
             continue;
@@ -207,17 +207,17 @@ RectF * BitmapTextRenderer_drawString(BitmapTextRenderer *self, const char * str
         if ((font == NULL)) {
             {
             (drawX += size);
-            (maxLineHeight = fmax(maxLineHeight, size));
+            (maxLineHeight = fmaxf(maxLineHeight, size));
             continue;
             }
         }
         float scale = (size / ((float)(font->charHeight)));
         BitmapTextRenderer_drawChar(self, font, c, drawX, drawY, size, r, g, b, a);
         (drawX += (font->charWidth * scale));
-        (maxLineHeight = fmax(maxLineHeight, (font->charHeight * scale)));
+        (maxLineHeight = fmaxf(maxLineHeight, (font->charHeight * scale)));
         }
     }
-    (totalWidth = fmax(totalWidth, drawX));
+    (totalWidth = fmaxf(totalWidth, drawX));
     RectF * rect = RectF_newv(0, self->ypos, totalWidth, (drawY + maxLineHeight));
     (self->ypos = (drawY + maxLineHeight));
     (self->drawCount++);
