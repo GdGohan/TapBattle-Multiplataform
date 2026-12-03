@@ -102,7 +102,8 @@ bool Compiler_startCompile__1(Compiler *self, GlobalWork * gw, TCBManajer * tm, 
                 return j2c_return_3;
                 }
             }
-            bool j2c_return_4 = GameData_InitFromFolder(chrGameData, gw, projectFolder, i);
+            bool okF = GameData_InitFromFolder(chrGameData, gw, projectFolder, i);
+            bool j2c_return_4 = okF;
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_4;
             J2C_ex_pop(&j2c_tf1);
@@ -188,7 +189,8 @@ bool Compiler_startCompileSub(Compiler *self, GlobalWork * gw, TCBManajer * tm, 
             if ((subFolder != NULL)) {
                 {
                 PacBuilder_build__0(File_getAbsolutePath(subFolder));
-                bool j2c_return_5 = GameData_InitFromFolder(target, gw, subFolder, i);
+                bool okS = GameData_InitFromFolder(target, gw, subFolder, i);
+                bool j2c_return_5 = okS;
                 J2C_ex_pop(&j2c_tf1);
                 return j2c_return_5;
                 }

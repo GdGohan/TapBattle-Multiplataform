@@ -55,7 +55,7 @@ void StoryMode___init(StoryMode *self);
 StoryMode *StoryMode_new(void);
 void StoryMode_loadScript(int32_t i, int32_t difficulty);
 void StoryMode_applyTouchMode(Dialog * d, bool passThrough);
-void StoryMode_showMenuSagas(int32_t charId, int32_t difficulty);
+void StoryMode_showMenuSagas(int32_t id, int32_t difficulty);
 void StoryMode_showEpisodeMenu(Saga * saga, int32_t difficulty);
 void StoryMode_onMenuBack(void);
 void StoryMode_installMenuBackHandler(Dialog * d);

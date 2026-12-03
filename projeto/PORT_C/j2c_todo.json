@@ -1,5 +1,5 @@
 {
- "total": 1826,
+ "total": 1824,
  "by_reason": {
   "metodo de objeto externo": 295,
   "new de classe externa": 146,
@@ -7,7 +7,7 @@
   "metodo de objeto sem tipo": 503,
   "API externa sem esse metodo": 141,
   "campo de objeto externo": 17,
-  "campo de objeto sem tipo": 103,
+  "campo de objeto sem tipo": 102,
   "String.append": 22,
   "API externa sem stub": 28,
   "super sem base traduzida": 64,
@@ -19,7 +19,7 @@
   "finally só no fluxo normal": 5,
   "Arrays.hashCode": 2,
   "String.getPath": 1,
-  "campo externo estatico": 19,
+  "campo externo estatico": 18,
   "Arrays.equals": 7,
   "instancia externa indisponivel": 2,
   "HashMap.entrySet": 2,
@@ -97,7 +97,7 @@
   "EqView.c": 7,
   "EqView_anon1.c": 2,
   "ErrorReporter.c": 2,
-  "ExtraModes.c": 10,
+  "ExtraModes.c": 8,
   "ExtrasParser.c": 2,
   "FileAccessHelper.c": 24,
   "ForegroundService.c": 20,

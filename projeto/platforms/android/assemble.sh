@@ -63,6 +63,11 @@ grep -n 'EXTERNAL_STORAGE' "$M" || echo "AVISO: permissao nao inserida no manife
 sed -i 's/android:screenOrientation="[^"]*"/android:screenOrientation="sensorLandscape"/' "$M" 2>/dev/null || true
 # so paisagem (os dois sentidos, pelo sensor) mesmo que o manifesto do SDL nao tenha o atributo; sem reiniciar a atividade ao girar/mudar de tela
 grep -q 'android:screenOrientation' "$M" || sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' "$M"
+# Rede: sem INTERNET o socket() falha no Android (EPERM) e o jogo acha que nao ha Wi-Fi (ap_net_local_ip). WIFI/NETWORK_STATE e MULTICAST para o lobby local.
+for P in INTERNET ACCESS_NETWORK_STATE ACCESS_WIFI_STATE CHANGE_WIFI_MULTICAST_STATE; do
+  grep -q "android.permission.$P\"" "$M" || sed -i "s#<application#<uses-permission android:name=\"android.permission.$P\" /><application#" "$M"
+done
+grep -c 'permission.INTERNET' "$M" | sed 's/^/permissao INTERNET no manifesto: /'
 grep -q 'RECORD_AUDIO' "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' "$M"
 # tela cheia ate o recorte da camera (notch/furo): layoutInDisplayCutoutMode = SHORT_EDGES (1) no onCreate do SDLActivity; modo imersivo vem do SDL (janela fullscreen)
 SA="$OUT/app/src/main/java/org/libsdl/app/SDLActivity.java"

@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (pipeline fixo)
+        gl: [gles1]   # PSP: GPU de funcao fixa, so o caminho ES 1.1 (o ES 2.0 emula shaders na CPU)
     steps:
       - uses: actions/checkout@v4
 
@@ -34,7 +34,7 @@ jobs:
         working-directory: projeto/PSP/android_psp_compat
         run: |
           psp-gcc --version | head -1
-          make -j"$(nproc)" NO_FIXUP_IMPORTS=0 EXTRA_CF="${{ matrix.gl == 'gles1' && '-DTCB_GLES1' || '' }}" 2>&1 | tee build_psp.log
+          make -j"$(nproc)" NO_FIXUP_IMPORTS=0 EXTRA_CF="" 2>&1 | tee build_psp.log
           test -f EBOOT.PBP
           ls -la EBOOT.PBP
           # Mapa de símbolos para investigar crashes no PPSSPP

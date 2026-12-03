@@ -26,10 +26,10 @@ void StoryMode_anon1_anon1_run(StoryMode_anon1_anon1 *self) {
     StoryRepository_loadMenu();
     CharacterStory * cs = NULL;
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    (cs = ((CharacterStory *)(J2CMap_get(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)&(int32_t){(int32_t)(self->j2c_outer->charId)})))), ((const void *)&(int32_t){(int32_t)(self->j2c_outer->difficulty)})))));
+    (cs = ((CharacterStory *)(J2CMap_get(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)})))), ((const void *)&(int32_t){(int32_t)(self->j2c_outer->difficulty)})))));
     if (((cs == NULL) || (cs->menu == NULL))) {
         {
-        (cs = ((CharacterStory *)(J2CMap_get(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)&(int32_t){(int32_t)(self->j2c_outer->charId)})))), ((const void *)&(int32_t){(int32_t)(3)})))));
+        (cs = ((CharacterStory *)(J2CMap_get(((J2CMap *)(J2CMap_get(StoryRepository_data, ((const void *)&(int32_t){(int32_t)(StoryMode_charId)})))), ((const void *)&(int32_t){(int32_t)(3)})))));
         (diff = 3);
         }
     }

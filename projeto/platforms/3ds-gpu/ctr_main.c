@@ -1,17 +1,19 @@
-/* Nintendo 3DS com GPU (citro3d): ponto de entrada sem o video do SDL (que e so software e disputa as telas com o citro3d).
- * Audio pelo SDL (ndsp); botoes e toque pelo hid. Tela de cima = jogo; tela de baixo = jogo nos menus (toque direto), apagada na partida. */
 #include <stdio.h>
 #include <string.h>
 #include "android_psp.h"
 #include "j2c_all.h"
-#define Thread CtrThread   /* libctru tambem define "Thread": renomeia so dentro dos cabecalhos dela */
-#include <3ds.h>
-#include <citro3d.h>
-#undef Thread
 #include <SDL.h>
 #include "game_boot.h"
 #include "gles_backend.h"
 #include "gles_soft.h"
+
+/* libctru (ctr_hw.c) define nomes que o jogo tambem define (Thread, Result...): os dois mundos ficam em arquivos separados e so trocam inteiros. */
+enum { HW_A = 1, HW_B = 2, HW_X = 4, HW_Y = 8, HW_UP = 16, HW_DOWN = 32, HW_LEFT = 64, HW_RIGHT = 128, HW_L = 256, HW_R = 512, HW_START = 1024, HW_SELECT = 2048 };
+void ctr_hw_init(void);
+int ctr_hw_running(void);
+unsigned ctr_hw_poll(int *lx, int *ly, int *touching, int *tx, int *ty);
+void ctr_hw_fail_wait(void);
+void ctr_hw_exit(void);
 
 extern volatile uint32_t g_hostPadExtra;
 extern volatile uint8_t g_hostPadLX, g_hostPadLY;
@@ -21,9 +23,8 @@ static void audio_cb(void *u, Uint8 *s, int len) { (void)u; Audio_render((int16_
 
 int main(int argc, char **argv) {
   (void)argc; (void)argv;
-  gfxInitDefault();
-  consoleInit(GFX_BOTTOM, NULL); printf("Tap Battle (GPU)\nCarregando...\n");
-  osSetSpeedupEnable(true);
+  ctr_hw_init();
+  printf("Tap Battle (GPU)\nCarregando...\n");
   freopen("sdmc:/3ds/TapBattle/log.txt", "w", stderr);
   SDL_Init(SDL_INIT_AUDIO | SDL_INIT_TIMER);
   SDL_AudioSpec want = {0}, have; want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024; want.callback = audio_cb;
@@ -31,30 +32,27 @@ int main(int argc, char **argv) {
   g_gl_backend = gles_backend_c3d();
   if (!g_gl_backend || !TCB_boot("sdmc:/3ds/TapBattle")) {
     printf("Falha ao iniciar (dados em sdmc:/3ds/TapBattle? ver log.txt)\nSTART sai.\n");
-    while (aptMainLoop()) { hidScanInput(); if (hidKeysDown() & KEY_START) break; gspWaitForVBlank(); }
-    gfxExit(); return 1;
+    ctr_hw_fail_wait(); ctr_hw_exit(); return 1;
   }
   if (dev) SDL_PauseAudioDevice(dev, 0);
   bool down = false;
-  while (aptMainLoop()) {
-    hidScanInput();
-    u32 k = hidKeysHeld(); uint32_t b = 0;
-    if (k & KEY_A) b |= AP_PAD_CROSS;  if (k & KEY_B) b |= AP_PAD_CIRCLE; if (k & KEY_X) b |= AP_PAD_TRIANGLE; if (k & KEY_Y) b |= AP_PAD_SQUARE;
-    if (k & KEY_DUP) b |= AP_PAD_UP; if (k & KEY_DDOWN) b |= AP_PAD_DOWN; if (k & KEY_DLEFT) b |= AP_PAD_LEFT; if (k & KEY_DRIGHT) b |= AP_PAD_RIGHT;
-    if (k & KEY_L) b |= AP_PAD_L; if (k & KEY_R) b |= AP_PAD_R; if (k & KEY_START) b |= AP_PAD_START; if (k & KEY_SELECT) b |= AP_PAD_SELECT;
+  while (ctr_hw_running()) {
+    int lx, ly, touching, tx, ty; unsigned k = ctr_hw_poll(&lx, &ly, &touching, &tx, &ty); uint32_t b = 0;
+    if (k & HW_A) b |= AP_PAD_CROSS;  if (k & HW_B) b |= AP_PAD_CIRCLE; if (k & HW_X) b |= AP_PAD_TRIANGLE; if (k & HW_Y) b |= AP_PAD_SQUARE;
+    if (k & HW_UP) b |= AP_PAD_UP; if (k & HW_DOWN) b |= AP_PAD_DOWN; if (k & HW_LEFT) b |= AP_PAD_LEFT; if (k & HW_RIGHT) b |= AP_PAD_RIGHT;
+    if (k & HW_L) b |= AP_PAD_L; if (k & HW_R) b |= AP_PAD_R; if (k & HW_START) b |= AP_PAD_START; if (k & HW_SELECT) b |= AP_PAD_SELECT;
     g_hostPadExtra = b;
-    circlePosition cp; hidCircleRead(&cp); g_hostPadLX = (uint8_t)(128 + cp.dx * 127 / 160); g_hostPadLY = (uint8_t)(128 - cp.dy * 127 / 160);
+    g_hostPadLX = (uint8_t)(128 + lx * 127 / 160); g_hostPadLY = (uint8_t)(128 - ly * 127 / 160);
     bool menu = !TCB_inBattle();
     gles_c3d_set_bottom(menu);
-    touchPosition tp; hidTouchRead(&tp);
-    if (menu && (k & KEY_TOUCH)) {                         /* a tela de baixo (320x240) mostra o quadro 480x272 centralizado com barras */
-      float s = 320.f / 480.f, oy = (240.f - 272.f * s) * 0.5f, x = tp.px / s, y = (tp.py - oy) / s;
+    if (menu && touching) {                                /* a tela de baixo (320x240) mostra o quadro 480x272 centralizado com barras */
+      float s = 320.f / 480.f, oy = (240.f - 272.f * s) * 0.5f, x = tx / s, y = (ty - oy) / s;
       if (y < 0) y = 0; if (y > 271) y = 271;
       TCB_touch(down ? MotionEvent_ACTION_MOVE : MotionEvent_ACTION_DOWN, x, y); down = true;
     } else if (down) { TCB_touch(MotionEvent_ACTION_UP, 0, 0); down = false; }
     TCB_frame(false);
   }
   if (dev) SDL_CloseAudioDevice(dev);
-  GLES_shutdown(); gfxExit();
+  GLES_shutdown(); ctr_hw_exit();
   return 0;
 }

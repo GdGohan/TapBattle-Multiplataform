@@ -256,6 +256,8 @@ GameData *GameData_new(void) {
     self->iSoundCount = 0;
     self->imageList = J2CList_new();
     self->piGameData = NULL;
+    self->fmtArr = NULL;
+    self->fmtVal = false;
     self->piGameDataPos = NULL;
     self->piGameDataXSize = NULL;
     self->piGameDataYSize = NULL;
@@ -267,6 +269,19 @@ GameData *GameData_new(void) {
     self->newimglistsize = 0;
     GameData___init(self);
     return self;
+}
+
+/* completo: 0 TODO */
+bool GameData_isExpandedTime(GameData *self) {
+    int8_t * d = self->data[GameData_TYPE_DAC];
+    if ((d != self->fmtArr)) {
+        {
+        (self->fmtArr = d);
+        int32_t n = ((d == NULL) ? 0 : J2C_ALEN(d));
+        (self->fmtVal = (((((n >= 4) && (d[(n - 4)] == 't')) && (d[(n - 3)] == 'f')) && (d[(n - 2)] == 'm')) && (d[(n - 1)] == 2)));
+        }
+    }
+    return self->fmtVal;
 }
 
 /* completo: 0 TODO */

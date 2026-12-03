@@ -36,19 +36,20 @@ bool DacWriterCore_hitNeedsFull(HitData * h) {
 
 /* completo: 0 TODO */
 void DacWriterCore_writeExpandable(BinWriter * w, int32_t v, const char * what) {
-    if (((v < 0) || (v > 16383))) {
+    if (((v < 0) || (v > 65535))) {
         {
-        if (!J2C_throw((void *)(J2C_ex_new(J2C_EX_IllegalArgumentException, (const char *)(J2C_concat(J2C_concat(what, " fora do intervalo permitido (0-16383): "), Str_valueOfI((int32_t)(v)))))))) return;   /* ninguem captura: sai como o Java (sem o crash) */
+        if (!J2C_throw((void *)(J2C_ex_new(J2C_EX_IllegalArgumentException, (const char *)(J2C_concat(J2C_concat(what, " fora do intervalo permitido (0-65535): "), Str_valueOfI((int32_t)(v)))))))) return;   /* ninguem captura: sai como o Java (sem o crash) */
         }
     }
-    if ((v <= 127)) {
+    if ((v <= 254)) {
         {
         BinWriter_writeByte(w, v);
         }
     } else {
         {
-        BinWriter_writeByte(w, ((v & 0x7F) | 0x80));
-        BinWriter_writeByte(w, ((v >> 7) & 0x7F));
+        BinWriter_writeByte(w, 0xFF);
+        BinWriter_writeByte(w, (v & 0xFF));
+        BinWriter_writeByte(w, ((v >> 8) & 0xFF));
         }
     }
 }
@@ -282,6 +283,10 @@ int8_t * DacWriterCore_build(DacWriterCore *self) {
         BinWriter_patchShortLE(w, (tablePos + (i * 2)), ptrTable[i]);
         }
     }
+    BinWriter_writeByte(w, 't');
+    BinWriter_writeByte(w, 'f');
+    BinWriter_writeByte(w, 'm');
+    BinWriter_writeByte(w, 2);
     return BinWriter_toByteArray(w);
 }
 

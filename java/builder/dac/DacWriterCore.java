@@ -81,19 +81,21 @@ public final class DacWriterCore {
     }
 
     /**
-     * TIME e SE: 0..127 = 1 byte (como sempre foi). 128..16383 = EXPANDIDO, 2 bytes:
-     * primeiro byte = (baixo 7 bits) | 0x80, segundo byte = alto 7 bits.
+     * TIME e SE (formato do modo Dump, declarado pelo rodape "tfm"+2 no fim do .dac):
+     * 0..254 = 1 byte (o valor). 255..65535 = EXPANDIDO: 0xFF seguido de 2 bytes (little-endian).
+     * Pac ORIGINAL nao usa isto: la o byte e sempre o valor (0..255) e nao existe escape.
      */
     private static void writeExpandable(BinWriter w, int v, String what) {
-        if (v < 0 || v > 16383) {
+        if (v < 0 || v > 65535) {
             throw new IllegalArgumentException(
-                    what + " fora do intervalo permitido (0-16383): " + v);
+                    what + " fora do intervalo permitido (0-65535): " + v);
         }
-        if (v <= 127) {
+        if (v <= 254) {
             w.writeByte(v);
         } else {
-            w.writeByte((v & 0x7F) | 0x80);
-            w.writeByte((v >> 7) & 0x7F);
+            w.writeByte(0xFF);
+            w.writeByte(v & 0xFF);
+            w.writeByte((v >> 8) & 0xFF);
         }
     }
 
@@ -304,6 +306,8 @@ public final class DacWriterCore {
             w.patchShortLE(tablePos + i * 2, ptrTable[i]);
         }
 
+        // rodape de formato (lido por GameData.isExpandedTime): TIME/SE com escape 0xFF
+        w.writeByte('t'); w.writeByte('f'); w.writeByte('m'); w.writeByte(2);
         return w.toByteArray();
     }
 }

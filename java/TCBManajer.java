@@ -6718,7 +6718,7 @@ public class TCBManajer {
                 if (ExtraModes.mode != ExtraModes.NONE) {
                     back = ExtraModes.getBack(iStage);
                 } else if (iPlayMode == 0 && Utility.useStory()) {
-                    back = StoryMode.getBack(PlayerType[iPlayerNo]);
+                    back = StoryMode.getBack(StoryMode.charId);
                 } else {
                     back = this.ChrGameData[var2 + 3].piGameData[this.ChrGameData[var2 + 3].piGameDataPos[39] + this.ChrGameData[var2 + 3].piGameDataXSize[39] * 0 + 0];
                 }
@@ -10503,7 +10503,8 @@ public class TCBManajer {
              }
              ExtraModes.onFightStart(iStage);
          } else if (iPlayMode == 0 && Utility.useStory()) {
-             StoryMode.showMenuSagas(PlayerType[iPlayerNo], iDifficulty);
+             int chr = StoryMode.charId != -1 ? StoryMode.charId : PlayerType[iPlayerNo];
+             StoryMode.showMenuSagas(chr, iDifficulty);
              for (mshow2 = true; mshow2; mshow2 = StoryMode.pauseGame) {
                 try { Thread.sleep(10L); } catch (InterruptedException e) { break; }
              }
@@ -10513,10 +10514,10 @@ public class TCBManajer {
                 tcbNow.lp = 0;
                 break;
             }
-             StoryMode.loadScript(PlayerType[iPlayerNo], iDifficulty);
+             StoryMode.loadScript(chr, iDifficulty);
              StoryBattle.arm();
-             cpu = StoryMode.getCpu(PlayerType[iPlayerNo]);
-             player = StoryMode.getPlayer(PlayerType[iPlayerNo]);
+             cpu = StoryMode.getCpu(chr);
+             player = StoryMode.getPlayer(chr);
              if (player != -1) PlayerType[iPlayerNo] = player;
          }
 
@@ -10550,7 +10551,7 @@ public class TCBManajer {
          if (ExtraModes.mode != ExtraModes.NONE) {
              back = ExtraModes.getBack(iStage);
          } else if (iPlayMode == 0 && Utility.useStory()) {
-             back = StoryMode.getBack(PlayerType[iPlayerNo]);
+             back = StoryMode.getBack(StoryMode.charId);
          }
          
          iBackNo = back != -1 ? back : this.ChrGameData[var2 + 3].piGameData[this.ChrGameData[var2 + 3].piGameDataPos[39] + this.ChrGameData[var2 + 3].piGameDataXSize[39] * 0 + 0];
@@ -11764,6 +11765,7 @@ public class TCBManajer {
          tcbNow.lp = 0;
          break;
       case 260:
+         StoryMode.charId = -1;
          this._FILELoad(var1);
          this._TKilx(var1, 8193, 65535);
          iBackKeyType = 0;
@@ -34480,21 +34482,22 @@ public void checkGLError(GlobalWork gw, String label) {
                         int first2 = data2[var3] & 0xFF;
                     
                         // TIME normal: 1 byte
-                        if ((first2 & 0x80) == 0) {
+                        // pac original: 1 byte (0..255). dac com rodape "tfm"+2: 0xFF = escape + 2 bytes LE
+                        if (!this.ChrGameData[var10].isExpandedTime() || first2 != 0xFF) {
                             var2.time = first2;
                             var3 += 1;
                         }
-                        // TIME expandido: 2 bytes
+                        // TIME expandido (so pac do Dump)
                         else {
-                                if (var3 + 1 >= data2.length) {
+                            if (var3 + 2 >= data2.length) {
                                 return;
                             }
                     
-                            int low7T = first2 & 0x7F;
-                            int high7T = data2[var3 + 1] & 0xFF;
+                            int low7T = data2[var3 + 1] & 0xFF;
+                            int high7T = data2[var3 + 2] & 0xFF;
                     
-                            var2.time = (high7T << 7) | low7T;
-                            var3 += 2;
+                            var2.time = (high7T << 8) | low7T;
+                            var3 += 3;
                     
                             if (Utility.DebugMode2()) {
                                 Utility.showToast(
@@ -34554,17 +34557,17 @@ public void checkGLError(GlobalWork gw, String label) {
                             int seVal;
                         
                             // SE normal
-                            if ((first & 0x80) == 0) {
+                            if (!this.ChrGameData[var10].isExpandedTime() || first != 0xFF) {
                                 seVal = first;
                                 var4 = var3 + 1;
                             }
                         
                             // SE expandido
                             else {
-                                int low7  = first & 0x7F;
-                                int high7 = data[var3 + 1] & 0xFF;
-                                seVal = (high7 << 7) | low7;
-                                var4 = var3 + 2;
+                                int low7  = (var3 + 1 < data.length) ? (data[var3 + 1] & 0xFF) : 0;
+                                int high7 = (var3 + 2 < data.length) ? (data[var3 + 2] & 0xFF) : 0;
+                                seVal = (high7 << 8) | low7;
+                                var4 = var3 + 3;
                                 
                                 if (Utility.DebugMode2()) Utility.showToast("expanded se (tcbm), low: " + low7 + ", high: " + high7 + ", seVal: " + seVal + ", var4: " + var4);
                             }
@@ -34809,8 +34812,8 @@ public void checkGLError(GlobalWork gw, String label) {
          var4 = var3 + 1;
          var3 = var4;
          if ((var7 & 32) != 0) {
-            // TIME expandido ocupa 2 bytes (bit 7 do primeiro byte)
-            var3 = var4 + (((this.ChrGameData[var6].getData(3)[var4] & 0x80) != 0) ? 2 : 1);
+            // TIME: 1 byte; pac do Dump com 0xFF = escape + 2 bytes
+            var3 = var4 + ((this.ChrGameData[var6].isExpandedTime() && (this.ChrGameData[var6].getData(3)[var4] & 0xFF) == 0xFF) ? 3 : 1);
          }
 
          var4 = var3 + 2;
@@ -34838,8 +34841,8 @@ public void checkGLError(GlobalWork gw, String label) {
 
          var4 = var3;
          if ((var7 & 8) != 0) {
-            // SE expandido ocupa 2 bytes (bit 7 do primeiro byte)
-            var4 = var3 + (((this.ChrGameData[var6].getData(3)[var3] & 0x80) != 0) ? 2 : 1);
+            // SE: 1 byte; pac do Dump com 0xFF = escape + 2 bytes
+            var4 = var3 + ((this.ChrGameData[var6].isExpandedTime() && (this.ChrGameData[var6].getData(3)[var3] & 0xFF) == 0xFF) ? 3 : 1);
          }
 
          var3 = var4;

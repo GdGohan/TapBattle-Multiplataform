@@ -10,6 +10,8 @@ typedef struct Compiler {
     int32_t iSoundCount;
     J2CList * imageList;
     int16_t * piGameData;
+    int8_t * fmtArr;
+    bool fmtVal;
     int32_t * piGameDataPos;
     int32_t * piGameDataXSize;
     int32_t * piGameDataYSize;

@@ -161,6 +161,7 @@ static void shot(void) {
   for (int i = 0; i < sw * sh; i++) { uint8_t q[3] = { fb[i] & 0xFF, (fb[i] >> 8) & 0xFF, (fb[i] >> 16) & 0xFF }; fwrite(q, 1, 3, f); }
   free(gp); fclose(f);
 }
+void tcb_shot_now(void) { if (g_shotDir && g_shotDir[0]) shot(); }
 
 extern bool (*ap_plat_osk_hook)(const char *, const char *, char *, size_t, bool);
 /* Teclado de texto (EditText do jogo: IP/porta do multiplayer): laço proprio ate Enter/Esc. Teclado fisico ou virtual do SO (SDL_StartTextInput). */
@@ -250,7 +251,7 @@ static void events(void) {
       default: break;
     }
   }
-  g_hostPadExtra = g_keys | g_padBtns;
+  { extern unsigned tcb_test_pad(void); g_hostPadExtra = g_keys | g_padBtns | tcb_test_pad(); }
 #ifndef TCB_SDL12
   if (g_joy) { int jx = 0, jy = 0; g_hostPadExtra |= joy_poll(&jx, &jy); g_hostPadLX = (uint8_t)((jx + 32768) >> 8); g_hostPadLY = (uint8_t)((jy + 32768) >> 8); }
 #endif

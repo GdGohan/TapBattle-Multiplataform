@@ -10,8 +10,11 @@ INCDIR  = include third_party src ../../PORT_C ../../PORT_C/include
 # campos ponteiro de caminhos que não são usados no PSP. Mantemos o warning,
 # mas não bloqueamos o build inteiro por essa conversão de fallback.
 CFLAGS  = -O2 -G0 -Wall -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -std=gnu99 -MMD -MP
-CFLAGS += $(EXTRA_CF)   # ex.: make EXTRA_CF=-DTCB_GLES1 (pipeline fixo ES 1.1 em vez de ES 2.0)
-CFLAGS += $(EXTRA_CF)   # ex.: make EXTRA_CF=-DTCB_GLES1 (pipeline fixo ES 1.1 em vez de ES 2.0)
+# A GPU do PSP e de funcao fixa: o caminho ES 1.1 (TCB_GLES1) vai direto ao GU; o ES 2.0 emula shaders na CPU (GL20.c) e e muito mais lento. GLES2=1 volta ao ES 2.0.
+ifneq ($(GLES2),1)
+CFLAGS += -DTCB_GLES1
+endif
+CFLAGS += $(EXTRA_CF)
 LIBS    = -lpspgu -lpspaudio -lpspmpeg -lpsppower
 EXTRA_TARGETS = EBOOT.PBP
 PSP_EBOOT_TITLE = TCB PSP

@@ -239,7 +239,27 @@ void DumpMigrator_migrateText(File * f, File * dir, File * packRoot, const char 
                 Text00Extractor_process(pacFile, base, legacyBin, 0, J2C_ALEN(legacyBin), tmp);
                 break;
             case 2:
-                DacExtractor_process(pacFile, base, legacyBin, 0, J2C_ALEN(legacyBin), cnvType, tmp);
+                (DacExtractor_legacyExpanded = true);
+                {
+                    J2CExFrame j2c_tf2;
+                    volatile int j2c_tr2 = 0;
+                    static const int32_t j2c_tc2[] = { J2C_EX_Throwable };
+                    J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
+                    if (setjmp(j2c_tf2.jb) == 0) {
+                        DacExtractor_process(pacFile, base, legacyBin, 0, J2C_ALEN(legacyBin), cnvType, tmp);
+                        J2C_ex_pop(&j2c_tf2);
+                    } else {
+                        void *j2c_te2 = j2c_tf2.exc;
+                        {
+                            (DacExtractor_legacyExpanded = false);
+                            j2c_tr2 = 1;
+                            J2C_throw(j2c_te2);
+                        }
+                    }
+                    if (!j2c_tr2) {
+                        (DacExtractor_legacyExpanded = false);
+                    }
+                }
                 break;
             default:
                 CnvExtractor_process(pacFile, base, legacyBin, 0, J2C_ALEN(legacyBin), cnvType, tmp);

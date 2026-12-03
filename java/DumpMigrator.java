@@ -177,7 +177,7 @@ public final class DumpMigrator {
             switch (segKind) {
                 case 0: BinExtractor.process(pacFile, base, legacyBin, 0, legacyBin.length, cnvType, tmp); break;
                 case 1: Text00Extractor.process(pacFile, base, legacyBin, 0, legacyBin.length, tmp); break;
-                case 2: DacExtractor.process(pacFile, base, legacyBin, 0, legacyBin.length, cnvType, tmp); break;
+                case 2: DacExtractor.legacyExpanded = true; try { DacExtractor.process(pacFile, base, legacyBin, 0, legacyBin.length, cnvType, tmp); } finally { DacExtractor.legacyExpanded = false; } break;
                 default: CnvExtractor.process(pacFile, base, legacyBin, 0, legacyBin.length, cnvType, tmp); break;
             }
 

@@ -1,5 +1,5 @@
-classes: 594  traduzidas: 594  metodos: 3135
-completos: 2437  revisar: 0  parciais: 698
+classes: 594  traduzidas: 594  metodos: 3136
+completos: 2438  revisar: 0  parciais: 698
 
 TODOs por motivo:
      752  nome desconhecido

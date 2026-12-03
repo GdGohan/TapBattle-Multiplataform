@@ -10,6 +10,8 @@ typedef struct GameData {
     int32_t iSoundCount;
     J2CList * imageList;
     int16_t * piGameData;
+    int8_t * fmtArr;
+    bool fmtVal;
     int32_t * piGameDataPos;
     int32_t * piGameDataXSize;
     int32_t * piGameDataYSize;
@@ -38,6 +40,7 @@ extern int8_t * GameData_key2;
 
 void GameData___init(GameData *self);
 GameData *GameData_new(void);
+bool GameData_isExpandedTime(GameData *self);
 bool GameData_isGIF(int8_t * data);
 bool GameData_isAPNG(int8_t * data);
 bool GameData_isVideo(int8_t * data);

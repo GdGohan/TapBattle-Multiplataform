@@ -7,6 +7,8 @@ typedef struct DacExtractor {
 } DacExtractor;
 
 extern ActNode * * DacExtractor_nodes;
+extern bool DacExtractor_legacyExpanded;
+extern bool DacExtractor_trailerExpanded;
 
 void DacExtractor___init(DacExtractor *self);
 DacExtractor *DacExtractor_new(void);

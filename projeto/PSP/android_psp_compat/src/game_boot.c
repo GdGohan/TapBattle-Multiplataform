@@ -83,7 +83,9 @@ void TCB_touch(int action, float x, float y) {
   on_touch(&me, NULL);
 }
 
+extern void tcb_test_frame(int frame);
 void TCB_frame(bool hasTouch) {
+  { static int fr; tcb_test_frame(fr++); }
   /* Sem toque real (controle): toque emulado so ate o jogo criar o cursor dele (como no PSP). */
   /* Teclado/controle viram toque ate o jogo criar o cursor dele (Utility_whiteBall: titulo e telas iniciais), tambem no PC com mouse
    * (hasTouch): sem isso o Z/X nao passam do titulo. */
@@ -98,6 +100,16 @@ void TCB_frame(bool hasTouch) {
   ap_prof_scan_tasks(); ap_prof_frame();
   J2C_str_frame_end();
 }
+void *TCB_manager(void);
+void TCB_test_gamepad(void) {
+  TCBManajer *t = (TCBManajer *)TCB_manager(); if (!t || !g_gw) return;
+  TCBManajer_iControlType[0] = 1; TCBManajer_CreateGamepad(t, g_gw, 0);
+}
+void TCB_test_setstage(int n) {
+  TCBManajer *t = (TCBManajer *)TCB_manager(); if (!t || !g_gw) return;
+  TCBManajer_iBackNo = n; TCBManajer_LoadData[1] = n + 1; TCBManajer_LoadData[2] = n + 1; TCBManajer_SetLoad(t, g_gw, true);
+}
+void *TCB_manager(void) { return g_view && g_view->glRenderer ? (void *)g_view->glRenderer->tm : NULL; }
 bool TCB_inBattle(void) {
   if (!g_view || !g_view->glRenderer) return false;
   TCBManajer *t = (TCBManajer *)g_view->glRenderer->tm; if (!t || !t->ChrGameData) return false;

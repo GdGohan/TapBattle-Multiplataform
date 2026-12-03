@@ -394,6 +394,11 @@ public class DacExtractor {
         }
     }
 
+    /** true so na migracao de dumps antigos (binario do builder legado: TIME/SE com bit 0x80 = 2 bytes). Pac original: 1 byte. */
+    public static boolean legacyExpanded = false;
+    /** true quando o .dac termina com o rodape "tfm"+2 (TIME/SE: 0xFF + 2 bytes LE). Calculado por DacExtractor(BufReader, Printer) a partir do buffer. */
+    static boolean trailerExpanded = false;
+
     public static void process(String pacName,
             String index,
             byte[] src,
@@ -462,6 +467,7 @@ public class DacExtractor {
 
     // ---- O extrator limpo (mesma lógica) ----
     public static void DacExtractor(BufReader reader, Printer printer) {
+        { byte[] tb = reader.buf; int te = reader.count; trailerExpanded = tb != null && te >= 4 && te <= tb.length && tb[te - 4] == 't' && tb[te - 3] == 'f' && tb[te - 2] == 'm' && tb[te - 1] == 2; }
         reader.seek(2L);
         int count = reader.readShortLE(); // originally aVar.b() returned short LE
         short tableOffset = reader.readShortLE();
@@ -559,7 +565,9 @@ public class DacExtractor {
 
                         if ((flagsByte & 32) != 0) {
                             int tFirst = reader.readUnsignedByte();
-                            if ((tFirst & 0x80) == 0) {
+                            if (trailerExpanded && tFirst == 0xFF) {
+                                mpt.time = reader.readUnsignedByte() | (reader.readUnsignedByte() << 8);
+                            } else if (!legacyExpanded || (tFirst & 0x80) == 0) {
                                 mpt.time = tFirst;
                             } else {
                                 // TIME expandido: 2 bytes (baixo 7 bits | alto 7 bits)
@@ -607,7 +615,9 @@ public class DacExtractor {
                         if ((flagsByte & 8) != 0) {
                             int seFirst = reader.readUnsignedByte();
                             int seVal;
-                            if ((seFirst & 0x80) == 0) {
+                            if (trailerExpanded && seFirst == 0xFF) {
+                                seVal = reader.readUnsignedByte() | (reader.readUnsignedByte() << 8);
+                            } else if (!legacyExpanded || (seFirst & 0x80) == 0) {
                                 seVal = seFirst;
                             } else {
                                 // SE expandido: 2 bytes (baixo 7 bits | alto 7 bits)

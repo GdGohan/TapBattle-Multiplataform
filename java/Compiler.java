@@ -92,7 +92,8 @@ public class Compiler extends GameData {
                 return true;
             }
 
-            return chrGameData.InitFromFolder(gw, projectFolder, i);
+            boolean okF = chrGameData.InitFromFolder(gw, projectFolder, i);
+            return okF;
 
             //GameData result = this.loadFromProjectFolder(gw, pacName, 2, loadFilter[slot]);
             /*if (result != null) {
@@ -144,7 +145,8 @@ public class Compiler extends GameData {
             }
             if (subFolder != null) {
                 PacBuilder.build(subFolder.getAbsolutePath());
-                return target.InitFromFolder(gw, subFolder, i);
+                boolean okS = target.InitFromFolder(gw, subFolder, i);
+                return okS;
             }
             LogUtil.log("startCompileSub: " + sub + " (.zip ou pasta) não encontrado em " + projectFolder);
         } catch (Exception e) {

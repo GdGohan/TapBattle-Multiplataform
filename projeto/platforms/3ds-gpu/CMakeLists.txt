@@ -6,7 +6,7 @@ include(../common.cmake)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2 REQUIRED sdl2)
 list(FILTER TCB_SOURCES EXCLUDE REGEX "/sdl_main[.]c$")      # sem o video do SDL
-list(APPEND TCB_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/ctr_main.c)
+list(APPEND TCB_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/ctr_main.c ${CMAKE_CURRENT_SOURCE_DIR}/ctr_hw.c)
 # shader: picasso -> .shbin -> objeto (bin2s gera vshader_shbin[] e vshader_shbin_size)
 add_custom_command(OUTPUT vshader.shbin COMMAND ${DEVKITPRO}/tools/bin/picasso -o vshader.shbin ${CMAKE_CURRENT_SOURCE_DIR}/vshader.v.pica
                    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/vshader.v.pica)
@@ -14,7 +14,7 @@ add_custom_command(OUTPUT vshader_shbin.s COMMAND ${DEVKITPRO}/tools/bin/bin2s -
 add_executable(tapbattle ${TCB_SOURCES} vshader_shbin.s)
 target_include_directories(tapbattle PRIVATE ${TCB_INCLUDES} ${SDL2_INCLUDE_DIRS} ${CMAKE_CURRENT_BINARY_DIR} ${DEVKITPRO}/libctru/include ${DEVKITPRO}/portlibs/3ds/include)
 target_compile_options(tapbattle PRIVATE ${TCB_CFLAGS} -O3 -ffast-math -fno-math-errno)
-target_compile_definitions(tapbattle PRIVATE TCB_COMPACT TCB_C3D TCB_DEFAULT_ROOT="sdmc:/3ds/TapBattle")
+target_compile_definitions(tapbattle PRIVATE TCB_COMPACT TCB_C3D TCB_GLES1 TCB_DEFAULT_ROOT="sdmc:/3ds/TapBattle")
 target_link_libraries(tapbattle ${SDL2_LIBRARIES} ${TCB_FF_LIBS} citro3d ctru pthread m)
 ctr_generate_smdh(tapbattle.smdh NAME "Tap Battle GPU" DESCRIPTION "Tap Battle (port, GPU)" AUTHOR "port"
                   ICON "${CMAKE_CURRENT_SOURCE_DIR}/icon.png")

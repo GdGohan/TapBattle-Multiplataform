@@ -40,6 +40,22 @@ public class GameData {
     public int iSoundCount = 0;
     public ArrayList<AndroidGLTexture> imageList = new ArrayList<>();
     public short[] piGameData = null;
+    /**
+     * Formato de TIME/SE do .dac (getData(3)): o proprio binario do dac declara. Se terminar com o rodape "tfm"+2
+     * (4 bytes: 't','f','m',2), TIME/SE usam 1 byte (0..254) ou 0xFF + 2 bytes little-endian (255..65535).
+     * Sem o rodape (pac original) o byte e sempre o valor (0..255). Vale para qualquer fonte: pac, zip, pasta do Dump.
+     */
+    private byte[] fmtArr = null;
+    private boolean fmtVal = false;
+    public boolean isExpandedTime() {
+        byte[] d = this.data[TYPE_DAC];
+        if (d != fmtArr) {
+            fmtArr = d;
+            int n = d == null ? 0 : d.length;
+            fmtVal = n >= 4 && d[n - 4] == 't' && d[n - 3] == 'f' && d[n - 2] == 'm' && d[n - 1] == 2;
+        }
+        return fmtVal;
+    }
     public int[] piGameDataPos = null;
     public int[] piGameDataXSize = null;
     public int[] piGameDataYSize = null;

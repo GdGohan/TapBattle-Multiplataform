@@ -8294,7 +8294,7 @@ void TCBManajer_Game1(TCBManajer *self, GlobalWork * var1, int32_t var2) {
                     }
                 } else if (((TCBManajer_iPlayMode == 0) && Utility_useStory())) {
                     {
-                    (back = StoryMode_getBack(TCBManajer_PlayerType[TCBManajer_iPlayerNo]));
+                    (back = StoryMode_getBack(StoryMode_charId));
                     }
                 } else {
                     {
@@ -12870,7 +12870,8 @@ void TCBManajer_Game12(TCBManajer *self, GlobalWork * var1, int32_t volatile var
             }
         } else if (((TCBManajer_iPlayMode == 0) && Utility_useStory())) {
             {
-            StoryMode_showMenuSagas(TCBManajer_PlayerType[TCBManajer_iPlayerNo], TCBManajer_iDifficulty);
+            int32_t chr = ((StoryMode_charId != (-1)) ? StoryMode_charId : TCBManajer_PlayerType[TCBManajer_iPlayerNo]);
+            StoryMode_showMenuSagas(chr, TCBManajer_iDifficulty);
             for ((TCBManajer_mshow2 = true); TCBManajer_mshow2; (TCBManajer_mshow2 = StoryMode_pauseGame)) {
                 {
                 /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
@@ -12885,10 +12886,10 @@ void TCBManajer_Game12(TCBManajer *self, GlobalWork * var1, int32_t volatile var
                 break;
                 }
             }
-            StoryMode_loadScript(TCBManajer_PlayerType[TCBManajer_iPlayerNo], TCBManajer_iDifficulty);
+            StoryMode_loadScript(chr, TCBManajer_iDifficulty);
             StoryBattle_arm();
-            (cpu = StoryMode_getCpu(TCBManajer_PlayerType[TCBManajer_iPlayerNo]));
-            (player = StoryMode_getPlayer(TCBManajer_PlayerType[TCBManajer_iPlayerNo]));
+            (cpu = StoryMode_getCpu(chr));
+            (player = StoryMode_getPlayer(chr));
             if ((player != (-1))) {
                 (TCBManajer_PlayerType[TCBManajer_iPlayerNo] = player);
             }
@@ -12931,7 +12932,7 @@ void TCBManajer_Game12(TCBManajer *self, GlobalWork * var1, int32_t volatile var
                     }
                 } else if (((TCBManajer_iPlayMode == 0) && Utility_useStory())) {
                     {
-                    (back = StoryMode_getBack(TCBManajer_PlayerType[TCBManajer_iPlayerNo]));
+                    (back = StoryMode_getBack(StoryMode_charId));
                     }
                 }
                 (TCBManajer_iBackNo = ((back != (-1)) ? back : self->ChrGameData[(var2 + 3)]->piGameData[((self->ChrGameData[(var2 + 3)]->piGameDataPos[39] + (self->ChrGameData[(var2 + 3)]->piGameDataXSize[39] * 0)) + 0)]));
@@ -14450,6 +14451,7 @@ void TCBManajer_Game12(TCBManajer *self, GlobalWork * var1, int32_t volatile var
         (TCBManajer_tcbNow->lp = 0);
         break;
     case 260:
+        (StoryMode_charId = (-1));
         j2c_virt__FILELoad_1((void *)(self), var1);
         j2c_virt__TKilx_3((void *)(self), var1, 8193, 65535);
         (TCBManajer_iBackKeyType = 0);
@@ -42269,23 +42271,23 @@ void TCBManajer__ActReqMain(TCBManajer *self, GlobalWork * var1, ObjReq * var2) 
                                 }
                             }
                             int32_t first2 = (data2[var3] & 0xFF);
-                            if (((first2 & 0x80) == 0)) {
+                            if (((!GameData_isExpandedTime(self->ChrGameData[var10])) || (first2 != 0xFF))) {
                                 {
                                 (var2->time = first2);
                                 (var3 += 1);
                                 }
                             } else {
                                 {
-                                if (((var3 + 1) >= J2C_ALEN(data2))) {
+                                if (((var3 + 2) >= J2C_ALEN(data2))) {
                                     {
                                     J2C_ex_pop(&j2c_tf1);
                                     return;
                                     }
                                 }
-                                int32_t low7T = (first2 & 0x7F);
-                                int32_t high7T = (data2[(var3 + 1)] & 0xFF);
-                                (var2->time = ((high7T << 7) | low7T));
-                                (var3 += 2);
+                                int32_t low7T = (data2[(var3 + 1)] & 0xFF);
+                                int32_t high7T = (data2[(var3 + 2)] & 0xFF);
+                                (var2->time = ((high7T << 8) | low7T));
+                                (var3 += 3);
                                 if (Utility_DebugMode2()) {
                                     {
                                     Utility_showToast__0(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("expanded time: low=", Str_valueOfI((int32_t)(low7T))), ", high="), Str_valueOfI((int32_t)(high7T))), ", time="), Str_valueOfI((int32_t)(var2->time))), true);
@@ -42333,17 +42335,17 @@ void TCBManajer__ActReqMain(TCBManajer *self, GlobalWork * var1, ObjReq * var2) 
                                 {
                                 int32_t first = (data[var3] & 0xFF);
                                 int32_t volatile seVal;
-                                if (((first & 0x80) == 0)) {
+                                if (((!GameData_isExpandedTime(self->ChrGameData[var10])) || (first != 0xFF))) {
                                     {
                                     (seVal = first);
                                     (var4 = (var3 + 1));
                                     }
                                 } else {
                                     {
-                                    int32_t low7 = (first & 0x7F);
-                                    int32_t high7 = (data[(var3 + 1)] & 0xFF);
-                                    (seVal = ((high7 << 7) | low7));
-                                    (var4 = (var3 + 2));
+                                    int32_t low7 = (((var3 + 1) < J2C_ALEN(data)) ? (data[(var3 + 1)] & 0xFF) : 0);
+                                    int32_t high7 = (((var3 + 2) < J2C_ALEN(data)) ? (data[(var3 + 2)] & 0xFF) : 0);
+                                    (seVal = ((high7 << 8) | low7));
+                                    (var4 = (var3 + 3));
                                     if (Utility_DebugMode2()) {
                                         Utility_showToast__1(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("expanded se (tcbm), low: ", Str_valueOfI((int32_t)(low7))), ", high: "), Str_valueOfI((int32_t)(high7))), ", seVal: "), Str_valueOfI((int32_t)(seVal))), ", var4: "), Str_valueOfI((int32_t)(var4))));
                                     }
@@ -42659,7 +42661,7 @@ void TCBManajer__Hokan(TCBManajer *self, GlobalWork * var1, ObjReq * var2, int32
         (var3 = var4);
         if (((var7 & 32) != 0)) {
             {
-            (var3 = (var4 + (((GameData_getData(self->ChrGameData[var6], 3)[var4] & 0x80) != 0) ? 2 : 1)));
+            (var3 = (var4 + ((GameData_isExpandedTime(self->ChrGameData[var6]) && ((GameData_getData(self->ChrGameData[var6], 3)[var4] & 0xFF) == 0xFF)) ? 3 : 1)));
             }
         }
         (var4 = (var3 + 2));
@@ -42692,7 +42694,7 @@ void TCBManajer__Hokan(TCBManajer *self, GlobalWork * var1, ObjReq * var2, int32
         (var4 = var3);
         if (((var7 & 8) != 0)) {
             {
-            (var4 = (var3 + (((GameData_getData(self->ChrGameData[var6], 3)[var3] & 0x80) != 0) ? 2 : 1)));
+            (var4 = (var3 + ((GameData_isExpandedTime(self->ChrGameData[var6]) && ((GameData_getData(self->ChrGameData[var6], 3)[var3] & 0xFF) == 0xFF)) ? 3 : 1)));
             }
         }
         (var3 = var4);

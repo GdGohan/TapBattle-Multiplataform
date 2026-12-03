@@ -127,7 +127,6 @@ public class StoryMode {
         reset();
         currentSaga = keepSaga;
         currentEp = keepEp;
-        charId = i;
         if (audio != null) { try { audio.release(); } catch (Exception e) { } }
         audio = new MediaPlayer();
         storyMap.clear();
@@ -226,10 +225,11 @@ public class StoryMode {
         if (passThrough) w.addFlags(f); else w.clearFlags(f);
     }
     
-    public static void showMenuSagas(final int charId, final int difficulty) {
+    public static void showMenuSagas(final int id, final int difficulty) {
         try {
             // Inicializa variáveis globais
-            currentChar = charId;
+            charId = id;
+            currentChar = id;
             pauseGame = true;
             cancelled = false;
             inEpisodeMenu = false;

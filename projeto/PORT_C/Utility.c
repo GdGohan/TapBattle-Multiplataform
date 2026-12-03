@@ -1,6 +1,8 @@
 /* j2c v4: Utility */
 #include "j2c_all.h"
 
+static bool Utility_assetExists(Context * context, const char * str);
+
 /* Existe como asset empacotado? (Java: context.getAssets().open(str).close(), excecao -> false)
  * Os menus testam centenas de nomes (char00..89 x 3 arquivos, cartas, fundos): em PSP/3DS/Vita/Wii U/PS2 cada fopen no cartao custa ~10-15 ms.
  * Uma unica listagem da pasta (sem diferenciar maiusculas, como o FAT) responde a todos os testes; a pasta de assets e somente-leitura. */

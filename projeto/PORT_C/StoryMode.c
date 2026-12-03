@@ -64,7 +64,6 @@ void StoryMode_loadScript(int32_t i, int32_t difficulty) {
     StoryMode_reset();
     (StoryMode_currentSaga = keepSaga);
     (StoryMode_currentEp = keepEp);
-    (StoryMode_charId = i);
     if ((StoryMode_audio != NULL)) {
         {
         {
@@ -238,16 +237,17 @@ void StoryMode_applyTouchMode(Dialog * d, bool passThrough) {
 }
 
 /* completo: 0 TODO */
-void StoryMode_showMenuSagas(int32_t charId, int32_t difficulty) {
+void StoryMode_showMenuSagas(int32_t id, int32_t difficulty) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    (StoryMode_currentChar = charId);
+    (StoryMode_charId = id);
+    (StoryMode_currentChar = id);
     (StoryMode_pauseGame = true);
     (StoryMode_cancelled = false);
     (StoryMode_inEpisodeMenu = false);
     (StoryMode_menuDifficulty = difficulty);
     ExecutorService * executor = Executors_newSingleThreadExecutor();
     Handler * handler = Handler_new(Looper_getMainLooper());
-    ExecutorService_execute(executor, (Task)j2c_tramp_Task_run_0, (void *)(StoryMode_anon1_new(charId, difficulty, handler)));
+    ExecutorService_execute(executor, (Task)j2c_tramp_Task_run_0, (void *)(StoryMode_anon1_new(difficulty, handler)));
 }
 
 /* completo: 0 TODO */

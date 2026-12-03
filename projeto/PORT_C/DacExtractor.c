@@ -2,6 +2,8 @@
 #include "j2c_all.h"
 
 ActNode * * DacExtractor_nodes;
+bool DacExtractor_legacyExpanded;
+bool DacExtractor_trailerExpanded;
 void DacExtractor___init(DacExtractor *self) {
     if (!self) return;
 }
@@ -102,6 +104,11 @@ const char * DacExtractor_fixedToPixels(int32_t v) {
 
 /* completo: 0 TODO */
 void DacExtractor_DacExtractor(BufReader * reader, Printer * printer) {
+    {
+    int8_t * tb = reader->buf;
+    int32_t te = reader->count;
+    (DacExtractor_trailerExpanded = (((((((tb != NULL) && (te >= 4)) && (te <= J2C_ALEN(tb))) && (tb[(te - 4)] == 't')) && (tb[(te - 3)] == 'f')) && (tb[(te - 2)] == 'm')) && (tb[(te - 1)] == 2)));
+    }
     BufReader_seek(reader, 2LL);
     int32_t count = BufReader_readShortLE(reader);
     int16_t tableOffset = BufReader_readShortLE(reader);
@@ -197,7 +204,11 @@ void DacExtractor_DacExtractor(BufReader * reader, Printer * printer) {
                     if (((flagsByte & 32) != 0)) {
                         {
                         int32_t tFirst = BufReader_readUnsignedByte(reader);
-                        if (((tFirst & 0x80) == 0)) {
+                        if ((DacExtractor_trailerExpanded && (tFirst == 0xFF))) {
+                            {
+                            (mpt->time = (BufReader_readUnsignedByte(reader) | (BufReader_readUnsignedByte(reader) << 8)));
+                            }
+                        } else if (((!DacExtractor_legacyExpanded) || ((tFirst & 0x80) == 0))) {
                             {
                             (mpt->time = tFirst);
                             }
@@ -254,7 +265,11 @@ void DacExtractor_DacExtractor(BufReader * reader, Printer * printer) {
                         {
                         int32_t seFirst = BufReader_readUnsignedByte(reader);
                         int32_t seVal;
-                        if (((seFirst & 0x80) == 0)) {
+                        if ((DacExtractor_trailerExpanded && (seFirst == 0xFF))) {
+                            {
+                            (seVal = (BufReader_readUnsignedByte(reader) | (BufReader_readUnsignedByte(reader) << 8)));
+                            }
+                        } else if (((!DacExtractor_legacyExpanded) || ((seFirst & 0x80) == 0))) {
                             {
                             (seVal = seFirst);
                             }
@@ -484,5 +499,7 @@ void DacExtractor_DacExtractor(BufReader * reader, Printer * printer) {
 
 void DacExtractor__clinit(void) {
     DacExtractor_nodes = J2C_NEWARR(ActNode *, 0);
+    DacExtractor_legacyExpanded = false;
+    DacExtractor_trailerExpanded = false;
 }
 
