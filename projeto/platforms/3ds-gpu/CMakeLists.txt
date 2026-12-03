@@ -1,7 +1,7 @@
 # Nintendo 3DS com GPU (citro3d/PICA200): mesmo jogo, backend gles_c3d.c em vez do rasterizador por software. Entrada propria
 # (ctr_main.c): nao usa o video do SDL; SDL so para audio. Compilar como o build 3ds (mesmo SDL2 estatico + devkitPro 3ds-cmake).
 cmake_minimum_required(VERSION 3.16)
-project(TapBattleGPU C)
+project(TapBattleGPU C ASM)   # ASM: vshader_shbin.s (bin2s) precisa ser montado
 include(../common.cmake)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2 REQUIRED sdl2)

@@ -10,6 +10,8 @@
 #include "j2c_all.h"
 #include "game_boot.h"
 extern void *TCB_manager(void);
+/* definido em sdl_main.c (captura de tela); fraco aqui para plataformas sem ele (3DS/Vita/...) */
+__attribute__((weak)) void tcb_shot_now(void) {}
 
 static int g_t0 = -1, g_fight = -1, g_jumped, g_jframe;
 static unsigned g_pad;
