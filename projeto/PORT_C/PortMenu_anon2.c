@@ -15,7 +15,6 @@ PortMenu_anon2 *PortMenu_anon2_new(void) {
 
 /* completo: 0 TODO */
 void PortMenu_anon2_run(PortMenu_anon2 *self) {
-    PortMenu_takeBonus();
-    PortMenu_store();
+    PortMenu_leaveMenu();
 }
 

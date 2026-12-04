@@ -70,12 +70,9 @@ int32_t Utility_dacLen;
 void * Utility_airSrc;
 int32_t * Utility_airIds;
 int32_t Utility_airCnt;
-<<<<<<< HEAD
-=======
 int32_t Utility_panelHeld;
 int32_t Utility_panelPend;
 int32_t Utility_panelAge;
->>>>>>> deec5fe (commit)
 void Utility___init(Utility *self) {
     if (!self) return;
 }
@@ -950,12 +947,8 @@ int32_t Utility_getAspectRatio(void) {
 
 /* completo: 0 TODO */
 void Utility_injectGamepad(KeyData * kd, GamepadInput * gp) {
-<<<<<<< HEAD
-    if ((Utility_useM || TCBManajer_bPause)) {
-=======
     Utility_trackPanelButtons(gp);
-    if (((Utility_useM || TCBManajer_bPause) || Utility_battleCursor())) {
->>>>>>> deec5fe (commit)
+    if (((Utility_useM || TCBManajer_bPause) || (TCBManajer_iMarkVisible == 1))) {
         {
         if ((Utility_whiteBall != NULL)) {
             WhiteBallController_step(Utility_whiteBall, Utility_GetGlobalWork(), gp, kd);
@@ -968,8 +961,6 @@ void Utility_injectGamepad(KeyData * kd, GamepadInput * gp) {
     }
 }
 
-<<<<<<< HEAD
-=======
 /* PSP (sem toque): iMarkVisible == 1 e o estado em que o jogo tira os botoes do gamepad da tela (choque de poderes, cenas da luta). */
 bool Utility_battleCursor(void) {
     return !ap_plat_has_touch() && TCBManajer_bGameStart && (TCBManajer_iMarkVisible == 1);
@@ -1029,7 +1020,15 @@ bool Utility_panelHit(int32_t kind) {
     return true;
 }
 
->>>>>>> deec5fe (commit)
+/* completo: 0 TODO */
+bool Utility_panelTap(void) {
+    if ((Utility_panelPend == 0)) {
+        return false;
+    }
+    (Utility_panelPend &= (Utility_panelPend - 1));
+    return true;
+}
+
 /* completo: 0 TODO */
 void Utility_onRealPointerUsed(void) {
     if ((Utility_whiteBall != NULL)) {

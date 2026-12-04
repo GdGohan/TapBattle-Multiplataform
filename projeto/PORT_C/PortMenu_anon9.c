@@ -15,6 +15,6 @@ PortMenu_anon9 *PortMenu_anon9_new(void) {
 
 /* completo: 0 TODO */
 void PortMenu_anon9_run(PortMenu_anon9 *self) {
-    PortMenu_leaveMenu();
+    PortMenu_leaveMusicList();
 }
 

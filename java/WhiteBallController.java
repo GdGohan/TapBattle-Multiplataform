@@ -27,11 +27,7 @@ public final class WhiteBallController {
         }
     }
 
-<<<<<<< HEAD
-    private static final int CLICK_ID = 300;
-=======
     private static final int CLICK_ID = 0; // os menus classicos so leem os dedos 0 a 4
->>>>>>> deec5fe (commit)
     private boolean placed;
     private boolean clicking;
 
@@ -124,13 +120,8 @@ public final class WhiteBallController {
         vertex[9] = -posy;
     
         Graphics2D g = Graphics2D.getInstance();
-<<<<<<< HEAD
-        g.drawMode(gl, 2);
-        g.setColor(gl, 255, 255, 255, 255);
-=======
         g.drawMode(gl, 0);
         g.setColorGl(gl, 255, 255, 255, 255);
->>>>>>> deec5fe (commit)
         g.drawTexture(gl, ballTexture.GetImage(), vertex, coord);
         g.clearMatrix(gl);
         g.drawMode(gl, 0);

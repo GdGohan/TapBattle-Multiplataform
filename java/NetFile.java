@@ -17,4 +17,7 @@ public final class NetFile {
     public static int netState() { return 2; }
 
     public static void netCancel() {}
+
+    /** Recorta o quadrado (x, y, size) da imagem src e grava em dst como PNG: o ícone do personagem na loja. */
+    public static void saveIcon(String src, String dst, int x, int y, int size) {}
 }

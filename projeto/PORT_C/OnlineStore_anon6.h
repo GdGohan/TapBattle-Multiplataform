@@ -4,10 +4,11 @@
 
 typedef struct OnlineStore_anon6 {
     int32_t __cls;
+    Mod * m;
 } OnlineStore_anon6;
 
 
 void OnlineStore_anon6___init(OnlineStore_anon6 *self);
-OnlineStore_anon6 *OnlineStore_anon6_new(void);
-void OnlineStore_anon6_run(OnlineStore_anon6 *self);
+OnlineStore_anon6 *OnlineStore_anon6_new(Mod * j2c_cap_m);
+void OnlineStore_anon6_onClick(OnlineStore_anon6 *self, View * v);
 #endif

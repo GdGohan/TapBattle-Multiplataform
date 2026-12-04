@@ -7,10 +7,7 @@
 * **SDL 1.2:** `src/sdl12_compat.h` (`-DTCB_SDL12`) traduz as chamadas SDL2 de `sdl_main.c` para o SDL 1.2 do kos-ports. Tela 640x480 RGB565
   com o quadro 480x272 centralizado (sem escala); controle do DC = joystick SDL (A=0 B=1 X=2 Y=3 L=4 R=5 START=7: ajuste se necessario).
 * **Status:** nao validado em hardware/emulador.
-<<<<<<< HEAD
-=======
 
 ## Controles
 
 A toca nos menus e ataca, B é o ki, o gatilho L toca no ícone do personagem. O cursor fica sempre visível nos menus e na disputa de poder. Tabela completa no `README.md` da raiz.
->>>>>>> deec5fe (commit)

@@ -156,11 +156,8 @@ typedef struct ExtraModes_anon2 ExtraModes_anon2;
 typedef struct ExtraModes_anon20 ExtraModes_anon20;
 typedef struct ExtraModes_anon21 ExtraModes_anon21;
 typedef struct ExtraModes_anon22 ExtraModes_anon22;
-<<<<<<< HEAD
-=======
 typedef struct ExtraModes_anon23 ExtraModes_anon23;
 typedef struct ExtraModes_anon24 ExtraModes_anon24;
->>>>>>> deec5fe (commit)
 typedef struct ExtraModes_anon3 ExtraModes_anon3;
 typedef struct ExtraModes_anon4 ExtraModes_anon4;
 typedef struct ExtraModes_anon5 ExtraModes_anon5;
@@ -246,10 +243,7 @@ typedef struct MenuKit_anon9 MenuKit_anon9;
 typedef struct MenuSkin MenuSkin;
 typedef struct MenuStage MenuStage;
 typedef struct MenuStage_anon1 MenuStage_anon1;
-<<<<<<< HEAD
-=======
 typedef struct Mod Mod;
->>>>>>> deec5fe (commit)
 typedef struct MoveData MoveData;
 typedef struct MoveData_2 MoveData_2;
 typedef struct MptInstance MptInstance;
@@ -259,10 +253,7 @@ typedef struct MusicMenu MusicMenu;
 typedef struct MusicPlayerActivity MusicPlayerActivity;
 typedef struct MusicPlayerActivity_anon1 MusicPlayerActivity_anon1;
 typedef struct NavAdapter NavAdapter;
-<<<<<<< HEAD
-=======
 typedef struct NetFile NetFile;
->>>>>>> deec5fe (commit)
 typedef struct NetworkClientThread NetworkClientThread;
 typedef struct NetworkServerThread NetworkServerThread;
 typedef struct NewMenu NewMenu;
@@ -301,10 +292,7 @@ typedef struct OnlineSearch_anon7 OnlineSearch_anon7;
 typedef struct OnlineSearch_anon8 OnlineSearch_anon8;
 typedef struct OnlineSearch_anon9 OnlineSearch_anon9;
 typedef struct OnlineSearch_anon9_anon1 OnlineSearch_anon9_anon1;
-<<<<<<< HEAD
-=======
 typedef struct OnlineStore OnlineStore;
->>>>>>> deec5fe (commit)
 typedef struct OnlineStoreActivity OnlineStoreActivity;
 typedef struct OnlineStoreActivity_anon1 OnlineStoreActivity_anon1;
 typedef struct OnlineStoreActivity_anon10 OnlineStoreActivity_anon10;
@@ -327,13 +315,9 @@ typedef struct OnlineStoreActivity_anon7_anon1 OnlineStoreActivity_anon7_anon1;
 typedef struct OnlineStoreActivity_anon8 OnlineStoreActivity_anon8;
 typedef struct OnlineStoreActivity_anon9 OnlineStoreActivity_anon9;
 typedef struct OnlineStoreIds OnlineStoreIds;
-<<<<<<< HEAD
-=======
 typedef struct OnlineStore_anon1 OnlineStore_anon1;
 typedef struct OnlineStore_anon10 OnlineStore_anon10;
 typedef struct OnlineStore_anon11 OnlineStore_anon11;
-typedef struct OnlineStore_anon12 OnlineStore_anon12;
-typedef struct OnlineStore_anon13 OnlineStore_anon13;
 typedef struct OnlineStore_anon2 OnlineStore_anon2;
 typedef struct OnlineStore_anon3 OnlineStore_anon3;
 typedef struct OnlineStore_anon4 OnlineStore_anon4;
@@ -342,7 +326,6 @@ typedef struct OnlineStore_anon6 OnlineStore_anon6;
 typedef struct OnlineStore_anon7 OnlineStore_anon7;
 typedef struct OnlineStore_anon8 OnlineStore_anon8;
 typedef struct OnlineStore_anon9 OnlineStore_anon9;
->>>>>>> deec5fe (commit)
 typedef struct OptData OptData;
 typedef struct OptData_2 OptData_2;
 typedef struct OutlineText OutlineText;
@@ -369,10 +352,16 @@ typedef struct Picker_anon3 Picker_anon3;
 typedef struct Picker_anon4 Picker_anon4;
 typedef struct Picker_anon5 Picker_anon5;
 typedef struct PngIndexData PngIndexData;
-<<<<<<< HEAD
-=======
 typedef struct PortMenu PortMenu;
 typedef struct PortMenu_anon1 PortMenu_anon1;
+typedef struct PortMenu_anon10 PortMenu_anon10;
+typedef struct PortMenu_anon11 PortMenu_anon11;
+typedef struct PortMenu_anon12 PortMenu_anon12;
+typedef struct PortMenu_anon13 PortMenu_anon13;
+typedef struct PortMenu_anon14 PortMenu_anon14;
+typedef struct PortMenu_anon15 PortMenu_anon15;
+typedef struct PortMenu_anon16 PortMenu_anon16;
+typedef struct PortMenu_anon17 PortMenu_anon17;
 typedef struct PortMenu_anon2 PortMenu_anon2;
 typedef struct PortMenu_anon3 PortMenu_anon3;
 typedef struct PortMenu_anon4 PortMenu_anon4;
@@ -381,7 +370,6 @@ typedef struct PortMenu_anon6 PortMenu_anon6;
 typedef struct PortMenu_anon7 PortMenu_anon7;
 typedef struct PortMenu_anon8 PortMenu_anon8;
 typedef struct PortMenu_anon9 PortMenu_anon9;
->>>>>>> deec5fe (commit)
 typedef struct PreBattle PreBattle;
 typedef struct PreBattle_anon1 PreBattle_anon1;
 typedef struct PreBattle_anon1_anon1 PreBattle_anon1_anon1;
@@ -450,10 +438,7 @@ typedef struct SpriteData_anon1 SpriteData_anon1;
 typedef struct SpriteData_anon2 SpriteData_anon2;
 typedef struct Stage Stage;
 typedef struct StageLimit StageLimit;
-<<<<<<< HEAD
-=======
 typedef struct Stereo Stereo;
->>>>>>> deec5fe (commit)
 typedef struct StickCfg StickCfg;
 typedef struct StoryBattle StoryBattle;
 typedef struct StoryCharacter StoryCharacter;

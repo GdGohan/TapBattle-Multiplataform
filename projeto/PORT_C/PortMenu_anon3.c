@@ -15,6 +15,6 @@ PortMenu_anon3 *PortMenu_anon3_new(void) {
 
 /* completo: 0 TODO */
 void PortMenu_anon3_run(PortMenu_anon3 *self) {
-    OnlineStore_showCatalog();
+    PortMenu_leaveMenu();
 }
 

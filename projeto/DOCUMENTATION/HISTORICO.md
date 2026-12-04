@@ -415,12 +415,17 @@ Arquivos: EBOOT_v030_1_rodada4.PBP, v030_1_arquivos_alterados.zip (219 arquivos 
 
 ## Rodada 9
 Reaplica a rodada 8 (ausente no zip v3), corrige áudio (InttoString, BGM, SoundPool), libera .pac, log em buffer, 333 MHz, swizzle/cache de bind. Detalhes: CHANGES_rodada9.md.
-<<<<<<< HEAD
-=======
 
 ## Rodada 13
 Câmera no cenário da luta, VR (celular, lado a lado, OpenXR, 3D do 3DS), cursor na luta em aparelhos sem toque, `Z` tocando nos menus, L/`Q` no ícone do
 personagem, painéis da colisão por tipo de botão e `Alt+Enter`. Sala de música refeita (ficava preta), loja com Zeni, loja online, banner do `news.ini`, eventos com dados
 ausentes marcados como indisponíveis e botão de posicionar botões removido das opções. Nos consoles e celulares ainda não foi testado. Detalhes: `platforms/CAMERA_VR.md` e o
 `README.md` da raiz.
->>>>>>> deec5fe (commit)
+
+## Telas originais da loja e da sala de música; botão A nos minijogos da luta (2026-12-04)
+
+- `PortMenu`/`OnlineStore` refazem as telas do Android (`smap_main.xml`, `musicroom.xml`, `OnlineStoreActivity`). As imagens vêm de `files/Store/ui_*.png` e
+  `files/Config/MusicRoom/*.jpg`; sem elas o fundo é uma cor lisa.
+- Com o gamepad fora da tela (`iMarkVisible == 1`), o botão A toca onde está o cursor. Na disputa de poder (tarefa 669) e nos painéis em sequência (671), cada apertada
+  de A, B, X ou Y vale um toque (`Utility.panelTap`). Falta conferir os dois em uma luta de verdade.
+- Conversor de personagens MUGEN: **em andamento**. Só existe `Tools/tcb_char.py`, que lê e grava `.pac`, `cnv` e `dac`.

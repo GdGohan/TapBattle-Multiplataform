@@ -31,18 +31,12 @@ Tools/overrides/<arquivo gerado>/
 
 | Arquivo | Adaptação | Motivo |
 |---|---|---|
-<<<<<<< HEAD
-| `WhiteBallController.c` | `use = true` quando `!ap_plat_has_touch()` | O PSP não tem toque: o cursor dos menus fica sempre visível (o Java o escondia até o controle ser mexido e a cada toque real). |
-=======
 | `WhiteBallController.c` | `use = true` quando `!ap_plat_has_touch()`; clique e desenho na escala da tela | PSP, PS2 e Dreamcast não têm toque: o cursor dos menus fica sempre visível (o Java o escondia até o controle ser mexido e a cada toque real). |
->>>>>>> deec5fe (commit)
 | `NewMenu.c/.h` | `IdentityHashMap` → `J2CMap` nas 4 globais | As funções do `NewMenu` (overrides) usam a API `J2CMap`; o `IdentityHashMap` do shim compara por ponteiro do mesmo jeito. |
 | `TCBManajer.c` | prelúdio: `TCBManajer_pspOffline`, `gamepadInputActive`, includes | Boot sem a descarga/consultas HTTP e estado da entrada por controle no PSP. |
 | `ExtraModes.c` | prelúdio: estado do `Random` (xorshift32) | `java.util.Random` mínimo usado pelos auxiliares `rnd*`. |
 | `GamepadInput.c` | `GamepadInput_MAX_KEYCODE 330` | `KeyEvent.getMaxKeyCode()` do Android (o array tinha 1 posição). |
 | `Utility.c` | `Utility_InttoString`, `Utility_getBytes`, `Utility_assetExists` | Largura de `InttoString` (se_000/bgm_00), EOF de `getBytes`, `assets.open().close()` com exceção → `false`. |
-<<<<<<< HEAD
-=======
 | `Utility.c` | `Utility_battleCursor` | Mostra o cursor na luta quando os botões somem da tela, em aparelhos sem toque. |
 | `TCBManajer.c` | `TCBManajer_applyGamepadButtons`, `TCBManajer_Game10` | START vale fora da luta; L toca no ícone do personagem; painéis da colisão pelo botão de ataque ou de ki (`Utility.panelHit`). |
 | `AndroidGLView.c` | `SmapStart`, `StoreStart`, `BluetoothStart` | Abriam Activities do Android: a tela ficava preta. Agora usam `PortMenu.java` (sala de música e loja) e `WifiSearch`. |
@@ -50,5 +44,6 @@ Tools/overrides/<arquivo gerado>/
 | `touhouflowerstap.c` | `countCharFiles` | Personagem substituído (em `files` e em `assets`) conta uma vez. |
 | `NewsData.c` | `drawBanner`, `drawUpdate` | Baixa o banner do `news.ini` numa thread (`src/tcb_http.c`), sem travar o jogo. |
 | `Stereo.c` | todas as funções | Profundidade por camada (VR/3D) e câmera no cenário: `gles_stereo.c` e `tcb_camera.c`. |
->>>>>>> deec5fe (commit)
 | `SoundEffect.c` | `SoundEffect_load`, `playBgm*`, `MPControl*` | `SoundPool` real, `setDataSource` por asset, espera de vídeo sem laço ocupado. |
+
+Também: `PortMenu.c` e `OnlineStore.c` (só `edits.json`) corrigem a direção da rolagem de `ScrollView`/`HorizontalScrollView`; `NetFile_saveIcon` grava o ícone da loja.

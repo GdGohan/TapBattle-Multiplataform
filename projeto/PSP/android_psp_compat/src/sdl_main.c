@@ -24,12 +24,9 @@
 #include <sys/stat.h>
 #include "android_psp.h"
 #include "gles_backend.h"
-<<<<<<< HEAD
-=======
 #include "gles_stereo.h"
 #include "tcb_camera.h"
 #include "xr_openxr.h"
->>>>>>> deec5fe (commit)
 #include "gles_soft.h"
 #include "game_boot.h"
 #ifdef __EMSCRIPTEN__
@@ -90,13 +87,10 @@ static int g_scale = 1, g_maxScale = 3; static bool g_auto, g_fullscreen, g_gpu;
 static double g_workAcc; static int g_workN, g_lastChange, g_capScale = 4;
 static uint64_t g_perfFreq;
 
-<<<<<<< HEAD
-=======
 #ifndef TCB_SDL12
 /* Tela cheia sem borda, na resolucao da area de trabalho. */
 static void toggle_fullscreen(void) { g_fullscreen = !g_fullscreen; int r = SDL_SetWindowFullscreen(g_win, g_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0), w, h; SDL_GetWindowSize(g_win, &w, &h); fprintf(stderr, "[janela] tela cheia=%d rc=%d %dx%d\n", g_fullscreen, r, w, h); }
 #endif
->>>>>>> deec5fe (commit)
 static void audio_cb(void *u, Uint8 *stream, int len) { (void)u; Audio_render((int16_t *)stream, len / 4); }
 
 static uint32_t key_bit(SDL_Keycode k) {
@@ -128,10 +122,7 @@ static uint32_t pad_bit(Uint8 b) {
  * 960x544, o clique caia na metade da posicao (o titulo aceitava, os botoes dos menus nao). Os eventos de DEDO vem
  * normalizados (0..1) em relacao a janela: estes sim passam por SDL_RenderWindowToLogical. */
 static void clamp_game(float fx, float fy, float *x, float *y) {
-<<<<<<< HEAD
-=======
   gles_stereo_unmap(&fx, &fy, (float)GS_W, (float)GS_H);   /* VR: tela dividida -> tela do jogo */
->>>>>>> deec5fe (commit)
   *x = fx < 0 ? 0 : fx > GS_W - 1 ? GS_W - 1 : fx; *y = fy < 0 ? 0 : fy > GS_H - 1 ? GS_H - 1 : fy;
 }
 #ifndef TCB_SDL12
@@ -197,8 +188,6 @@ static void clicks_fire(int frame) {
       ClickStep c; if (sscanf(st, "%d:%d:%d", &c.f, &c.x, &c.y) == 3) g_clicks[g_nclicks++] = c;
     }
   }
-<<<<<<< HEAD
-=======
   { /* TCB_KEYS="quadro:tecla;...": aperta a tecla (nome do SDL: Z, X, Q, Left...) por 4 quadros, como o teclado real; "Alt+Return" vale; "@x,y" move o mouse */
     static const char *ks; static bool init; if (!init) { init = true; ks = getenv("TCB_KEYS"); }
     for (const char *p = ks; p && *p; p = strchr(p, ';') ? strchr(p, ';') + 1 : NULL) {
@@ -209,7 +198,6 @@ static void clicks_fire(int frame) {
       ev.key.keysym.sym = SDL_GetKeyFromName(alt ? nm + 4 : nm); SDL_PushEvent(&ev);
     }
   }
->>>>>>> deec5fe (commit)
   for (int i = 0; i < g_nclicks; i++) {
     int type = frame == g_clicks[i].f ? SDL_MOUSEBUTTONDOWN : frame == g_clicks[i].f + 3 ? SDL_MOUSEBUTTONUP : 0;
     if (!type) continue;
@@ -285,13 +273,6 @@ static void events(void) {
 #ifndef TCB_SDL12
       case SDL_WINDOWEVENT: if (e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) g_fitDirty = true; break;
 #endif
-<<<<<<< HEAD
-      case SDL_KEYDOWN: if (e.key.keysym.sym == SDLK_ESCAPE) g_quit = true; g_keys |= key_bit(e.key.keysym.sym);
-#ifndef TCB_SDL12
-        if (e.key.keysym.sym >= SDLK_F1 && e.key.keysym.sym <= SDLK_F4) { g_auto = false; apply_scale(e.key.keysym.sym - SDLK_F1 + 1); }
-        else if (e.key.keysym.sym == SDLK_F5) { g_auto = !g_auto; g_workAcc = 0; g_workN = 0; fprintf(stderr, "[render] automatico %s\n", g_auto ? "ligado" : "desligado"); }
-        else if (e.key.keysym.sym == SDLK_F11) { g_fullscreen = !g_fullscreen; SDL_SetWindowFullscreen(g_win, g_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0); }
-=======
       case SDL_KEYDOWN: if (e.key.keysym.sym == SDLK_ESCAPE) g_quit = true;
 #ifndef TCB_SDL12
         if (e.key.keysym.sym == SDLK_RETURN && (e.key.keysym.mod & KMOD_ALT)) { if (!e.key.repeat) toggle_fullscreen(); break; }   /* sem apertar START junto */
@@ -303,7 +284,6 @@ static void events(void) {
         else if (e.key.keysym.sym == SDLK_F6 && tcb_camera_mode() >= 0) tcb_camera_next();
         else if (e.key.keysym.sym == SDLK_F7 && tcb_vr_mode() >= 0) tcb_vr_next();
         else if (e.key.keysym.sym == SDLK_F11) toggle_fullscreen();
->>>>>>> deec5fe (commit)
 #endif
         break;
       case SDL_KEYUP: g_keys &= ~key_bit(e.key.keysym.sym); break;
@@ -322,13 +302,8 @@ static void events(void) {
 #endif
       case SDL_MOUSEBUTTONDOWN: if (e.button.which == SDL_TOUCH_MOUSEID) break;
         g_mouseDown = true; clamp_game((float)e.button.x, (float)e.button.y, &x, &y); TCB_touch(MotionEvent_ACTION_DOWN, x, y); break;
-<<<<<<< HEAD
-      case SDL_MOUSEMOTION: if (!g_mouseDown || e.motion.which == SDL_TOUCH_MOUSEID) break;
-        clamp_game((float)e.motion.x, (float)e.motion.y, &x, &y); TCB_touch(MotionEvent_ACTION_MOVE, x, y); break;
-=======
       case SDL_MOUSEMOTION: if (e.motion.which == SDL_TOUCH_MOUSEID) break;
         clamp_game((float)e.motion.x, (float)e.motion.y, &x, &y); TCB_pointer(x, y); if (g_mouseDown) TCB_touch(MotionEvent_ACTION_MOVE, x, y); break;
->>>>>>> deec5fe (commit)
       case SDL_MOUSEBUTTONUP: if (e.button.which == SDL_TOUCH_MOUSEID || !g_mouseDown) break;
         g_mouseDown = false; clamp_game((float)e.button.x, (float)e.button.y, &x, &y); TCB_touch(MotionEvent_ACTION_UP, x, y); break;
 #ifndef TCB_SDL12
@@ -404,8 +379,6 @@ static void ui_pump(void) {
   g_frame++; if (g_shotDir && g_shotEvery > 0 && g_frame % g_shotEvery == 0) shot();
   in = false;
 }
-<<<<<<< HEAD
-=======
 /* Visor OpenXR: entrega o quadro lado a lado (sai do ar quando a opcao muda). */
 static void xr_frame(void) {
   static bool on; static uint32_t *px; static int pw, ph;
@@ -416,7 +389,6 @@ static void xr_frame(void) {
   if (w != pw || h != ph) { free(px); px = (uint32_t *)malloc((size_t)w * h * 4); pw = w; ph = h; }
   if (px && gles_sdlr_read_pixels(px, w, h)) tcb_xr_submit(px, w, h, false);
 }
->>>>>>> deec5fe (commit)
 static void frame(void) {
   clicks_fire(g_frame);
   events();
@@ -426,19 +398,13 @@ static void frame(void) {
   if (g_gpu) {
     SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren);       /* barras da proporcao; o jogo desenha em 480x272 logicos */
     TCB_frame(g_hasTouch);
-<<<<<<< HEAD
-=======
     xr_frame();
->>>>>>> deec5fe (commit)
     SDL_RenderPresent(g_ren);
   } else {
   uint64_t tA = SDL_GetPerformanceCounter();
   TCB_frame(g_hasTouch);
   uint64_t tB = SDL_GetPerformanceCounter();
-<<<<<<< HEAD
-=======
   xr_frame();
->>>>>>> deec5fe (commit)
   SDL_UpdateTexture(g_tex, NULL, gles_soft_framebuffer(), GS_W * 4);
   uint64_t tC = SDL_GetPerformanceCounter();
   auto_scale((double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)g_perfFreq);
@@ -485,11 +451,7 @@ static void usage(void) {
   fprintf(stderr, "Tap Battle (SDL)\n  --scale=N|auto    resolucao de render: N x 480x272 (1-4) ou auto (padrao nos PCs: comeca em 2 e se ajusta)\n"
           "  --max-scale=N     teto do automatico (padrao 3)\n  --window=WxH      tamanho inicial da janela (padrao 960x544)\n"
           "  --fullscreen      tela cheia\n  --soft | --gpu    rasterizador por software (escala acima) ou GPU/SDL_Renderer (resolucao = janela; padrao nos PCs)\n"
-<<<<<<< HEAD
-          "  Teclas: F1-F4 = 1x-4x, F5 = automatico (so no modo software), F11 = tela cheia\n"
-=======
           "  Teclas: F1-F4 = 1x-4x, F5 = automatico (so no modo software), F11 ou Alt+Enter = tela cheia, F6 = camera no cenario, F7 = VR\n"
->>>>>>> deec5fe (commit)
           "  Ambiente: TCB_ROOT (ou --root=PASTA), TCB_SCALE, TCB_FRAMES, TCB_SHOT_DIR/TCB_SHOT_EVERY\n");
 }
 #ifdef TCB_PS2
@@ -683,15 +645,12 @@ int main(int argc, char **argv) {
   if (!root) root = TCB_DEFAULT_ROOT;            /* consoles: ux0:data/TapBattle, sdmc:/switch/TapBattle... */
 #endif
   if (!root) root = base ? base : ".";
-<<<<<<< HEAD
-=======
 #if !defined(TCB_LOWMEM) && !defined(TCB_SDL12) && !defined(__3DS__) && !defined(_3DS)
   tcb_vr_allow(true);                                      /* tela dividida por olho: menu "Modos de Jogo", Config/CameraVR.ini ou TCB_STEREO=phone|sbs|openxr */
   if (tcb_vr_boot(root) == 3 && rendererArg == 0) {        /* visor: o quadro vai pela CPU e o alfa dele mostra a camera do visor */
     rendererArg = 1;
   }
 #endif
->>>>>>> deec5fe (commit)
   if (getenv("TCB_FRAMES")) g_frames = atoi(getenv("TCB_FRAMES"));
   g_shotDir = getenv("TCB_SHOT_DIR"); g_shotEvery = getenv("TCB_SHOT_EVERY") ? atoi(getenv("TCB_SHOT_EVERY")) : 0;
   /* Console/celular sem mouse: cursor do controle sempre ativo (como no PSP). TCB_NO_TOUCH=1 forca no PC. */
@@ -783,10 +742,7 @@ int main(int argc, char **argv) {
 #else
   while (!g_quit) frame();
 #endif
-<<<<<<< HEAD
-=======
   tcb_xr_stop();
->>>>>>> deec5fe (commit)
   if (dev) SDL_CloseAudioDevice(dev);
   SDL_Quit();
   SDL_free(base);

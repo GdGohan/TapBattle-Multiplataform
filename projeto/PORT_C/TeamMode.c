@@ -13,10 +13,7 @@ int32_t * TeamMode_cur;
 bool * TeamMode_koWait;
 int64_t * TeamMode_koAt;
 int64_t TeamMode_lastTap;
-<<<<<<< HEAD
-=======
 bool TeamMode_swapKeyPrev;
->>>>>>> deec5fe (commit)
 bool TeamMode_cfgLoaded;
 int32_t TeamMode_iconX;
 int32_t TeamMode_iconY;
@@ -301,12 +298,9 @@ void TeamMode_tick(TCBManajer * tm, GlobalWork * gw) {
 
 /* completo: 0 TODO */
 void TeamMode_pollIconTap(TCBManajer * tm, GlobalWork * gw, int64_t now) {
-<<<<<<< HEAD
-=======
     bool l1 = ((Utility_gamepad != NULL) && GamepadInput_held(Utility_gamepad, KeyEvent_KEYCODE_BUTTON_L1));
     bool padTap = (l1 && (!TeamMode_swapKeyPrev));
     (TeamMode_swapKeyPrev = l1);
->>>>>>> deec5fe (commit)
     int32_t s = TCBManajer_iPlayerNo;
     if (((((s < 0) || (s > 1)) || (TeamMode_count[s] < 2)) || TeamMode_koWait[s])) {
         return;
@@ -315,11 +309,7 @@ void TeamMode_pollIconTap(TCBManajer * tm, GlobalWork * gw, int64_t now) {
         return;
     }
     TeamMode_loadConfig();
-<<<<<<< HEAD
-    bool hit = false;
-=======
     bool hit = padTap;
->>>>>>> deec5fe (commit)
     for (int32_t t = 0; (t < J2C_ALEN(TCBManajer_TouchesStatus)); (t++)) {
         {
         if ((TCBManajer_TouchesStatus[t] != 1)) {

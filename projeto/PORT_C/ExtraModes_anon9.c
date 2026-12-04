@@ -16,12 +16,7 @@ ExtraModes_anon9 *ExtraModes_anon9_new(Event * j2c_cap_e) {
 
 /* completo: 0 TODO */
 void ExtraModes_anon9_run(ExtraModes_anon9 *self) {
-<<<<<<< HEAD
-    int64_t n = J2C_millis();
-    if (((n < self->e->start) || (n > self->e->end))) {
-=======
     if ((!ExtraModes_eventAvailable(self->e))) {
->>>>>>> deec5fe (commit)
         return;
     }
     if ((ExtraModes_eventDone(self->e->id) && (!self->e->repeat))) {
@@ -29,11 +24,7 @@ void ExtraModes_anon9_run(ExtraModes_anon9 *self) {
     }
     (ExtraModes_currentEvent = self->e);
     (ExtraModes_mode = ExtraModes_EVENT);
-<<<<<<< HEAD
-    (ExtraModes_forcedPlayer = self->e->player);
-=======
     (ExtraModes_forcedPlayer = ((self->e->player < touhouflowerstap_totalchars) ? self->e->player : (-1)));
->>>>>>> deec5fe (commit)
     ExtraModes_done();
 }
 

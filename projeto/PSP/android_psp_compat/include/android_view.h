@@ -74,12 +74,6 @@ typedef struct {
 void Input_init(InputDispatcher *d, float screenW, float screenH);
 /* Compara com o frame anterior e dispara os listeners. Retorna n eventos. */
 int  Input_dispatch(InputDispatcher *d, const ApPadState *now);
-<<<<<<< HEAD
-/* Botoes fisicos "apertados" (borda de subida) guardados por ~6 quadros; consome o primeiro bit de `mask` pendente e devolve-o (0 = nada).
- * Usado no confronto de botoes da batalha, no lugar do toque na tela. */
-uint32_t AP_padConsume(uint32_t mask);
-=======
->>>>>>> deec5fe (commit)
 /* Le o hardware (sceCtrl no PSP; zerado no host) e despacha. */
 int  Input_poll(InputDispatcher *d);
 /* Mapeia botao AP_PAD_* para KEYCODE_* (0 se nao ha). */

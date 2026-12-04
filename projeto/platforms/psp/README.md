@@ -7,12 +7,9 @@ Usa os arquivos de `projeto/ASSETS/PSP_PACKAGE` (o Makefile do PSP os embute no 
 No PSP o `VideoView` toca o **PMF** equivalente: `Story/x.mp4` -> `Story/x.pmf` (o mesmo player de `Video.dac`: `video_psp.c`/sceMpeg, com
 `x.ogg` de audio opcional ao lado; converta com `Tools/video_converter.py`). Sem PMF, o `VideoView` pula o video (onError/onCompletion).
 Nas demais plataformas SDL o mp4 e decodificado pelo FFmpeg quando compilado com `-DTCB_FFMPEG` (`Makefile.sdl FFMPEG=1`, CI Linux/macOS).
-<<<<<<< HEAD
-=======
 
 ## Controles
 
 X toca nos menus e ataca, bola é o ki, L toca no ícone do personagem. O cursor aparece na luta quando os botões somem da tela. Tabela completa no `README.md` da raiz.
 
 Câmera e VR: Go!Cam. Ver `../CAMERA_VR.md`.
->>>>>>> deec5fe (commit)

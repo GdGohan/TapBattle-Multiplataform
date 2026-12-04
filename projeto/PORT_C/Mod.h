@@ -10,6 +10,12 @@ typedef struct Mod {
     const char * description;
     const char * price;
     const char * thumb;
+    const char * img1;
+    const char * img2;
+    const char * img3;
+    int32_t cropX;
+    int32_t cropY;
+    int32_t cropSize;
     const char * pac1;
     const char * pac2;
     const char * pac3;

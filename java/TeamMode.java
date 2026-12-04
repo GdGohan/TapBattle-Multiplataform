@@ -36,10 +36,7 @@ public final class TeamMode {
     static final boolean[] koWait = new boolean[2];
     static final long[] koAt = new long[2];
     static long lastTap = 0;
-<<<<<<< HEAD
-=======
     static boolean swapKeyPrev;                       // L (L1) do controle: mesmo efeito do toque no icone (PSP, controle no Android/PC)
->>>>>>> deec5fe (commit)
 
     // área do ícone (canto superior esquerdo) - Config/Team.ini
     static boolean cfgLoaded = false;
@@ -263,21 +260,14 @@ public final class TeamMode {
 
     /** Toque no ícone (canto superior esquerdo): troca o jogador para o próximo vivo da ordem. */
     static void pollIconTap(TCBManajer tm, GlobalWork gw, long now) {
-<<<<<<< HEAD
-=======
         boolean l1 = Utility.gamepad != null && Utility.gamepad.held(android.view.KeyEvent.KEYCODE_BUTTON_L1);
         boolean padTap = l1 && !swapKeyPrev;
         swapKeyPrev = l1;
->>>>>>> deec5fe (commit)
         int s = TCBManajer.iPlayerNo;
         if (s < 0 || s > 1 || count[s] < 2 || koWait[s]) return;
         if (now - lastTap < TAP_COOLDOWN_MS) return;
         loadConfig();
-<<<<<<< HEAD
-        boolean hit = false;
-=======
         boolean hit = padTap;
->>>>>>> deec5fe (commit)
         for (int t = 0; t < TCBManajer.TouchesStatus.length; t++) {
             if (TCBManajer.TouchesStatus[t] != 1) continue;
             int x = TCBManajer.TouchesXPos[t], y = TCBManajer.TouchesYPos[t];

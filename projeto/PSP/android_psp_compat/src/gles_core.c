@@ -1,10 +1,7 @@
 /* GLES20/GL10 -> backend (GU). Emula os shaders conhecidos do jogo (ver android_gles.h). */
 #include "ap_prof.h"
 #include "gles_backend.h"
-<<<<<<< HEAD
-=======
 #include "gles_stereo.h"
->>>>>>> deec5fe (commit)
 #include "gles_tiles.h"
 #include <stdlib.h>
 #include <string.h>
@@ -362,11 +359,7 @@ bool GLES_init(int w, int h) {
   if (!g_gl_backend) g_gl_backend = gles_backend_gu();
   return g_gl_backend && g_gl_backend->init(w, h);
 }
-<<<<<<< HEAD
-void GLES_beginFrame(void) { g_frameNo++; if (g_gl_backend) g_gl_backend->begin(); }
-=======
 void GLES_beginFrame(void) { g_frameNo++; gles_stereo_sync(g_fbW, g_fbH); if (g_gl_backend) g_gl_backend->begin(); }
->>>>>>> deec5fe (commit)
 void GLES_endFrame(void) { if (g_gl_backend) g_gl_backend->end(); }
 void GLES_shutdown(void) {
   for (int i = 0; i < MAX_TEX; i++) if (g_tex[i].used) { tex_release(&g_tex[i]); g_tex[i].used = false; }

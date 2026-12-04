@@ -4,13 +4,13 @@
 
 typedef struct PortMenu_anon5 {
     int32_t __cls;
-    bool card;
-    double cost;
-    int32_t id;
+    Context * ctx;
+    const char * name;
+    Button * * self;
 } PortMenu_anon5;
 
 
 void PortMenu_anon5___init(PortMenu_anon5 *self);
-PortMenu_anon5 *PortMenu_anon5_new(bool j2c_cap_card, double j2c_cap_cost, int32_t j2c_cap_id);
+PortMenu_anon5 *PortMenu_anon5_new(Context * j2c_cap_ctx, const char * j2c_cap_name, Button * * j2c_cap_self);
 void PortMenu_anon5_run(PortMenu_anon5 *self);
 #endif

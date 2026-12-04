@@ -12,10 +12,7 @@
 #include "j2c_all.h"
 #include "game_video.h"
 #include "gles_backend.h"
-<<<<<<< HEAD
-=======
 #include "tcb_camera.h"
->>>>>>> deec5fe (commit)
 #ifndef __PSP__
 #include "gles_soft.h"
 #endif
@@ -59,10 +56,7 @@ static void draw_overlay(void) {
 
 /* Uma vez por quadro, antes de GLES_endFrame. */
 void TCB_video_frame(void) {
-<<<<<<< HEAD
-=======
   tcb_camera_frame();                                                  /* camera no cenario e opcoes de VR */
->>>>>>> deec5fe (commit)
   VideoView_tick(now_ms());                                            /* VideoView (Story/Extra mode) */
   const VideoPlayer *vs[8]; int nvv = VideoView_players(vs, 8);
   bool gv = g_video && (GameVideo_update(g_video, now_ms()), GameVideo_active(g_video));

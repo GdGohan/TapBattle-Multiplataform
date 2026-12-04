@@ -166,9 +166,6 @@ static void team_test(int frame, int n) {
   }
 }
 
-<<<<<<< HEAD
-void tcb_test_frame(int frame) {
-=======
 /* TCB_MODESEL=n: escolhe o modo n (0 arcade, 1 tournament, 2 mission 100, 3 events) no menu de modos, pelo caminho real (estado 272 ->
  * loadMenu -> dialogo -> selecao -> luta), so com o controle. TCB_MODETOUCH=1: escolhe por toque. */
 static int g_modeUi;
@@ -221,7 +218,6 @@ void tcb_test_frame(int frame) {
     if (st && md != last) { last = md; fprintf(stderr, "[MENU f=%d] md=%d parado=%d bgm=%d\n", frame, md, (int)Utility_GetGlobalWork()->bRenderStop, (int)TCBManajer_iPlayBGMNo); }
     return;
   }
->>>>>>> deec5fe (commit)
   if (getenv("TCB_MSTAGE")) {   /* abre o carrossel de cenario (MenuStage -> MenuKit.arrowButton/Chevron) */
     if (frame == 400) { MenuStage_MBackno((Context *)Utility_activ); fprintf(stderr, "[MSTAGE f=%d] aberto\n", frame); }
     return;
@@ -244,11 +240,7 @@ void tcb_test_frame(int frame) {
     g_pad = (frame % 60) < 4 ? AP_PAD_CROSS : 0;     /* passa o titulo ate o menu principal */
     for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md == 264) {
       if (getenv("TCB_STAGE")) PreBattle_stage = atoi(getenv("TCB_STAGE"));
-<<<<<<< HEAD
-      TCBManajer_iPlayMode = getenv("TCB_PLAYMODE") ? atoi(getenv("TCB_PLAYMODE")) : 2; TCBManajer_iStage = 0; TCBManajer_iPlayerNo = 0; TCBManajer_iDifficulty = 2;
-=======
       NewsData_draw = false; TCBManajer_iPlayMode = getenv("TCB_PLAYMODE") ? atoi(getenv("TCB_PLAYMODE")) : 2; TCBManajer_iStage = 0; TCBManajer_iPlayerNo = 0; TCBManajer_iDifficulty = 2;
->>>>>>> deec5fe (commit)
       TCBManajer_PlayerType[0] = atoi(ab); TCBManajer_PlayerType[1] = atoi(getenv("TCB_ENEMY") ? getenv("TCB_ENEMY") : "1");
       t->md = 185; t->lp = 0; g_jumped = 1; g_jframe = frame; fprintf(stderr, "[T f=%d] salto para a luta: char %s\n", frame, ab); break;
     }
@@ -273,8 +265,6 @@ void tcb_test_frame(int frame) {
   if (!TCBManajer_bGameStart || !TCBManajer_tcbPlayer || !TCBManajer_tcbPlayer[0] || !TCBManajer_tcbPlayer[1]) { g_fight = -1; g_pad = (frame % 50) < 4 ? AP_PAD_CROSS : 0; log_state(frame); return; }
   if (g_fight < 0) { g_fight = frame; fprintf(stderr, "[T f=%d] luta iniciada\n", frame); }
   int bf = frame - g_fight;
-<<<<<<< HEAD
-=======
   if (getenv("TCB_OBJDUMP") && bf == atoi(getenv("TCB_OBJDUMP"))) {   /* prio/acttype dos objetos (mapa de camadas p/ estereo) */
     TCBManajer *tm = (TCBManajer *)TCB_manager(); ObjReq *o = tm->pObjReqBuffer;
     for (int i = 0; i < tm->iObjNum && o; i++, o = o->next) {
@@ -284,7 +274,6 @@ void tcb_test_frame(int frame) {
       fprintf(stderr, "[OBJ] prio=%d actprio=%d acttype=%06x x=%d y=%d ano=%d img=%d flag=%x %s\n", o->prio, o->iActPrio, o->acttype, o->x >> 16, o->y >> 16, o->ano, o->img, o->wObjFlag, who);
     }
   }
->>>>>>> deec5fe (commit)
   { static int gpd; extern void TCB_test_gamepad(void); if (!gpd && bf >= 2) { gpd = 1; TCB_test_gamepad(); } }
   Utility_useM = false; TCBManajer_useGP = true;                  /* entrada por controle (nao toque) */
   if (bf == 8) { TCBManajer *tm = (TCBManajer *)TCB_manager(); fprintf(stderr, "[T] padID=%d,%d,%d,%d,%d,%d,%d count=%d\n", tm->padID ? tm->padID[0] : -9, tm->padID ? tm->padID[1] : -9, tm->padID ? tm->padID[2] : -9, tm->padID ? tm->padID[3] : -9, tm->padID ? tm->padID[4] : -9, tm->padID ? tm->padID[5] : -9, tm->padID ? tm->padID[6] : -9, (int)Controller_GetCount(tm->controller)); }
@@ -305,8 +294,6 @@ void tcb_test_frame(int frame) {
   }
   const char *btn = getenv("TCB_BTN"); int st = getenv("TCB_BTN_START") ? atoi(getenv("TCB_BTN_START")) : 60;
   if (btn && bf >= st && ((bf - st) % 90) < (strpbrk(btn, "2468") ? 40 : 4)) { for (const char *c = btn; *c; c++) g_pad |= btn_bit(*c); }
-<<<<<<< HEAD
-=======
   if (getenv("TCB_PUSH") && bf >= atoi(getenv("TCB_PUSH"))) {   /* colisao: paineis de ataque e de ki (tarefa 620); nenhum botao automatico, use TCB_KEYS */
     TCBManajer *tm = (TCBManajer *)TCB_manager(); GlobalWork *gw = Utility_GetGlobalWork(); static int c0 = -1;
     if (bf == atoi(getenv("TCB_PUSH")) && tm && gw) { TCBManajer__TaskMake(tm, gw, 620, 13634); TCBManajer_iMarkVisible = 1; }
@@ -331,7 +318,6 @@ void tcb_test_frame(int frame) {
     if (bf == at && tm && gw) { TCBManajer__TKilx(tm, gw, 12624, 12624); TCBManajer__TaskMake(tm, gw, 670, 12624)->_work[0] = 0; TCBManajer_iMarkVisible = 1; }
     if (bf >= at) { int k = bf - at; g_pad = k >= 30 && k < 44 ? AP_PAD_LEFT : k >= 70 && k < 74 ? AP_PAD_CROSS : 0; log_state(frame); return; }
   }
->>>>>>> deec5fe (commit)
   { const char *sa = getenv("TCB_SHOT_AT"); extern void tcb_shot_now(void); if (sa) { char tok[16]; snprintf(tok, sizeof tok, ",%d,", bf); char *hay = (char *)malloc(strlen(sa) + 3); sprintf(hay, ",%s,", sa); if (strstr(hay, tok)) tcb_shot_now(); free(hay); } }
   if (getenv("TCB_MEM") && (bf == 150 || bf % 600 == 0)) { char t[16]; snprintf(t, sizeof t, "bf=%d", bf); mem_report(t); if (bf == 150) { extern void tcb_malloc_dump(void), ap_tex_dump(void); tcb_malloc_dump(); ap_tex_dump();
 #ifdef TCB_MEMTRACE

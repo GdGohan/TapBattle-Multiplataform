@@ -4,12 +4,9 @@
 * Mesmo backend dos PCs (sdl_main.c + gles_soft.c, rasterizador em software). A tela de cima e 400x240: a imagem 480x272 e
   reduzida pelo SDL; rode no New 3DS (o rasterizador por software e pesado para o ARM11 do 3DS antigo).
 * **Status: nao validado.** O job do CI e experimental (`continue-on-error`).
-<<<<<<< HEAD
-=======
 
 ## Controles
 
 A toca nos menus e ataca, B é o ki, L toca no ícone do personagem. Tabela completa no `README.md` da raiz.
 
 Câmera e VR: câmeras do aparelho e tela 3D (versão GPU). Ver `../CAMERA_VR.md`.
->>>>>>> deec5fe (commit)

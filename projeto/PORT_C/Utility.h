@@ -44,12 +44,9 @@ extern int32_t Utility_dacLen;
 extern void * Utility_airSrc;
 extern int32_t * Utility_airIds;
 extern int32_t Utility_airCnt;
-<<<<<<< HEAD
-=======
 extern int32_t Utility_panelHeld;
 extern int32_t Utility_panelPend;
 extern int32_t Utility_panelAge;
->>>>>>> deec5fe (commit)
 
 void Utility___init(Utility *self);
 Utility *Utility_new(void);
@@ -73,12 +70,10 @@ bool Utility_checkAltPalette(const char * str);
 void Utility_loadGamepadConfig(void);
 int32_t Utility_getAspectRatio(void);
 void Utility_injectGamepad(KeyData * kd, GamepadInput * gp);
-<<<<<<< HEAD
-=======
 bool Utility_battleCursor(void);
 void Utility_trackPanelButtons(GamepadInput * gp);
 bool Utility_panelHit(int32_t kind);
->>>>>>> deec5fe (commit)
+bool Utility_panelTap(void);
 void Utility_onRealPointerUsed(void);
 void Utility_createGPoint(void);
 int32_t Utility_mapSectionToAndroidKey(const char * name);

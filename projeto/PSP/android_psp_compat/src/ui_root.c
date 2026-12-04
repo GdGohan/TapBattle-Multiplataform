@@ -62,8 +62,6 @@ static bool move_focus(UiRoot *r, int dir) {                      /* dir: 0 cima
 /* ======================= UiRoot ======================= */
 /* O codigo traduzido passa Context/Activity no lugar da raiz (Dialog_new(ctx)): so raizes criadas aqui valem; qualquer outro valor usa a raiz padrao. */
 static UiRoot *g_roots[4];
-<<<<<<< HEAD
-=======
 /* Trocar o conteudo de um dialogo aberto (menu de modos -> Events) libera o botao que tinha o foco/toque: sem isto a tecla seguinte
  * percorria memoria liberada (in_tree) e o jogo travava ou caia. */
 void ui_root_forget(const View *v) {
@@ -71,7 +69,6 @@ void ui_root_forget(const View *v) {
     if (r->focus == v) r->focus = NULL;
     if (r->t.target == v || r->t.scroller == v) memset(&r->t, 0, sizeof r->t); }
 }
->>>>>>> deec5fe (commit)
 static UiRoot *root_or_default(UiRoot *r) { for (int i = 0; i < 4; i++) if (r && g_roots[i] == r) return r; return UiOverlay_root(); }
 UiRoot *UiRoot_new(int w, int h) {
   UiRoot *r = calloc(1, sizeof *r); if (!r) return NULL; for (int i = 0; i < 4; i++) if (!g_roots[i]) { g_roots[i] = r; break; } r->w = w; r->h = h; r->bmp = Bitmap_createBitmap(w, h, Bitmap_Config_ARGB_8888); r->cv = Canvas_new(r->bmp);

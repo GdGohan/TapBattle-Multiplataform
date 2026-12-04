@@ -713,20 +713,14 @@ public class Utility {
      *   jogo por TCBManajer.applyGamepadButtons().
      */
     public static void injectGamepad(KeyData kd, GamepadInput gp) {
-<<<<<<< HEAD
-        if (useM || TCBManajer.bPause) {
-=======
         trackPanelButtons(gp);
-        if (useM || TCBManajer.bPause || battleCursor()) {
->>>>>>> deec5fe (commit)
+        if (useM || TCBManajer.bPause || TCBManajer.iMarkVisible == 1) { // iMarkVisible 1 = botões do gamepad fora da tela
             if (whiteBall != null) whiteBall.step(GetGlobalWork(), gp, kd);
         } else if (whiteBall != null) {
             whiteBall.release(kd);
         }
     }
 
-<<<<<<< HEAD
-=======
     /**
      * Luta sem os botoes do gamepad na tela (choque de poderes, cenas): em aparelhos sem toque o cursor precisa aparecer.
      * No Android ha toque, entao nunca; o port C troca esta funcao (Tools/overrides/Utility.c).
@@ -772,7 +766,13 @@ public class Utility {
         return true;
     }
 
->>>>>>> deec5fe (commit)
+    /** Disputa de poder e painéis em sequência: cada apertada de A, B, X ou Y vale um toque. */
+    public static boolean panelTap() {
+        if (panelPend == 0) return false;
+        panelPend &= panelPend - 1;
+        return true;
+    }
+
     /** Um mouse/toque real foi usado: esconde o ponteiro do controle até ele ser movido de novo. */
     public static void onRealPointerUsed() {
         if (whiteBall != null) whiteBall.use = false;

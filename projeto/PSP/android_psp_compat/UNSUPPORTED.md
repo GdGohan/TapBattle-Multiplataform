@@ -9,11 +9,7 @@ O PSP não tem toque, Bluetooth, WebView, shaders nem decodificador de vídeo ac
 | Ciclo de vida: `Activity, Bundle, Service, Intent, BroadcastReceiver, Notification*, PendingIntent, ForegroundService` | *Activity, ForegroundService | Sem equivalente: o PSP tem um `main()` e um loop. |
 | Bluetooth: `BluetoothAdapter/Device/Socket/ServerSocket` | BluetoothSearch, BluetoothConnect, BluetoothController, BluetoothClientThread, BluetoothServerThread | Sem equivalente PSP usado neste port; permanece TODO. |
 | Wi‑Fi local TCP: `WifiSearch`, `ConnectivityManager`, `NetworkInfo`, `java.net.Socket/ServerSocket` | WifiSearch, ConnectionManajer | Adaptado para `sceNetInet` com porta 5000 e blocos de 90 bytes. Menu de seleção, access point e validação entre jogadores ainda pendentes. |
-<<<<<<< HEAD
-| HTTP/online: `org.apache.http.*`, `OnlineLobbyClient/OnlineManajer/OnlineSearch/OnlineStore*` | Online* | Não portado; depende de serviços externos e HTTP. |
-=======
 | HTTP/online: `org.apache.http.*`, `OnlineLobbyClient/OnlineManajer/OnlineSearch` | Online* | Não portado; depende de serviços externos e HTTP. A loja online tem versão própria (`java/OnlineStore.java` + `tcb_http.c`). |
->>>>>>> deec5fe (commit)
 | Vídeo: `MediaCodec, MediaCodecList, MediaFormat, MediaCodecInfo, android.media.Image, SurfaceTexture, GLES11Ext (TEXTURE_EXTERNAL_OES), VideoView, MediaPlayer.setSurface` | Video, VideoTexture, WebmAlpha, VideoLog | Sem decoder de vídeo. `MediaPlayer` aqui é só áudio. |
 | Shaders GLSL próprios | VideoTexture (e qualquer shader novo) | Só os shaders conhecidos de `Graphics2D`/`GL20` são emulados (ver `android_gles.h`). Iluminação (`GL_LIGHT0`, `glLightfv`) não é emulada. |
 | Cobertos em `system.c`: `ContentUris`, `StorageManager`, `ParcelFileDescriptor.dup`, `PackageManager/PackageInfo`, `UiModeManager`, `KeyguardManager`, `InputManager/InputDevice`, `Vibrator` (no-op), `DisplayMetrics`, `Configuration`, `Manifest.permission` | FileAccessHelper, Video, SoundEffect, GamepadInput | Ver README. |

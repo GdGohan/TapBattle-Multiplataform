@@ -15,7 +15,6 @@ OnlineStore_anon8 *OnlineStore_anon8_new(void) {
 
 /* completo: 0 TODO */
 void OnlineStore_anon8_run(OnlineStore_anon8 *self) {
-    NetFile_netCancel();
-    OnlineStore_showMods();
+    j2c_virt_run_0((void *)(OnlineStore_exitPage));
 }
 

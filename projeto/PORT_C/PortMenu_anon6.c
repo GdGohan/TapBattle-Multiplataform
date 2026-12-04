@@ -14,7 +14,18 @@ PortMenu_anon6 *PortMenu_anon6_new(void) {
 }
 
 /* completo: 0 TODO */
-void PortMenu_anon6_run(PortMenu_anon6 *self) {
-    PortMenu_store();
+void PortMenu_anon6_onProgressChanged(PortMenu_anon6 *self, SeekBar * bar, int32_t progress, bool fromUser) {
+    MediaPlayer * mp = SoundEffect_getInstance()->mp;
+    if (((fromUser && (mp != NULL)) && (PortMenu_playing != NULL))) {
+        MediaPlayer_seekTo(mp, progress);
+    }
+}
+
+/* completo: 0 TODO */
+void PortMenu_anon6_onStartTrackingTouch(PortMenu_anon6 *self, SeekBar * bar) {
+}
+
+/* completo: 0 TODO */
+void PortMenu_anon6_onStopTrackingTouch(PortMenu_anon6 *self, SeekBar * bar) {
 }
 

@@ -73,16 +73,6 @@ public class AndroidGLView extends GLSurfaceView {
         activity.startActivityForResult(new Intent(this._context, (Class<?>) smap.class), REQUEST_SMAP_SETUP);
     }
     
-<<<<<<< HEAD
-    public void ConfigStart() {
-        this.gw.iSmapEnd = 0;
-        Activity activity = (Activity) this._context;
-        this.gw.bRenderStop = true;
-        activity.startActivityForResult(new Intent(this._context, (Class<?>) Config.class), REQUEST_SMAP_SETUP);
-    }
-    
-=======
->>>>>>> deec5fe (commit)
     public void StoreStart() {
         this.gw.iSmapEnd = 0;
         Activity activity = (Activity) this._context;

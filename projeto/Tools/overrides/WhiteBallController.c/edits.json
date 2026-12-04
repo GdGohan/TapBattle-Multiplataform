@@ -1,9 +1,5 @@
 {
-<<<<<<< HEAD
- "prelude": "/* PSP (sem toque): o clique da bolinha e o \"primeiro dedo\" (ID 0). Os menus classicos do TCBManajer\n * leem Touches[0..4] pelos IDs de ponteiro 0..4 (KeyData.isBeginTouch(id)); com o ID 300 do Java o clique\n * nunca chegava a eles (no Android isso passava despercebido porque se tocava na tela). Com toque real\n * (PC com mouse) o ID 300 continua, para nao colidir com os dedos. */\nstatic int32_t wb_click_id(void) { return ap_plat_has_touch() ? WhiteBallController_CLICK_ID : 0; }\n/* Mesma conversao de AndroidGLView.onTouchEvent: pixel de tela -> coordenada do jogo. */\nstatic int32_t wb_game_x(GlobalWork *gw, int32_t px) { return gw ? (int32_t)(px * gw->fScreenScale) - gw->iScreenOffsetX : px; }\nstatic int32_t wb_game_y(GlobalWork *gw, int32_t py) { return gw ? (int32_t)(py * gw->fScreenScale) - gw->iScreenOffsetY : py; }\n",
-=======
  "prelude": "/* Mesma conversao de AndroidGLView.onTouchEvent: pixel de tela -> coordenada do jogo. */\nstatic int32_t wb_game_x(GlobalWork *gw, int32_t px) { return gw ? (int32_t)(px * gw->fScreenScale) - gw->iScreenOffsetX : px; }\nstatic int32_t wb_game_y(GlobalWork *gw, int32_t py) { return gw ? (int32_t)(py * gw->fScreenScale) - gw->iScreenOffsetY : py; }\n",
->>>>>>> deec5fe (commit)
  "replace": [
   [
    "    int32_t bits = GamepadInput_padBits(gp);",
@@ -11,36 +7,19 @@
   ],
   [
    "        KeyData_Set(keyData, self->x, self->y, (self->clicking ? 0 : 1), WhiteBallController_CLICK_ID);",
-<<<<<<< HEAD
-   "        KeyData_Set(keyData, wb_game_x(gw, self->x), wb_game_y(gw, self->y), (self->clicking ? 0 : 1), wb_click_id());"
-  ],
-  [
-   "        KeyData_Clear(keyData, WhiteBallController_CLICK_ID);",
-   "        KeyData_Clear(keyData, wb_click_id());"
-=======
    "        KeyData_Set(keyData, wb_game_x(gw, self->x), wb_game_y(gw, self->y), (self->clicking ? 0 : 1), WhiteBallController_CLICK_ID);"
->>>>>>> deec5fe (commit)
   ],
   [
    "    int32_t posx = self->x;\n    int32_t posy = self->y;",
    "    /* x/y estao em pixels de tela com origem no canto (os mesmos do toque), mas o Graphics2D desenha\n     * numa projecao centrada em unidades escaladas (iScreenScalWidth x iScreenScalHeight). Sem a\n     * conversao a bolinha saia no canto inferior direito, quase toda fora da tela. */\n    float sc = (gw && gw->fScreenScale > 0) ? gw->fScreenScale : 1.0f;\n    int32_t bw = (gw && gw->iScreenBaseWidth > 0) ? gw->iScreenBaseWidth : 480;\n    int32_t bh = (gw && gw->iScreenBaseHeight > 0) ? gw->iScreenBaseHeight : 272;\n    int32_t posx = (int32_t)((self->x - bw / 2) * sc);\n    int32_t posy = (int32_t)((self->y - bh / 2) * sc);"
   ],
   [
-<<<<<<< HEAD
-   "    Graphics2D_drawMode(g, gl, 2);",
-   "    /* Coordenadas absolutas: descarta qualquer matriz deixada pelo ultimo sprite (o Java so limpava depois). */\n    Graphics2D_clearMatrix(g, gl);\n    Graphics2D_drawMode(g, gl, 2);"
-=======
    "    Graphics2D_drawMode(g, gl, 0);",
    "    /* Coordenadas absolutas: descarta qualquer matriz deixada pelo ultimo sprite (o Java so limpava depois). */\n    Graphics2D_clearMatrix(g, gl);\n    Graphics2D_drawMode(g, gl, 0);"
->>>>>>> deec5fe (commit)
   ],
   [
    "Graphics2D_drawTexture__2(g, gl, AndroidGLTexture_GetImage(self->ballTexture), vertex, self->coord);",
    "Graphics2D_drawTexture__2(g, gl, AndroidGLTexture_GetImage(self->ballTexture), vertex, self->coord);\n    J2C_arrfree(vertex);   /* Java deixava para o GC; o Graphics2D ja copiou os vertices (vazava 56 bytes por chamada) */"
   ]
  ]
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> deec5fe (commit)

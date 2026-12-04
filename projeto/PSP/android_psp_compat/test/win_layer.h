@@ -22,17 +22,12 @@ static void win_view(int cw, int ch, int *ox, int *oy, int *w, int *h) {
   if (vh > ch) { vh = ch; vw = ch * 480 / 272; }
   *w = vw < 1 ? 1 : vw; *h = vh < 1 ? 1 : vh; *ox = (cw - *w) / 2; *oy = (ch - *h) / 2;
 }
-<<<<<<< HEAD
-=======
 void TCB_pointer(float x, float y);   /* game_boot.c: o cursor do controle acompanha o mouse */
->>>>>>> deec5fe (commit)
 static void mouse_xy(LPARAM l, float *x, float *y) {
   RECT r; GetClientRect(g_hwnd, &r); int ox, oy, vw, vh; win_view(r.right, r.bottom, &ox, &oy, &vw, &vh);
   float fx = ((float)(short)LOWORD(l) - ox) * 480.f / vw, fy = ((float)(short)HIWORD(l) - oy) * 272.f / vh;   /* clique nas barras = borda do jogo */
   *x = fx < 0 ? 0 : (fx > 479 ? 479 : fx); *y = fy < 0 ? 0 : (fy > 271 ? 271 : fy);
 }
-<<<<<<< HEAD
-=======
 /* Tela cheia sem borda no monitor da janela; de novo volta ao tamanho anterior. */
 static void win_fullscreen(HWND h) {
   static WINDOWPLACEMENT old = { sizeof old }; LONG st = GetWindowLongA(h, GWL_STYLE);
@@ -43,27 +38,19 @@ static void win_fullscreen(HWND h) {
     SetWindowLongA(h, GWL_STYLE, st | WS_OVERLAPPEDWINDOW); SetWindowPlacement(h, &old); SetWindowPos(h, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
   }
 }
->>>>>>> deec5fe (commit)
 static LRESULT CALLBACK win_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
   float x, y;
   switch (m) {
     case WM_CLOSE: case WM_DESTROY: g_quit = 1; PostQuitMessage(0); return 0;
     case WM_KEYDOWN: if (w == VK_ESCAPE) { g_quit = 1; return 0; } g_hostPadExtra |= key_bit(w); return 0;
-<<<<<<< HEAD
-=======
     case WM_SYSKEYDOWN: if (w == VK_RETURN) { if (!(l & (1 << 30))) win_fullscreen(h); return 0; } break;      /* Alt+Enter */
     case WM_SYSCHAR: if (w == VK_RETURN) return 0; break;                                                        /* sem o bipe do Windows */
->>>>>>> deec5fe (commit)
     case WM_KEYUP: g_hostPadExtra &= ~key_bit(w); return 0;
     case WM_GETMINMAXINFO: { MINMAXINFO *mm = (MINMAXINFO *)l; RECT r = { 0, 0, 240, 136 }; AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE); mm->ptMinTrackSize.x = r.right - r.left; mm->ptMinTrackSize.y = r.bottom - r.top; return 0; }
     case WM_ERASEBKGND: return 1;   /* win_present pinta tudo (jogo + barras), sem piscar */
     case WM_KILLFOCUS: g_hostPadExtra = 0; return 0;
     case WM_LBUTTONDOWN: SetCapture(h); mouse_xy(l, &x, &y); g_mouseIsDown = 1; tq_push(MotionEvent_ACTION_DOWN, x, y); return 0;
-<<<<<<< HEAD
-    case WM_MOUSEMOVE: if (g_mouseIsDown) { mouse_xy(l, &x, &y); tq_push(MotionEvent_ACTION_MOVE, x, y); } return 0;
-=======
     case WM_MOUSEMOVE: mouse_xy(l, &x, &y); TCB_pointer(x, y); if (g_mouseIsDown) tq_push(MotionEvent_ACTION_MOVE, x, y); return 0;
->>>>>>> deec5fe (commit)
     case WM_LBUTTONUP: ReleaseCapture(); mouse_xy(l, &x, &y); if (g_mouseIsDown) tq_push(MotionEvent_ACTION_UP, x, y); g_mouseIsDown = 0; return 0;
   }
   return DefWindowProcA(h, m, w, l);

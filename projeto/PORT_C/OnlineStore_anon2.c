@@ -15,6 +15,7 @@ OnlineStore_anon2 *OnlineStore_anon2_new(void) {
 
 /* completo: 0 TODO */
 void OnlineStore_anon2_run(OnlineStore_anon2 *self) {
+    J2CList_clear(OnlineStore_gotPictures);
     OnlineStore_showMods();
 }
 

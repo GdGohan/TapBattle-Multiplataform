@@ -755,10 +755,7 @@ public class TCBManajer {
          for (int i = 1; i < GP_KEYS.length; i++) {
             if (padID[i] < 0 || bos[padID[i]].Type != 4) continue;
             boolean held = gp.held(GP_KEYS[i]);
-<<<<<<< HEAD
-=======
             if (i == 6 && gp.held(android.view.KeyEvent.KEYCODE_BUTTON_L1)) held = true; // L = toque no icone do personagem (muitos controles nao tem R2)
->>>>>>> deec5fe (commit)
             gpApply(bos[padID[i]], i, held ? bos[padID[i]].KeyCode[0] : 0);
             any |= held;
          }
@@ -5035,10 +5032,7 @@ public class TCBManajer {
          for(int var9 = 0; var9 < var8; ++var9) {
             try { NewMenu.drawInline(var1, var9); } catch (Exception exIgn) { } // prio= dos elementos do NewMenu (entre os objetos)
             var22 = this.SortTable[var9];
-<<<<<<< HEAD
-=======
             Stereo.layer(var22.prio); // profundidade da camada (estereo no port C; nada no Android)
->>>>>>> deec5fe (commit)
             var22.wObjFlag &= -5;
             var22.wObjFlag |= 64;
             if (var22.parent != null) {
@@ -5049,10 +5043,7 @@ public class TCBManajer {
                continue;
             }
             if (NewMenu.hides(var22)) continue; // grupos escondidos pelo NewMenu (options/hide)
-<<<<<<< HEAD
-=======
             if (Stereo.coversBack(var22.prio, var22.acttype, var22.wObjFlag)) continue; // camera no lugar do cenario (port C)
->>>>>>> deec5fe (commit)
 
             int var10;
             int var11;
@@ -5215,21 +5206,10 @@ public class TCBManajer {
                      if (!bDrawPiece) {
                      }
                   }
-<<<<<<< HEAD
-                  if (NewsData.draw) NewsData.drawBanner(var1);
-                  if ((Utility.useM || bPause) && Utility.whiteBall != null && Utility.whiteBall.use) Utility.whiteBall.drawWhiteBall(var1.gl, var1);
-=======
->>>>>>> deec5fe (commit)
                }
             }
          }
 
-<<<<<<< HEAD
-         try { NewMenu.drawInlineRest(var1); } catch (Exception exIgn) { }
-         Graphics2D.getInstance().clearMatrix(var1.gl);
-         Graphics2D.getInstance().drawMode(var1.gl, 0);
-         
-=======
          Stereo.screen();
          try { NewMenu.drawInlineRest(var1); } catch (Exception exIgn) { }
          Graphics2D.getInstance().clearMatrix(var1.gl);
@@ -5238,7 +5218,6 @@ public class TCBManajer {
          if (NewsData.draw) NewsData.drawBanner(var1);
          if ((Utility.useM || bPause) && Utility.whiteBall != null && Utility.whiteBall.use) Utility.whiteBall.drawWhiteBall(var1.gl, var1);
 
->>>>>>> deec5fe (commit)
          NewMenu.endObjects();
          try {
             NewMenu.draw(var1);
@@ -6749,12 +6728,9 @@ public class TCBManajer {
                 } else {
                     back = this.ChrGameData[var2 + 3].piGameData[this.ChrGameData[var2 + 3].piGameDataPos[39] + this.ChrGameData[var2 + 3].piGameDataXSize[39] * 0 + 0];
                 }
-<<<<<<< HEAD
-=======
                 if (back == -1) { // sem cenario definido (Tournament, Mission 100, Events sem back=): o do oponente
                     back = this.ChrGameData[var2 + 3].piGameData[this.ChrGameData[var2 + 3].piGameDataPos[39] + this.ChrGameData[var2 + 3].piGameDataXSize[39] * 0 + 0];
                 }
->>>>>>> deec5fe (commit)
                 iBackNo = back;
                 iBackNo2 = back;
             }
@@ -10068,15 +10044,10 @@ public class TCBManajer {
          var11 = tcbNow._work;
          var10002 = var11[5]--;
 
-<<<<<<< HEAD
-         for(var2 = 0; var2 < 5; ++var2) {
-            if (TouchesStatus[var2] != 0 && TouchesXPos[var2] >= var4 && TouchesXPos[var2] <= var4 + 64 && TouchesYPos[var2] >= var5 && TouchesYPos[var2] <= var5 + 64) {
-=======
          boolean padHit = Utility.panelHit(tcbNow._work[7]);
 
          for(var2 = 0; var2 < 5; ++var2) {
             if (padHit || TouchesStatus[var2] != 0 && TouchesXPos[var2] >= var4 && TouchesXPos[var2] <= var4 + 64 && TouchesYPos[var2] >= var5 && TouchesYPos[var2] <= var5 + 64) {
->>>>>>> deec5fe (commit)
                if (tcbNow._work[7] == 0) {
                   var11 = iPushCounter;
                   var10002 = var11[var3]++;
@@ -13610,10 +13581,6 @@ public class TCBManajer {
          this.CreatePanelSingle(var1, 24576, 0, 147, 12288 + 5, 0, 0, 0);
          this.CreatePanelSingle(var1, 24576, 0, 171, 12288 + 3, 0, 0, 48);
          this.CreatePanelSingle(var1, 24576, 0, 173, 12288 + 3, 0, 0, 104);
-<<<<<<< HEAD
-         this.CreatePanelSingle(var1, 24576, 0, 173, 12288 + 3, 0, 0, 160);
-=======
->>>>>>> deec5fe (commit)
          tcbNow._work[14] = -1;
          tcbNow.md = 353;
          tcbNow.lp = 0;
@@ -13628,11 +13595,7 @@ public class TCBManajer {
             tcbNow.lp = 0;
             this.CreateWipeInOut(var1, 1);
          } else {
-<<<<<<< HEAD
-            for(var2 = 0; var2 < 2 +1; ++var2) {
-=======
             for(var2 = 0; var2 < 2; ++var2) {
->>>>>>> deec5fe (commit)
                if (TouchesXPos[0] > 0 && TouchesXPos[0] < 480 && TouchesYPos[0] > var2 * 56 + 48 && TouchesYPos[0] < var2 * 56 + 101 && TouchesStatus[0] != 0) {
                   iReqSENo = 0;
                   this.PushSE(var1, 0);
@@ -13643,17 +13606,6 @@ public class TCBManajer {
                   } else if (tcbNow._work[14] == 1) {
                      tcbNow.md = 354;
                      tcbNow.lp = 0;
-<<<<<<< HEAD
-                  } else if (tcbNow._work[14] == 2) {
-                     this.ReleaseFramebuffer(var1);
-                     var1.glview.ConfigStart();
-                     tcbNow.md = 276;
-                     tcbNow.lp = 0;
-                     bDrawSkip = true;
-                     this._TKilx(var1, 8193, 65535);
-                     iSmapReturnMD = 260;
-=======
->>>>>>> deec5fe (commit)
                   }
 
                   this.CreateWipeInOut(var1, 1);
@@ -15328,8 +15280,10 @@ public class TCBManajer {
          var3 = iPlayerNo;
          var10 = 1 - iPlayerNo;
 
+         boolean padTap = Utility.panelTap();
+
          for(var2 = 0; var2 < 2; ++var2) {
-            if (TouchesXPos[var2] != 0 && TouchesStatus[var2] != 0) {
+            if (padTap || TouchesXPos[var2] != 0 && TouchesStatus[var2] != 0) {
                bEventValueBuf[0] = (byte)(CPURand[0] % 4 + 2);
                break;
             }
@@ -15395,11 +15349,12 @@ public class TCBManajer {
          break;
       case 671:
          var3 = tcbNow.prio + 2;
+         int padPick = Utility.panelTap() ? tcbNow._work[10] : -1; // o botão acerta o próximo painel da sequência
 
          for(var2 = 0; var2 < (short)((this.pGameData.piGameData[this.pGameData.piGameDataPos[146] + tcbNow._work[0] * 2 * this.pGameData.piGameDataXSize[146] + 2 + 1] & 255) << 8 | this.pGameData.piGameData[this.pGameData.piGameDataPos[146] + tcbNow._work[0] * 2 * this.pGameData.piGameDataXSize[146] + 2] & 255); ++var2) {
             var5 = (short)((this.pGameData.piGameData[this.pGameData.piGameDataPos[146] + tcbNow._work[0] * 2 * this.pGameData.piGameDataXSize[146] + ((var2 << 1) + 2) * 2 + 1] & 255) << 8 | this.pGameData.piGameData[this.pGameData.piGameDataPos[146] + tcbNow._work[0] * 2 * this.pGameData.piGameDataXSize[146] + ((var2 << 1) + 2) * 2] & 255);
             var4 = (short)((this.pGameData.piGameData[this.pGameData.piGameDataPos[146] + tcbNow._work[0] * 2 * this.pGameData.piGameDataXSize[146] + ((var2 << 1) + 3) * 2 + 1] & 255) << 8 | this.pGameData.piGameData[this.pGameData.piGameDataPos[146] + tcbNow._work[0] * 2 * this.pGameData.piGameDataXSize[146] + ((var2 << 1) + 3) * 2] & 255);
-            if (TouchesStatus[0] != 0 && TouchesXPos[0] >= var5 && TouchesXPos[0] <= var5 + 64 && TouchesYPos[0] >= var4 && TouchesYPos[0] <= var4 + 64) {
+            if (padPick >= 0 ? var2 == padPick : TouchesStatus[0] != 0 && TouchesXPos[0] >= var5 && TouchesXPos[0] <= var5 + 64 && TouchesYPos[0] >= var4 && TouchesYPos[0] <= var4 + 64) {
                if (var2 != tcbNow._work[10]) {
                   iKeylockStatus = -1;
                   this._TKilx(var1, tcbNow.prio, tcbNow.prio + (short)((this.pGameData.piGameData[this.pGameData.piGameDataPos[146] + this.pGameData.piGameDataXSize[146] * 0 + 2 + 1] & 255) << 8 | this.pGameData.piGameData[this.pGameData.piGameDataPos[146] + this.pGameData.piGameDataXSize[146] * 0 + 2] & 255) + 2);

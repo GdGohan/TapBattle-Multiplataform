@@ -30,12 +30,9 @@ Exec=tcb_sdl
 Icon=tapbattle
 Categories=Game;
 ```
-<<<<<<< HEAD
-=======
 
 ## Controles
 
 Teclado, mouse e controle. `Z` toca nos menus, `Q` toca no ícone do personagem, `Alt+Enter` ou `F11` liga a tela cheia sem borda. Tabela completa no `README.md` da raiz.
 
 Câmera e VR: webcam e VR lado a lado. Ver `../CAMERA_VR.md`.
->>>>>>> deec5fe (commit)

@@ -5,6 +5,12 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.File;
@@ -25,6 +31,12 @@ final class OnlineStore {
         String description = "";
         String price = "0";
         String thumb = "";
+        String img1 = "";
+        String img2 = "";
+        String img3 = "";
+        int cropX = 0;
+        int cropY = 0;
+        int cropSize = 128;
         String pac1 = "";
         String pac2 = "";
         String pac3 = "";
@@ -35,7 +47,6 @@ final class OnlineStore {
     static boolean polling;
     static Runnable whenSaved;
     static Runnable whenFailed;
-    static Bitmap picture;
 
     static void fetch(String url, String path, Runnable saved, Runnable failed) {
         String src = url;
@@ -82,6 +93,7 @@ final class OnlineStore {
         message(ExtraModes.tr("Carregando...", "Loading..."));
         fetch(catalogUrl(), DIR + "catalog.tmp", new Runnable() {
             public void run() {
+                gotPictures.clear();
                 showMods();
             }
         }, new Runnable() {
@@ -115,6 +127,12 @@ final class OnlineStore {
             else if (k.equals("description")) m.description = v;
             else if (k.equals("price")) m.price = v;
             else if (k.equals("thumb")) m.thumb = v;
+            else if (k.equals("img1")) m.img1 = v;
+            else if (k.equals("img2")) m.img2 = v;
+            else if (k.equals("img3")) m.img3 = v;
+            else if (k.equals("x")) m.cropX = ExtraModes.toInt(v, m.cropX);
+            else if (k.equals("y")) m.cropY = ExtraModes.toInt(v, m.cropY);
+            else if (k.equals("size")) m.cropSize = ExtraModes.toInt(v, m.cropSize);
             else if (k.equals("pac1")) m.pac1 = v;
             else if (k.equals("pac2")) m.pac2 = v;
             else if (k.equals("pac3")) m.pac3 = v;
@@ -122,64 +140,144 @@ final class OnlineStore {
         return out;
     }
 
-    static void showMods() {
-        Context ctx = Utility.activ;
-        ArrayList<TextView> b = new ArrayList<TextView>();
-        b.add(backToStore(ctx));
-        for (final Mod m : readCatalog()) {
-            String t = m.name;
-            if (installedAs(m) >= 0) t += ExtraModes.tr("  -  baixado", "  -  downloaded");
-            b.add(ExtraModes.button(ctx, t, new Runnable() {
-                public void run() {
-                    showMod(m, false);
-                    loadPicture(m);
-                }
-            }));
-        }
-        page(ctx, ExtraModes.tr("Loja online", "Online store"), b);
+    /** Imagens da tela atual na fila de download: endereço, arquivo local e onde mostrar. */
+    static ArrayList<String> pictureUrls = new ArrayList<String>();
+    static ArrayList<ImageView> pictureViews = new ArrayList<ImageView>();
+    /** Endereços já baixados: a posição é o número do arquivo picN.tmp. */
+    static ArrayList<String> gotPictures = new ArrayList<String>();
+    static int pictureSize;
+
+    static void addPicture(Context ctx, LinearLayout to, String url, int size) {
+        ImageView iv = new ImageView(ctx);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        pictureSize = ExtraModes.dp(ctx, size);
+        pictureUrls.add(url);
+        pictureViews.add(iv);
+        to.addView(iv, PortMenu.box(ctx, size, size, 8, 8));
     }
 
-    static void loadPicture(final Mod m) {
-        fetch(m.thumb, DIR + "thumb.tmp", new Runnable() {
+    static String pictureFile(int n) {
+        return DIR + "pic" + n + ".tmp";
+    }
+
+    /** Carrega a imagem i e segue para a próxima; para sozinho se a tela mudou. */
+    static void loadPicture(final int i, final int page) {
+        if (page != PortMenu.pageId || i >= pictureUrls.size()) return;
+        final String url = pictureUrls.get(i);
+        int got = gotPictures.indexOf(url);
+        if (got >= 0) {
+            showPicture(i, got);
+            loadPicture(i + 1, page);
+            return;
+        }
+        if (url.length() == 0) {
+            loadPicture(i + 1, page);
+            return;
+        }
+        fetch(url, pictureFile(gotPictures.size()), new Runnable() {
             public void run() {
-                showMod(m, true);
+                gotPictures.add(url);
+                loadPicture(i, page);
             }
         }, new Runnable() {
             public void run() {
+                loadPicture(i + 1, page);
             }
         });
     }
 
-    static void showMod(final Mod m, boolean withPicture) {
+    static void showPicture(int i, int file) {
+        Bitmap b = ExtraModes.loadBitmap(pictureFile(file));
+        if (b == null) return;
+        int big = Math.max(b.getWidth(), b.getHeight());
+        if (big > pictureSize) {
+            Bitmap small = Bitmap.createScaledBitmap(b, Math.max(1, b.getWidth() * pictureSize / big), Math.max(1, b.getHeight() * pictureSize / big), true);
+            b.recycle();
+            b = small;
+        }
+        pictureViews.get(i).setImageBitmap(PortMenu.keep(b));
+    }
+
+    /** Catálogo como na OnlineStoreActivity: cartões lado a lado, com a imagem em cima e o nome embaixo. */
+    static void showMods() {
         Context ctx = Utility.activ;
-        ArrayList<TextView> b = new ArrayList<TextView>();
-        if (m.description.length() > 0) b.add(ExtraModes.label(ctx, m.description, 15, Color.WHITE, false));
-        b.add(ExtraModes.button(ctx, ExtraModes.tr("Baixar", "Download"), new Runnable() {
+        ArrayList<Bitmap> old = startPage();
+        LinearLayout root = shopPage(ctx);
+        LinearLayout cards = PortMenu.linear(ctx, false);
+        for (final Mod m : readCatalog()) {
+            LinearLayout card = PortMenu.linear(ctx, true);
+            card.setPadding(0, ExtraModes.dp(ctx, 8), 0, 0);
+            addPicture(ctx, card, m.thumb, 150);
+            card.addView(ExtraModes.label(ctx, m.name + (installedAs(m) >= 0 ? " *" : ""), 14, Color.WHITE, false), PortMenu.box(ctx, 150, PortMenu.WRAP, 8, 8));
+            FrameLayout f = PortMenu.windowBox(ctx, 0, card, 200);
+            f.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    NetFile.netCancel();
+                    showMod(m);
+                }
+            });
+            cards.addView(f, PortMenu.box(ctx, 166, 200, 0, 0));
+        }
+        HorizontalScrollView hsv = new HorizontalScrollView(ctx);
+        hsv.addView(cards, new ViewGroup.LayoutParams(PortMenu.WRAP, PortMenu.WRAP));
+        root.addView(hsv, new LinearLayout.LayoutParams(PortMenu.FILL, 0, 1f));
+        showShop(ctx, root, old, false);
+    }
+
+    /** Detalhes: as três imagens lado a lado e o botão Download. */
+    static void showMod(final Mod m) {
+        Context ctx = Utility.activ;
+        ArrayList<Bitmap> old = startPage();
+        LinearLayout root = shopPage(ctx);
+        LinearLayout slide = PortMenu.linear(ctx, false);
+        addPicture(ctx, slide, m.img1, 170);
+        addPicture(ctx, slide, m.img2, 170);
+        addPicture(ctx, slide, m.img3, 170);
+        HorizontalScrollView hsv = new HorizontalScrollView(ctx);
+        hsv.addView(slide, new ViewGroup.LayoutParams(PortMenu.WRAP, PortMenu.WRAP));
+        root.addView(hsv, new LinearLayout.LayoutParams(PortMenu.FILL, 0, 1f));
+        String text = m.description.length() > 0 ? m.name + " - " + m.description : m.name;
+        root.addView(ExtraModes.label(ctx, text, 13, Color.WHITE, false), PortMenu.box(ctx, PortMenu.FILL, PortMenu.WRAP, 8, 8));
+        root.addView(PortMenu.plainButton(ctx, "Download", new Runnable() {
             public void run() {
                 install(m, installTarget(m), 1);
             }
-        }));
-        b.add(ExtraModes.button(ctx, ExtraModes.tr("Voltar", "Back"), new Runnable() {
+        }), PortMenu.box(ctx, PortMenu.FILL, 36, 8, 8));
+        showShop(ctx, root, old, true);
+    }
+
+    static ArrayList<Bitmap> startPage() {
+        pictureUrls = new ArrayList<String>();
+        pictureViews = new ArrayList<ImageView>();
+        return PortMenu.newPage();
+    }
+
+    static Runnable exitPage;
+
+    static LinearLayout shopPage(Context ctx) {
+        LinearLayout root = PortMenu.linear(ctx, true);
+        PortMenu.picture(ctx, root, "Store/ui_back.png", 0xFF0B2A4A);
+        LinearLayout bar = PortMenu.shopBar(ctx);
+        PortMenu.addBarButton(ctx, bar, "Exit", 110, new Runnable() {
             public void run() {
-                NetFile.netCancel();
-                showMods();
+                exitPage.run();
             }
-        }));
-        if (withPicture) {
-            Bitmap old = picture;
-            picture = ExtraModes.loadBitmap(DIR + "thumb.tmp");
-            ExtraModes.menuPicture = picture;
-            page(ctx, m.name, b);
-            if (old != null) old.recycle();
-        } else {
-            page(ctx, m.name, b);
-        }
-        ExtraModes.backAction = new Runnable() {
+        });
+        root.addView(bar, PortMenu.box(ctx, PortMenu.FILL, 42, 0, 0));
+        return root;
+    }
+
+    /** Mostra a tela montada. Exit/voltar leva ao catálogo (toList) ou à loja. */
+    static void showShop(Context ctx, View root, ArrayList<Bitmap> old, final boolean toList) {
+        exitPage = new Runnable() {
             public void run() {
                 NetFile.netCancel();
-                showMods();
+                if (toList) showMods();
+                else PortMenu.store();
             }
         };
+        PortMenu.showPage(ctx, root, old, exitPage);
+        loadPicture(0, PortMenu.pageId);
     }
 
     static String saleText(Mod m) {
@@ -249,6 +347,11 @@ final class OnlineStore {
             message(ExtraModes.tr("Não foi possível gravar os arquivos.", "Could not write the files."));
             return;
         }
+        int got = gotPictures.indexOf(m.thumb);
+        if (got >= 0) {
+            NetFile.saveIcon(Utility.getFile(pictureFile(got)).getAbsolutePath(),
+                    Utility.getFile("Store/char" + Utility.InttoString(2, target) + ".png").getAbsolutePath(), m.cropX, m.cropY, m.cropSize);
+        }
         Utility.saveOnlineChar(target, saleText(m), m.price);
         touhouflowerstap.ensureTotalChars(target + 1);
         message(m.name + ExtraModes.tr(": baixado. Desbloqueie na loja.", ": downloaded. Unlock it in the store."));
@@ -256,31 +359,10 @@ final class OnlineStore {
 
     static void message(String text) {
         Context ctx = Utility.activ;
-        ArrayList<TextView> b = new ArrayList<TextView>();
-        b.add(ExtraModes.label(ctx, text, 15, Color.WHITE, false));
-        b.add(backToStore(ctx));
-        page(ctx, ExtraModes.tr("Loja online", "Online store"), b);
-    }
-
-    static TextView backToStore(Context ctx) {
-        return ExtraModes.button(ctx, ExtraModes.tr("Voltar", "Back"), new Runnable() {
-            public void run() {
-                leaveOnline();
-            }
-        });
-    }
-
-    static void leaveOnline() {
-        NetFile.netCancel();
-        PortMenu.store();
-    }
-
-    static void page(Context ctx, String title, ArrayList<TextView> b) {
-        PortMenu.showMenu(ctx, title, b);
-        ExtraModes.backAction = new Runnable() {
-            public void run() {
-                leaveOnline();
-            }
-        };
+        ArrayList<Bitmap> old = startPage();
+        LinearLayout root = shopPage(ctx);
+        TextView t = ExtraModes.label(ctx, text, 16, Color.WHITE, false);
+        root.addView(t, new LinearLayout.LayoutParams(PortMenu.FILL, 0, 1f));
+        showShop(ctx, root, old, false);
     }
 }

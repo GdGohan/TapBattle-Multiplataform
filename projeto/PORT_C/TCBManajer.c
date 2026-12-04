@@ -812,10 +812,7 @@ void TCBManajer_applyGamepadButtons(TCBManajer *self, GamepadInput * gp) {
             continue;
         }
         bool held = GamepadInput_held(gp, TCBManajer_GP_KEYS[i]);
-<<<<<<< HEAD
-=======
         if ((i == 6) && GamepadInput_held(gp, KeyEvent_KEYCODE_BUTTON_L1)) held = true;   /* L = toque no icone do personagem (nenhum port mapeia R2) */
->>>>>>> deec5fe (commit)
         TCBManajer_gpApply(self, bos[self->padID[i]], i, (held ? bos[self->padID[i]]->KeyCode[0] : 0));
         (any |= held);
         }
@@ -6354,10 +6351,7 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
             NewMenu_drawInline(var1, var9);
             J2C_TODO("try/catch não traduzido", "Throwable");
             (var22 = self->SortTable[var9]);
-<<<<<<< HEAD
-=======
             Stereo_layer(var22->prio);   /* profundidade da camada (estereo: gles_stereo.c) */
->>>>>>> deec5fe (commit)
             (var22->wObjFlag &= (-5));
             (var22->wObjFlag |= 64);
             if ((var22->parent != NULL)) {
@@ -6376,12 +6370,9 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
             if (NewMenu_hides(var22)) {
                 continue;
             }
-<<<<<<< HEAD
-=======
             if (Stereo_coversBack(var22->prio, var22->acttype, var22->wObjFlag)) {   /* camera no lugar do cenario (tcb_camera.c) */
                 continue;
             }
->>>>>>> deec5fe (commit)
             int32_t var10;
             int32_t var11;
             int32_t var12;
@@ -6609,15 +6600,6 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
                         }
                         }
                     }
-<<<<<<< HEAD
-                    if (NewsData_draw) {
-                        PROF_BEGIN(PROF_NEWS); NewsData_drawBanner(var1); PROF_END(PROF_NEWS);
-                    }
-                    if ((((Utility_useM || TCBManajer_bPause) && (Utility_whiteBall != NULL)) && Utility_whiteBall->use)) {
-                        PROF_BEGIN(PROF_WB); WhiteBallController_drawWhiteBall(Utility_whiteBall, var1->gl, var1); PROF_END(PROF_WB);
-                    }
-=======
->>>>>>> deec5fe (commit)
                     }
                 }
                 }
@@ -6626,19 +6608,11 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
         }
         /* J2C_REVIEW: try/catch aproximado */
         PROF_END(PROF_NMINL);
-<<<<<<< HEAD
-=======
         Stereo_screen();
->>>>>>> deec5fe (commit)
         NewMenu_drawInlineRest(var1);
         J2C_TODO("try/catch não traduzido", "Throwable");
         Graphics2D_clearMatrix(Graphics2D_getInstance(), var1->gl);
         Graphics2D_drawMode(Graphics2D_getInstance(), var1->gl, 0);
-<<<<<<< HEAD
-        NewMenu_endObjects();
-        /* J2C_REVIEW: try/catch aproximado */
-        PROF_BEGIN(PROF_NMDRAW); NewMenu_draw(var1); PROF_END(PROF_NMDRAW);
-=======
         /* uma vez por quadro, por cima dos objetos (o Java repetia depois de cada objeto: ~25 vezes) */
         if (NewsData_draw) {
             PROF_BEGIN(PROF_NEWS); NewsData_drawBanner(var1); PROF_END(PROF_NEWS);
@@ -6652,7 +6626,6 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
         if (!TCBManajer_bPause && Utility_battleCursor() && (Utility_whiteBall != NULL)) {   /* sem toque e sem os botoes na tela (choque de poderes): cursor por cima de tudo */
             WhiteBallController_drawWhiteBall(Utility_whiteBall, var1->gl, var1);
         }
->>>>>>> deec5fe (commit)
         J2C_TODO("try/catch não traduzido", "Throwable");
         if ((TCBManajer_iFade != 0)) {
             {
@@ -8346,14 +8319,11 @@ void TCBManajer_Game1(TCBManajer *self, GlobalWork * var1, int32_t var2) {
                     (back = self->ChrGameData[(var2 + 3)]->piGameData[((self->ChrGameData[(var2 + 3)]->piGameDataPos[39] + (self->ChrGameData[(var2 + 3)]->piGameDataXSize[39] * 0)) + 0)]);
                     }
                 }
-<<<<<<< HEAD
-=======
                 if ((back == (-1))) {
                     {
                     (back = self->ChrGameData[(var2 + 3)]->piGameData[((self->ChrGameData[(var2 + 3)]->piGameDataPos[39] + (self->ChrGameData[(var2 + 3)]->piGameDataXSize[39] * 0)) + 0)]);
                     }
                 }
->>>>>>> deec5fe (commit)
                 (TCBManajer_iBackNo = back);
                 (TCBManajer_iBackNo2 = back);
                 }
@@ -12343,19 +12313,10 @@ void TCBManajer_Game10(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         (var5 = TCBManajer_tcbNow->_work[3]);
         (var11 = TCBManajer_tcbNow->_work);
         (var10002 = (var11[5]--));
-<<<<<<< HEAD
-        /* PSP: confronto de botoes pelo controle. Botao normal (+1) = X ou QUADRADO; botao especial (+2) = BOLA ou TRIANGULO.
-         * Cada apertada acerta so um botao (o mais antigo na tela); o toque na tela continua valendo. */
-        uint32_t padHit = AP_padConsume((TCBManajer_tcbNow->_work[7] == 0) ? (AP_PAD_CROSS | AP_PAD_SQUARE) : (AP_PAD_CIRCLE | AP_PAD_TRIANGLE));
-        for ((var2 = 0); (var2 < 5); (++var2)) {
-            {
-            if ((padHit != 0) || ((((((TCBManajer_TouchesStatus[var2] != 0) && (TCBManajer_TouchesXPos[var2] >= var4)) && (TCBManajer_TouchesXPos[var2] <= (var4 + 64))) && (TCBManajer_TouchesYPos[var2] >= var5)) && (TCBManajer_TouchesYPos[var2] <= (var5 + 64))))) {
-=======
         bool padHit = Utility_panelHit(TCBManajer_tcbNow->_work[7]);   /* botao de ataque = painel verde, de ki = vermelho; o toque na tela continua valendo */
         for ((var2 = 0); (var2 < 5); (++var2)) {
             {
             if (padHit || ((((((TCBManajer_TouchesStatus[var2] != 0) && (TCBManajer_TouchesXPos[var2] >= var4)) && (TCBManajer_TouchesXPos[var2] <= (var4 + 64))) && (TCBManajer_TouchesYPos[var2] >= var5)) && (TCBManajer_TouchesYPos[var2] <= (var5 + 64))))) {
->>>>>>> deec5fe (commit)
                 {
                 if ((TCBManajer_tcbNow->_work[7] == 0)) {
                     {
@@ -16610,10 +16571,6 @@ void TCBManajer_Game14(TCBManajer *self, GlobalWork * var1, int32_t volatile var
         j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24576, 0, 147, (12288 + 5), 0, 0, 0);
         j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24576, 0, 171, (12288 + 3), 0, 0, 48);
         j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24576, 0, 173, (12288 + 3), 0, 0, 104);
-<<<<<<< HEAD
-        j2c_virt_CreatePanelSingle_8((void *)(self), var1, 24576, 0, 173, (12288 + 3), 0, 0, 160);
-=======
->>>>>>> deec5fe (commit)
         (TCBManajer_tcbNow->_work[14] = (-1));
         (TCBManajer_tcbNow->md = 353);
         (TCBManajer_tcbNow->lp = 0);
@@ -16631,11 +16588,7 @@ void TCBManajer_Game14(TCBManajer *self, GlobalWork * var1, int32_t volatile var
             }
         } else {
             {
-<<<<<<< HEAD
-            for ((var2 = 0); (var2 < (2 + 1)); (++var2)) {
-=======
             for ((var2 = 0); (var2 < 2); (++var2)) {
->>>>>>> deec5fe (commit)
                 {
                 if ((((((TCBManajer_TouchesXPos[0] > 0) && (TCBManajer_TouchesXPos[0] < 480)) && (TCBManajer_TouchesYPos[0] > ((var2 * 56) + 48))) && (TCBManajer_TouchesYPos[0] < ((var2 * 56) + 101))) && (TCBManajer_TouchesStatus[0] != 0))) {
                     {
@@ -16652,19 +16605,6 @@ void TCBManajer_Game14(TCBManajer *self, GlobalWork * var1, int32_t volatile var
                         (TCBManajer_tcbNow->md = 354);
                         (TCBManajer_tcbNow->lp = 0);
                         }
-<<<<<<< HEAD
-                    } else if ((TCBManajer_tcbNow->_work[14] == 2)) {
-                        {
-                        j2c_virt_ReleaseFramebuffer_1((void *)(self), var1);
-                        AndroidGLView_ConfigStart(var1->glview);
-                        (TCBManajer_tcbNow->md = 276);
-                        (TCBManajer_tcbNow->lp = 0);
-                        (TCBManajer_bDrawSkip = true);
-                        j2c_virt__TKilx_3((void *)(self), var1, 8193, 65535);
-                        (TCBManajer_iSmapReturnMD = 260);
-                        }
-=======
->>>>>>> deec5fe (commit)
                     }
                     j2c_virt_CreateWipeInOut_2((void *)(self), var1, 1);
                     break;
@@ -18702,9 +18642,10 @@ void TCBManajer_Game15(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     case 669:
         (var3 = TCBManajer_iPlayerNo);
         (var10 = (1 - TCBManajer_iPlayerNo));
+        bool padTap = Utility_panelTap();
         for ((var2 = 0); (var2 < 2); (++var2)) {
             {
-            if (((TCBManajer_TouchesXPos[var2] != 0) && (TCBManajer_TouchesStatus[var2] != 0))) {
+            if ((padTap || ((TCBManajer_TouchesXPos[var2] != 0) && (TCBManajer_TouchesStatus[var2] != 0)))) {
                 {
                 (TCBManajer_bEventValueBuf[0] = ((int8_t)(((TCBManajer_CPURand[0] % 4) + 2))));
                 break;
@@ -18790,11 +18731,12 @@ void TCBManajer_Game15(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         break;
     case 671:
         (var3 = (TCBManajer_tcbNow->prio + 2));
+        int32_t padPick = (Utility_panelTap() ? TCBManajer_tcbNow->_work[10] : (-1));
         for ((var2 = 0); (var2 < ((int16_t)((((self->pGameData->piGameData[(((self->pGameData->piGameDataPos[146] + ((TCBManajer_tcbNow->_work[0] * 2) * self->pGameData->piGameDataXSize[146])) + 2) + 1)] & 255) << 8) | (self->pGameData->piGameData[((self->pGameData->piGameDataPos[146] + ((TCBManajer_tcbNow->_work[0] * 2) * self->pGameData->piGameDataXSize[146])) + 2)] & 255))))); (++var2)) {
             {
             (var5 = ((int16_t)((((self->pGameData->piGameData[(((self->pGameData->piGameDataPos[146] + ((TCBManajer_tcbNow->_work[0] * 2) * self->pGameData->piGameDataXSize[146])) + (((var2 << 1) + 2) * 2)) + 1)] & 255) << 8) | (self->pGameData->piGameData[((self->pGameData->piGameDataPos[146] + ((TCBManajer_tcbNow->_work[0] * 2) * self->pGameData->piGameDataXSize[146])) + (((var2 << 1) + 2) * 2))] & 255)))));
             (var4 = ((int16_t)((((self->pGameData->piGameData[(((self->pGameData->piGameDataPos[146] + ((TCBManajer_tcbNow->_work[0] * 2) * self->pGameData->piGameDataXSize[146])) + (((var2 << 1) + 3) * 2)) + 1)] & 255) << 8) | (self->pGameData->piGameData[((self->pGameData->piGameDataPos[146] + ((TCBManajer_tcbNow->_work[0] * 2) * self->pGameData->piGameDataXSize[146])) + (((var2 << 1) + 3) * 2))] & 255)))));
-            if ((((((TCBManajer_TouchesStatus[0] != 0) && (TCBManajer_TouchesXPos[0] >= var5)) && (TCBManajer_TouchesXPos[0] <= (var5 + 64))) && (TCBManajer_TouchesYPos[0] >= var4)) && (TCBManajer_TouchesYPos[0] <= (var4 + 64)))) {
+            if (((padPick >= 0) ? (var2 == padPick) : (((((TCBManajer_TouchesStatus[0] != 0) && (TCBManajer_TouchesXPos[0] >= var5)) && (TCBManajer_TouchesXPos[0] <= (var5 + 64))) && (TCBManajer_TouchesYPos[0] >= var4)) && (TCBManajer_TouchesYPos[0] <= (var4 + 64))))) {
                 {
                 if ((var2 != TCBManajer_tcbNow->_work[10])) {
                     {

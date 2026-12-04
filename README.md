@@ -32,8 +32,6 @@ APK desempacotado. Eles são direitos autorais; o CI não precisa deles.
 
 Os alvos marcados como experimentais compilam no CI, mas nenhum foi validado em hardware ou emulador.
 
-<<<<<<< HEAD
-=======
 ## Controles
 
 | Ação | PC (teclado) | PSP | Controle (demais ports) |
@@ -66,7 +64,6 @@ A câmera no cenário da luta e os modos VR estão em [`projeto/platforms/CAMERA
 - **Eventos** (`Config/Events.ini`): um evento fica "indisponível" fora do período, com data inválida, sem oponentes ou quando pede um personagem ou
   cenário que não está nos dados do jogo.
 
->>>>>>> deec5fe (commit)
 ## Onde cada port procura os dados do jogo
 
 Em todas as plataformas a pasta de dados deve conter `assets/` (com `gamedata.pac`, `text00.pac`, `back*.pac`, `bobj*.pac`, `char*.pac`, `*.ogg`...)

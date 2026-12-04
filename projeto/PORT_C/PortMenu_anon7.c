@@ -15,6 +15,6 @@ PortMenu_anon7 *PortMenu_anon7_new(void) {
 
 /* completo: 0 TODO */
 void PortMenu_anon7_run(PortMenu_anon7 *self) {
-    PortMenu_store();
+    PortMenu_moveSeekBar();
 }
 

@@ -30,10 +30,7 @@ void TCBManajer_applyGamepadButtons(TCBManajer *self, GamepadInput * gp) {
             continue;
         }
         bool held = GamepadInput_held(gp, TCBManajer_GP_KEYS[i]);
-<<<<<<< HEAD
-=======
         if ((i == 6) && GamepadInput_held(gp, KeyEvent_KEYCODE_BUTTON_L1)) held = true;   /* L = toque no icone do personagem (nenhum port mapeia R2) */
->>>>>>> deec5fe (commit)
         TCBManajer_gpApply(self, bos[self->padID[i]], i, (held ? bos[self->padID[i]]->KeyCode[0] : 0));
         (any |= held);
         }

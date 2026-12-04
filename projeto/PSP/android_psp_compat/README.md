@@ -108,20 +108,13 @@ tiled anterior. Teste isolado: `make -f Makefile.host test-texture-memory`.
   ficam comprimidos na RAM. Reamostragem em ponto fixo. No PSP: 3 buffers de saída, thread `ap_adec` (0x16).
 * **AudioTrack** com a semântica do Android: `AudioFormat_*`, `AudioFormat_channelCount`, `AudioTrack_writeBytes`
   (`AudioTrack_writeCompat` escolhe por `_Generic`), `flush` sem efeito tocando, `stop` que drena, `pause`, `NULL` seguro.
-<<<<<<< HEAD
-* **Entrada**: `ap_plat_has_touch()` (PSP: false). `game_main.c` liga o toque emulado só até o jogo criar o cursor
-=======
 * **Entrada**: `ap_plat_has_touch()` (PSP, PS2 e Dreamcast: false). `game_main.c` liga o toque emulado só até o jogo criar o cursor
->>>>>>> deec5fe (commit)
   (`Utility_whiteBall`); depois o cursor do jogo é o único. `onGenericMotion` envia analógico/direcional ao `GamepadInput`.
 * **Windows**: `powershell -File ../../Tools/build_pc.ps1 host|win|tests` usa o w64devkit de `psp/toolchain`.
   Testes: `sh ../../Tools/test_pc.sh mixer audiotrack voice`. Harness: `HOST_NO_TOUCH=1` reproduz a entrada do PSP;
   `HOST_TRACE_TOUCH=a-b` registra toques; `Tools/ppm2png.py` converte as capturas.
 * Não compilado com psp-gcc nesta rodada (ver `.github/workflows/build.yml`).* **SDL2 (rodada 11)**: `make -f Makefile.sdl` (ou `Tools/build_pc.ps1 sdl` no Windows) gera o jogo para PC; o mesmo
   código serve Vita/Switch/HTML5 (`projeto/platforms`). Ver `CHANGES_rodada11.md` §11.
-<<<<<<< HEAD
-* **Vídeo**: `src/tcb_video.c` liga `Video.java` ao player PMF; `gles_psp_set_overlay` desenha por cima do jogo.
-=======
 * **Vídeo**: `src/tcb_video.c` liga `Video.java` ao player PMF; `gles_psp_set_overlay` desenha por cima do jogo.
 
 ## Entrada, câmera e VR
@@ -133,4 +126,3 @@ tiled anterior. Teste isolado: `make -f Makefile.host test-texture-memory`.
   `TCB_PUSH=400` abre os painéis da colisão, `TCB_CLASH=400` os numerados e `TCB_ICON=400` enche a raiva para testar o ícone.
   `TCB_PUSHMIX=90`, junto com `TCB_PUSH`, alterna as cores dos painéis. `TCB_MENU=N` abre o item N do menu principal (5 opções, 6 loja,
   7 sala de música) e `TCB_MENU=99` lista os eventos.
->>>>>>> deec5fe (commit)

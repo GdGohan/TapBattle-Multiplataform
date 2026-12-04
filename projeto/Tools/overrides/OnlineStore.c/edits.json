@@ -1,0 +1,3 @@
+{
+ "prelude": "/* HorizontalScrollView(ctx): o tradutor criou um View comum */\n#define View_new() ScrollView_new(true)\n"
+}

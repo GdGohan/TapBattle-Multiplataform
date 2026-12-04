@@ -21,10 +21,6 @@ void AndroidGLView_Dispose(AndroidGLView *self);
 void AndroidGLView_LowMemory(AndroidGLView *self);
 void AndroidGLView_SmapEnd(AndroidGLView *self);
 void AndroidGLView_SmapStart(AndroidGLView *self);
-<<<<<<< HEAD
-void AndroidGLView_ConfigStart(AndroidGLView *self);
-=======
->>>>>>> deec5fe (commit)
 void AndroidGLView_StoreStart(AndroidGLView *self);
 void AndroidGLView_onActivityResult(AndroidGLView *self, int32_t i, int32_t i2, Intent * intent);
 void AndroidGLView_onPause(AndroidGLView *self);

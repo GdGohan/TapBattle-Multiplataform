@@ -389,30 +389,6 @@ void touhouflowerstap_addNewChar(void) {
     (TCBManajer_bCharVersionSv = (int8_t *)J2C_arrcopyOf(TCBManajer_bCharVersionSv, touhouflowerstap_totalchars, sizeof(int8_t)));
 }
 
-<<<<<<< HEAD
-/* completo: 0 TODO */
-int32_t touhouflowerstap_countCharFiles(Context * context) {
-    int32_t count = 0;
-    File * dir = AndroidData_getFile(context, "");
-    if (((dir != NULL) && File_isDirectory(dir))) {
-        {
-        File * * files = File_listFiles(dir);
-        if ((files != NULL)) {
-            {
-            for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
-                File * file = files[j2c_iNone];
-                {
-                if (Str_contains(File_getName(file), "chardemo")) {
-                    {
-                    (count++);
-                    }
-                }
-                }
-            }
-            }
-        }
-        }
-=======
 /* Personagem substituido (files) que tambem existe em assets ja foi contado em countCharFilesInAssets. */
 int32_t touhouflowerstap_countCharFiles(Context * context) {
     int32_t count = 0;
@@ -425,7 +401,6 @@ int32_t touhouflowerstap_countCharFiles(Context * context) {
         FILE * f = AndroidData_assets ? AssetManager_open(Context_getAssets(context), name) : NULL;
         if (f != NULL) fclose(f);
         else count++;
->>>>>>> deec5fe (commit)
     }
     return count;
 }

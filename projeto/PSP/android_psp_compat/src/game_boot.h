@@ -8,11 +8,8 @@ void TCB_frame(bool hasTouch);
 bool TCB_inBattle(void);            /* true se o slot 1 (fundo) e "back*": partida em andamento (3DS: tela de baixo so nos menus) */
 void TCB_ui_frame(bool hasTouch);   /* quadro so de UI (dialogos), sem rodar o jogo */
 extern void (*ap_sleep_hook)(void);   /* concurrent.c: chamado por Thread_sleep na thread principal */
-<<<<<<< HEAD
-=======
 /* Mouse passando sem clicar: posiciona o cursor do controle. */
 void TCB_pointer(float x, float y);
->>>>>>> deec5fe (commit)
 /* Toque real (mouse/tela), em coordenadas 480x272. action = MotionEvent_ACTION_*. */
 void TCB_touch(int action, float x, float y);
 void TCB_touch_event(const void *me);   /* evento com varios ponteiros (multitoque) */

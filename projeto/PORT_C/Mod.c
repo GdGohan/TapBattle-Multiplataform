@@ -13,6 +13,12 @@ Mod *Mod_new(void) {
     self->description = "";
     self->price = "0";
     self->thumb = "";
+    self->img1 = "";
+    self->img2 = "";
+    self->img3 = "";
+    self->cropX = 0;
+    self->cropY = 0;
+    self->cropSize = 128;
     self->pac1 = "";
     self->pac2 = "";
     self->pac3 = "";

@@ -1,0 +1,3 @@
+{
+ "prelude": "/* ScrollView(ctx): o ScrollView_new do C recebe \"horizontal\" */\n#define ScrollView_new(ctx_) ScrollView_new(false)\n"
+}

@@ -1,5 +1,7 @@
 /* j2c v4: OnlineStore */
 #include "j2c_all.h"
+/* HorizontalScrollView(ctx): o tradutor criou um View comum */
+#define View_new() ScrollView_new(true)
 
 const char * OnlineStore_DIR;
 const char * OnlineStore_DEFAULT_URL;
@@ -8,7 +10,11 @@ Runnable * OnlineStore_netPoll;
 bool OnlineStore_polling;
 Runnable * OnlineStore_whenSaved;
 Runnable * OnlineStore_whenFailed;
-Bitmap * OnlineStore_picture;
+J2CList * OnlineStore_pictureUrls;
+J2CList * OnlineStore_pictureViews;
+J2CList * OnlineStore_gotPictures;
+int32_t OnlineStore_pictureSize;
+Runnable * OnlineStore_exitPage;
 void OnlineStore___init(OnlineStore *self) {
     if (!self) return;
 }
@@ -123,6 +129,18 @@ J2CList * OnlineStore_readCatalog(void) {
             (m->price = J2C_strkeep(v));
         } else if (Str_eq(k, "thumb")) {
             (m->thumb = J2C_strkeep(v));
+        } else if (Str_eq(k, "img1")) {
+            (m->img1 = J2C_strkeep(v));
+        } else if (Str_eq(k, "img2")) {
+            (m->img2 = J2C_strkeep(v));
+        } else if (Str_eq(k, "img3")) {
+            (m->img3 = J2C_strkeep(v));
+        } else if (Str_eq(k, "x")) {
+            (m->cropX = ExtraModes_toInt(v, m->cropX));
+        } else if (Str_eq(k, "y")) {
+            (m->cropY = ExtraModes_toInt(v, m->cropY));
+        } else if (Str_eq(k, "size")) {
+            (m->cropSize = ExtraModes_toInt(v, m->cropSize));
         } else if (Str_eq(k, "pac1")) {
             (m->pac1 = J2C_strkeep(v));
         } else if (Str_eq(k, "pac2")) {
@@ -136,53 +154,124 @@ J2CList * OnlineStore_readCatalog(void) {
 }
 
 /* completo: 0 TODO */
+void OnlineStore_addPicture(Context * ctx, LinearLayout * to, const char * url, int32_t size) {
+    ImageView * iv = ImageView_new();
+    ImageView_setScaleType(iv, 1);
+    (OnlineStore_pictureSize = ExtraModes_dp(ctx, size));
+    J2CList_add(OnlineStore_pictureUrls, (void *)(J2C_strkeep(url)));
+    J2CList_add(OnlineStore_pictureViews, (void *)(iv));
+    ViewGroup_addView(to, iv, PortMenu_box(ctx, size, size, 8, 8));
+}
+
+/* completo: 0 TODO */
+const char * OnlineStore_pictureFile(int32_t n) {
+    return J2C_concat(J2C_concat(J2C_concat(OnlineStore_DIR, "pic"), Str_valueOfI((int32_t)(n))), ".tmp");
+}
+
+/* completo: 0 TODO */
+void OnlineStore_loadPicture(int32_t i, int32_t page) {
+    if (((page != PortMenu_pageId) || (i >= J2CList_size(OnlineStore_pictureUrls)))) {
+        return;
+    }
+    const char * url = ((const char *)(J2CList_get(OnlineStore_pictureUrls, i)));
+    int32_t got = J2CList_indexOfK(OnlineStore_gotPictures, ((const void *)(url)), J2C_K_STR);
+    if ((got >= 0)) {
+        {
+        OnlineStore_showPicture(i, got);
+        OnlineStore_loadPicture((i + 1), page);
+        return;
+        }
+    }
+    if ((Str_len(url) == 0)) {
+        {
+        OnlineStore_loadPicture((i + 1), page);
+        return;
+        }
+    }
+    OnlineStore_fetch(url, OnlineStore_pictureFile(J2CList_size(OnlineStore_gotPictures)), OnlineStore_anon4_new(i, page, url), OnlineStore_anon5_new(i, page));
+}
+
+/* completo: 0 TODO */
+void OnlineStore_showPicture(int32_t i, int32_t file) {
+    Bitmap * b = ExtraModes_loadBitmap(OnlineStore_pictureFile(file));
+    if ((b == NULL)) {
+        return;
+    }
+    int32_t big = J2C_maxI(Bitmap_getWidth(b), Bitmap_getHeight(b));
+    if ((big > OnlineStore_pictureSize)) {
+        {
+        Bitmap * small = Bitmap_createScaledBitmap(b, J2C_maxI(1, ((Bitmap_getWidth(b) * OnlineStore_pictureSize) / big)), J2C_maxI(1, ((Bitmap_getHeight(b) * OnlineStore_pictureSize) / big)), true);
+        Bitmap_recycle(b);
+        (b = small);
+        }
+    }
+    ImageView_setImageBitmap(((ImageView *)(J2CList_get(OnlineStore_pictureViews, i))), PortMenu_keep(b));
+}
+
+/* completo: 0 TODO */
 void OnlineStore_showMods(void) {
     Context * ctx = Utility_activ;
-    J2CList * b = J2CList_new();
-    J2CList_add(b, (void *)(OnlineStore_backToStore(ctx)));
+    J2CList * old = OnlineStore_startPage();
+    LinearLayout * root = OnlineStore_shopPage(ctx);
+    LinearLayout * cards = PortMenu_linear(ctx, false);
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(OnlineStore_readCatalog()); j2c_iNone++) {
         Mod * m = (Mod *)J2CList_get(OnlineStore_readCatalog(), j2c_iNone);
         {
-        const char * t = m->name;
-        if ((OnlineStore_installedAs(m) >= 0)) {
-            (t = J2C_concat(t, ExtraModes_tr("  -  baixado", "  -  downloaded")));
-        }
-        J2CList_add(b, (void *)(ExtraModes_button(ctx, t, OnlineStore_anon4_new(m))));
+        LinearLayout * card = PortMenu_linear(ctx, true);
+        View_setPadding(card, 0, ExtraModes_dp(ctx, 8), 0, 0);
+        OnlineStore_addPicture(ctx, card, m->thumb, 150);
+        ViewGroup_addView(card, ExtraModes_label(ctx, J2C_concat(m->name, ((OnlineStore_installedAs(m) >= 0) ? " *" : "")), 14, 4294967295, false), PortMenu_box(ctx, 150, PortMenu_WRAP, 8, 8));
+        FrameLayout * f = PortMenu_windowBox(ctx, 0, card, 200);
+        View_setOnClickListener(f, (OnClickCb)j2c_tramp_OnClickCb_onClick_1, (void *)(OnlineStore_anon6_new(m)));
+        ViewGroup_addView(cards, f, PortMenu_box(ctx, 166, 200, 0, 0));
         }
     }
-    OnlineStore_page(ctx, ExtraModes_tr("Loja online", "Online store"), b);
+    HorizontalScrollView * hsv = View_new();
+    ViewGroup_addView(hsv, cards, LayoutParams_newA(PortMenu_WRAP, PortMenu_WRAP));
+    ViewGroup_addView(root, hsv, LayoutParams_newW(PortMenu_FILL, 0, 1.0f));
+    OnlineStore_showShop(ctx, root, old, false);
 }
 
 /* completo: 0 TODO */
-void OnlineStore_loadPicture(Mod * m) {
-    OnlineStore_fetch(m->thumb, J2C_concat(OnlineStore_DIR, "thumb.tmp"), OnlineStore_anon5_new(m), OnlineStore_anon6_new());
-}
-
-/* completo: 0 TODO */
-void OnlineStore_showMod(Mod * m, bool withPicture) {
+void OnlineStore_showMod(Mod * m) {
     Context * ctx = Utility_activ;
-    J2CList * b = J2CList_new();
-    if ((Str_len(m->description) > 0)) {
-        J2CList_add(b, (void *)(ExtraModes_label(ctx, m->description, 15, 4294967295, false)));
-    }
-    J2CList_add(b, (void *)(ExtraModes_button(ctx, ExtraModes_tr("Baixar", "Download"), OnlineStore_anon7_new(m))));
-    J2CList_add(b, (void *)(ExtraModes_button(ctx, ExtraModes_tr("Voltar", "Back"), OnlineStore_anon8_new())));
-    if (withPicture) {
-        {
-        Bitmap * old = OnlineStore_picture;
-        (OnlineStore_picture = ExtraModes_loadBitmap(J2C_concat(OnlineStore_DIR, "thumb.tmp")));
-        (ExtraModes_menuPicture = OnlineStore_picture);
-        OnlineStore_page(ctx, m->name, b);
-        if ((old != NULL)) {
-            Bitmap_recycle(old);
-        }
-        }
-    } else {
-        {
-        OnlineStore_page(ctx, m->name, b);
-        }
-    }
-    (ExtraModes_backAction = OnlineStore_anon9_new());
+    J2CList * old = OnlineStore_startPage();
+    LinearLayout * root = OnlineStore_shopPage(ctx);
+    LinearLayout * slide = PortMenu_linear(ctx, false);
+    OnlineStore_addPicture(ctx, slide, m->img1, 170);
+    OnlineStore_addPicture(ctx, slide, m->img2, 170);
+    OnlineStore_addPicture(ctx, slide, m->img3, 170);
+    HorizontalScrollView * hsv = View_new();
+    ViewGroup_addView(hsv, slide, LayoutParams_newA(PortMenu_WRAP, PortMenu_WRAP));
+    ViewGroup_addView(root, hsv, LayoutParams_newW(PortMenu_FILL, 0, 1.0f));
+    const char * text = ((Str_len(m->description) > 0) ? J2C_concat(J2C_concat(m->name, " - "), m->description) : m->name);
+    ViewGroup_addView(root, ExtraModes_label(ctx, text, 13, 4294967295, false), PortMenu_box(ctx, PortMenu_FILL, PortMenu_WRAP, 8, 8));
+    ViewGroup_addView(root, PortMenu_plainButton(ctx, "Download", OnlineStore_anon7_new(m)), PortMenu_box(ctx, PortMenu_FILL, 36, 8, 8));
+    OnlineStore_showShop(ctx, root, old, true);
+}
+
+/* completo: 0 TODO */
+J2CList * OnlineStore_startPage(void) {
+    (OnlineStore_pictureUrls = J2CList_new());
+    (OnlineStore_pictureViews = J2CList_new());
+    return PortMenu_newPage();
+}
+
+/* completo: 0 TODO */
+LinearLayout * OnlineStore_shopPage(Context * ctx) {
+    LinearLayout * root = PortMenu_linear(ctx, true);
+    PortMenu_picture(ctx, root, "Store/ui_back.png", 0xFF0B2A4A);
+    LinearLayout * bar = PortMenu_shopBar(ctx);
+    PortMenu_addBarButton(ctx, bar, "Exit", 110, OnlineStore_anon8_new());
+    ViewGroup_addView(root, bar, PortMenu_box(ctx, PortMenu_FILL, 42, 0, 0));
+    return root;
+}
+
+/* completo: 0 TODO */
+void OnlineStore_showShop(Context * ctx, View * root, J2CList * old, bool toList) {
+    (OnlineStore_exitPage = OnlineStore_anon9_new(toList));
+    PortMenu_showPage(ctx, root, old, OnlineStore_exitPage);
+    OnlineStore_loadPicture(0, PortMenu_pageId);
 }
 
 /* completo: 0 TODO */
@@ -274,6 +363,12 @@ void OnlineStore_finishInstall(Mod * m, int32_t target) {
         return;
         }
     }
+    int32_t got = J2CList_indexOfK(OnlineStore_gotPictures, ((const void *)(m->thumb)), J2C_K_STR);
+    if ((got >= 0)) {
+        {
+        NetFile_saveIcon(File_getAbsolutePath(Utility_getFile(OnlineStore_pictureFile(got))), File_getAbsolutePath(Utility_getFile(J2C_concat(J2C_concat("Store/char", Utility_InttoString(2, target)), ".png"))), m->cropX, m->cropY, m->cropSize);
+        }
+    }
     Utility_saveOnlineChar(target, OnlineStore_saleText(m), m->price);
     touhouflowerstap_ensureTotalChars((target + 1));
     OnlineStore_message(J2C_concat(m->name, ExtraModes_tr(": baixado. Desbloqueie na loja.", ": downloaded. Unlock it in the store.")));
@@ -282,31 +377,18 @@ void OnlineStore_finishInstall(Mod * m, int32_t target) {
 /* completo: 0 TODO */
 void OnlineStore_message(const char * text) {
     Context * ctx = Utility_activ;
-    J2CList * b = J2CList_new();
-    J2CList_add(b, (void *)(ExtraModes_label(ctx, text, 15, 4294967295, false)));
-    J2CList_add(b, (void *)(OnlineStore_backToStore(ctx)));
-    OnlineStore_page(ctx, ExtraModes_tr("Loja online", "Online store"), b);
-}
-
-/* completo: 0 TODO */
-TextView * OnlineStore_backToStore(Context * ctx) {
-    return ExtraModes_button(ctx, ExtraModes_tr("Voltar", "Back"), OnlineStore_anon12_new());
-}
-
-/* completo: 0 TODO */
-void OnlineStore_leaveOnline(void) {
-    NetFile_netCancel();
-    PortMenu_store();
-}
-
-/* completo: 0 TODO */
-void OnlineStore_page(Context * ctx, const char * title, J2CList * b) {
-    PortMenu_showMenu(ctx, title, b);
-    (ExtraModes_backAction = OnlineStore_anon13_new());
+    J2CList * old = OnlineStore_startPage();
+    LinearLayout * root = OnlineStore_shopPage(ctx);
+    TextView * t = ExtraModes_label(ctx, text, 16, 4294967295, false);
+    ViewGroup_addView(root, t, LayoutParams_newW(PortMenu_FILL, 0, 1.0f));
+    OnlineStore_showShop(ctx, root, old, false);
 }
 
 void OnlineStore__clinit(void) {
     OnlineStore_DIR = "Store/Online/";
     OnlineStore_DEFAULT_URL = "https://github.com/GdGohan/TapUtilPlus/raw/refs/heads/main/CHARS/OnlineStoreExample.ini";
+    OnlineStore_pictureUrls = J2CList_new();
+    OnlineStore_pictureViews = J2CList_new();
+    OnlineStore_gotPictures = J2CList_new();
 }
 

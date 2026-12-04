@@ -93,8 +93,6 @@ static void plot(int x, int y, float r, float g, float b, float a) {
   *p = 0xFF000000u | ((uint32_t)(b * 255) << 16) | ((uint32_t)(g * 255) << 8) | (uint32_t)(r * 255);
 }
 #define DIV255(x) ((((x) + 128u) * 257u) >> 16)   /* arredondado, exato para 0..65025 */
-<<<<<<< HEAD
-=======
 /* Alfa do framebuffer: sempre cheio, menos sobre o fundo transparente do visor de VR (tcb_camera.c limpa com alfa 0), onde acumula
  * para a sombra e os efeitos deixarem ver a camera. add = mistura aditiva (so soma luz, nao cobre). */
 #ifdef _WIN32
@@ -105,7 +103,6 @@ static inline uint32_t dst_alpha(uint32_t d, unsigned al, bool add) {
 #else
 #define dst_alpha(d, al, add) 0xFF000000u
 #endif
->>>>>>> deec5fe (commit)
 static inline int ffloor(float x) { int i = (int)x; return i - (x < (float)i); }
 /* Rasterizador por varredura: equacoes de aresta lineares, intervalo [klo,khi] exato por linha (sem testar pixel a pixel),
  * gradientes de cor/UV e caminhos rapidos de mistura (nenhuma, SRC_ALPHA/1-SRC_ALPHA, ONE/1-SRC_ALPHA). */
@@ -168,11 +165,7 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
         }
         unsigned ta = t >> 24; if (!ta) continue;
         unsigned al = caa == 255 ? ta : DIV255(ta * caa); if (!al) continue;
-<<<<<<< HEAD
-        unsigned sr = t & 0xFF, sg = (t >> 8) & 0xFF, sb = (t >> 16) & 0xFF;
-=======
         unsigned sr = t & 0xFF, sg = (t >> 8) & 0xFF, sb = (t >> 16) & 0xFF; uint32_t oa = dst_alpha(*p, al, mode == 4);
->>>>>>> deec5fe (commit)
         if (!white) { sr = DIV255(sr * cr); sg = DIV255(sg * cg); sb = DIV255(sb * cb2); }
         if (mode == 1) {
           if (al == 255) { *p = 0xFF000000u | (sb << 16) | (sg << 8) | sr; continue; }
@@ -187,11 +180,7 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
           sr += DIV255((d & 0xFF) * ia); sg += DIV255(((d >> 8) & 0xFF) * ia); sb += DIV255(((d >> 16) & 0xFF) * ia);
           if (sr > 255) sr = 255; if (sg > 255) sg = 255; if (sb > 255) sb = 255;
         }
-<<<<<<< HEAD
-        *p = 0xFF000000u | (sb << 16) | (sg << 8) | sr;
-=======
         *p = oa | (sb << 16) | (sg << 8) | sr;
->>>>>>> deec5fe (commit)
       }
       continue;
     }
@@ -218,11 +207,7 @@ static void tri(const GLVertex *a, const GLVertex *b, const GLVertex *c, bool te
       if (mode == 1) { rr = r * al + dr * (1 - al); gg = g * al + dg * (1 - al); bb = bl * al + db * (1 - al); }
       else           { rr = r + dr * (1 - al);      gg = g + dg * (1 - al);      bb = bl + db * (1 - al); }
       if (rr > 1) rr = 1; if (gg > 1) gg = 1; if (bb > 1) bb = 1; if (rr < 0) rr = 0; if (gg < 0) gg = 0; if (bb < 0) bb = 0;
-<<<<<<< HEAD
-      *p = 0xFF000000u | ((uint32_t)(bb * 255) << 16) | ((uint32_t)(gg * 255) << 8) | (uint32_t)(rr * 255);
-=======
       *p = dst_alpha(d, (unsigned)((al < 0 ? 0 : al > 1 ? 1 : al) * 255), mode == 4) | ((uint32_t)(bb * 255) << 16) | ((uint32_t)(gg * 255) << 8) | (uint32_t)(rr * 255);
->>>>>>> deec5fe (commit)
     }
   }
 }

@@ -47,10 +47,7 @@ Spec  spec_make(int mode, int size);
 void  view_measure(View *v, Spec w, Spec h);
 void  view_layout(View *v, int l, int t, int r, int b);
 void  view_draw(View *v, Canvas *c, float alpha, bool showFocus);
-<<<<<<< HEAD
-=======
 void  ui_root_forget(const View *v);                        /* View_free: nenhuma raiz pode continuar apontando para v */
->>>>>>> deec5fe (commit)
 void  view_abs_pos(const View *v, float *x, float *y);
 View *view_hit(View *v, float x, float y);                 /* x,y nas coords do PAI de v */
 void  list_free_rows(View *v);

@@ -33,17 +33,11 @@ void NewsData_drawUpdate(NewsData *self, GL10 * gl, GlobalWork * gw) {
     (__vertex[5] = (-(y + h)));
     (__vertex[8] = (x + w));
     (__vertex[9] = (-y));
-<<<<<<< HEAD
-    Graphics2D_drawMode(Graphics2D_getInstance(), gl, 2);
-    Graphics2D_setColor(Graphics2D_getInstance(), gl, 255, 255, 255, 255);
-    Graphics2D_drawTexture__2(Graphics2D_getInstance(), gl, AndroidGLTexture_GetImage(self->updateTexture), __vertex, __coord);
-=======
     Graphics2D_clearMatrix(Graphics2D_getInstance(), gl);
     Graphics2D_drawMode(Graphics2D_getInstance(), gl, 0);
     Graphics2D_setColorGl(Graphics2D_getInstance(), gl, 255, 255, 255, 255);
     Graphics2D_drawTexture__2(Graphics2D_getInstance(), gl, AndroidGLTexture_GetImage(self->updateTexture), __vertex, __coord);
     J2C_arrfree(__vertex); J2C_arrfree(__coord);   /* Java deixava para o GC */
->>>>>>> deec5fe (commit)
     Graphics2D_clearMatrix(Graphics2D_getInstance(), gl);
     Graphics2D_drawMode(Graphics2D_getInstance(), gl, 0);
 }
