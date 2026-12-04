@@ -2,7 +2,7 @@ void CharT__clinit(void) {
     CharT_synchrospeed = 0;
     CharT_iPlayerNoT = 0;
     CharT_iPlayerSubT = NULL;
-    CharT_KV = J2C_TODO("metodo de objeto sem tipo", "compile");
+    CharT_KV = Pattern_compile("([A-Za-z][A-Za-z\\-_]*):\\s*(\\S+)");
     CharT_trules = J2CList_new();
     CharT_subFolders = J2CList_new();
     CharT_trulesStamp = INT64_MIN;

@@ -15,6 +15,7 @@ e o resultado fica em `projeto/PORT_C/`. A camada que substitui o Android (GL, �
 - `projeto/Tools/mugen_convert.py` — converte personagens de MUGEN (veja `files/info/MUGEN.md`).
 - `projeto/Tools/` — tradutor (`j2c.py`, `regen_port.py`), overrides, testes e scripts de build.
 - `projeto/DOCUMENTATION/` — documentação técnica. `HISTORICO.md` registra todas as rodadas.
+- `NOVIDADES.md` — tudo o que esta versão tem a mais que o jogo de 2013.
 - `docs/` — site do projeto (abra `docs/index.html`; para publicar, ative o GitHub Pages na pasta `docs`).
 - `.github/workflows/build.yml` — CI: compila cada plataforma.
 

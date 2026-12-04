@@ -38,6 +38,7 @@ import java.util.concurrent.ExecutorService;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import java.util.ArrayList;
+import java.util.regex.Pattern;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -108,7 +109,7 @@ public class CharT extends Activity {
         @Override public String toString() { return sub == null ? String.valueOf(ch) : ch + "/" + sub; }
     }
 
-    private static final java.util.regex.Pattern KV = java.util.regex.Pattern.compile("([A-Za-z][A-Za-z\\-_]*):\\s*(\\S+)");
+    private static final Pattern KV = Pattern.compile("([A-Za-z][A-Za-z\\-_]*):\\s*(\\S+)");
 
     private static final ArrayList<TRule> trules = new ArrayList<TRule>();
     private static final java.util.HashSet<String> subFolders = new java.util.HashSet<String>();
@@ -187,10 +188,10 @@ public class CharT extends Activity {
     static synchronized java.util.LinkedHashSet<Form> formNodesFor(int base) {
         refreshRules();
         java.util.LinkedHashSet<Form> out = new java.util.LinkedHashSet<Form>();
-        java.util.HashSet<Form> seen = new java.util.HashSet<Form>();
+        java.util.HashSet<String> seen = new java.util.HashSet<String>(); // por texto: no port em C o conjunto não usa Form.equals
         java.util.ArrayDeque<Form> q = new java.util.ArrayDeque<Form>();
         Form start = new Form(base, null);
-        seen.add(start);
+        seen.add(base + "/");
         q.add(start);
         while (!q.isEmpty()) {
             Form a = q.poll();
@@ -199,7 +200,7 @@ public class CharT extends Activity {
                 if (r.achar != a.ch) continue;
                 if (r.asub == null ? a.sub != null : !r.asub.equals(a.sub)) continue;
                 Form d = new Form(r.tchar, r.sub);
-                if (seen.add(d)) {
+                if (seen.add(r.tchar + "/" + (r.sub == null ? "" : r.sub))) {
                     out.add(d);
                     q.add(d);
                 }

@@ -457,3 +457,11 @@ ausentes marcados como indisponíveis e botão de posicionar botões removido da
 - **Site:** `docs/index.html`, com funções, comparação com o original e plataformas. As imagens são capturas do port.
 - **iPhone 4 a 5c:** job `ios-armv7` no CI (SDK do iOS 14.5, iOS 7 ou mais novo). Ainda não compilado nem testado.
 - **iOS:** os dados são procurados na pasta Documents do app, que agora aparece no iTunes e no Arquivos.
+
+## Transformações nos ports e lista de novidades (2026-12-04)
+
+- **Transformações e animações XML não funcionavam nos ports:** o tradutor não entende `java.util.regex.Pattern.compile` por extenso e deixava o padrão vazio
+  (`CharT.KV`, `Utility.CHAR_RE`). Use `import` e `Pattern.compile`.
+- `CharT.formNodesFor` entrava em laço infinito com regras de ida e volta (0 vira 9, 9 vira 0): os conjuntos em C não usam `equals`. Agora compara por texto.
+- Teste: `TCB_TRANSF=1`. No PC o personagem 0 virou o 9. A animação XML rodou sem travar, mas não foi conferida na tela.
+- `NOVIDADES.md`: comparação com o código do jogo de 2013.

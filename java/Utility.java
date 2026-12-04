@@ -37,6 +37,7 @@ import android.os.Handler;
 import android.os.Looper;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.regex.Pattern;
 import java.util.Map;
 import java.io.ByteArrayInputStream;
 import android.util.Base64;
@@ -425,8 +426,8 @@ public class Utility {
         return out;
     }
     
-    private static final java.util.regex.Pattern CHAR_RE =
-        java.util.regex.Pattern.compile("^CHAR(\\d+)\\b");
+    private static final Pattern CHAR_RE =
+        Pattern.compile("^CHAR(\\d+)\\b");
 
     /** Valor de KEY: numa linha do Xml.dac ("" se vazio, null se não existir). */
     private static String dacField(String line, String key) {

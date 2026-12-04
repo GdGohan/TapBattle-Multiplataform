@@ -176,7 +176,7 @@ J2CList * CharT_formNodesFor(int32_t base) {
     J2CList * seen = J2CList_new();
     J2CList * q = J2CList_new();
     Form * start = Form_new(base, NULL);
-    J2CList_addUniqueK(seen, (void *)(start), J2C_K_PTR);
+    J2CList_addUniqueK(seen, (void *)(J2C_strkeep(J2C_concat(Str_valueOfI((int32_t)(base)), "/"))), J2C_K_STR);
     J2CList_add(q, (void *)(start));
     while ((!(J2CList_size(q) == 0))) {
         {
@@ -191,7 +191,7 @@ J2CList * CharT_formNodesFor(int32_t base) {
                 continue;
             }
             Form * d = Form_new(r->tchar, r->sub);
-            if (J2CList_addUniqueK(seen, (void *)(d), J2C_K_PTR)) {
+            if (J2CList_addUniqueK(seen, (void *)(J2C_strkeep(J2C_concat(J2C_concat(Str_valueOfI((int32_t)(r->tchar)), "/"), ((r->sub == NULL) ? "" : r->sub)))), J2C_K_STR)) {
                 {
                 J2CList_addUniqueK(out, (void *)(d), J2C_K_PTR);
                 J2CList_add(q, (void *)(d));
@@ -543,7 +543,7 @@ void CharT__clinit(void) {
     CharT_synchrospeed = 0;
     CharT_iPlayerNoT = 0;
     CharT_iPlayerSubT = NULL;
-    CharT_KV = J2C_TODO("metodo de objeto sem tipo", "compile");
+    CharT_KV = Pattern_compile("([A-Za-z][A-Za-z\\-_]*):\\s*(\\S+)");
     CharT_trules = J2CList_new();
     CharT_subFolders = J2CList_new();
     CharT_trulesStamp = INT64_MIN;

@@ -1,0 +1,80 @@
+# O que esta versão tem de novo
+
+Comparação com o *Dragon Ball Tap Battle* de 2013, feita a partir do código dos dois jogos. O código do original está em
+[Ramasticly/Tap-Battle-PSP](https://github.com/Ramasticly/Tap-Battle-PSP/tree/HEAD/original/java).
+
+**O original já tinha:** batalha em três dificuldades, treino, ranking, cartas, esferas do dragão, paredes que quebram e luta por Bluetooth.
+
+**O que saiu:** o ranking não está mais no menu. No lugar dele entrou o Versus contra a CPU.
+
+Na coluna **Onde**:
+
+- **Todos:** Android e ports em C.
+- **Ports:** só nos ports em C.
+- **Android:** só no APK original em Java; nos ports ainda não funciona.
+- **Todos, sem teste:** o código está nos ports, mas ainda não foi testado neles.
+
+## Modos de jogo
+
+| Novidade | O que faz | Onde |
+|---|---|---|
+| Versus contra a CPU | Luta avulsa, com escolha do adversário, do cenário e da música | Todos, sem teste |
+| Equipe | De 1 contra 1 até 5 contra 5, no Versus e no Treino. Troca tocando no ícone do personagem | Todos, sem teste |
+| Torneio | Chave de 4, 8 ou 16 lutadores, conforme a dificuldade | Todos |
+| Mission 100 | 100 lutas seguidas, cada vez mais difíceis, com recorde salvo | Todos |
+| Eventos | Séries de lutas com data de início e fim e prêmio em Zeni | Todos |
+| História | Sagas e episódios com diálogos, vozes e vídeos, inclusive no meio da luta | Todos, sem teste |
+| Introdução | Tour guiado antes do título | Todos, sem teste |
+
+## Lutadores
+
+| Novidade | O que faz | Onde |
+|---|---|---|
+| Transformações | O personagem vira outro durante a luta, sem tela de carregamento | Todos |
+| Combos próprios | Sequências de botões por personagem, em arquivo de texto | Todos |
+| Roupas e versões | Várias versões do mesmo personagem | Todos, sem teste |
+| Paletas | Cores alternativas para personagens e cenários | Todos, sem teste |
+| Troca de lado | Um golpe pode trocar os personagens dos dois jogadores | Todos, sem teste |
+| Personagens novos | Basta copiar os arquivos para a pasta do jogo | Todos |
+| Personagens de MUGEN | Conversor em desenvolvimento ([como usar](files/info/MUGEN.md)) | Ports |
+
+## Cenários e efeitos
+
+| Novidade | O que faz | Onde |
+|---|---|---|
+| Paredes ajustáveis | No original a parede já quebrava. Agora dá para definir, por cenário, onde ela fica, quanto aguenta e quantas vezes quebra | Todos |
+| Cenário que muda | Um golpe pode trocar o cenário da luta | Todos, sem teste |
+| Sombra | Encolhe quando o lutador pula ou voa | Todos |
+| Clima | Efeitos animados na frente do cenário | Todos, sem teste |
+| Zoom da câmera | Ajustável por arquivo | Todos, sem teste |
+| Cenas de golpe | Animações em XML e vídeos durante a luta | Todos, sem teste |
+| Texturas animadas e modelos 3D | GIF, APNG, vídeo e OBJ dentro dos personagens e cenários | Android |
+| Câmera no cenário | A imagem da câmera vira o fundo da luta | Ports |
+| VR e 3D | Óculos de celular, TV 3D, OpenXR e a tela do 3DS | Ports |
+
+## Menus, loja e som
+
+| Novidade | O que faz | Onde |
+|---|---|---|
+| Zeni e loja | Desbloqueia personagens e cartas, com bônus diário | Todos |
+| Loja online | Baixa personagens novos | Android, PC e iOS |
+| Seleção de personagens | Posição dos ícones editável, com [editor visual](files/Config/select/editor_layout_selecao.html) | Todos |
+| Sala de música | Toca as trilhas do jogo | Todos |
+| Música da luta | Escolha com prévia antes da batalha | Todos, sem teste |
+| Banner de notícias | Imagem no menu, baixada da internet | Todos (consoles mostram um arquivo local) |
+| Idiomas | Aceita arquivos em português, inglês e espanhol | Todos, sem teste |
+
+## Controles e rede
+
+| Novidade | O que faz | Onde |
+|---|---|---|
+| Controle e teclado | Jogam a luta, os menus e os minijogos | Todos |
+| Luta em rede local | Dois aparelhos na mesma rede | Todos, menos o navegador |
+| Lobby online | Lista de jogadores e convites | Android |
+
+## Para quem faz mods
+
+- As opções ficam em arquivos de texto na pasta `Config`. Não é preciso recompilar. A lista está em [`files/info/README.md`](files/info/README.md).
+- Os personagens podem ser lidos de `.pac`, de uma pasta ou de um ZIP.
+- O app Android abre e remonta os arquivos do jogo (`.pac`, `.dac`, `.spr`, `.cnv`) e tem menu de depuração.
+- O mesmo código roda em 13 plataformas. Veja a tabela no [`README.md`](README.md#plataformas).

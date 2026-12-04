@@ -4266,7 +4266,7 @@ void Utility__clinit(void) {
     Utility_useM = false;
     Utility_buttons = J2CMap_new();
     Utility_LINE_CACHE = J2CMap_new();
-    Utility_CHAR_RE = J2C_TODO("metodo de objeto sem tipo", "compile");
+    Utility_CHAR_RE = Pattern_compile("^CHAR(\\d+)\\b");
     Utility_dacChr = J2C_NEWARR(int32_t, 0);
     Utility_dacAno = J2C_NEWARR(int32_t, 0);
     Utility_dacVal = J2C_NEWARR2(const char * *, 0, 0);

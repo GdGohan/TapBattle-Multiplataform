@@ -327,6 +327,12 @@ void tcb_test_frame(int frame) {
     for (; *c; c++) { if (*c == ',') at++; else if (at == want) g_pad |= btn_bit(*c); }
     static int la = -1; int an = TCBManajer_tcbPlayer[0]->obj ? (int)TCBManajer_tcbPlayer[0]->obj->ano : -1; if (an != la) { la = an; fprintf(stderr, "[SEQ bf=%d] md=%d ano=%d vida=%d dist=%d cancel=%d\n", bf, (int)TCBManajer_tcbPlayer[0]->md, an, (int)TCBManajer_Life[1], (int)((TCBManajer_PlayerXPos[1] - TCBManajer_PlayerXPos[0]) >> 16), (int)TCBManajer_CancelTime[0]); }
   }
+  if (getenv("TCB_TRANSF") && bf >= 60) {   /* carrega a energia com a raiva cheia (bf 60) e depois leva dano (bf 300): mostra quando o personagem do jogador muda */
+    static int lc = -99; TCB *p = TCBManajer_tcbPlayer[0];
+    if (bf == 60 && p) { TCBManajer_AngryOn[0] = true; TCBManajer_Synchro[0] = TCBManajer_SynchroMax[0]; p->md = 902; p->lp = 0; }
+    if (bf == 300) { TCBManajer_Life[0] = 10; TCBManajer_Synchro[0] = 0; }
+    if (TCBManajer_LoadData[3] != lc) { lc = TCBManajer_LoadData[3]; fprintf(stderr, "[TRANSF bf=%d] personagem %d\n", bf, lc); }
+  }
   if (getenv("TCB_MOVES") && bf >= 60) {   /* dispara cada golpe da tabela (HDAT 4), um a cada 150 quadros: animacoes pelas quais passou e dano */
     static const int T[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17 }; extern void tcb_shot_now(void);
     static char an[300]; static int dmg, l0, la; int i = (bf - 60) / 150, k = (bf - 60) % 150; TCB *tp = TCBManajer_tcbPlayer[0]; g_pad = 0;

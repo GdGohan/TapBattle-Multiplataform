@@ -50,6 +50,12 @@ td:last-child { background: #fff9c8; font-weight: 600; }
 .nao { color: #5f6d65; }
 .nota { font-size: 14px; margin: 0 4px 12px; }
 
+.novos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px; }
+.novos div { background: #fffffff0; border: 2px solid #1272a5; padding: 10px 14px; }
+.novos h3 { color: #c4000f; font-size: 18px; margin-bottom: 4px; }
+.novos ul { list-style: none; } .novos li { padding-left: 22px; position: relative; }
+.novos li::before { content: "★"; position: absolute; left: 0; color: #ef7d00; }
+
 #ficha { background: linear-gradient(90deg, #003a20, #0a5a2c 50%, #003a20); color: #fff; padding: 20px 90px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; }
 #ficha div { display: grid; grid-template-columns: 60px 1fr; gap: 0 8px; align-items: center; }
 #ficha i { grid-row: span 2; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font: 900 17px/.9 sans-serif; text-align: center; color: #c4000f; border: 2px solid #fff3; background: radial-gradient(circle at 35% 28%, #fffbd0, #ffc21c 45%, #ef7d00); }
@@ -64,7 +70,7 @@ footer p + p { margin-top: 6px; }
   #capa { height: 300px; } h1 { order: -1; width: auto; font-size: 13vw; letter-spacing: -2px; } h1 span { -webkit-text-stroke-width: 8px; } h1 span + span { font-size: 12vw; } h1 small { font-size: 17px; }
   #pv { width: 100%; height: auto; aspect-ratio: 16 / 9; }
   .faixa { height: auto; width: 100%; flex-direction: column; gap: 10px; padding: 14px 0; } .faixa::before { width: auto; right: -10px; height: auto; } .faixa b { font-size: 18px; text-align: center; }
-  .quadro { margin: 0 10px 20px; padding: 14px 10px 4px; } .grade, #ficha { grid-template-columns: minmax(0, 1fr); } #ficha { padding: 18px 16px; }
+  .quadro { margin: 0 10px 20px; padding: 14px 10px 4px; } .grade, .novos, #ficha { grid-template-columns: minmax(0, 1fr); } #ficha { padding: 18px 16px; }
   .painel h2, .titulo { margin-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
