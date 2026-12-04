@@ -12,3 +12,12 @@ suportado:** o SDL2 2.30.9 não gera ARMv6, o CMake usa `DEPLOYMENT_TARGET 12.0`
 
 * Os dados do jogo (`assets/`, `font.ttf`) ficam na pasta Documents do app (pelo iTunes/Arquivos). Para instalar num
   aparelho, assine o `.app` ou empacote como `.ipa` (AltStore/Sideloadly). O CI gera `TapBattle-unsigned.ipa`.
+<<<<<<< HEAD
+=======
+
+## Controles
+
+Toque na tela ou controle Bluetooth (A toca nos menus e ataca, B é o ki, L toca no ícone do personagem). Tabela completa no `README.md` da raiz.
+
+Câmera e VR: câmera traseira ou frontal e VR de celular. Ver `../CAMERA_VR.md`.
+>>>>>>> deec5fe (commit)

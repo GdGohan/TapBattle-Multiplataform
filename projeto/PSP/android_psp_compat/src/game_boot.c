@@ -3,6 +3,10 @@
  * + AndroidGLRender.onSurfaceCreated/onDrawFrame do Android. */
 #ifndef __PSP__
 #include <stdlib.h>
+<<<<<<< HEAD
+=======
+#include <math.h>
+>>>>>>> deec5fe (commit)
 #include "android_psp.h"
 #include "j2c_all.h"
 #include "ap_prof.h"
@@ -89,6 +93,15 @@ static void resize_common(void) {
   AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, GS_W, GS_H);
 }
 
+<<<<<<< HEAD
+=======
+/* Mouse sem botao apertado: leva o cursor do controle junto, para o Z (botao A) tocar onde o mouse aponta. Fica invisivel ate o teclado ser usado. */
+void TCB_pointer(float x, float y) {
+  static float px = -99.f, py = -99.f; WhiteBallController *b = Utility_whiteBall;
+  if (!b || (fabsf(x - px) < 3.f && fabsf(y - py) < 3.f)) return;      /* tremida do mouse nao tira o cursor das setas do lugar */
+  px = x; py = y; b->x = (int32_t)x; b->y = (int32_t)y; b->placed = true; b->use = false;
+}
+>>>>>>> deec5fe (commit)
 void TCB_touch_event(const void *me) { on_touch((const MotionEvent *)me, NULL); }
 void TCB_touch(int action, float x, float y) {
   MotionEvent me = {0}; me.action = action; me.pointerCount = 1; me.x[0] = x; me.y[0] = y; me.source = 0x1002;
@@ -135,6 +148,10 @@ void TCB_ui_frame(bool hasTouch) {
    * fecha esse quadro uma vez (GLES_endFrame), desenha os quadros de UI (begin/draw/end) e so reabre o quadro do jogo quando o dialogo fechou. */
   static bool outerClosed;
   if (!outerClosed) { GLES_endFrame(); outerClosed = true; }
+<<<<<<< HEAD
+=======
+  { extern void tcb_test_ui_frame(void); tcb_test_ui_frame(); }
+>>>>>>> deec5fe (commit)
   g_in.touchEmulation = false;   /* dialogo: so setas/botoes, sem cursor emulado */
   Input_poll(&g_in);
   Looper_loopOnce();

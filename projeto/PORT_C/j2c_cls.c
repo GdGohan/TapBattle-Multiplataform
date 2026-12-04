@@ -1,6 +1,10 @@
 #include "j2c_all.h"
 
+<<<<<<< HEAD
 static const int32_t j2c_parent[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 245, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 174, 395, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 245, 0, 0, 0, 0, 0, 0, 0, 0, 0, 174, 395, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 245, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 421, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+=======
+static const int32_t j2c_parent[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 248, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 176, 423, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 248, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 176, 423, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 248, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 450, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+>>>>>>> deec5fe (commit)
 int32_t J2C_cls_parent(int32_t id) { return (id > 0 && id < (int32_t)(sizeof(j2c_parent) / sizeof(int32_t))) ? j2c_parent[id] : 0; }
 bool J2C_isinst(const void *obj, int32_t id) {
     if (!obj) return false;
@@ -1968,6 +1972,11 @@ void j2c_virt_run_0(void *self) {
     case ExtraModes_anon19_anon1_anon1_CLSID: ExtraModes_anon19_anon1_anon1_run((ExtraModes_anon19_anon1_anon1 *)self); return;
     case ExtraModes_anon21_CLSID: ExtraModes_anon21_run((ExtraModes_anon21 *)self); return;
     case ExtraModes_anon22_CLSID: ExtraModes_anon22_run((ExtraModes_anon22 *)self); return;
+<<<<<<< HEAD
+=======
+    case ExtraModes_anon23_CLSID: ExtraModes_anon23_run((ExtraModes_anon23 *)self); return;
+    case ExtraModes_anon24_CLSID: ExtraModes_anon24_run((ExtraModes_anon24 *)self); return;
+>>>>>>> deec5fe (commit)
     case ForegroundService_anon1_CLSID: ForegroundService_anon1_run((ForegroundService_anon1 *)self); return;
     case Picker_anon3_CLSID: Picker_anon3_run((Picker_anon3 *)self); return;
     case Picker_anon4_CLSID: Picker_anon4_run((Picker_anon4 *)self); return;
@@ -2014,6 +2023,22 @@ void j2c_virt_run_0(void *self) {
     case OnlineSearch_anon9_anon1_CLSID: OnlineSearch_anon9_anon1_run((OnlineSearch_anon9_anon1 *)self); return;
     case OnlineSearch_anon10_CLSID: OnlineSearch_anon10_run((OnlineSearch_anon10 *)self); return;
     case OnlineSearch_anon10_anon1_CLSID: OnlineSearch_anon10_anon1_run((OnlineSearch_anon10_anon1 *)self); return;
+<<<<<<< HEAD
+=======
+    case OnlineStore_anon1_CLSID: OnlineStore_anon1_run((OnlineStore_anon1 *)self); return;
+    case OnlineStore_anon2_CLSID: OnlineStore_anon2_run((OnlineStore_anon2 *)self); return;
+    case OnlineStore_anon3_CLSID: OnlineStore_anon3_run((OnlineStore_anon3 *)self); return;
+    case OnlineStore_anon4_CLSID: OnlineStore_anon4_run((OnlineStore_anon4 *)self); return;
+    case OnlineStore_anon5_CLSID: OnlineStore_anon5_run((OnlineStore_anon5 *)self); return;
+    case OnlineStore_anon6_CLSID: OnlineStore_anon6_run((OnlineStore_anon6 *)self); return;
+    case OnlineStore_anon7_CLSID: OnlineStore_anon7_run((OnlineStore_anon7 *)self); return;
+    case OnlineStore_anon8_CLSID: OnlineStore_anon8_run((OnlineStore_anon8 *)self); return;
+    case OnlineStore_anon9_CLSID: OnlineStore_anon9_run((OnlineStore_anon9 *)self); return;
+    case OnlineStore_anon10_CLSID: OnlineStore_anon10_run((OnlineStore_anon10 *)self); return;
+    case OnlineStore_anon11_CLSID: OnlineStore_anon11_run((OnlineStore_anon11 *)self); return;
+    case OnlineStore_anon12_CLSID: OnlineStore_anon12_run((OnlineStore_anon12 *)self); return;
+    case OnlineStore_anon13_CLSID: OnlineStore_anon13_run((OnlineStore_anon13 *)self); return;
+>>>>>>> deec5fe (commit)
     case OnlineStoreActivity_anon2_CLSID: OnlineStoreActivity_anon2_run((OnlineStoreActivity_anon2 *)self); return;
     case OnlineStoreActivity_anon2_anon1_CLSID: OnlineStoreActivity_anon2_anon1_run((OnlineStoreActivity_anon2_anon1 *)self); return;
     case OnlineStoreActivity_anon5_CLSID: OnlineStoreActivity_anon5_run((OnlineStoreActivity_anon5 *)self); return;
@@ -2027,6 +2052,18 @@ void j2c_virt_run_0(void *self) {
     case OnlineStoreActivity_anon11_CLSID: OnlineStoreActivity_anon11_run((OnlineStoreActivity_anon11 *)self); return;
     case OnlineStoreActivity_anon12_CLSID: OnlineStoreActivity_anon12_run((OnlineStoreActivity_anon12 *)self); return;
     case Palette_anon1_CLSID: Palette_anon1_run((Palette_anon1 *)self); return;
+<<<<<<< HEAD
+=======
+    case PortMenu_anon1_CLSID: PortMenu_anon1_run((PortMenu_anon1 *)self); return;
+    case PortMenu_anon2_CLSID: PortMenu_anon2_run((PortMenu_anon2 *)self); return;
+    case PortMenu_anon3_CLSID: PortMenu_anon3_run((PortMenu_anon3 *)self); return;
+    case PortMenu_anon4_CLSID: PortMenu_anon4_run((PortMenu_anon4 *)self); return;
+    case PortMenu_anon5_CLSID: PortMenu_anon5_run((PortMenu_anon5 *)self); return;
+    case PortMenu_anon6_CLSID: PortMenu_anon6_run((PortMenu_anon6 *)self); return;
+    case PortMenu_anon7_CLSID: PortMenu_anon7_run((PortMenu_anon7 *)self); return;
+    case PortMenu_anon8_CLSID: PortMenu_anon8_run((PortMenu_anon8 *)self); return;
+    case PortMenu_anon9_CLSID: PortMenu_anon9_run((PortMenu_anon9 *)self); return;
+>>>>>>> deec5fe (commit)
     case PreBattle_anon1_CLSID: PreBattle_anon1_run((PreBattle_anon1 *)self); return;
     case SoundEffect_anon1_CLSID: SoundEffect_anon1_run((SoundEffect_anon1 *)self); return;
     case SoundEffect_anon2_CLSID: SoundEffect_anon2_run((SoundEffect_anon2 *)self); return;

@@ -713,13 +713,66 @@ public class Utility {
      *   jogo por TCBManajer.applyGamepadButtons().
      */
     public static void injectGamepad(KeyData kd, GamepadInput gp) {
+<<<<<<< HEAD
         if (useM || TCBManajer.bPause) {
+=======
+        trackPanelButtons(gp);
+        if (useM || TCBManajer.bPause || battleCursor()) {
+>>>>>>> deec5fe (commit)
             if (whiteBall != null) whiteBall.step(GetGlobalWork(), gp, kd);
         } else if (whiteBall != null) {
             whiteBall.release(kd);
         }
     }
 
+<<<<<<< HEAD
+=======
+    /**
+     * Luta sem os botoes do gamepad na tela (choque de poderes, cenas): em aparelhos sem toque o cursor precisa aparecer.
+     * No Android ha toque, entao nunca; o port C troca esta funcao (Tools/overrides/Utility.c).
+     */
+    public static boolean battleCursor() {
+        return false;
+    }
+
+    private static int panelHeld, panelPend, panelAge;
+
+    /** Guarda por alguns quadros cada botão recém-apertado: 1 = A, 2 = B, 4 = X, 8 = Y. */
+    private static void trackPanelButtons(GamepadInput gp) {
+        int now = 0;
+        if (gp.held(android.view.KeyEvent.KEYCODE_BUTTON_A)) now |= 1;
+        if (gp.held(android.view.KeyEvent.KEYCODE_BUTTON_B)) now |= 2;
+        if (gp.held(android.view.KeyEvent.KEYCODE_BUTTON_X)) now |= 4;
+        if (gp.held(android.view.KeyEvent.KEYCODE_BUTTON_Y)) now |= 8;
+        int edge = now & ~panelHeld;
+        panelHeld = now;
+        if (edge != 0) {
+            panelPend |= edge;
+            panelAge = 6;
+        } else if (panelAge > 0) {
+            --panelAge;
+            if (panelAge == 0) panelPend = 0;
+        }
+    }
+
+    /**
+     * Colisão dos personagens: painel verde (kind 0) = botão de ataque (A/X), vermelho (kind 1) = botão de ki (B/Y).
+     * Sem painel do outro tipo na tela, qualquer um dos quatro vale. Cada apertada acerta um painel só.
+     */
+    public static boolean panelHit(int kind) {
+        if (panelPend == 0) return false;
+        int m = panelPend & (kind == 0 ? 5 : 10);
+        if (m == 0) {
+            for (TCB t = TCBManajer.tcbHead.next; t != null; t = t.next) {
+                if (t.md == 625 && t._work[7] != kind) return false;
+            }
+            m = panelPend;
+        }
+        panelPend &= ~(m & -m);
+        return true;
+    }
+
+>>>>>>> deec5fe (commit)
     /** Um mouse/toque real foi usado: esconde o ponteiro do controle até ele ser movido de novo. */
     public static void onRealPointerUsed() {
         if (whiteBall != null) whiteBall.use = false;

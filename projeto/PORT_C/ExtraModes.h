@@ -36,6 +36,10 @@ extern Random * ExtraModes_rnd;
 extern Dialog * ExtraModes_dialog;
 extern MediaPlayer * ExtraModes_introPlayer;
 extern Runnable * ExtraModes_backAction;
+<<<<<<< HEAD
+=======
+extern Bitmap * ExtraModes_menuPicture;
+>>>>>>> deec5fe (commit)
 extern J2CList * ExtraModes_slides;
 extern int32_t ExtraModes_slideIdx;
 extern Runnable * ExtraModes_slideTimer;
@@ -70,8 +74,17 @@ LayoutParams * ExtraModes_lp(Context * ctx, int32_t wDp, int32_t topDp);
 void ExtraModes_setContent(Context * ctx, View * content);
 View * ExtraModes_menuLayout(Context * ctx, const char * title, J2CList * buttons);
 void ExtraModes_showModeMenu(void);
+<<<<<<< HEAD
 void ExtraModes_buildModeMenu(void);
 int64_t ExtraModes_parseDate(const char * v, bool endOfDay);
+=======
+const char * ExtraModes_cameraText(void);
+const char * ExtraModes_vrText(void);
+void ExtraModes_buildModeMenu(void);
+int64_t ExtraModes_parseDate(const char * v, bool endOfDay);
+bool ExtraModes_charExists(int32_t c);
+bool ExtraModes_eventAvailable(Event * e);
+>>>>>>> deec5fe (commit)
 int32_t * ExtraModes_parseList(const char * v, int32_t * avail);
 J2CList * ExtraModes_loadEvents(void);
 bool ExtraModes_eventDone(const char * id);
@@ -95,5 +108,9 @@ void ExtraModes_startIntroMusic(const char * path);
 void ExtraModes_endIntro(void);
 void ExtraModes_nextSlide(void);
 void ExtraModes_showSlide(void);
+<<<<<<< HEAD
+=======
+void ExtraModes_addCameraButtons(Context * ctx, J2CList * b);
+>>>>>>> deec5fe (commit)
 void ExtraModes__clinit(void);
 #endif

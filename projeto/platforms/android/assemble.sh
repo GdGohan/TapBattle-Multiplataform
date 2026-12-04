@@ -69,6 +69,12 @@ for P in INTERNET ACCESS_NETWORK_STATE ACCESS_WIFI_STATE CHANGE_WIFI_MULTICAST_S
 done
 grep -c 'permission.INTERNET' "$M" | sed 's/^/permissao INTERNET no manifesto: /'
 grep -q 'RECORD_AUDIO' "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' "$M"
+<<<<<<< HEAD
+=======
+# Camera no cenario da luta: classe Java ao lado das do SDL + permissao (pedida so quando a opcao e ligada); aparelho sem camera continua podendo instalar
+cp "$HERE/java/TcbCamera.java" "$HERE/java/TcbHttp.java" "$OUT/app/src/main/java/org/libsdl/app/"
+grep -q 'permission.CAMERA"' "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" /><uses-feature android:name="android.hardware.camera" android:required="false" /><uses-feature android:name="android.hardware.camera.autofocus" android:required="false" /><application#' "$M"
+>>>>>>> deec5fe (commit)
 # tela cheia ate o recorte da camera (notch/furo): layoutInDisplayCutoutMode = SHORT_EDGES (1) no onCreate do SDLActivity; modo imersivo vem do SDL (janela fullscreen)
 SA="$OUT/app/src/main/java/org/libsdl/app/SDLActivity.java"
 if [ -f "$SA" ] && ! grep -q 'TCB_CUTOUT' "$SA"; then

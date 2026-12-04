@@ -1,14 +1,25 @@
+<<<<<<< HEAD
 classes: 594  traduzidas: 594  metodos: 3143
 completos: 2448  revisar: 0  parciais: 695
+=======
+classes: 623  traduzidas: 623  metodos: 3222
+completos: 2528  revisar: 0  parciais: 694
+>>>>>>> deec5fe (commit)
 
 TODOs por motivo:
      762  metodo de objeto sem tipo
      753  nome desconhecido
      534  campo de objeto sem tipo
      428  metodo desconhecido
+<<<<<<< HEAD
      403  metodo de objeto externo
      211  API externa sem esse metodo
      160  new de classe externa
+=======
+     402  metodo de objeto externo
+     211  API externa sem esse metodo
+     159  new de classe externa
+>>>>>>> deec5fe (commit)
      132  metodo inexistente
       67  super sem base traduzida
       57  API externa sem stub
@@ -83,11 +94,18 @@ Por classe (parciais):
   PacSpriteReader: 17 TODO
   ActExtractor: 17 TODO
   DbExtractor: 17 TODO
+<<<<<<< HEAD
   AndroidGLView: 16 TODO
+=======
+>>>>>>> deec5fe (commit)
   IndexedImageHelper: 16 TODO
   MenuKit: 16 TODO
   SprExtractor: 16 TODO
   StoryMode: 15 TODO
+<<<<<<< HEAD
+=======
+  AndroidGLView: 14 TODO
+>>>>>>> deec5fe (commit)
   Screen: 14 TODO
   ComboEngine: 13 TODO
   LoadingOverlay: 13 TODO

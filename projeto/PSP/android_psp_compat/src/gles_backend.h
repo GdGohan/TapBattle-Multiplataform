@@ -18,6 +18,10 @@ typedef struct {
   void (*blit)(const uint32_t *abgr, int w, int h);                  /* quadro de video w x h (480x272) em tela cheia; NULL = nao suporta */
 } GLBackend;
 extern const GLBackend *g_gl_backend;
+<<<<<<< HEAD
+=======
+const GLBackend *gles_stereo_real(void);     /* gles_stereo.c: o backend por baixo do embrulho de VR */
+>>>>>>> deec5fe (commit)
 const GLBackend *gles_backend_gu(void);       /* gles_psp.c (so no PSP) */
 const GLBackend *gles_backend_record(void);   /* test/ (host) */
 const GLBackend *gles_backend_c3d(void);      /* gles_c3d.c: GPU do 3DS (citro3d); NULL fora do build 3ds-gpu */

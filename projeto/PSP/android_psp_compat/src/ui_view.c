@@ -81,7 +81,11 @@ View *EditText_new(void) {
 }
 View *ListView_new(void) { View *v = vnew(VK_LIST); if (v) { v->list = calloc(1, sizeof *v->list); v->list->selected = -1; v->clickable = true; v->focusable = true; v->list->divH = 0; } return v; }
 void View_free(View *v) {
+<<<<<<< HEAD
   if (!v) return; for (int i = 0; i < v->nkids; i++) View_free(v->kids[i]);
+=======
+  if (!v) return; ui_root_forget(v); for (int i = 0; i < v->nkids; i++) View_free(v->kids[i]);
+>>>>>>> deec5fe (commit)
   if (v->list) { list_free_rows(v); free(v->list->checked); free(v->list); }
   if (v->anim) ValueAnimator_free(v->anim); if (v->scrollAnim) ValueAnimator_free(v->scrollAnim);
   View_clearAnimation(v);

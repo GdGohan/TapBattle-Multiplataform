@@ -16,3 +16,12 @@ Execute a partir de `projeto/PSP/android_psp_compat`, com o Emscripten (`emsdk`)
 - `favicon-32.png`, `icon-192.png` (manifest) e `splash.png` (tela de carregamento do shell HTML).
 - Pthreads precisam de COOP/COEP no servidor (`Cross-Origin-Opener-Policy: same-origin` e
   `Cross-Origin-Embedder-Policy: require-corp`).
+<<<<<<< HEAD
+=======
+
+## Controles
+
+Os mesmos do PC. Tabela completa no `README.md` da raiz.
+
+Câmera e VR: câmera do navegador e VR lado a lado. Ver `../CAMERA_VR.md`.
+>>>>>>> deec5fe (commit)

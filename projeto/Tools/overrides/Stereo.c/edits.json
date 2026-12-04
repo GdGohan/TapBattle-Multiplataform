@@ -1,0 +1,3 @@
+{
+ "prelude": "#include \"gles_stereo.h\"\n#include \"tcb_camera.h\"\n"
+}

@@ -415,3 +415,12 @@ Arquivos: EBOOT_v030_1_rodada4.PBP, v030_1_arquivos_alterados.zip (219 arquivos 
 
 ## Rodada 9
 Reaplica a rodada 8 (ausente no zip v3), corrige áudio (InttoString, BGM, SoundPool), libera .pac, log em buffer, 333 MHz, swizzle/cache de bind. Detalhes: CHANGES_rodada9.md.
+<<<<<<< HEAD
+=======
+
+## Rodada 13
+Câmera no cenário da luta, VR (celular, lado a lado, OpenXR, 3D do 3DS), cursor na luta em aparelhos sem toque, `Z` tocando nos menus, L/`Q` no ícone do
+personagem, painéis da colisão por tipo de botão e `Alt+Enter`. Sala de música refeita (ficava preta), loja com Zeni, loja online, banner do `news.ini`, eventos com dados
+ausentes marcados como indisponíveis e botão de posicionar botões removido das opções. Nos consoles e celulares ainda não foi testado. Detalhes: `platforms/CAMERA_VR.md` e o
+`README.md` da raiz.
+>>>>>>> deec5fe (commit)

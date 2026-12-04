@@ -78,6 +78,10 @@ Random * ExtraModes_rnd;
 Dialog * ExtraModes_dialog;
 MediaPlayer * ExtraModes_introPlayer;
 Runnable * ExtraModes_backAction;
+<<<<<<< HEAD
+=======
+Bitmap * ExtraModes_menuPicture;
+>>>>>>> deec5fe (commit)
 J2CList * ExtraModes_slides;
 int32_t ExtraModes_slideIdx;
 Runnable * ExtraModes_slideTimer;
@@ -391,6 +395,20 @@ View * ExtraModes_menuLayout(Context * ctx, const char * title, J2CList * button
     LinearLayout_setGravity(col, Gravity_CENTER_HORIZONTAL);
     View_setPadding(col, ExtraModes_dp(ctx, 24), ExtraModes_dp(ctx, 20), ExtraModes_dp(ctx, 24), ExtraModes_dp(ctx, 20));
     ViewGroup_addView(col, ExtraModes_label(ctx, title, 24, 0xFFFFD34D, true), ExtraModes_lp(ctx, 0, 0));
+<<<<<<< HEAD
+=======
+    if ((ExtraModes_menuPicture != NULL)) {
+        {
+        ImageView * iv = ImageView_new();
+        ImageView_setScaleType(iv, 1);
+        ImageView_setImageBitmap(iv, ExtraModes_menuPicture);
+        LayoutParams * ip = ExtraModes_lp(ctx, 84, 6);
+        (ip->height = ExtraModes_dp(ctx, 84));
+        ViewGroup_addView(col, iv, ip);
+        (ExtraModes_menuPicture = NULL);
+        }
+    }
+>>>>>>> deec5fe (commit)
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(buttons); j2c_iNone++) {
         TextView * b = (TextView *)J2CList_get(buttons, j2c_iNone);
         ViewGroup_addView(col, b, ExtraModes_lp(ctx, 320, 12));
@@ -416,6 +434,36 @@ void ExtraModes_showModeMenu(void) {
 }
 
 /* completo: 0 TODO */
+<<<<<<< HEAD
+=======
+const char * ExtraModes_cameraText(void) {
+    int32_t m = Stereo_cameraMode();
+    if ((m == 1)) {
+        return ExtraModes_tr("Câmera no cenário: traseira", "Camera stage: rear");
+    }
+    if ((m == 2)) {
+        return ExtraModes_tr("Câmera no cenário: frontal", "Camera stage: front");
+    }
+    return ExtraModes_tr("Câmera no cenário: desligada", "Camera stage: off");
+}
+
+/* completo: 0 TODO */
+const char * ExtraModes_vrText(void) {
+    int32_t m = Stereo_vrMode();
+    if ((m == 1)) {
+        return ExtraModes_tr("VR: óculos de celular", "VR: phone headset");
+    }
+    if ((m == 2)) {
+        return ExtraModes_tr("VR: TV 3D (lado a lado)", "VR: 3D TV (side by side)");
+    }
+    if ((m == 3)) {
+        return "VR: OpenXR";
+    }
+    return ExtraModes_tr("VR: desligado", "VR: off");
+}
+
+/* completo: 0 TODO */
+>>>>>>> deec5fe (commit)
 void ExtraModes_buildModeMenu(void) {
     Context * ctx = Utility_activ;
     (ExtraModes_backAction = NULL);
@@ -428,10 +476,15 @@ void ExtraModes_buildModeMenu(void) {
         J2CList_add(b, (void *)(ExtraModes_button(ctx, "Events", ExtraModes_anon7_new())));
         }
     }
+<<<<<<< HEAD
+=======
+    ExtraModes_addCameraButtons(ctx, b);
+>>>>>>> deec5fe (commit)
     J2CList_add(b, (void *)(ExtraModes_button(ctx, ExtraModes_tr("Voltar", "Back"), ExtraModes_anon8_new())));
     ExtraModes_setContent(ctx, ExtraModes_menuLayout(ctx, ExtraModes_tr("Modos de Jogo", "Game Modes"), b));
 }
 
+<<<<<<< HEAD
 /* parcial: 4 TODO */
 int64_t ExtraModes_parseDate(const char * v, bool endOfDay) {
     {
@@ -455,6 +508,64 @@ int64_t ExtraModes_parseDate(const char * v, bool endOfDay) {
             }
         }
     }
+=======
+/* AAAA-MM-DD -> millis locais (Calendar do Java). Antes devolvia sempre 0: todo evento com end= aparecia como expirado. */
+int64_t ExtraModes_parseDate(const char * v, bool endOfDay) {
+    int y = 0, m = 0, d = 0;
+    if (v == NULL || v[strspn(v, " ")] == 0) {
+        return (endOfDay ? Long_MAX_VALUE : 0);
+    }
+    if (sscanf(v, " %d - %d - %d", &y, &m, &d) != 3 || m < 1 || m > 12 || d < 1 || d > 31) {
+        return (endOfDay ? 0 : Long_MAX_VALUE);   /* data invalida: evento indisponivel */
+    }
+    struct tm t;
+    memset(&t, 0, sizeof t);
+    t.tm_year = y - 1900;
+    t.tm_mon = m - 1;
+    t.tm_mday = d;
+    t.tm_hour = endOfDay ? 23 : 0;
+    t.tm_min = endOfDay ? 59 : 0;
+    t.tm_sec = endOfDay ? 59 : 0;
+    t.tm_isdst = -1;
+    time_t r = mktime(&t);
+    if (r == (time_t)-1) {
+        return (endOfDay ? Long_MAX_VALUE : 0);   /* ano fora do alcance do time_t de 32 bits */
+    }
+    return (int64_t)r * 1000;
+}
+
+/* completo: 0 TODO */
+bool ExtraModes_charExists(int32_t c) {
+    return ((c < touhouflowerstap_totalchars) && j2c_virt_CheckCharctorFiles_2((void *)(GlobalWork_getTCBM(Utility_GetGlobalWork())), Utility_GetGlobalWork(), c));
+}
+
+/* completo: 0 TODO */
+bool ExtraModes_eventAvailable(Event * e) {
+    int64_t now = J2C_millis();
+    if ((((now < e->start) || (now > e->end)) || (J2C_ALEN(e->cpu) == 0))) {
+        return false;
+    }
+    for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(e->cpu); j2c_iNone++) {
+        int32_t c = e->cpu[j2c_iNone];
+        if (((c != (-2)) && (!ExtraModes_charExists(c)))) {
+            return false;
+        }
+    }
+    if (((e->player >= 0) && (!ExtraModes_charExists(e->player)))) {
+        return false;
+    }
+    if ((e->back != NULL)) {
+        {
+        for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(e->back); j2c_iNone++) {
+            int32_t k = e->back[j2c_iNone];
+            if (((k >= 0) && (!Utility_checkFile(Utility_activ, J2C_concat(J2C_concat("back", Utility_InttoString(2, k)), ".pac"))))) {
+                return false;
+            }
+        }
+        }
+    }
+    return true;
+>>>>>>> deec5fe (commit)
 }
 
 /* completo: 0 TODO */
@@ -487,7 +598,11 @@ J2CList * ExtraModes_loadEvents(void) {
         }
         if ((Str_startsWith(l, "[") && Str_endsWith(l, "]"))) {
             {
+<<<<<<< HEAD
             if (((cur != NULL) && (J2C_ALEN(cur->cpu) > 0))) {
+=======
+            if ((cur != NULL)) {
+>>>>>>> deec5fe (commit)
                 J2CList_add(list, (void *)(cur));
             }
             (cur = Event_new());
@@ -524,7 +639,11 @@ J2CList * ExtraModes_loadEvents(void) {
         }
         }
     }
+<<<<<<< HEAD
     if (((cur != NULL) && (J2C_ALEN(cur->cpu) > 0))) {
+=======
+    if ((cur != NULL)) {
+>>>>>>> deec5fe (commit)
         J2CList_add(list, (void *)(cur));
     }
     return list;
@@ -541,17 +660,32 @@ bool ExtraModes_eventDone(const char * id) {
     return false;
 }
 
+<<<<<<< HEAD
 /* parcial: 1 TODO */
+=======
+/* Os append() do StringBuilder nao eram traduzidos: Events.sav saia vazio e a recompensa se repetia. */
+>>>>>>> deec5fe (commit)
 void ExtraModes_markEventDone(const char * id) {
     if (ExtraModes_eventDone(id)) {
         return;
     }
     J2CSB * sb = J2CSB_new();
+<<<<<<< HEAD
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(ExtraModes_readLines("Config/Events.sav")); j2c_iNone++) {
         const char * l = (const char *)J2CList_get(ExtraModes_readLines("Config/Events.sav"), j2c_iNone);
         J2C_TODO("String.append");
     }
     J2C_TODO("metodo de objeto externo", "int.append");
+=======
+    J2CList * lines = ExtraModes_readLines("Config/Events.sav");
+    for (int32_t i = 0; i < J2CList_size(lines); i++) {
+        J2CSB_append(sb, (const char *)J2CList_get(lines, i));
+        J2CSB_append(sb, "\n");
+    }
+    J2CSB_append(sb, "done:");
+    J2CSB_append(sb, id);
+    J2CSB_append(sb, "\n");
+>>>>>>> deec5fe (commit)
     ExtraModes_writeText("Config/Events.sav", J2CSB_str(sb));
 }
 
@@ -559,11 +693,18 @@ void ExtraModes_markEventDone(const char * id) {
 void ExtraModes_buildEventMenu(void) {
     Context * ctx = Utility_activ;
     J2CList * b = J2CList_new();
+<<<<<<< HEAD
     int64_t now = J2C_millis();
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(ExtraModes_loadEvents()); j2c_iNone++) {
         Event * e = (Event *)J2CList_get(ExtraModes_loadEvents(), j2c_iNone);
         {
         bool active = ((now >= e->start) && (now <= e->end));
+=======
+    for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(ExtraModes_loadEvents()); j2c_iNone++) {
+        Event * e = (Event *)J2CList_get(ExtraModes_loadEvents(), j2c_iNone);
+        {
+        bool active = ExtraModes_eventAvailable(e);
+>>>>>>> deec5fe (commit)
         bool done = ExtraModes_eventDone(e->id);
         const char * t = J2C_concat((done ? "✔ " : ""), e->name);
         if ((!active)) {
@@ -689,7 +830,11 @@ void ExtraModes_buildEvent(int32_t * avail) {
     for (int32_t i = 0; (i < ExtraModes_fights); (i++)) {
         {
         int32_t c = e->cpu[i];
+<<<<<<< HEAD
         (ExtraModes_opponents[i] = ((c < 0) ? avail[ExtraModes_rndInt(J2C_ALEN(avail))] : c));
+=======
+        (ExtraModes_opponents[i] = (((c < 0) || (c >= touhouflowerstap_totalchars)) ? avail[ExtraModes_rndInt(J2C_ALEN(avail))] : c));
+>>>>>>> deec5fe (commit)
         }
     }
     (ExtraModes_backs = e->back);
@@ -1161,6 +1306,23 @@ void ExtraModes_showSlide(void) {
     }
 }
 
+<<<<<<< HEAD
+=======
+/* completo: 0 TODO */
+void ExtraModes_addCameraButtons(Context * ctx, J2CList * b) {
+    if ((Stereo_cameraMode() >= 0)) {
+        {
+        J2CList_add(b, (void *)(ExtraModes_button(ctx, ExtraModes_cameraText(), ExtraModes_anon23_new())));
+        }
+    }
+    if ((Stereo_vrMode() >= 0)) {
+        {
+        J2CList_add(b, (void *)(ExtraModes_button(ctx, ExtraModes_vrText(), ExtraModes_anon24_new())));
+        }
+    }
+}
+
+>>>>>>> deec5fe (commit)
 void ExtraModes__clinit(void) {
     ExtraModes_NONE = 0;
     ExtraModes_TOURNAMENT = 1;

@@ -25,7 +25,11 @@
 | `TCBManajer.java` (~35 mil linhas) | **Núcleo do jogo**: máquina de estados, combate, IA, menus, carregamento, entrada de toque, desbloqueio de chars |
 | `CharT.java` | **Transformações** (`Config/CharTransformation.dac`) |
 | `Swap.java` | **Troca de personagem entre P1 e P2** disparada por efeito sonoro (`Config/SwapChar.dac`) |
+<<<<<<< HEAD
 | `CharStore.java`, `OnlineStoreActivity.java` | Loja de personagens (local e online) |
+=======
+| `CharStore.java`, `OnlineStoreActivity.java` | Loja de personagens (local e online). Nos ports: `PortMenu.java`, `OnlineStore.java` |
+>>>>>>> deec5fe (commit)
 | `slot.java`, `ListPicker.java` | Menu de **slot extra** (roupas/versões alternativas) |
 | `Palette.java` | Menu de paletas alternativas (`AltPalette.dac`) |
 | `MenuStage.java`, `MusicMenu.java`, `MenuKit.java` | Menus refatorados de cenário e música (ver `LEIAME.md`) |
@@ -212,7 +216,12 @@ Tags da `<timeline>`: `frame` (imagem), `cpuimage`, `video`; atributos: `start`,
 | `Icons.dac` | Menu de ícones da seleção: `UseMenu`, `PersistentMenu`, `ICON: 6 ANO: n`, `ANOSEL`, `COLS`, `ROWS`, `AREAX/Y/W/H` |
 | `gamepad.cfg`, `HideGamepad.ini` | Layout do gamepad virtual |
 | `StoryMode.ini` | Modo história (5.8) |
+<<<<<<< HEAD
 | `news.ini` | URL do banner de notícias |
+=======
+| `CameraVR.ini` | Ports em C: `Camera=off/back/front`, `VR=off/phone/sbs/openxr`, `VRDepth=` |
+| `news.ini` | URL do banner de notícias (nos ports, `news.png` é a cópia usada sem internet) |
+>>>>>>> deec5fe (commit)
 
 > Convenção: linhas iniciadas por `//` são comentário; os parsers fazem `split` por palavra-chave e `trim`/remoção de espaços — **respeite as chaves exatas em MAIÚSCULAS**.
 

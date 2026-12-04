@@ -323,6 +323,12 @@ public class ExtraModes {
         dialog.setContentView(content);
     }
 
+<<<<<<< HEAD
+=======
+    /** Imagem mostrada abaixo do título do próximo menuLayout. */
+    static Bitmap menuPicture;
+
+>>>>>>> deec5fe (commit)
     static View menuLayout(Context ctx, String title, ArrayList<TextView> buttons) {
         FrameLayout root = newRoot(ctx, "Config/Modes/bg.png");
         ScrollView sv = new ScrollView(ctx);
@@ -331,6 +337,18 @@ public class ExtraModes {
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.setPadding(dp(ctx, 24), dp(ctx, 20), dp(ctx, 24), dp(ctx, 20));
         col.addView(label(ctx, title, 24, 0xFFFFD34D, true), lp(ctx, 0, 0));
+<<<<<<< HEAD
+=======
+        if (menuPicture != null) {
+            ImageView iv = new ImageView(ctx);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setImageBitmap(menuPicture);
+            LinearLayout.LayoutParams ip = lp(ctx, 84, 6);
+            ip.height = dp(ctx, 84);
+            col.addView(iv, ip);
+            menuPicture = null;
+        }
+>>>>>>> deec5fe (commit)
         for (TextView b : buttons) col.addView(b, lp(ctx, 320, 12));
         sv.addView(col, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -362,6 +380,25 @@ public class ExtraModes {
         });
     }
 
+<<<<<<< HEAD
+=======
+    /** Texto do botao que troca o cenario da luta pela camera do aparelho. */
+    static String cameraText() {
+        int m = Stereo.cameraMode();
+        if (m == 1) return tr("Câmera no cenário: traseira", "Camera stage: rear");
+        if (m == 2) return tr("Câmera no cenário: frontal", "Camera stage: front");
+        return tr("Câmera no cenário: desligada", "Camera stage: off");
+    }
+
+    static String vrText() {
+        int m = Stereo.vrMode();
+        if (m == 1) return tr("VR: óculos de celular", "VR: phone headset");
+        if (m == 2) return tr("VR: TV 3D (lado a lado)", "VR: 3D TV (side by side)");
+        if (m == 3) return "VR: OpenXR";
+        return tr("VR: desligado", "VR: off");
+    }
+
+>>>>>>> deec5fe (commit)
     static void buildModeMenu() {
         final Context ctx = Utility.activ;
         backAction = null;
@@ -391,6 +428,10 @@ public class ExtraModes {
                 }
             }));
         }
+<<<<<<< HEAD
+=======
+        addCameraButtons(ctx, b);
+>>>>>>> deec5fe (commit)
         b.add(button(ctx, tr("Voltar", "Back"), new Runnable() {
             public void run() {
                 cancel();
@@ -414,7 +455,13 @@ public class ExtraModes {
         long start = 0, end = Long.MAX_VALUE;
     }
 
+<<<<<<< HEAD
     static long parseDate(String v, boolean endOfDay) {
+=======
+    /** Data vazia = sem limite; data inválida = nunca disponível. */
+    static long parseDate(String v, boolean endOfDay) {
+        if (v.trim().length() == 0) return endOfDay ? Long.MAX_VALUE : 0;
+>>>>>>> deec5fe (commit)
         try {
             String[] p = v.trim().split("-");
             Calendar c = Calendar.getInstance();
@@ -422,10 +469,33 @@ public class ExtraModes {
                     endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0);
             return c.getTimeInMillis();
         } catch (Exception e) {
+<<<<<<< HEAD
             return endOfDay ? Long.MAX_VALUE : 0;
         }
     }
 
+=======
+            return endOfDay ? 0 : Long.MAX_VALUE;
+        }
+    }
+
+    static boolean charExists(int c) {
+        return c < touhouflowerstap.totalchars && Utility.GetGlobalWork().getTCBM().CheckCharctorFiles(Utility.GetGlobalWork(), c);
+    }
+
+    /** Dentro do período e com todos os personagens e cenários presentes nos dados do jogo. */
+    static boolean eventAvailable(Event e) {
+        long now = System.currentTimeMillis();
+        if (now < e.start || now > e.end || e.cpu.length == 0) return false;
+        for (int c : e.cpu) if (c != -2 && !charExists(c)) return false;
+        if (e.player >= 0 && !charExists(e.player)) return false;
+        if (e.back != null) {
+            for (int k : e.back) if (k >= 0 && !Utility.checkFile(Utility.activ, "back" + Utility.InttoString(2, k) + ".pac")) return false;
+        }
+        return true;
+    }
+
+>>>>>>> deec5fe (commit)
     static int[] parseList(String v, int[] avail) {
         String[] p = v.split(",");
         int[] r = new int[p.length];
@@ -444,7 +514,11 @@ public class ExtraModes {
             String l = raw.trim();
             if (isComment(l)) continue;
             if (l.startsWith("[") && l.endsWith("]")) {
+<<<<<<< HEAD
                 if (cur != null && cur.cpu.length > 0) list.add(cur);
+=======
+                if (cur != null) list.add(cur);
+>>>>>>> deec5fe (commit)
                 cur = new Event();
                 cur.id = l.substring(1, l.length() - 1).trim();
                 cur.name = cur.id;
@@ -464,7 +538,11 @@ public class ExtraModes {
             else if (k.equals("start")) cur.start = parseDate(v, false);
             else if (k.equals("end")) cur.end = parseDate(v, true);
         }
+<<<<<<< HEAD
         if (cur != null && cur.cpu.length > 0) list.add(cur);
+=======
+        if (cur != null) list.add(cur);
+>>>>>>> deec5fe (commit)
         return list;
     }
 
@@ -484,21 +562,34 @@ public class ExtraModes {
     static void buildEventMenu() {
         final Context ctx = Utility.activ;
         ArrayList<TextView> b = new ArrayList<TextView>();
+<<<<<<< HEAD
         long now = System.currentTimeMillis();
         for (final Event e : loadEvents()) {
             boolean active = now >= e.start && now <= e.end;
+=======
+        for (final Event e : loadEvents()) {
+            boolean active = eventAvailable(e);
+>>>>>>> deec5fe (commit)
             boolean done = eventDone(e.id);
             String t = (done ? "\u2714 " : "") + e.name;
             if (!active) t += tr("  (indisponível)", "  (unavailable)");
             else if (done && !e.repeat) t += tr("  (concluído)", "  (completed)");
             TextView btn = button(ctx, t, new Runnable() {
                 public void run() {
+<<<<<<< HEAD
                     long n = System.currentTimeMillis();
                     if (n < e.start || n > e.end) return;
                     if (eventDone(e.id) && !e.repeat) return;
                     currentEvent = e;
                     mode = EVENT;
                     forcedPlayer = e.player;
+=======
+                    if (!eventAvailable(e)) return;
+                    if (eventDone(e.id) && !e.repeat) return;
+                    currentEvent = e;
+                    mode = EVENT;
+                    forcedPlayer = e.player < touhouflowerstap.totalchars ? e.player : -1;
+>>>>>>> deec5fe (commit)
                     done();
                 }
             });
@@ -596,7 +687,11 @@ public class ExtraModes {
         opponents = new int[fights];
         for (int i = 0; i < fights; i++) {
             int c = e.cpu[i];
+<<<<<<< HEAD
             opponents[i] = c < 0 ? avail[rnd.nextInt(avail.length)] : c;
+=======
+            opponents[i] = c < 0 || c >= touhouflowerstap.totalchars ? avail[rnd.nextInt(avail.length)] : c;
+>>>>>>> deec5fe (commit)
         }
         backs = e.back;
     }
@@ -1127,4 +1222,27 @@ public class ExtraModes {
             uiHandler.postDelayed(slideTimer, s.time);
         }
     }
+<<<<<<< HEAD
+=======
+
+    // Fica no fim da classe: os overrides do port C citam as classes anonimas pelo numero de ordem.
+    static void addCameraButtons(Context ctx, ArrayList<TextView> b) {
+        if (Stereo.cameraMode() >= 0) {
+            b.add(button(ctx, cameraText(), new Runnable() {
+                public void run() {
+                    Stereo.nextCamera();
+                    buildModeMenu();
+                }
+            }));
+        }
+        if (Stereo.vrMode() >= 0) {
+            b.add(button(ctx, vrText(), new Runnable() {
+                public void run() {
+                    Stereo.nextVr();
+                    buildModeMenu();
+                }
+            }));
+        }
+    }
+>>>>>>> deec5fe (commit)
 }

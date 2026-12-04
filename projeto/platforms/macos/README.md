@@ -18,3 +18,12 @@ Para mp4 (Story/Extra), compile o FFmpeg mínimo com `sh projeto/platforms/ffmpe
     mkdir -p AppIcon.iconset
     # gere icon_16x16 até icon_512x512, com as versões @2x, a partir de icon_512.png, dentro de AppIcon.iconset/
     iconutil -c icns AppIcon.iconset -o AppIcon.icns
+<<<<<<< HEAD
+=======
+
+## Controles
+
+Teclado, mouse e controle. `Z` toca nos menus, `Q` toca no ícone do personagem, `Alt+Enter` ou `F11` liga a tela cheia sem borda. Tabela completa no `README.md` da raiz.
+
+Câmera e VR: webcam e VR lado a lado. Ver `../CAMERA_VR.md`.
+>>>>>>> deec5fe (commit)

@@ -35,8 +35,17 @@ void ap_plat_log(int level, const char *tag, const char *msg) {
   }
   fprintf(stderr, "[%c/%s] %s\n", level == LOG_ERROR ? 'E' : level == LOG_WARN ? 'W' : 'I', tag, msg);
 }
+<<<<<<< HEAD
 /* PC: mouse = toque. HOST_NO_TOUCH=1 simula o PSP (cursor do controle sempre visivel). */
 bool ap_plat_has_touch(void) { const char *e = getenv("HOST_NO_TOUCH"); return !(e && *e && *e != '0'); }
+=======
+/* PC: mouse = toque. HOST_NO_TOUCH=1 simula o PSP (cursor do controle sempre visivel). PS2 e Dreamcast nao tem toque nem mouse. */
+#if defined(TCB_PS2) || defined(AP_DC)
+bool ap_plat_has_touch(void) { return false; }
+#else
+bool ap_plat_has_touch(void) { const char *e = getenv("HOST_NO_TOUCH"); return !(e && *e && *e != '0'); }
+#endif
+>>>>>>> deec5fe (commit)
 #if defined(AP_DC)
 /* KOS: evita clock_gettime/nanosleep (prototipos com struct timespec incompativel entre newlib e KOS). */
 int64_t ap_plat_ticks_ms(void) { return (int64_t)timer_ms_gettime64(); }

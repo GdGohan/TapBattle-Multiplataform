@@ -3419,12 +3419,19 @@ void TCBManajer_Game10(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         (var5 = TCBManajer_tcbNow->_work[3]);
         (var11 = TCBManajer_tcbNow->_work);
         (var10002 = (var11[5]--));
+<<<<<<< HEAD
         /* PSP: confronto de botoes pelo controle. Botao normal (+1) = X ou QUADRADO; botao especial (+2) = BOLA ou TRIANGULO.
          * Cada apertada acerta so um botao (o mais antigo na tela); o toque na tela continua valendo. */
         uint32_t padHit = AP_padConsume((TCBManajer_tcbNow->_work[7] == 0) ? (AP_PAD_CROSS | AP_PAD_SQUARE) : (AP_PAD_CIRCLE | AP_PAD_TRIANGLE));
         for ((var2 = 0); (var2 < 5); (++var2)) {
             {
             if ((padHit != 0) || ((((((TCBManajer_TouchesStatus[var2] != 0) && (TCBManajer_TouchesXPos[var2] >= var4)) && (TCBManajer_TouchesXPos[var2] <= (var4 + 64))) && (TCBManajer_TouchesYPos[var2] >= var5)) && (TCBManajer_TouchesYPos[var2] <= (var5 + 64))))) {
+=======
+        bool padHit = Utility_panelHit(TCBManajer_tcbNow->_work[7]);   /* botao de ataque = painel verde, de ki = vermelho; o toque na tela continua valendo */
+        for ((var2 = 0); (var2 < 5); (++var2)) {
+            {
+            if (padHit || ((((((TCBManajer_TouchesStatus[var2] != 0) && (TCBManajer_TouchesXPos[var2] >= var4)) && (TCBManajer_TouchesXPos[var2] <= (var4 + 64))) && (TCBManajer_TouchesYPos[var2] >= var5)) && (TCBManajer_TouchesYPos[var2] <= (var5 + 64))))) {
+>>>>>>> deec5fe (commit)
                 {
                 if ((TCBManajer_tcbNow->_work[7] == 0)) {
                     {

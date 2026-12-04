@@ -38,6 +38,7 @@ static float norm_axis(uint8_t v) {                       /* centro 128, zona mo
 static void fill_motion(MotionEvent *e, int action, float x, float y) {
   memset(e, 0, sizeof *e); e->action = action; e->pointerCount = 1; e->pointerId[0] = 0; e->x[0] = x; e->y[0] = y; e->source = 0x1002;   /* SOURCE_TOUCHSCREEN */
 }
+<<<<<<< HEAD
 static uint32_t g_padPrev, g_padPend; static uint8_t g_padAge[32];
 static void pad_track(uint32_t buttons) {
   uint32_t pressed = buttons & ~g_padPrev; g_padPrev = buttons;
@@ -48,6 +49,10 @@ static void pad_track(uint32_t buttons) {
 uint32_t AP_padConsume(uint32_t mask) { uint32_t m = g_padPend & mask; if (!m) return 0; uint32_t one = m & (~m + 1u); g_padPend &= ~one; return one; }
 int Input_dispatch(InputDispatcher *d, const ApPadState *now) {
   int n = 0; pad_track(now->buttons);
+=======
+int Input_dispatch(InputDispatcher *d, const ApPadState *now) {
+  int n = 0;
+>>>>>>> deec5fe (commit)
   uint32_t changed = now->buttons ^ d->prev.buttons;
   for (size_t i = 0; i < sizeof MAP / sizeof *MAP; i++) {
     if (!(changed & MAP[i].bit)) continue;

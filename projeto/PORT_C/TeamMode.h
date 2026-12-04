@@ -18,6 +18,10 @@ extern int32_t * TeamMode_cur;
 extern bool * TeamMode_koWait;
 extern int64_t * TeamMode_koAt;
 extern int64_t TeamMode_lastTap;
+<<<<<<< HEAD
+=======
+extern bool TeamMode_swapKeyPrev;
+>>>>>>> deec5fe (commit)
 extern bool TeamMode_cfgLoaded;
 extern int32_t TeamMode_iconX;
 extern int32_t TeamMode_iconY;

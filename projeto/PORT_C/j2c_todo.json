@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
  "total": 1803,
  "by_reason": {
   "metodo de objeto externo": 309,
@@ -9,6 +10,18 @@
   "campo de objeto externo": 17,
   "campo de objeto sem tipo": 102,
   "String.append": 22,
+=======
+ "total": 1795,
+ "by_reason": {
+  "metodo de objeto externo": 303,
+  "new de classe externa": 118,
+  "close de recurso sem stub": 24,
+  "metodo de objeto sem tipo": 528,
+  "API externa sem esse metodo": 140,
+  "campo de objeto externo": 17,
+  "campo de objeto sem tipo": 102,
+  "String.append": 21,
+>>>>>>> deec5fe (commit)
   "API externa sem stub": 28,
   "super sem base traduzida": 58,
   "metodo desconhecido": 198,
@@ -46,7 +59,11 @@
   "AndroidGLModel.c": 10,
   "AndroidGLRender.c": 2,
   "AndroidGLTexture.c": 12,
+<<<<<<< HEAD
   "AndroidGLView.c": 12,
+=======
+  "AndroidGLView.c": 9,
+>>>>>>> deec5fe (commit)
   "AndroidGLView_anon1.c": 1,
   "AnoInstance_2.c": 2,
   "BackDestruction.c": 1,
@@ -96,7 +113,11 @@
   "EqView.c": 2,
   "EqView_anon1.c": 2,
   "ErrorReporter.c": 2,
+<<<<<<< HEAD
   "ExtraModes.c": 7,
+=======
+  "ExtraModes.c": 2,
+>>>>>>> deec5fe (commit)
   "ExtrasParser.c": 2,
   "FileAccessHelper.c": 24,
   "ForegroundService.c": 20,

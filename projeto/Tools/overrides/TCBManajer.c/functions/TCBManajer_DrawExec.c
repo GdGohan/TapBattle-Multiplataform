@@ -264,6 +264,10 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
             NewMenu_drawInline(var1, var9);
             J2C_TODO("try/catch não traduzido", "Throwable");
             (var22 = self->SortTable[var9]);
+<<<<<<< HEAD
+=======
+            Stereo_layer(var22->prio);   /* profundidade da camada (estereo: gles_stereo.c) */
+>>>>>>> deec5fe (commit)
             (var22->wObjFlag &= (-5));
             (var22->wObjFlag |= 64);
             if ((var22->parent != NULL)) {
@@ -282,6 +286,12 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
             if (NewMenu_hides(var22)) {
                 continue;
             }
+<<<<<<< HEAD
+=======
+            if (Stereo_coversBack(var22->prio, var22->acttype, var22->wObjFlag)) {   /* camera no lugar do cenario (tcb_camera.c) */
+                continue;
+            }
+>>>>>>> deec5fe (commit)
             int32_t var10;
             int32_t var11;
             int32_t var12;
@@ -509,12 +519,15 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
                         }
                         }
                     }
+<<<<<<< HEAD
                     if (NewsData_draw) {
                         PROF_BEGIN(PROF_NEWS); NewsData_drawBanner(var1); PROF_END(PROF_NEWS);
                     }
                     if ((((Utility_useM || TCBManajer_bPause) && (Utility_whiteBall != NULL)) && Utility_whiteBall->use)) {
                         PROF_BEGIN(PROF_WB); WhiteBallController_drawWhiteBall(Utility_whiteBall, var1->gl, var1); PROF_END(PROF_WB);
                     }
+=======
+>>>>>>> deec5fe (commit)
                     }
                 }
                 }
@@ -523,13 +536,33 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
         }
         /* J2C_REVIEW: try/catch aproximado */
         PROF_END(PROF_NMINL);
+<<<<<<< HEAD
+=======
+        Stereo_screen();
+>>>>>>> deec5fe (commit)
         NewMenu_drawInlineRest(var1);
         J2C_TODO("try/catch não traduzido", "Throwable");
         Graphics2D_clearMatrix(Graphics2D_getInstance(), var1->gl);
         Graphics2D_drawMode(Graphics2D_getInstance(), var1->gl, 0);
+<<<<<<< HEAD
         NewMenu_endObjects();
         /* J2C_REVIEW: try/catch aproximado */
         PROF_BEGIN(PROF_NMDRAW); NewMenu_draw(var1); PROF_END(PROF_NMDRAW);
+=======
+        /* uma vez por quadro, por cima dos objetos (o Java repetia depois de cada objeto: ~25 vezes) */
+        if (NewsData_draw) {
+            PROF_BEGIN(PROF_NEWS); NewsData_drawBanner(var1); PROF_END(PROF_NEWS);
+        }
+        if ((((Utility_useM || TCBManajer_bPause) && (Utility_whiteBall != NULL)) && Utility_whiteBall->use)) {
+            PROF_BEGIN(PROF_WB); WhiteBallController_drawWhiteBall(Utility_whiteBall, var1->gl, var1); PROF_END(PROF_WB);
+        }
+        NewMenu_endObjects();
+        /* J2C_REVIEW: try/catch aproximado */
+        PROF_BEGIN(PROF_NMDRAW); NewMenu_draw(var1); PROF_END(PROF_NMDRAW);
+        if (!TCBManajer_bPause && Utility_battleCursor() && (Utility_whiteBall != NULL)) {   /* sem toque e sem os botoes na tela (choque de poderes): cursor por cima de tudo */
+            WhiteBallController_drawWhiteBall(Utility_whiteBall, var1->gl, var1);
+        }
+>>>>>>> deec5fe (commit)
         J2C_TODO("try/catch não traduzido", "Throwable");
         if ((TCBManajer_iFade != 0)) {
             {

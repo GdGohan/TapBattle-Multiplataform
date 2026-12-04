@@ -32,6 +32,41 @@ APK desempacotado. Eles são direitos autorais; o CI não precisa deles.
 
 Os alvos marcados como experimentais compilam no CI, mas nenhum foi validado em hardware ou emulador.
 
+<<<<<<< HEAD
+=======
+## Controles
+
+| Ação | PC (teclado) | PSP | Controle (demais ports) |
+|---|---|---|---|
+| Mover o lutador ou o cursor dos menus | setas | direcional | direcional ou analógico |
+| Tocar nos menus, onde está o cursor ou o mouse | `Z` | X | A |
+| Ataque | `Z` | X | A |
+| Ki | `X` | bola | B |
+| Especiais | `A`, `S`, `W` | quadrado, triângulo, R | X, Y, R |
+| Tocar no ícone do personagem (raiva; troca no modo equipe) | `Q` | L | L |
+| Pausa | `Enter` | START | START |
+
+Na colisão dos personagens, o botão de ataque acerta os painéis verdes e o de ki, os vermelhos. Se só houver painéis de um tipo na tela, os
+dois botões valem. `A`/quadrado funciona como ataque, e `S`/triângulo como ki.
+
+Só no PC: `F1` a `F4` escolhem a escala, `F5` a deixa automática, `F6` troca a câmera, `F7` troca o VR, `F11` ou `Alt+Enter` liga a tela cheia
+sem borda e `Esc` sai.
+
+A câmera no cenário da luta e os modos VR estão em [`projeto/platforms/CAMERA_VR.md`](projeto/platforms/CAMERA_VR.md).
+
+## Telas que mudam nos ports
+
+- **Sala de música:** lista os `bgm_XX.ogg` da pasta `assets/`. Toque numa música para ouvir e de novo para parar.
+- **Loja:** desbloqueia personagens e cartas com Zeni e dá o bônus diário. Nomes e preços vêm de `Store/*.txt`.
+- **Loja online** (dentro da loja): baixa personagens do catálogo de `Store/link.txt` (vazio = catálogo padrão) para a pasta `files`; depois é só
+  desbloquear na loja. Existe no PC, Android e iOS.
+- **Banner do menu** (`Config/news.ini`): baixado da internet no PC, Android, iOS e navegador. PSP, 3DS, Vita, Switch, Wii U, PS2 e Dreamcast não baixam:
+  mostram o `Config/news.png`, se você o copiar para lá. No PC, o último banner baixado fica nesse arquivo e aparece sem internet. Com o
+  `news.ini` vazio não há banner.
+- **Eventos** (`Config/Events.ini`): um evento fica "indisponível" fora do período, com data inválida, sem oponentes ou quando pede um personagem ou
+  cenário que não está nos dados do jogo.
+
+>>>>>>> deec5fe (commit)
 ## Onde cada port procura os dados do jogo
 
 Em todas as plataformas a pasta de dados deve conter `assets/` (com `gamedata.pac`, `text00.pac`, `back*.pac`, `bobj*.pac`, `char*.pac`, `*.ogg`...)

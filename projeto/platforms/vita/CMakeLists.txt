@@ -31,7 +31,11 @@ target_compile_definitions(tapbattle PRIVATE TCB_DEFAULT_ROOT="ux0:data/TapBattl
 target_link_libraries(tapbattle ${TCB_SDL2} ${TCB_FF_LIBS}
   SceDisplay_stub SceCtrl_stub SceAudio_stub SceAudioIn_stub SceSysmodule_stub SceGxm_stub SceCommonDialog_stub
   SceAppMgr_stub SceTouch_stub SceHid_stub SceMotion_stub SceIme_stub SceKernelDmacMgr_stub SceAppUtil_stub
+<<<<<<< HEAD
   ScePower_stub SceNet_stub SceNetCtl_stub pthread m stdc++)
+=======
+  SceCamera_stub ScePower_stub SceNet_stub SceNetCtl_stub pthread m stdc++)
+>>>>>>> deec5fe (commit)
 # O SDL2 do vitasdk puxa o libvitaGL.a (que define glGetError & cia, tambem definidos em gles_core.c) e libstdc++ (std::string do
 # driver de video). Nossas funcoes gl* valem (sao as que o jogo chama): deixe o ld aceitar a duplicata.
 target_link_options(tapbattle PRIVATE -Wl,--allow-multiple-definition)

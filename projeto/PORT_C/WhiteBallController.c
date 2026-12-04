@@ -1,10 +1,13 @@
 /* j2c v4: WhiteBallController */
 #include "j2c_all.h"
+<<<<<<< HEAD
 /* PSP (sem toque): o clique da bolinha e o "primeiro dedo" (ID 0). Os menus classicos do TCBManajer
  * leem Touches[0..4] pelos IDs de ponteiro 0..4 (KeyData.isBeginTouch(id)); com o ID 300 do Java o clique
  * nunca chegava a eles (no Android isso passava despercebido porque se tocava na tela). Com toque real
  * (PC com mouse) o ID 300 continua, para nao colidir com os dedos. */
 static int32_t wb_click_id(void) { return ap_plat_has_touch() ? WhiteBallController_CLICK_ID : 0; }
+=======
+>>>>>>> deec5fe (commit)
 /* Mesma conversao de AndroidGLView.onTouchEvent: pixel de tela -> coordenada do jogo. */
 static int32_t wb_game_x(GlobalWork *gw, int32_t px) { return gw ? (int32_t)(px * gw->fScreenScale) - gw->iScreenOffsetX : px; }
 static int32_t wb_game_y(GlobalWork *gw, int32_t py) { return gw ? (int32_t)(py * gw->fScreenScale) - gw->iScreenOffsetY : py; }
@@ -97,7 +100,11 @@ void WhiteBallController_step(WhiteBallController *self, GlobalWork * gw, Gamepa
     if (down) {
         {
         (self->use = true);
+<<<<<<< HEAD
         KeyData_Set(keyData, wb_game_x(gw, self->x), wb_game_y(gw, self->y), (self->clicking ? 0 : 1), wb_click_id());
+=======
+        KeyData_Set(keyData, wb_game_x(gw, self->x), wb_game_y(gw, self->y), (self->clicking ? 0 : 1), WhiteBallController_CLICK_ID);
+>>>>>>> deec5fe (commit)
         (self->clicking = true);
         }
     } else {
@@ -111,7 +118,11 @@ void WhiteBallController_step(WhiteBallController *self, GlobalWork * gw, Gamepa
 void WhiteBallController_release(WhiteBallController *self, KeyData * keyData) {
     if (self->clicking) {
         {
+<<<<<<< HEAD
         KeyData_Clear(keyData, wb_click_id());
+=======
+        KeyData_Clear(keyData, WhiteBallController_CLICK_ID);
+>>>>>>> deec5fe (commit)
         (self->clicking = false);
         }
     }
@@ -173,8 +184,13 @@ void WhiteBallController_drawWhiteBall(WhiteBallController *self, GL10 * gl, Glo
     Graphics2D * g = Graphics2D_getInstance();
     /* Coordenadas absolutas: descarta qualquer matriz deixada pelo ultimo sprite (o Java so limpava depois). */
     Graphics2D_clearMatrix(g, gl);
+<<<<<<< HEAD
     Graphics2D_drawMode(g, gl, 2);
     Graphics2D_setColor(g, gl, 255, 255, 255, 255);
+=======
+    Graphics2D_drawMode(g, gl, 0);
+    Graphics2D_setColorGl(g, gl, 255, 255, 255, 255);
+>>>>>>> deec5fe (commit)
     Graphics2D_drawTexture__2(g, gl, AndroidGLTexture_GetImage(self->ballTexture), vertex, self->coord);
     J2C_arrfree(vertex);   /* Java deixava para o GC; o Graphics2D ja copiou os vertices (vazava 56 bytes por chamada) */
     Graphics2D_clearMatrix(g, gl);
@@ -183,6 +199,10 @@ void WhiteBallController_drawWhiteBall(WhiteBallController *self, GL10 * gl, Glo
 
 void WhiteBallController__clinit(void) {
     WhiteBallController_SPEED = 8;
+<<<<<<< HEAD
     WhiteBallController_CLICK_ID = 300;
+=======
+    WhiteBallController_CLICK_ID = 0;
+>>>>>>> deec5fe (commit)
 }
 

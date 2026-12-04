@@ -64,6 +64,7 @@ void AndroidGLView_SmapEnd(AndroidGLView *self) {
     (self->gw->bRenderStop = false);
 }
 
+<<<<<<< HEAD
 /* parcial: 2 TODO */
 void AndroidGLView_SmapStart(AndroidGLView *self) {
     (self->gw->iSmapEnd = 0);
@@ -86,6 +87,22 @@ void AndroidGLView_StoreStart(AndroidGLView *self) {
     Activity * activity = ((Activity *)(self->_context));
     (self->gw->bRenderStop = true);
     J2C_TODO("metodo de objeto externo", "Activity.startActivityForResult");
+=======
+/* Sala de musica: no Android e a Activity smap. Sem esta tela o jogo parava de desenhar (bRenderStop) e nunca voltava. */
+void PortMenu_musicRoom(void);
+void AndroidGLView_SmapStart(AndroidGLView *self) {
+    (self->gw->iSmapEnd = 0);
+    (self->gw->bRenderStop = true);
+    PortMenu_musicRoom();
+}
+
+/* Loja (Activity CharStore): no Android e uma tela propria; aqui e PortMenu.store. */
+void PortMenu_store(void);
+void AndroidGLView_StoreStart(AndroidGLView *self) {
+    (self->gw->iSmapEnd = 0);
+    (self->gw->bRenderStop = true);
+    PortMenu_store();
+>>>>>>> deec5fe (commit)
 }
 
 /* completo: 0 TODO */

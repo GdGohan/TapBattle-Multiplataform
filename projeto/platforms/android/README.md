@@ -6,3 +6,12 @@
 * Video (Story/Extra mode): com `FF_ROOT=<saida de platforms/ffmpeg/build_ffmpeg_android.sh>` o `assemble.sh` liga o FFmpeg estatico
   (`-DTCB_FFMPEG`) e o `VideoView` toca o mp4 direto (o CI faz isso). Sem `FF_ROOT`, ou se o FFmpeg nao compilar, o APK sai **sem**
   decodificador: o `VideoView` avisa "concluido"/erro e o fluxo segue sem imagem. `minSdk` 21 (igual ao FFmpeg e ao `APP_PLATFORM`).
+<<<<<<< HEAD
+=======
+
+## Controles
+
+Toque na tela ou controle Bluetooth (A toca nos menus e ataca, B é o ki, L toca no ícone do personagem). Tabela completa no `README.md` da raiz.
+
+Câmera e VR: câmera traseira ou frontal e VR de celular. Ver `../CAMERA_VR.md`.
+>>>>>>> deec5fe (commit)

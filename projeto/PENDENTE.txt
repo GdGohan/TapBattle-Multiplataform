@@ -1,0 +1,40 @@
+PENDENTE - estado em 2026-12-03 (nada foi commitado)
+=====================================================
+
+FEITO NESTA SESSAO (compila no PC; falta testar no aparelho onde indicado)
+--------------------------------------------------------------------------
+1. 3DS GPU (render quebrado / de ponta-cabeca)
+   - platforms/3ds-gpu/vshader.v.pica: cor do vertice chegava 0..255 sem normalizar -> agora multiplica por 1/255
+     (alfa parcial virava opaco = "quebrado").
+   - src/gles_c3d.c: texturas menores que a potencia de 2 alocada agora tem u/v escalados (su/sv).
+   - 2026-12-04: sprites de ponta-cabeca (v invertido em emit), buffer de comandos maior, texturas apagadas so liberadas depois da GPU,
+     dois buffers de vertices, tela de baixo em RGB8, glClear colorido, dialogos (ap_sleep_hook em ctr_main.c).
+     Conferido com o codigo da citro3d/libctru (sintaxe com os headers reais). AINDA NAO TESTADO no 3DS/emulador.
+   - O vshader.shbin e gerado pelo picasso no CI (vshader_blob.S ainda nao commitado).
+
+2. PSP - controles
+   - Troca de personagem (modo equipe): botao L faz o mesmo que tocar no icone do jogador
+     (java/TeamMode.java pollIconTap; vale tambem para controle no Android/PC).
+   - Colisao dos personagens: ataque acerta os paineis verdes, ki os vermelhos; com um tipo so na tela, os dois valem
+     (java/Utility.java panelHit; vale para todos os ports).
+   - L (Q no PC) toca no icone do personagem: raiva e troca no modo equipe.
+   - Sala de musica nos ports (java/PortMenu.java) e loja com Zeni. Loja online (java/OnlineStore.java) no PC, Android e iOS.
+   - Testar no PSP/PPSSPP.
+
+3. VR, 3D e camera no cenario da luta (tabela por plataforma: platforms/CAMERA_VR.md)
+   - Testado no PC: camera de teste, webcam, VR de celular, lado a lado e OpenXR com um runtime falso.
+   - So sintaxe conferida: cameras do PSP, 3DS, Vita e Wii U; 3D do 3DS. O resto (Android, iOS/macOS, Linux, web) nao foi compilado aqui.
+
+4. PSP - cursor na luta quando os botoes do gamepad somem (choque de poderes)
+   - Utility.battleCursor(). Testado no PC com HOST_NO_TOUCH=1 TCB_CLASH=400 (TCB_AUTOBATTLE=0 TCB_ENEMY=1).
+
+FALTA
+-----
+- Testar em aparelhos: cameras de cada console/celular, 3D do 3DS, visor OpenXR real, cursor no PSP.
+- VR sem PC no Quest (OpenXR no Android) nao existe; la o APK roda como tela comum.
+- LAN "codigo errado": falta o cenario exato (quem cria, quem entra, qual codigo aparece).
+- Confirmar no jogo: cenario/bobj ao reiniciar batalha; setas do MenuStage.
+- Android: toque + resolucao larga ainda nao testados em aparelho.
+- TournamentBracketView_icon: abrir InputStream (fallback de assets) ainda e J2C_TODO.
+- 79 overrides ainda contem J2C_TODO.
+- Plataformas: Wii/GC, Xbox, PS3; checagem do 3DS GPU no CI; limites de memoria nos outros ports.

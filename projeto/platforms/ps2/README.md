@@ -67,3 +67,10 @@ um orçamento menor gasta mais CPU recomprimindo ao trocar de golpe. Ainda não 
 
 Se o jogo não iniciar, verifique primeiro se a pasta `TapBattle/` está na raiz do dispositivo emulado. Se a falha for de
 memória, o problema já está descrito acima.
+<<<<<<< HEAD
+=======
+
+## Controles
+
+X toca nos menus e ataca, bola é o ki, L toca no ícone do personagem. Sem toque nem mouse, o cursor fica sempre visível nos menus e na disputa de poder. Tabela completa no `README.md` da raiz.
+>>>>>>> deec5fe (commit)

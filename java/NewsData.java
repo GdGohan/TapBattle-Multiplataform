@@ -115,8 +115,14 @@ public class NewsData {
         __vertex[4] = x + w;   __vertex[5] = -(y + h);
         __vertex[8] = x + w;   __vertex[9] = -y;
         
+<<<<<<< HEAD
         Graphics2D.getInstance().drawMode(gl, 2);
         Graphics2D.getInstance().setColor(gl, 255, 255, 255, 255);
+=======
+        Graphics2D.getInstance().clearMatrix(gl);
+        Graphics2D.getInstance().drawMode(gl, 0);
+        Graphics2D.getInstance().setColorGl(gl, 255, 255, 255, 255);
+>>>>>>> deec5fe (commit)
         Graphics2D.getInstance().drawTexture(gl, updateTexture.GetImage(), __vertex, __coord);
         //Graphics2D.getInstance().drawTexture(gl, updateTexture.GetImage(), x, y, 0, 0, w, h, 0f, 0f, 1f, 1f, 0, 0, 1f, 1f);
         Graphics2D.getInstance().clearMatrix(gl);

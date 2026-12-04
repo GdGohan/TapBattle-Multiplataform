@@ -22,7 +22,11 @@ SDL_CFLAGS = -I$(SDL2)/include/SDL2 -Dmain=SDL_main
 SDL_LIBS = -L$(SDL2)/lib -lmingw32 -lSDL2main -lSDL2
 CF_X += -include include/ap_win_compat.h
 # Estatico: so o SDL2.dll acompanha o .exe (sem libwinpthread-1.dll/libgcc_s_dw2-1.dll do MinGW).
+<<<<<<< HEAD
 LDX += -lws2_32 -mwindows -static-libgcc -Wl,-Bstatic -lpthread -Wl,-Bdynamic
+=======
+LDX += -lws2_32 -lole32 -ladvapi32 -mwindows -static-libgcc -Wl,-Bstatic -lpthread -Wl,-Bdynamic
+>>>>>>> deec5fe (commit)
 # Icone do executavel (gerado de projeto/ASSETS/main_icon.png por Tools/make_platform_assets.py)
 WINDRES ?= $(if $(filter %gcc,$(CC)),$(patsubst %gcc,%windres,$(CC)),windres)
 RES = $(OBJD)/tcb_icon.o
@@ -59,11 +63,25 @@ PORT = $(foreach f,$(wildcard ../../PORT_C/*.c),$(if $(findstring $$,$(f)),,$(f)
 PSP_ONLY = src/demo_main.c src/game_main.c src/platform_psp.c src/platform_net_psp.c src/platform_osk_psp.c
 SRC = $(filter-out $(PSP_ONLY),$(wildcard src/*.c))
 OBJ = $(patsubst %.c,$(OBJD)/%.o,$(notdir $(SRC) $(PORT)))
+<<<<<<< HEAD
+=======
+# macOS: camera por AVFoundation e download por NSURLSession (Objective-C)
+ifeq ($(shell uname -s)$(EMSCRIPTEN),Darwin)
+OBJ += $(OBJD)/cam_apple.o $(OBJD)/http_apple.o
+CF_X += -DTCB_CAM_APPLE
+LDX += -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework Foundation
+endif
+>>>>>>> deec5fe (commit)
 VPATH = src ../../PORT_C
 $(OUT): $(OBJ) $(RES)
 	$(CC) $(CF) $(OBJ) $(RES) -o $@ $(SDL_LIBS) -lm $(if $(filter 1,$(MINGW)),,-lpthread) $(LDX)
 $(OBJD)/tcb_icon.o: ../../platforms/windows/tcb.rc ../../platforms/windows/tcb.ico | $(OBJD)
 	$(WINDRES) -I../../platforms/windows $< -O coff -o $@
+<<<<<<< HEAD
+=======
+$(OBJD)/%_apple.o: src/%_apple.m | $(OBJD)
+	$(CC) -DTCB_CAM_APPLE -fobjc-arc -O2 -w -Isrc -c $< -o $@
+>>>>>>> deec5fe (commit)
 $(OBJD)/%.o: %.c | $(OBJD)
 	$(CC) $(CF) -MMD -MP -c $< -o $@
 $(OBJD):

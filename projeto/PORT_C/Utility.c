@@ -70,6 +70,12 @@ int32_t Utility_dacLen;
 void * Utility_airSrc;
 int32_t * Utility_airIds;
 int32_t Utility_airCnt;
+<<<<<<< HEAD
+=======
+int32_t Utility_panelHeld;
+int32_t Utility_panelPend;
+int32_t Utility_panelAge;
+>>>>>>> deec5fe (commit)
 void Utility___init(Utility *self) {
     if (!self) return;
 }
@@ -944,7 +950,12 @@ int32_t Utility_getAspectRatio(void) {
 
 /* completo: 0 TODO */
 void Utility_injectGamepad(KeyData * kd, GamepadInput * gp) {
+<<<<<<< HEAD
     if ((Utility_useM || TCBManajer_bPause)) {
+=======
+    Utility_trackPanelButtons(gp);
+    if (((Utility_useM || TCBManajer_bPause) || Utility_battleCursor())) {
+>>>>>>> deec5fe (commit)
         {
         if ((Utility_whiteBall != NULL)) {
             WhiteBallController_step(Utility_whiteBall, Utility_GetGlobalWork(), gp, kd);
@@ -957,6 +968,68 @@ void Utility_injectGamepad(KeyData * kd, GamepadInput * gp) {
     }
 }
 
+<<<<<<< HEAD
+=======
+/* PSP (sem toque): iMarkVisible == 1 e o estado em que o jogo tira os botoes do gamepad da tela (choque de poderes, cenas da luta). */
+bool Utility_battleCursor(void) {
+    return !ap_plat_has_touch() && TCBManajer_bGameStart && (TCBManajer_iMarkVisible == 1);
+}
+
+/* completo: 0 TODO */
+void Utility_trackPanelButtons(GamepadInput * gp) {
+    int32_t now = 0;
+    if (GamepadInput_held(gp, KeyEvent_KEYCODE_BUTTON_A)) {
+        (now |= 1);
+    }
+    if (GamepadInput_held(gp, KeyEvent_KEYCODE_BUTTON_B)) {
+        (now |= 2);
+    }
+    if (GamepadInput_held(gp, KeyEvent_KEYCODE_BUTTON_X)) {
+        (now |= 4);
+    }
+    if (GamepadInput_held(gp, KeyEvent_KEYCODE_BUTTON_Y)) {
+        (now |= 8);
+    }
+    int32_t edge = (now & (~Utility_panelHeld));
+    (Utility_panelHeld = now);
+    if ((edge != 0)) {
+        {
+        (Utility_panelPend |= edge);
+        (Utility_panelAge = 6);
+        }
+    } else if ((Utility_panelAge > 0)) {
+        {
+        (--Utility_panelAge);
+        if ((Utility_panelAge == 0)) {
+            (Utility_panelPend = 0);
+        }
+        }
+    }
+}
+
+/* completo: 0 TODO */
+bool Utility_panelHit(int32_t kind) {
+    if ((Utility_panelPend == 0)) {
+        return false;
+    }
+    int32_t m = (Utility_panelPend & ((kind == 0) ? 5 : 10));
+    if ((m == 0)) {
+        {
+        for (TCB * t = TCBManajer_tcbHead->next; (t != NULL); (t = t->next)) {
+            {
+            if (((t->md == 625) && (t->_work[7] != kind))) {
+                return false;
+            }
+            }
+        }
+        (m = Utility_panelPend);
+        }
+    }
+    (Utility_panelPend &= (~(m & (-m))));
+    return true;
+}
+
+>>>>>>> deec5fe (commit)
 /* completo: 0 TODO */
 void Utility_onRealPointerUsed(void) {
     if ((Utility_whiteBall != NULL)) {
