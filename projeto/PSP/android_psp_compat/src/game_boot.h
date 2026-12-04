@@ -13,4 +13,5 @@ void TCB_touch(int action, float x, float y);
 void TCB_touch_event(const void *me);   /* evento com varios ponteiros (multitoque) */
 /* Troca a escala de render (1..4 x 480x272) com o jogo rodando: realoca o framebuffer e avisa o jogo (onSurfaceChanged). */
 void TCB_resize(int scale);
+void TCB_resize_wh(int w, int h);   /* tamanho logico livre (GPU, tela larga) */
 #endif

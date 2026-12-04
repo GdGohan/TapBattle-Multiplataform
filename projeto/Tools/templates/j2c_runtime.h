@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include <ctype.h>
 #include <math.h>
 #include "j2c_memory.h"
@@ -628,8 +629,11 @@ static inline void J2C_arraycopy(const void *src, int32_t sp, void *dst, int32_t
 }
 
 /* ---------- misc ---------- */
-static inline int64_t J2C_millis(void) { return 0; }   /* sobrescrito pelo port (platform) */
-static inline int64_t J2C_nanos(void) { return 0; }
+/* System.currentTimeMillis/nanoTime: antes devolviam sempre 0 (o "sobrescrito pelo port" nunca existiu) -> todo intervalo medido em ms
+ * dava 0: o toque no icone do modo equipe caia no cooldown de 350 ms e a troca por KO nunca vencia o atraso de 1,2 s. Agora: relogio
+ * monotono do port (SystemClock_uptimeMillis -> ap_plat_ticks_ms) ancorado na hora real na primeira chamada (datas continuam plausiveis). */
+int64_t J2C_millis(void);   /* src/core.c: uma base unica para todos os arquivos */
+int64_t J2C_nanos(void);
 static inline const char *J2C_boxstr(const void *p) { return p ? "obj" : "null"; }
 static inline void J2C_arrfill(void *a, size_t elem, int32_t from, int32_t to, const void *val) {
     if (!a || !val) return;

@@ -14,11 +14,11 @@ BluetoothSearch_anon2 *BluetoothSearch_anon2_new(BluetoothSearch *j2c_outer) {
     return self;
 }
 
-/* parcial: 5 TODO */
+/* parcial: 6 TODO */
 void BluetoothSearch_anon2_handleMessage(BluetoothSearch_anon2 *self, Message * message) {
     for (int32_t i = 0; (i < J2CList_size(self->j2c_outer->aDeviceList)); (i++)) {
         {
-        ArrayAdapter_add(self->j2c_outer->nonPairedDeviceAdapter, ((BluetoothDevice *)(((BluetoothDevice *)(J2CList_get(self->j2c_outer->aDeviceList, i))))));
+        ArrayAdapter_add(self->j2c_outer->nonPairedDeviceAdapter, J2C_TODO("metodo de objeto externo", "BluetoothDevice.getName"));
         }
     }
     if (self->j2c_outer->bRegisterReceiver) {

@@ -451,6 +451,9 @@ bool GameData_Init__0(GameData *self, GlobalWork * globalWork, int8_t * bArr, in
         }
     }
     int32_t i3 = ((bArr[0] & 255) + ((bArr[1] & 255) << 8));
+    if ((((i3 << 4) + 2) > J2C_ALEN(bArr))) {
+        return false;
+    }
     for (int32_t i4 = 0; (i4 < i3); (i4++)) {
         {
         int32_t i5 = ((i4 << 4) + 2);
@@ -458,6 +461,9 @@ bool GameData_Init__0(GameData *self, GlobalWork * globalWork, int8_t * bArr, in
         int32_t i7 = ((((bArr[(i5 + 4)] & 255) + ((bArr[(i5 + 5)] & 255) << 8)) + ((bArr[(i5 + 6)] & 255) << 16)) + ((bArr[(i5 + 7)] & 255) << 24));
         int32_t i8 = (((i3 << 4) + 2) + i6);
         int32_t i9 = (i5 + 8);
+        if ((((((i6 < 0) || (i7 < 0)) || (i8 < 0)) || (i7 > J2C_ALEN(bArr))) || (i8 > (J2C_ALEN(bArr) - i7)))) {
+            return false;
+        }
         if (GameData_isTextureEntry(bArr, i9, i8, i7)) {
             {
             if (((i2 & 1) == 0)) {
@@ -709,7 +715,7 @@ bool GameData_decodeData(GameData *self, GlobalWork * globalWork, int8_t * bArr,
         }
         (self->sprite = SpriteData_new());
         (self->sprite->id = self->id);
-        j2c_virt_Init_3((void *)(self->sprite), globalWork, i, bArr);
+        j2c_virt_Init_3_GlobalWork_int_byteArr((void *)(self->sprite), globalWork, i, bArr);
         return true;
     case 2002875904:
         (self->sound[self->iSoundCount] = NULL);

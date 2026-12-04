@@ -1,3 +1,4 @@
+#include <time.h>
 #include "android_psp.h"
 #include <stdlib.h>
 #include <string.h>
@@ -27,6 +28,14 @@ int Log_wf(const char *tag, const char *fmt, ...) { LOGF(LOG_WARN) }
 int Log_if(const char *tag, const char *fmt, ...) { LOGF(LOG_INFO) }
 
 int64_t SystemClock_uptimeMillis(void) { return ap_plat_ticks_ms(); }
+/* System.currentTimeMillis/nanoTime do j2c (antes stubs que devolviam 0): relogio monotono ancorado na hora real na 1a chamada. */
+int64_t J2C_millis(void) {
+  static int64_t base = -1;
+  int64_t up = ap_plat_ticks_ms();
+  if (base < 0) base = (int64_t)time(NULL) * 1000 - up;
+  return base + up;
+}
+int64_t J2C_nanos(void) { return ap_plat_ticks_ms() * 1000000LL; }
 
 /* ---------------- Handler / Looper ---------------- */
 struct Looper { int dummy; };

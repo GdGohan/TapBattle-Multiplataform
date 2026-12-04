@@ -268,14 +268,14 @@ Bitmap * MenuKit_decodeSampled(File * f, int32_t reqW, int32_t reqH) {
     return BitmapFactory_decodeFile(File_getAbsolutePath(f), o);
 }
 
-/* completo: 0 TODO */
+/* parcial: 1 TODO */
 Activity * MenuKit_activityOf(Context * c) {
     while (J2C_isinst((const void *)(c), (int32_t)(0))) {
         {
         if (J2C_isinst((const void *)(c), (int32_t)(0))) {
             return ((Activity *)(c));
         }
-        (c = ((ContextWrapper *)(c)));
+        (c = J2C_TODO("metodo de objeto externo", "ContextWrapper.getBaseContext"));
         }
     }
     return NULL;

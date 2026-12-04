@@ -59,7 +59,7 @@ Bitmap * IndexedImageHelper_loadWithPalette(int8_t * imageData, File * paletteDi
     return out;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 2 TODO */
 Bitmap * IndexedImageHelper_applyShadow(Bitmap * src) {
     int32_t w = Bitmap_getWidth(src);
     int32_t h = Bitmap_getHeight(src);
@@ -67,7 +67,7 @@ Bitmap * IndexedImageHelper_applyShadow(Bitmap * src) {
     Bitmap * out = Bitmap_createBitmap(w, (h + shadowHeight), Bitmap_Config_ARGB_8888);
     Canvas * canvas = Canvas_new(out);
     Canvas_drawBitmap(canvas, src, 0, 0, NULL);
-    Paint * paint = J2C_TODO("new de classe externa", "Paint");
+    Paint * paint = Paint_new(Paint_ANTI_ALIAS_FLAG);
     ColorMatrix * cm = J2C_TODO("new de classe externa", "ColorMatrix");
     Paint_setColorFilter(paint, ColorMatrixColorFilter_new(cm));
     Matrix * m = J2C_TODO("new de classe externa", "Matrix");
@@ -313,7 +313,7 @@ void IndexedImageHelper_savePalette(int32_t * palette, File * f, int32_t index) 
     int32_t rows = ((int32_t)(ceil((J2C_ALEN(palette) / ((float)(cols))))));
     Bitmap * bmp = Bitmap_createBitmap(cols, rows, Bitmap_Config_ARGB_8888);
     int32_t * pixels = J2C_NEWARR(int32_t, (cols * rows));
-    J2C_arrfill;
+    ({ __typeof__(pixels) j2c_fa = (pixels); __typeof__(*j2c_fa) j2c_fv = (0x00000000); if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (0), (J2C_ALEN(j2c_fa)), &j2c_fv); });
     for (int32_t i = 0; (i < J2C_ALEN(palette)); (i++)) {
         {
         (pixels[i] = palette[i]);

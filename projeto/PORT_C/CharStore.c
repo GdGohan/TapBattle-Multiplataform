@@ -394,10 +394,10 @@ Drawable * CharStore_copyDrawable(CharStore *self, Drawable * drawable, LinearLa
     int32_t width = Drawable_getIntrinsicWidth(drawable);
     int32_t height = Drawable_getIntrinsicHeight(drawable);
     if ((width <= 0)) {
-        (width = View_getWidthWithUnused(row, NULL));
+        (width = View_getWidth(row, NULL));
     }
     if ((height <= 0)) {
-        (height = j2c_virt_getHeight_0((void *)(row)));
+        (height = View_getHeight(row, NULL));
     }
     if ((width <= 0)) {
         (width = 1);
@@ -420,10 +420,10 @@ Drawable * CharStore_tintDrawable(CharStore *self, Drawable * drawable, int32_t 
     int32_t width = Drawable_getIntrinsicWidth(drawable);
     int32_t height = Drawable_getIntrinsicHeight(drawable);
     if ((width <= 0)) {
-        (width = View_getWidthWithUnused(row, NULL));
+        (width = View_getWidth(row, NULL));
     }
     if ((height <= 0)) {
-        (height = j2c_virt_getHeight_0((void *)(row)));
+        (height = View_getHeight(row, NULL));
     }
     if ((width <= 0)) {
         (width = 1);

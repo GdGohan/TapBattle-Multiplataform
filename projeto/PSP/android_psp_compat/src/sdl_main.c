@@ -79,6 +79,7 @@ static int g_frames = -1, g_frame, g_shotEvery; static const char *g_shotDir;
 /* Resolucao de render (rasterizador por software): fixa (--scale=N) ou automatica (--scale=auto): comeca em 2x nos PCs e
  * ajusta pelo tempo de trabalho por quadro (sobe/desce entre 1x e --max-scale). Teclas: F1-F4 fixam 1-4x, F5 liga/desliga o
  * automatico, F11 tela cheia. */
+static bool g_fitDirty = true;   /* GPU: recalcular a area logica (tela larga) antes do proximo quadro */
 static int g_scale = 1, g_maxScale = 3; static bool g_auto, g_fullscreen, g_gpu; static int g_winW, g_winH;   /* g_gpu: SDL_Renderer (resolucao = janela) em vez do rasterizador por software */
 static double g_workAcc; static int g_workN, g_lastChange, g_capScale = 4;
 static uint64_t g_perfFreq;
@@ -124,6 +125,18 @@ static void finger_to_game(float nx, float ny, float *x, float *y) {
     SDL_GetWindowSize(g_win2, &ww, &wh); SDL_RenderWindowToLogical(g_ren2, (int)(nx * ww), (int)(ny * wh), &lx, &ly); clamp_game(lx, ly, x, y); return;
   }
 #endif
+  /* O dedo vem normalizado (0..1) em relacao a SUPERFICIE de desenho. No Android, o SDL_GetWindowSize pode ficar com o tamanho de antes
+   * do modo imersivo (sem a barra de navegacao, que em paisagem fica NA LATERAL), e a conversao pela janela desalinhava o toque so na
+   * horizontal. Aqui o mapeamento usa o mesmo retangulo em que o SDL desenha: tamanho real da saida + viewport/escala do logical size. */
+  int ow = 0, oh = 0; float sx = 1, sy = 1; SDL_Rect vp;
+  if (SDL_GetRendererOutputSize(g_ren, &ow, &oh) == 0 && ow > 0 && oh > 0) {
+    SDL_RenderGetScale(g_ren, &sx, &sy); SDL_RenderGetViewport(g_ren, &vp);
+    if (sx > 0 && sy > 0 && vp.w > 0 && vp.h > 0) {
+      lx = nx * (float)ow / sx - (float)vp.x; ly = ny * (float)oh / sy - (float)vp.y;
+      lx = lx * (float)GS_W / (float)vp.w; ly = ly * (float)GS_H / (float)vp.h;   /* viewport em unidades logicas (= GS_W x GS_H com logical size) */
+      clamp_game(lx, ly, x, y); return;
+    }
+  }
   SDL_GetWindowSize(g_win, &ww, &wh);
   SDL_RenderWindowToLogical(g_ren, (int)(nx * ww), (int)(ny * wh), &lx, &ly); clamp_game(lx, ly, x, y);
 }
@@ -239,6 +252,9 @@ static void events(void) {
   while (SDL_PollEvent(&e)) {
     switch (e.type) {
       case SDL_QUIT: g_quit = true; break;
+#ifndef TCB_SDL12
+      case SDL_WINDOWEVENT: if (e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) g_fitDirty = true; break;
+#endif
       case SDL_KEYDOWN: if (e.key.keysym.sym == SDLK_ESCAPE) g_quit = true; g_keys |= key_bit(e.key.keysym.sym);
 #ifndef TCB_SDL12
         if (e.key.keysym.sym >= SDLK_F1 && e.key.keysym.sym <= SDLK_F4) { g_auto = false; apply_scale(e.key.keysym.sym - SDLK_F1 + 1); }
@@ -308,6 +324,20 @@ static void auto_scale(double workMs) {
   if (g_scale < g_maxScale && g_scale < g_capScale && next < 11.0 && g_frame - g_lastChange > 600) apply_scale(g_scale + 1);
 }
 /* Teste: TCB_RESIZE_AT="quadro:escala;..." troca a escala em quadros fixos. */
+/* GPU: largura logica com a proporcao da saida (tela larga sem barras, como o jogo original no celular). A altura fica 272 (a UI e
+ * o jogo escalam pela altura). Telas mais "quadradas" que 16:9 mantem 480 com barras em cima/embaixo. TCB_WIDE=0 desliga. */
+static void gpu_fit(void) {
+  g_fitDirty = false;
+  if (!g_gpu) return;
+  const char *e = getenv("TCB_WIDE"); if (e && *e == '0') return;
+  int ow = 0, oh = 0; if (SDL_GetRendererOutputSize(g_ren, &ow, &oh) != 0 || ow <= 0 || oh <= 0) return;
+  int w = (int)((double)GS_BASE_H * ow / oh + 0.5); w &= ~1;
+  if (w < GS_BASE_W) w = GS_BASE_W; if (w > GS_BASE_H * 12 / 5) w = GS_BASE_H * 12 / 5;   /* ate 2,4:1 */
+  if (w == GS_W && GS_H == GS_BASE_H) return;
+  TCB_resize_wh(w, GS_BASE_H);
+  SDL_RenderSetLogicalSize(g_ren, GS_W, GS_H);
+  fprintf(stderr, "[render] GPU: area logica %dx%d (saida %dx%d)\n", GS_W, GS_H, ow, oh);
+}
 static void resize_script(int frame) {
   const char *e = getenv("TCB_RESIZE_AT"); if (!e) return;
   char buf[256]; snprintf(buf, sizeof buf, "%s", e);
@@ -329,6 +359,7 @@ static void frame(void) {
   clicks_fire(g_frame);
   events();
   resize_script(g_frame);
+  if (g_fitDirty) gpu_fit();                       /* entre quadros: nunca no meio do desenho */
   uint64_t t0 = SDL_GetPerformanceCounter();
   if (g_gpu) {
     SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren);       /* barras da proporcao; o jogo desenha em 480x272 logicos */

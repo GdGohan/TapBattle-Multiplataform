@@ -30,7 +30,7 @@ void ExtraModes_buildTournament(int32_t * avail) {
         }
     }
     (ExtraModes_aiWin = J2C_NEWARR2(int32_t *, (rounds + 1), 0));
-    (ExtraModes_aiWin[0] = J2C_TODO("metodo de array", "clone"));
+    (ExtraModes_aiWin[0] = J2C_arrcopyOf(ExtraModes_slots, (int32_t)J2C_ALEN(ExtraModes_slots), sizeof(*(ExtraModes_slots))));   /* slots.clone() (antes TODO = NULL -> crash na chave do torneio) */
     for (int32_t L = 1; (L <= rounds); (L++)) {
         {
         int32_t n = (ExtraModes_tSize >> L);

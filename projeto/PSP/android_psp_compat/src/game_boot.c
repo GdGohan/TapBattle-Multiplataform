@@ -24,7 +24,7 @@ static void on_key(const KeyEvent *e, void *user) {
   if (e->action == KeyEvent_ACTION_DOWN) touhouflowerstap_onKeyDown(g_activity, e->keyCode, (KeyEvent *)e);
   else if (e->action == KeyEvent_ACTION_UP) touhouflowerstap_onKeyUp(g_activity, e->keyCode, (KeyEvent *)e);
 }
-static void on_touch(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_touch(e, (float)GS_W / GS_BASE_W)) return; if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e); }
+static void on_touch(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_touch(e, (float)GS_H / GS_BASE_H)) return; if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e); }
 static void on_motion(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_active() && !UiRoot_keysPass(UiOverlay_root())) return; if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e); }
 
 #define ARR(v, n) do { if ((v) == NULL) (v) = J2C_NEWARR(int32_t, (n)); } while (0)
@@ -35,7 +35,7 @@ bool TCB_boot(const char *root) {
   ap_net_init();                           /* sockets do SDK (Windows/3DS/Switch/Vita/Wii U/DC); no PSP e a platform_net_psp.c */
   Typeface_loadDefaultFrom(root);          /* font.ttf (japones) na pasta do jogo */
   j2c_clinit_all();
-  Display_configure(GS_W, GS_H, (float)GS_W / GS_BASE_W);        /* density = escala: os dp da UI do Android acompanham o render */
+  Display_configure(GS_W, GS_H, (float)GS_H / GS_BASE_H);        /* density = escala: os dp da UI do Android acompanham o render */
   if (!GLES_init(GS_W, GS_H)) { Log_e("boot", "GLES_init falhou"); return false; }
   Context *ctx = Context_new(root, "com.gdgohan.tapbattle");
   g_activity = touhouflowerstap_new();
@@ -61,20 +61,31 @@ bool TCB_boot(const char *root) {
   g_activity->gw = g_gw; g_activity->context = ctx; g_activity->mGLSurfaceView = g_view;
   Input_init(&g_in, GS_W, GS_H);
   g_in.onKey = on_key; g_in.onTouch = on_touch; g_in.onGenericMotion = on_motion;
-  g_in.cursorSpeed *= (float)GS_W / GS_BASE_W;                /* cursor do controle em pixels da tela */
+  g_in.cursorSpeed *= (float)GS_H / GS_BASE_H;                /* cursor do controle em pixels da tela */
   AndroidGLRender_onSurfaceCreated(g_view->glRenderer, HOST_GL10, NULL);
   AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, GS_W, GS_H);
   return true;
 }
 
+static void resize_common(void);
 void TCB_resize(int scale) {
   if (!g_view) return;
   gles_soft_set_scale(scale);
-  Display_configure(GS_W, GS_H, (float)GS_W / GS_BASE_W);
+  resize_common();
+}
+/* GPU: area logica com a proporcao da tela (como o AndroidGLRender original: largura = largura_real x 320 / altura_real).
+ * O jogo Java ja trata tela larga (iScreenOffsetX / iScreenDrawOffsetX); assim o celular 20:9 enche a tela sem barras. */
+void TCB_resize_wh(int w, int h) {
+  if (!g_view) return;
+  gles_soft_set_size(w, h);
+  resize_common();
+}
+static void resize_common(void) {
+  Display_configure(GS_W, GS_H, (float)GS_H / GS_BASE_H);
   UiOverlay_resize();
   GLES_init(GS_W, GS_H);                                        /* so reajusta viewport/scissor do backend */
   g_in.screenW = (float)GS_W; g_in.screenH = (float)GS_H; g_in.cx = g_in.screenW / 2; g_in.cy = g_in.screenH / 2;
-  g_in.cursorSpeed = 6.f * (float)GS_W / GS_BASE_W;
+  g_in.cursorSpeed = 6.f * (float)GS_H / GS_BASE_H;
   AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, GS_W, GS_H);
 }
 
@@ -96,7 +107,7 @@ void TCB_frame(bool hasTouch) {
   GLES_beginFrame();
   PROF_BEGIN(PROF_ONDRAW); AndroidGLRender_onDrawFrame(g_view->glRenderer, HOST_GL10); PROF_END(PROF_ONDRAW);
   TCB_video_frame();
-  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, false);
+  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_H / GS_BASE_H, GS_W, GS_H, false);
   PROF_BEGIN(PROF_GLEND); GLES_endFrame(); PROF_END(PROF_GLEND);
   ap_prof_scan_tasks(); ap_prof_frame();
   J2C_str_frame_end();
@@ -128,7 +139,7 @@ void TCB_ui_frame(bool hasTouch) {
   Input_poll(&g_in);
   Looper_loopOnce();
   GLES_beginFrame();
-  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_W / GS_BASE_W, GS_W, GS_H, false);
+  UiOverlay_draw(g_in.cx, g_in.cy, (float)GS_H / GS_BASE_H, GS_W, GS_H, false);
   GLES_endFrame();
   J2C_str_frame_end();
   if (!ExtraModes_pauseGame) { GLES_beginFrame(); outerClosed = false; }   /* o jogo continua o quadro interrompido */

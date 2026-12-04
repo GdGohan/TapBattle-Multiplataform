@@ -14,6 +14,7 @@ extern int gs_w, gs_h;
 void gles_soft_request_scale(int scale);       /* pedido explicito (ex.: --scale=3): vence o padrao da plataforma */
 int  gles_soft_scale_default(void);          /* escala padrao desta plataforma (1..4) */
 void gles_soft_set_scale(int scale);         /* aloca o framebuffer; chamar ANTES de GLES_init */
+void gles_soft_set_size(int w, int h);       /* tamanho logico livre (GPU com tela larga: largura = 272 x proporcao da tela) */
 const GLBackend *gles_backend_soft(void);
 const uint32_t *gles_soft_framebuffer(void);      /* gs_w x gs_h, ABGR (R no byte baixo) */
 /* diagnostico (harness) */

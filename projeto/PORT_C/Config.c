@@ -111,9 +111,9 @@ void Config_resetPositions(Config *self) {
 /* completo: 0 TODO */
 void Config_savePositions(Config *self) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    int32_t x1 = (((int32_t)(((LayoutParams *)(View_getLayoutParams(self->viewJoy))))) - (Config_Joy * 2));
-    int32_t x2 = ((((int32_t)(((LayoutParams *)(View_getLayoutParams(self->viewButtons))))) - Config_Buttons) + 1088);
-    int32_t x3 = ((((int32_t)(((LayoutParams *)(View_getLayoutParams(self->viewButton))))) - Config_Button) + 1668);
+    int32_t x1 = (((int32_t)(((LayoutParams *)(View_getLayoutParams(self->viewJoy)))->ml)) - (Config_Joy * 2));
+    int32_t x2 = ((((int32_t)(((LayoutParams *)(View_getLayoutParams(self->viewButtons)))->ml)) - Config_Buttons) + 1088);
+    int32_t x3 = ((((int32_t)(((LayoutParams *)(View_getLayoutParams(self->viewButton)))->ml)) - Config_Button) + 1668);
     FileWriter * writer = FileWriter_new(Config_file);
     FileWriter_write(writer, J2C_concat(J2C_concat(J2C_concat(J2C_concat(Str_valueOfI((int32_t)(x1)), "\n"), Str_valueOfI((int32_t)(x2))), "\n"), Str_valueOfI((int32_t)(x3))));
     FileWriter_close(writer);

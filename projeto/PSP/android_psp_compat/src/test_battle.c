@@ -14,6 +14,7 @@ __declspec(dllimport) void *__stdcall GetCurrentProcess(void);
 #include "android_psp.h"
 #include "j2c_all.h"
 #include "game_boot.h"
+#include "gles_soft.h"
 extern void *TCB_manager(void);
 /* definido em sdl_main.c (captura de tela); fraco aqui para plataformas sem ele (3DS/Vita/...) */
 __attribute__((weak)) void tcb_shot_now(void) {}
@@ -76,14 +77,119 @@ static void mem_report(const char *tag) {         /* TCB_MEM=1: memoria por part
     fprintf(stderr, "[MEM] %s java=%luKB pico=%luKB blocos=%lu tex=%luKB tiles=%luKB bmp=%luKB pcm=%luKB processo=%ldKB\n", tag, (unsigned long)(m.current_bytes >> 10),
             (unsigned long)(m.peak_bytes >> 10), (unsigned long)m.live_blocks, (unsigned long)(ap_tex_bytes() >> 10), (unsigned long)(ap_tile_bytes() >> 10), (unsigned long)(ap_bmp_bytes >> 10), (unsigned long)(ap_pcm_bytes >> 10), priv);
   }
+/* TCB_LAN=s|c: teste de LAN com duas instancias no PC. Do menu principal pula para a busca de rede (estado 766, versus), inicia
+ * servidor ou cliente em 127.0.0.1 sem passar pelos dialogos e registra os estados ate a luta (ou o erro 792). */
+static void lan_test(int frame, const char *mode) {
+  static int jumped, started, last = -1, err = 0;
+  extern WifiSearch *g_net_wifi;
+  if (!jumped) {
+    if (frame < 150) return;
+    g_pad = (frame % 60) < 4 ? AP_PAD_CROSS : 0;
+    for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md == 264) {
+      TCBManajer_PlayerType[0] = 0; TCBManajer_PlayerType[1] = 1;
+      t->md = 765; t->lp = 0; jumped = 1; g_pad = 0; fprintf(stderr, "[LAN f=%d] salto para a busca de rede (%s)\n", frame, mode); break;
+    }
+    return;
+  }
+  if (!started && g_net_wifi) {
+    started = 1;
+    if (*mode == 's') WifiSearch_ServerStart(g_net_wifi, NULL, g_net_wifi->port);
+    else { Thread_sleep(1500); WifiSearch_ClientStart(g_net_wifi, NULL, InetAddress_getByName("127.0.0.1"), g_net_wifi->port); }
+    fprintf(stderr, "[LAN f=%d] %s iniciado na porta %d\n", frame, *mode == 's' ? "servidor" : "cliente", g_net_wifi->port);
+  }
+  GlobalWork *gw = Utility_GetGlobalWork();
+  int md = -1;
+  for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md >= 760 && t->md < 800) { md = t->md; break; }
+  if (md != last) { fprintf(stderr, "[LAN f=%d] md=%d iBluetoothOK=%d iBTErrMess=%d\n", frame, md, gw ? gw->iBluetoothOK : -9, TCBManajer_iBTErrMess); last = md; }
+  if (md == 792 && !err) { err = 1; fprintf(stderr, "[LAN] ERRO: tela de erro (iBTErrMess=%d)\n", TCBManajer_iBTErrMess); }
+}
+
+/* TCB_TEAM=n: versus em equipe n x n. Do menu principal entra na selecao do versus (1003) com TeamMode_size = n, aperta X a cada
+ * 40 quadros (escolhe o personagem sob o cursor) e registra os estados e as escolhas, ate a luta. */
+static void team_test(int frame, int n) {
+  static int jumped, last = -1, lc0 = -1, lc1 = -1;
+  if (!jumped) {
+    if (frame < 150) return;
+    g_pad = (frame % 60) < 4 ? AP_PAD_CROSS : 0;
+    for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md == 264) {
+      TCBManajer_iPlayMode = 2; TeamMode_size = n; TCBManajer_iPlayerNo = 0;
+      t->md = 1003; t->lp = 0; jumped = frame; g_pad = 0; fprintf(stderr, "[TEAM f=%d] versus %dx%d\n", frame, n, n); break;
+    }
+    return;
+  }
+  { int k = (frame - jumped) % 40; static int picks;   /* entre escolhas anda o cursor (personagens diferentes) */
+    g_pad = (k < 3 && frame - jumped > 120 && !getenv("TCB_NOPICK")) ? AP_PAD_CROSS : 0;
+    if (last == 1014 && picks < 40) {   /* toque na seta da direita (480x272): proximo personagem */
+      if (k == 20) { TCB_touch(0, 452.f, 125.f); picks++; } else if (k == 22) TCB_touch(1, 452.f, 125.f); }
+    { int tr = 0; for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md == 246) tr = 1;
+      if (tr) { if (k == 15) TCB_touch(0, 390.f * GS_H / 272.f, 248.f * GS_H / 272.f); else if (k == 17) TCB_touch(1, 390.f * GS_H / 272.f, 248.f * GS_H / 272.f); } }   /* configuracao do treino: "決定" */
+    if (last == 1019) { if (k == 5) TCB_touch(0, 240.f, 136.f); else if (k == 7) TCB_touch(1, 240.f, 136.f); }   /* tela que espera qualquer toque */
+    if (last == 1086) {   /* confirmacao: toque no botao (CheckDownBtn 410..480 x 280..320 no espaco 480x320 do jogo) */
+      float sx, sy;
+      { float sc = (float)GS_H / 320.f, off = ((float)GS_W / sc - 480.f) / 2.f; sx = (445.f + off) * sc; sy = 300.f * sc; }
+      if (k == 10) TCB_touch(0, sx, sy); else if (k == 12) TCB_touch(1, sx, sy); } }
+  int md = -1;
+  for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if ((t->md >= 1000 && t->md < 1100) || (t->md >= 180 && t->md < 200) || (t->md >= 700 && t->md < 740)) { md = t->md; break; }
+  if (md >= 700 && md < 740) g_pad = getenv("TCB_NOATK") ? 0 : (((frame / 6) % 2) ? AP_PAD_CROSS : AP_PAD_RIGHT);   /* na luta: ataca */
+  if (md == 729 && n >= 2 && TCBManajer_bGameStart && TeamMode_cur && TCBManajer_Life) {   /* troca pelo toque no icone (canto sup. esq.), igual ao Java */
+    static int tapAt, tapN, lastCur = -1, lastPT = -1;
+    if (frame - tapAt >= 240 && tapN < 6) {
+      if (getenv("TCB_SYNFULL")) TCBManajer_Synchro[0] = TCBManajer_SynchroMax[0];   /* angry cheio: Java nao deixa trocar */
+      tapAt = frame; tapN++; TCB_touch(0, 40.f, 30.f);
+      fprintf(stderr, "[TAP f=%d] toque no icone #%d: cur=%d PlayerType=%d Life=%d Synchro=%d/%d AngryOn=%d\n", frame, tapN, TeamMode_cur[0],
+              TCBManajer_PlayerType[0], TCBManajer_Life[0], TCBManajer_Synchro[0], TCBManajer_SynchroMax[0], (int)TCBManajer_AngryOn[0]);
+    } else if (frame - tapAt == 4) TCB_touch(1, 40.f, 30.f);
+    if (frame - tapAt >= 1 && frame - tapAt <= 3 && getenv("TCB_TAPDBG"))
+      fprintf(stderr, "[TAPDBG f=%d] st=%d,%d xy=%d,%d icon=%d,%d,%d,%d koWait=%d cnt=%d pno=%d lastTap=%lld\n", frame, TCBManajer_TouchesStatus[0], TCBManajer_TouchesStatus[1],
+              TCBManajer_TouchesXPos[0], TCBManajer_TouchesYPos[0], TeamMode_iconX, TeamMode_iconY, TeamMode_iconW, TeamMode_iconH, (int)TeamMode_koWait[0],
+              TeamMode_count[0], TCBManajer_iPlayerNo, (long long)TeamMode_lastTap);
+    { static int koAt, lc1 = -1;   /* depois dos toques: KO do lado 1 (CPU) -> deve entrar o reserva apos ~1,2 s */
+      if (getenv("TCB_KO") && tapN >= 2 && !koAt && frame - tapAt > 30) { koAt = frame; TCBManajer_Life[1] = 0; fprintf(stderr, "[KO f=%d] Life[1]=0 cur1=%d PlayerType1=%d\n", frame, TeamMode_cur[1], TCBManajer_PlayerType[1]); }
+      if (koAt && TeamMode_cur[1] != lc1) { fprintf(stderr, "[KO f=%d] lado 1 cur=%d PlayerType=%d Life=%d (+%d quadros)\n", frame, TeamMode_cur[1], TCBManajer_PlayerType[1], TCBManajer_Life[1], frame - koAt); lc1 = TeamMode_cur[1]; } }
+    if (TeamMode_cur[0] != lastCur || TCBManajer_PlayerType[0] != lastPT) {
+      fprintf(stderr, "[TAP f=%d] lado 0 agora cur=%d PlayerType=%d Life=%d\n", frame, TeamMode_cur[0], TCBManajer_PlayerType[0], TCBManajer_Life[0]);
+      lastCur = TeamMode_cur[0]; lastPT = TCBManajer_PlayerType[0]; }
+  }
+  if (md == 1006 && n >= 2 && getenv("TCB_TEAMFIX")) {   /* times fixos com personagens diferentes (exercita a pre-carga dos reservas) */
+    TeamMode_roster[0][0] = 1; TeamMode_roster[0][1] = 0; TeamMode_roster[1][0] = 0; TeamMode_roster[1][1] = 1;
+    TCBManajer_PlayerType[0] = 1; TCBManajer_PlayerType[1] = 0; }
+  if (md != last || TeamMode_count[0] != lc0 || TeamMode_count[1] != lc1) {
+    fprintf(stderr, "[TEAM f=%d] md=%d sel=%d count=%d/%d roster0=%d,%d roster1=%d,%d PlayerType=%d,%d\n", frame, md, TCBManajer_iChrSelectPlayer,
+            TeamMode_count[0], TeamMode_count[1], TeamMode_roster[0][0], TeamMode_roster[0][1], TeamMode_roster[1][0], TeamMode_roster[1][1],
+            TCBManajer_PlayerType[0], TCBManajer_PlayerType[1]);
+    last = md; lc0 = TeamMode_count[0]; lc1 = TeamMode_count[1];
+    if (md == 1018) for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md == 1018) {
+      int nb = TCBManajer_bCharIndex ? J2C_ALEN(TCBManajer_bCharIndex) : 0; char b1[200] = "", b2[200] = "";
+      for (int i = 0; i < nb && i < 14; i++) { char x[16]; snprintf(x, sizeof x, "%d,", TCBManajer_bCharIndex[i]); strcat(b1, x);
+        snprintf(x, sizeof x, "%d,", TCBManajer_newMenuOrder ? TCBManajer_newMenuOrder[i] : -9); strcat(b2, x); }
+      fprintf(stderr, "[SEL] work0=%d cstatus=%d n=%d bCharIndex=%s newMenuOrder=%s\n", t->_work[0], TCBManajer_cstatusCount, nb, b1, b2); break; }
+  }
+}
+
 void tcb_test_frame(int frame) {
+  if (getenv("TCB_MSTAGE")) {   /* abre o carrossel de cenario (MenuStage -> MenuKit.arrowButton/Chevron) */
+    if (frame == 400) { MenuStage_MBackno((Context *)Utility_activ); fprintf(stderr, "[MSTAGE f=%d] aberto\n", frame); }
+    return;
+  }
+  if (getenv("TCB_TOURN")) {   /* abre a chave do torneio (ExtraModes.buildFightCard -> TournamentBracketView) */
+    int at = atoi(getenv("TCB_TOURN")); if (at < 200) at = 400;
+    if (frame == at) {
+      int32_t *avail = J2C_NEWARR(int32_t, 5); for (int i = 0; i < 5; i++) avail[i] = i;
+      ExtraModes_mode = 1; ExtraModes_begin(1, 2, avail);
+      fprintf(stderr, "[TOURN f=%d] rounds=%d size=%d playerSlot=%d aiWin0=%p\n", frame, ExtraModes_tRounds, ExtraModes_tSize, ExtraModes_playerSlot, (void *)(ExtraModes_aiWin ? ExtraModes_aiWin[0] : NULL));
+      ExtraModes_showFightCard(0); fprintf(stderr, "[TOURN f=%d] showFightCard ok\n", frame);
+    }
+    return;
+  }
+  { const char *lan = getenv("TCB_LAN"); if (lan) { lan_test(frame, lan); return; } }
+  { const char *tm = getenv("TCB_TEAM"); if (tm) { team_test(frame, atoi(tm)); return; } }
   const char *ab = getenv("TCB_AUTOBATTLE"); if (!ab) return;
   if (!g_jumped) {
     if (frame < 150) return;
     g_pad = (frame % 60) < 4 ? AP_PAD_CROSS : 0;     /* passa o titulo ate o menu principal */
     for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md == 264) {
       if (getenv("TCB_STAGE")) PreBattle_stage = atoi(getenv("TCB_STAGE"));
-      TCBManajer_iPlayMode = 2; TCBManajer_iStage = 0; TCBManajer_iPlayerNo = 0; TCBManajer_iDifficulty = 2;
+      TCBManajer_iPlayMode = getenv("TCB_PLAYMODE") ? atoi(getenv("TCB_PLAYMODE")) : 2; TCBManajer_iStage = 0; TCBManajer_iPlayerNo = 0; TCBManajer_iDifficulty = 2;
       TCBManajer_PlayerType[0] = atoi(ab); TCBManajer_PlayerType[1] = atoi(getenv("TCB_ENEMY") ? getenv("TCB_ENEMY") : "1");
       t->md = 185; t->lp = 0; g_jumped = 1; g_jframe = frame; fprintf(stderr, "[T f=%d] salto para a luta: char %s\n", frame, ab); break;
     }
@@ -91,6 +197,17 @@ void tcb_test_frame(int frame) {
   }
   for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md == 192) { t->md = 193; t->lp = 0; }
   if (g_jumped == 1) { g_jumped = 2; g_pad = 0; }
+  if (getenv("TCB_RESTART")) {   /* fim de luta -> "retry" no resultado (405 -> 406 -> 712): stage/bobj devem voltar */
+    static int lastmd = -1, restarts, koAt;
+    for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) {
+      if (t->md == 729 && TCBManajer_bGameStart) { if (!koAt) koAt = frame; if (frame - koAt > 300 && restarts < 2) { koAt = 0; t->md = 404; t->lp = 0; t->_work[14] = 1; fprintf(stderr, "[RS f=%d] fim forcado -> 404\n", frame); } }
+      if (t->md >= 400 && t->md <= 406) { koAt = 0; t->_work[14] = 1; }
+      if (t->md >= 400 && t->md < 420 && t->md != lastmd) { fprintf(stderr, "[RS f=%d] md=%d\n", frame, t->md); lastmd = t->md; }
+      if (t->md == 406 && lastmd != 4060) { restarts++; lastmd = 4060; fprintf(stderr, "[RS f=%d] retry #%d iBackNo=%d iStage=%d\n", frame, restarts, TCBManajer_iBackNo, TCBManajer_iStage); }
+    }
+    g_pad = (frame % 30) < 3 ? AP_PAD_CROSS : 0;
+    { static int tap; if (++tap % 45 == 0) TCB_touch(0, 240.f * GS_H / 272.f, 200.f * GS_H / 272.f); else if (tap % 45 == 2) TCB_touch(1, 240.f * GS_H / 272.f, 200.f * GS_H / 272.f); }
+  }
   { static int sd; extern void TCB_test_setstage(int); if (getenv("TCB_STAGE") && !sd && g_jumped && frame > g_jframe && !TCBManajer_bGameStart) { sd = 1; TCB_test_setstage(atoi(getenv("TCB_STAGE"))); fprintf(stderr, "[T f=%d] stage forcado %s\n", frame, getenv("TCB_STAGE")); } }
   if (frame % 100 == 0) { char b[80]; int k = 0, n = 0; for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t && n < 6; t = t->next, n++) k += snprintf(b + k, sizeof b - k, "%d,", (int)t->md); fprintf(stderr, "[T f=%d] md=%s gs=%d\n", frame, b, (int)TCBManajer_bGameStart); }
   g_pad = 0;

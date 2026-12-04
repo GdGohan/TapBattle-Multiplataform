@@ -14,7 +14,7 @@ MainActivity_anon6_anon1 *MainActivity_anon6_anon1_new(MainActivity_anon6 *j2c_o
     return self;
 }
 
-/* parcial: 26 TODO */
+/* parcial: 27 TODO */
 void MainActivity_anon6_anon1_run(MainActivity_anon6_anon1 *self) {
     if (J2C_TODO("metodo de objeto sem tipo", "isBluetoothActivated")) {
         {
@@ -31,7 +31,7 @@ void MainActivity_anon6_anon1_run(MainActivity_anon6_anon1 *self) {
                 MainActivity * access$0 = self;
                 (access$0->variable = (access$0->variable + 1.0));
                 J2C_TODO("metodo de objeto sem tipo", "setAdapter");
-                ((ArrayAdapter *)(J2C_TODO("metodo de objeto sem tipo", "getAdapter")));
+                J2C_TODO("API externa sem esse metodo", "ArrayAdapter.notifyDataSetChanged");
                 J2C_TODO("metodo de objeto sem tipo", "cancel");
                 (i = (i2 + 1));
                 }

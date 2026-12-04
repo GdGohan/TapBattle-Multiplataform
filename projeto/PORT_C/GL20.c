@@ -1034,7 +1034,7 @@ void GL20_uploadUniforms(GL20 *self) {
         }
     } else {
         {
-        J2C_arrfill;
+        ({ __typeof__(self->normalMat3) j2c_fa = (self->normalMat3); __typeof__(*j2c_fa) j2c_fv = (0.0f); if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (0), (J2C_ALEN(j2c_fa)), &j2c_fv); });
         (self->normalMat3[0] = (self->normalMat3[4] = (self->normalMat3[8] = 1.0f)));
         }
     }
@@ -1185,9 +1185,9 @@ void GL20_drawImage(GL20 *self, Bitmap * bmp, float x, float y) {
     J2C_TODO("metodo de objeto sem tipo", "glDeleteTextures");
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void GL20_drawString(GL20 *self, const char * text, float x, float y, float r, float g, float b, float a) {
-    Paint * paint = J2C_TODO("new de classe externa", "Paint");
+    Paint * paint = Paint_new(0);
     Paint_setARGB(paint, ((int32_t)((a * 255))), ((int32_t)((r * 255))), ((int32_t)((g * 255))), ((int32_t)((b * 255))));
     Paint_setTextSize(paint, 32);
     Bitmap * bmp = Bitmap_createBitmap(256, 64, Bitmap_Config_ARGB_8888);

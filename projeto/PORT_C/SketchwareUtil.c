@@ -95,7 +95,7 @@ void SketchwareUtil_CropImage(Activity * activity, const char * str, int32_t i) 
 
 /* completo: 0 TODO */
 bool SketchwareUtil_isConnected(Context * context) {
-    NetworkInfo * activeNetworkInfo = ((ConnectivityManager *)(Context_getSystemService(context, "connectivity")));
+    NetworkInfo * activeNetworkInfo = ConnectivityManager_getActiveNetworkInfo(((ConnectivityManager *)(Context_getSystemService(context, "connectivity"))));
     return ((activeNetworkInfo != NULL) && j2c_virt_isConnected_0((void *)(activeNetworkInfo)));
 }
 
@@ -151,14 +151,14 @@ const char * SketchwareUtil_copyFromInputStream(InputStream * inputStream) {
     }
 }
 
-/* completo: 0 TODO */
+/* parcial: 1 TODO */
 void SketchwareUtil_hideKeyboard(Context * context) {
-    ((InputMethodManager *)(Context_getSystemService(context, "input_method")));
+    J2C_TODO("metodo de objeto externo", "InputMethodManager.toggleSoftInput");
 }
 
-/* completo: 0 TODO */
+/* parcial: 1 TODO */
 void SketchwareUtil_showKeyboard(Context * context) {
-    ((InputMethodManager *)(Context_getSystemService(context, "input_method")));
+    J2C_TODO("metodo de objeto externo", "InputMethodManager.toggleSoftInput");
 }
 
 /* completo: 0 TODO */

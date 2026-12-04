@@ -380,6 +380,22 @@ void j2c_virt_DeleteCamera_1(void *self, GlobalWork * a0) {
     default: break;
     }
 }
+void j2c_virt_Dispose_1(void *self, GL10 * a0) {
+    switch (self ? *(const int32_t *)self : 0) {
+    case AndroidGLTexture_CLSID: AndroidGLTexture_Dispose((AndroidGLTexture *)self, (GL10 *)(a0)); return;
+    case Compiler_CLSID: GameData_Dispose((GameData *)self, (GlobalWork *)(a0)); return;
+    case CompilerSpriteData_CLSID: SpriteData_Dispose((SpriteData *)self, (GlobalWork *)(a0)); return;
+    case GameData_CLSID: GameData_Dispose((GameData *)self, (GlobalWork *)(a0)); return;
+    case SpriteData_CLSID: SpriteData_Dispose((SpriteData *)self, (GlobalWork *)(a0)); return;
+    case PrivGameData_CLSID: GameData_Dispose((GameData *)self, (GlobalWork *)(a0)); return;
+    case PrivSpriteData_CLSID: SpriteData_Dispose((SpriteData *)self, (GlobalWork *)(a0)); return;
+    case StringTexture_CLSID: StringTexture_Dispose((StringTexture *)self, (GL10 *)(a0)); return;
+    case TCBMan_2_CLSID: TCBMan_2_Dispose((TCBMan_2 *)self, (GlobalWork *)(a0)); return;
+    case TCBManajer_CLSID: TCBManajer_Dispose((TCBManajer *)self, (GlobalWork *)(a0)); return;
+    case offscreen_CLSID: offscreen_Dispose((offscreen *)self, (GL10 *)(a0)); return;
+    default: break;
+    }
+}
 void j2c_virt_Draw_1(void *self, GlobalWork * a0) {
     switch (self ? *(const int32_t *)self : 0) {
     case TCBMan_2_CLSID: TCBMan_2_Draw((TCBMan_2 *)self, (GlobalWork *)(a0)); return;
@@ -803,21 +819,43 @@ void j2c_virt_ImageDrawSet_9(void *self, GlobalWork * a0, int32_t a1, int32_t a2
     default: break;
     }
 }
-bool j2c_virt_Init_3(void *self, GlobalWork * a0, int32_t a1, int8_t * a2) {
+void j2c_virt_Init_1(void *self, int32_t a0) {
     switch (self ? *(const int32_t *)self : 0) {
-    case CompilerSpriteData_CLSID: return (bool)(CompilerSpriteData_Init((CompilerSpriteData *)self, (GlobalWork *)(a0), (int32_t)(a1), (int8_t *)(a2)));
+    case GameTimer_CLSID: GameTimer_Init((GameTimer *)self, (int32_t)(a0)); return;
+    case TCBMan_2_CLSID: TCBMan_2_Init((TCBMan_2 *)self, (GlobalWork *)(intptr_t)(a0)); return;
+    case TCBManajer_CLSID: TCBManajer_Init((TCBManajer *)self, (GlobalWork *)(intptr_t)(a0)); return;
+    default: break;
+    }
+}
+bool j2c_virt_Init_3_GlobalWork_int_ByteBuffer(void *self, GlobalWork * a0, int32_t a1, ByteBuffer * a2) {
+    switch (self ? *(const int32_t *)self : 0) {
     case SpriteData_CLSID: return (bool)(SpriteData_Init__0((SpriteData *)self, (GlobalWork *)(a0), (int32_t)(a1), (ByteBuffer *)(a2)));
     case PrivSpriteData_CLSID: return (bool)(PrivSpriteData_Init((PrivSpriteData *)self, (GlobalWork *)(a0), (int32_t)(a1), (ByteBuffer *)(a2)));
-    case offscreen_CLSID: return (bool)(offscreen_Init((offscreen *)self, (GL10 *)(a0), (int32_t)(a1), (int32_t)(intptr_t)(a2)));
     default: break;
     }
     return (bool)0;
 }
-bool j2c_virt_Init_4(void *self, GlobalWork * a0, int8_t * a1, int32_t a2, int32_t a3) {
+bool j2c_virt_Init_3_GlobalWork_int_byteArr(void *self, GlobalWork * a0, int32_t a1, int8_t * a2) {
+    switch (self ? *(const int32_t *)self : 0) {
+    case CompilerSpriteData_CLSID: return (bool)(CompilerSpriteData_Init((CompilerSpriteData *)self, (GlobalWork *)(a0), (int32_t)(a1), (int8_t *)(a2)));
+    case SpriteData_CLSID: return (bool)(SpriteData_Init__2((SpriteData *)self, (GlobalWork *)(a0), (int32_t)(a1), (int8_t *)(a2)));
+    default: break;
+    }
+    return (bool)0;
+}
+bool j2c_virt_Init_4_GlobalWork_String_int_int(void *self, GlobalWork * a0, const char * a1, int32_t a2, int32_t a3) {
+    switch (self ? *(const int32_t *)self : 0) {
+    case Compiler_CLSID: return (bool)(GameData_Init__1((GameData *)self, (GlobalWork *)(a0), (const char *)(a1), (int32_t)(a2), (int32_t)(a3)));
+    case GameData_CLSID: return (bool)(GameData_Init__1((GameData *)self, (GlobalWork *)(a0), (const char *)(a1), (int32_t)(a2), (int32_t)(a3)));
+    case PrivGameData_CLSID: return (bool)(PrivGameData_Init__1((PrivGameData *)self, (GlobalWork *)(a0), (const char *)(a1), (int32_t)(a2), (int32_t)(a3)));
+    default: break;
+    }
+    return (bool)0;
+}
+bool j2c_virt_Init_4_GlobalWork_byteArr_int_int(void *self, GlobalWork * a0, int8_t * a1, int32_t a2, int32_t a3) {
     switch (self ? *(const int32_t *)self : 0) {
     case Compiler_CLSID: return (bool)(GameData_Init__0((GameData *)self, (GlobalWork *)(a0), (int8_t *)(a1), (int32_t)(a2), (int32_t)(a3)));
     case GameData_CLSID: return (bool)(GameData_Init__0((GameData *)self, (GlobalWork *)(a0), (int8_t *)(a1), (int32_t)(a2), (int32_t)(a3)));
-    case PrivGameData_CLSID: return (bool)(PrivGameData_Init__0((PrivGameData *)self, (GlobalWork *)(a0), (ByteBuffer *)(a1), (int32_t)(a2), (int32_t)(a3)));
     default: break;
     }
     return (bool)0;
@@ -1891,6 +1929,13 @@ void j2c_virt_reset_0(void *self) {
     default: break;
     }
 }
+void j2c_virt_resumeBGM_1(void *self, GlobalWork * a0) {
+    switch (self ? *(const int32_t *)self : 0) {
+    case TCBMan_2_CLSID: TCBMan_2_resumeBGM((TCBMan_2 *)self, (GlobalWork *)(a0)); return;
+    case TCBManajer_CLSID: TCBManajer_resumeBGM((TCBManajer *)self, (GlobalWork *)(a0)); return;
+    default: break;
+    }
+}
 void j2c_virt_run_0(void *self) {
     switch (self ? *(const int32_t *)self : 0) {
     case AlphaDecoder_CLSID: AlphaDecoder_run((AlphaDecoder *)self); return;
@@ -2076,7 +2121,7 @@ void j2c_virt_setData_1(void *self, int8_t * a0) {
     default: break;
     }
 }
-void j2c_virt_setSocket_2(void *self, BluetoothSocket * a0, bool a1) {
+void j2c_virt_setSocket_2_BluetoothSocket_boolean(void *self, BluetoothSocket * a0, bool a1) {
     switch (self ? *(const int32_t *)self : 0) {
     case ConnectionManajer_CLSID: ConnectionManajer_setSocket((ConnectionManajer *)self, (BluetoothSocket *)(a0), (bool)(a1)); return;
     case OnlineManajer_CLSID: OnlineManajer_setSocket__0((OnlineManajer *)self, (BluetoothSocket *)(a0), (bool)(a1)); return;
@@ -2111,6 +2156,14 @@ void j2c_virt_stop_0(void *self) {
     switch (self ? *(const int32_t *)self : 0) {
     case Backdrop_CLSID: Backdrop_stop((Backdrop *)self); return;
     case FrameAnimator_CLSID: FrameAnimator_stop((FrameAnimator *)self); return;
+    default: break;
+    }
+}
+void j2c_virt_suspendBGM_0(void *self) {
+    switch (self ? *(const int32_t *)self : 0) {
+    case AndroidGLRender_CLSID: AndroidGLRender_suspendBGM((AndroidGLRender *)self); return;
+    case TCBMan_2_CLSID: TCBMan_2_suspendBGM((TCBMan_2 *)self); return;
+    case TCBManajer_CLSID: TCBManajer_suspendBGM((TCBManajer *)self); return;
     default: break;
     }
 }

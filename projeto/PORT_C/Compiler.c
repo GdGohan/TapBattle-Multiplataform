@@ -284,7 +284,7 @@ GameData * Compiler_loadFromProjectFolder(Compiler *self, GlobalWork * gw, const
                         }
                         const char * sprPath = File_getAbsolutePath(File_new2(folder, J2C_concat(idx, ".spr")));
                         (self->sprite = CompilerSpriteData_new(sprPath));
-                        j2c_virt_Init_3((void *)(self->sprite), gw, 0, ((int8_t *)(NULL)));
+                        j2c_virt_Init_3_GlobalWork_int_byteArr((void *)(self->sprite), gw, 0, ((int8_t *)(NULL)));
                         }
                     }
                     }

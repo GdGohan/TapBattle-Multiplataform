@@ -444,12 +444,16 @@ public class GameData {
             return false;
         }
         int i3 = (bArr[0] & 255) + ((bArr[1] & 255) << 8);
+        if ((i3 << 4) + 2 > bArr.length) return false;   // tabela maior que o buffer: nao e um pac
         for (int i4 = 0; i4 < i3; i4++) {
             int i5 = (i4 << 4) + 2;
             int i6 = (bArr[i5] & 255) + ((bArr[i5 + 1] & 255) << 8) + ((bArr[i5 + 2] & 255) << 16) + ((bArr[i5 + 3] & 255) << 24);
             int i7 = (bArr[i5 + 4] & 255) + ((bArr[i5 + 5] & 255) << 8) + ((bArr[i5 + 6] & 255) << 16) + ((bArr[i5 + 7] & 255) << 24);
             int i8 = (i3 << 4) + 2 + i6;
             int i9 = i5 + 8;
+            // entrada fora do buffer (pac invalido/corrompido): no Java estourava ArrayIndexOutOfBounds e o chamador tratava como
+            // falha; o port C nao checa limites e caia (versus 2v2: pre-carga do reserva no FormCache)
+            if (i6 < 0 || i7 < 0 || i8 < 0 || i7 > bArr.length || i8 > bArr.length - i7) return false;
             if (isTextureEntry(bArr, i9, i8, i7)) {
                 if ((i2 & 1) == 0) {
                     if (FormatDetector.isVideo(FormatDetector.detect(bArr, i8, i7))) this.keepsSource = true; // video com alfa le o buffer depois

@@ -16,69 +16,23 @@
 [E/Era 3] gamedata.pac
 [E/Era 1] text00.pac
 [E/Era 3] text00.pac
-[I/SetLoad] slot 0: common (heap usado 35036 KB)
-[I/SetLoad] slot 5: demo_08 (heap usado 39700 KB)
-[I/SetLoad] slot 29: card_preview (heap usado 39716 KB)
-[I/SetLoad] slot 30: font00 (heap usado 39768 KB)
-[E/prof] md=676,688,806 gif=0 fps=46.9 frame=21.33ms(max 588.1) input=0.00 looper=0.00 anim=0.00 run=11.96(max 571.6) ondraw=11.97 glend=0.00 draw=6.55 tex=0.02(n=23) drawfn=6.93 exec=4.92 g2d=2.01 osb=0.00 sort=0.00 nmback=0.00 nminl=2.34 nmdraw=0.00 spr=2.34 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=4 free/f=3 B/f=66434 live=13519 heap=1627KB pico=5700KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 686=4.76(x0.0) 683=0.21(x0.0) 684=0.03(x0.0)
-[E/prof] md=676,688,806 gif=0 fps=59.4 frame=16.84ms(max 35.1) input=0.01 looper=0.00 anim=0.00 run=6.63(max 21.5) ondraw=6.64 glend=0.00 draw=6.43 tex=0.00(n=0) drawfn=6.61 exec=4.82 g2d=1.79 osb=0.00 sort=0.00 nmback=0.00 nminl=2.05 nmdraw=0.00 spr=2.05 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=8 live=13521 heap=1627KB pico=5700KB livre=0/0KB
+[I/SetLoad] slot 0: common (heap usado 55200 KB)
+[I/SetLoad] slot 5: demo_08 (heap usado 67552 KB)
+[I/SetLoad] slot 29: card_preview (heap usado 68880 KB)
+[I/SetLoad] slot 30: font00 (heap usado 70016 KB)
+[E/prof] md=676,688,806 gif=0 fps=37.8 frame=26.46ms(max 282.1) input=0.00 looper=0.00 anim=0.00 run=22.81(max 266.3) ondraw=22.82 glend=0.00 draw=19.43 tex=0.08(n=23) drawfn=20.30 exec=14.40 g2d=5.90 osb=0.00 sort=0.00 nmback=0.00 nminl=6.58 nmdraw=0.03 spr=6.57 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=4 free/f=3 B/f=66434 live=13522 heap=1627KB pico=5700KB livre=0/0KB
+[E/prof] top estados (ms/quadro, chamadas/quadro): 686=2.22(x0.0) 683=0.21(x0.0) 684=0.04(x0.0)
+[E/prof] md=676,688,806 gif=0 fps=57.3 frame=17.44ms(max 43.5) input=0.00 looper=0.00 anim=0.00 run=12.07(max 21.6) ondraw=12.08 glend=0.00 draw=11.60 tex=0.00(n=0) drawfn=12.06 exec=10.03 g2d=2.03 osb=0.00 sort=0.00 nmback=0.00 nminl=2.05 nmdraw=0.01 spr=2.05 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=8 live=13524 heap=1627KB pico=5700KB livre=0/0KB
 [E/prof] top estados (ms/quadro, chamadas/quadro): 806=0.00(x1.0) 676=0.00(x1.0) 688=0.00(x1.0)
-[E/prof] md=676,688,806 gif=0 fps=60.7 frame=16.47ms(max 30.4) input=0.00 looper=0.00 anim=0.00 run=3.96(max 14.3) ondraw=3.97 glend=0.00 draw=3.78 tex=0.00(n=0) drawfn=3.95 exec=3.80 g2d=0.14 osb=0.00 sort=0.00 nmback=0.00 nminl=0.01 nmdraw=0.00 spr=0.01 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=8 live=13522 heap=1627KB pico=5700KB livre=0/0KB
+[E/prof] md=676,688,806 gif=0 fps=59.7 frame=16.74ms(max 39.0) input=0.00 looper=0.00 anim=0.01 run=7.20(max 12.6) ondraw=7.20 glend=0.00 draw=6.93 tex=0.00(n=0) drawfn=7.18 exec=5.23 g2d=1.94 osb=0.00 sort=0.00 nmback=0.00 nminl=2.01 nmdraw=0.01 spr=2.01 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=8 live=13525 heap=1627KB pico=5700KB livre=0/0KB
+[E/prof] top estados (ms/quadro, chamadas/quadro): 806=0.00(x1.0) 676=0.00(x1.0) 688=0.00(x1.0)
+[W/MenuStage] Config/BackNo.dac sem cenários: nada para escolher
+[E/prof] md=676,688,806 gif=0 fps=59.6 frame=16.77ms(max 27.4) input=0.00 looper=0.00 anim=0.00 run=7.01(max 17.6) ondraw=7.02 glend=0.00 draw=6.77 tex=0.00(n=0) drawfn=7.00 exec=5.51 g2d=1.49 osb=0.00 sort=0.00 nmback=0.00 nminl=2.73 nmdraw=0.03 spr=2.73 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=10 live=13538 heap=1627KB pico=5700KB livre=0/0KB
 [E/prof] top estados (ms/quadro, chamadas/quadro): 806=0.00(x1.0) 676=0.00(x1.0) 688=0.00(x1.0)
 [E/Era 1] mk.bin
 [E/Era 3] mk.bin
-[I/SetLoad] slot 1: select0 (heap usado 54168 KB)
+[I/SetLoad] slot 1: select0 (heap usado 73648 KB)
 [E/video] Video.dac: 0 regras
 [E/Era 5] bgm_16
-[E/prof] md=676,694,41 gif=0 fps=51.8 frame=19.32ms(max 356.5) input=0.00 looper=0.00 anim=0.00 run=12.07(max 338.9) ondraw=12.08 glend=0.00 draw=9.11 tex=0.00(n=9) drawfn=9.31 exec=5.66 g2d=3.65 osb=0.00 sort=0.00 nmback=0.00 nminl=5.13 nmdraw=0.00 spr=5.13 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=41811 live=13570 heap=1905KB pico=5700KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 693=2.73(x0.0) 54=0.01(x0.0) 806=0.00(x0.5)
-[E/Era 5] bgm_00
-[E/prof] md=676,702,41,41,831 gif=0 fps=52.2 frame=19.17ms(max 33.1) input=0.00 looper=0.00 anim=0.00 run=17.03(max 21.8) ondraw=17.03 glend=0.00 draw=16.69 tex=0.00(n=0) drawfn=16.94 exec=16.68 g2d=0.26 osb=0.00 sort=0.00 nmback=0.00 nminl=14.68 nmdraw=0.00 spr=14.68 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=9 live=13577 heap=1905KB pico=5700KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 697=0.04(x0.0) 699=0.01(x0.4) 676=0.00(x1.0)
-[E/Era 3] save.bin
-[E/news] createNews: sem noticias (offline/sem news.ini) em 0.3 ms
-[I/SetLoad] slot 3: char00 (heap usado 50532 KB)
-[I/SetLoad] slot 4: char01 (heap usado 55456 KB)
-[I/SetLoad] slot 1: back00 (heap usado 57344 KB)
-[I/SetLoad] slot 5: demo_00 (heap usado 59696 KB)
-[I/SetLoad] slot 6: chardemo00 (heap usado 60216 KB)
-[I/SetLoad] slot 7: chardemo01 (heap usado 60740 KB)
-[E/Era 5] bgm_01
-[I/SetLoad] slot 3: char00 (heap usado 56696 KB)
-[I/SetLoad] slot 22: chardemo00 (heap usado 57440 KB)
-[I/SetLoad] slot 23: chardemo01 (heap usado 57944 KB)
-[E/Era 5] bgm_09
-[E/prof] md=676,251,806,806,806,806 gif=0 fps=41.9 frame=23.88ms(max 613.0) input=0.00 looper=0.00 anim=0.00 run=20.13(max 604.8) ondraw=20.14 glend=0.00 draw=13.98 tex=0.02(n=39) drawfn=14.32 exec=13.82 g2d=0.50 osb=0.00 sort=0.00 nmback=0.00 nminl=13.61 nmdraw=0.00 spr=5.36 news=0.01 wb=8.23 weather=0.00 shadow=0.00 | alloc/f=14 free/f=12 B/f=161192 live=13794 heap=3770KB pico=6080KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 185=5.04(x0.0) 186=4.99(x0.0) 187=2.03(x0.0)
-[E/prof] md=676,254,806,806,806,806 gif=0 fps=59.7 frame=16.75ms(max 35.8) input=0.00 looper=0.00 anim=0.01 run=8.76(max 18.1) ondraw=8.77 glend=0.00 draw=8.42 tex=0.00(n=0) drawfn=8.71 exec=8.52 g2d=0.18 osb=0.00 sort=0.00 nmback=0.00 nminl=8.51 nmdraw=0.00 spr=0.02 news=0.00 wb=8.48 weather=0.00 shadow=0.00 | alloc/f=12 free/f=12 B/f=639 live=13799 heap=3771KB pico=6080KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 806=0.01(x4.0) 676=0.00(x1.0) 251=0.00(x0.7)
-[E/prof] md=676,255,806,806,806,806 gif=0 fps=60.2 frame=16.61ms(max 31.7) input=0.00 looper=0.00 anim=0.00 run=13.15(max 20.6) ondraw=13.15 glend=0.00 draw=12.82 tex=0.00(n=0) drawfn=13.12 exec=12.95 g2d=0.17 osb=0.00 sort=0.00 nmback=0.00 nminl=12.94 nmdraw=0.00 spr=0.03 news=0.00 wb=12.90 weather=0.00 shadow=0.00 | alloc/f=14 free/f=14 B/f=736 live=13799 heap=3771KB pico=6080KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 806=0.01(x4.0) 676=0.00(x1.0) 255=0.00(x0.8)
-[I/SetLoad] slot 3: char00 (heap usado 64312 KB)
-[I/SetLoad] slot 4: char01 (heap usado 68776 KB)
-[I/SetLoad] slot 5: effect (heap usado 71888 KB)
-[I/SetLoad] slot 27: charf0000 (heap usado 72672 KB)
-[I/SetLoad] slot 28: charf0001 (heap usado 73192 KB)
-[I/SetLoad] slot 2: bobj01 (heap usado 74356 KB)
-[E/prof] md=676,715 gif=0 fps=38.2 frame=26.17ms(max 1132.2) input=0.00 looper=0.00 anim=0.00 run=19.80(max 1126.8) ondraw=19.80 glend=0.00 draw=9.21 tex=0.02(n=79) drawfn=9.80 exec=9.35 g2d=0.45 osb=0.00 sort=0.00 nmback=0.00 nminl=8.63 nmdraw=0.00 spr=0.02 news=0.00 wb=8.61 weather=0.00 shadow=0.00 | alloc/f=26 free/f=14 B/f=123828 live=15178 heap=5877KB pico=6194KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 713=9.42(x0.0) 714=0.43(x0.0) 712=0.11(x0.0)
-[E/Era 5] bgm_03
-[E/prof] md=676,727,631,519,29,31 gif=0 fps=57.6 frame=17.36ms(max 38.0) input=0.00 looper=0.00 anim=0.00 run=14.02(max 26.9) ondraw=14.03 glend=0.00 draw=13.10 tex=0.01(n=13) drawfn=13.74 exec=13.30 g2d=0.44 osb=0.00 sort=0.06 nmback=0.00 nminl=13.03 nmdraw=0.00 spr=10.76 news=0.01 wb=1.85 weather=0.00 shadow=0.26 | alloc/f=23 free/f=12 B/f=929 live=16537 heap=5911KB pico=6194KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 977=0.04(x122.8) 716=0.04(x0.0) 800=0.03(x35.4)
-[E/news] createNews: sem noticias (offline/sem news.ini) em 0.3 ms
-[E/texdump] 512x512 (pot 512x512) refs=1 4444/8888
-[E/texdump] 87x13 (pot 128x16) refs=1 clut8
-[E/texdump] 64x32 (pot 64x32) refs=1 4444/8888
-[E/texdump] 32x32 (pot 32x32) refs=1 clut8
-[E/texdump] total 4 texturas
-[E/prof] md=676,729,631,519,29,31 gif=0 fps=57.4 frame=17.42ms(max 28.9) input=0.00 looper=0.00 anim=0.00 run=12.52(max 21.7) ondraw=12.53 glend=0.00 draw=11.66 tex=0.00(n=14) drawfn=12.25 exec=11.91 g2d=0.34 osb=0.00 sort=0.06 nmback=0.00 nminl=11.74 nmdraw=0.00 spr=11.10 news=0.02 wb=0.00 weather=0.00 shadow=0.32 | alloc/f=7 free/f=1 B/f=125 live=17293 heap=5925KB pico=6194KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 977=0.04(x126.0) 800=0.02(x36.0) 978=0.02(x60.0)
-[E/news] createNews: sem noticias (offline/sem news.ini) em 0.2 ms
-[E/prof] md=676,729,631,519,29,31 gif=0 fps=57.1 frame=17.51ms(max 31.6) input=0.00 looper=0.00 anim=0.01 run=9.56(max 19.5) ondraw=9.57 glend=0.00 draw=8.78 tex=0.00(n=7) drawfn=9.30 exec=8.87 g2d=0.43 osb=0.00 sort=0.06 nmback=0.00 nminl=8.73 nmdraw=0.00 spr=8.02 news=0.01 wb=0.00 weather=0.00 shadow=0.34 | alloc/f=8 free/f=1 B/f=128 live=18135 heap=5939KB pico=6194KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 977=0.05(x126.0) 800=0.02(x36.0) 978=0.02(x60.0)
-[E/prof] md=676,729,631,519,29,31 gif=0 fps=60.1 frame=16.63ms(max 33.0) input=0.00 looper=0.00 anim=0.01 run=9.57(max 19.8) ondraw=9.57 glend=0.00 draw=8.79 tex=0.00(n=2) drawfn=9.31 exec=8.86 g2d=0.44 osb=0.00 sort=0.07 nmback=0.00 nminl=8.70 nmdraw=0.00 spr=8.15 news=0.01 wb=0.00 weather=0.00 shadow=0.35 | alloc/f=7 free/f=1 B/f=106 live=18908 heap=5951KB pico=6194KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 977=0.05(x126.0) 800=0.03(x36.0) 978=0.02(x60.0)
-[E/news] createNews: sem noticias (offline/sem news.ini) em 0.3 ms
-[E/prof] md=676,729,631,519,29,31 gif=0 fps=59.8 frame=16.73ms(max 32.7) input=0.00 looper=0.00 anim=0.01 run=9.55(max 20.2) ondraw=9.55 glend=0.00 draw=8.77 tex=0.00(n=0) drawfn=9.28 exec=8.83 g2d=0.44 osb=0.00 sort=0.07 nmback=0.00 nminl=8.67 nmdraw=0.00 spr=8.15 news=0.02 wb=0.00 weather=0.00 shadow=0.34 | alloc/f=7 free/f=1 B/f=124 live=19699 heap=5965KB pico=6194KB livre=0/0KB
-[E/prof] top estados (ms/quadro, chamadas/quadro): 977=0.05(x126.0) 978=0.03(x60.0) 800=0.02(x36.0)
+[E/prof] md=676,694,41 gif=0 fps=54.5 frame=18.35ms(max 225.3) input=0.00 looper=0.00 anim=0.00 run=8.64(max 207.7) ondraw=8.65 glend=0.00 draw=6.64 tex=0.03(n=7) drawfn=6.93 exec=4.70 g2d=2.23 osb=0.00 sort=0.00 nmback=0.00 nminl=2.48 nmdraw=0.00 spr=2.48 news=0.00 wb=0.00 weather=0.00 shadow=0.00 | alloc/f=1 free/f=1 B/f=41810 live=13583 heap=1905KB pico=5700KB livre=0/0KB
+[E/prof] top estados (ms/quadro, chamadas/quadro): 693=1.68(x0.0) 54=0.01(x0.0) 676=0.00(x1.0)

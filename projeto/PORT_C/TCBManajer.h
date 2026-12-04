@@ -77,6 +77,7 @@ typedef struct TCBManajer {
     StringTexture * * stringTexture;
     bool gpStartPrev;
     int32_t * gpPrev;
+    J2CMap * teamNames;
     int32_t badObjLogs;
 } TCBManajer;
 
@@ -568,6 +569,7 @@ extern TCB * TCBManajer_tcbStock;
 extern int32_t TCBManajer_wSystemFlag;
 extern bool TCBManajer_gpStartEdge;
 extern int32_t * TCBManajer_GP_KEYS;
+extern bool * TCBManajer_teamHudRevive;
 
 void TCBManajer___init(TCBManajer *self);
 TCBManajer *TCBManajer_new(void);
@@ -817,6 +819,8 @@ void TCBManajer_afterCharSwitch(TCBManajer *self, GlobalWork * var1, int32_t slo
 bool TCBManajer_SetLoad2__0(TCBManajer *self, GlobalWork * var1, int32_t var2, int32_t newCharType, bool z);
 bool TCBManajer_SetLoad2__1(TCBManajer *self, GlobalWork * var1, int32_t var2, int32_t newCharType, const char * sub, bool z);
 bool TCBManajer_teamSwitch(TCBManajer *self, GlobalWork * gw, int32_t side, int32_t newChar);
+void TCBManajer_teamSwitchName(TCBManajer *self, GlobalWork * gw, int32_t side, int32_t newChar);
+void TCBManajer_teamNamesClear(TCBManajer *self, GlobalWork * gw);
 void TCBManajer_teamEnter(TCBManajer *self, GlobalWork * gw, int32_t side, int32_t savedLife, int32_t savedSynchro);
 bool TCBManajer_SwapSlots(TCBManajer *self, GlobalWork * var1);
 GameData * TCBManajer_initGameData__0(TCBManajer *self, GlobalWork * var1, int32_t var2, int32_t var3);

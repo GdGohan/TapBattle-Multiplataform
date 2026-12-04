@@ -145,6 +145,7 @@ typedef struct Paint {
   ColorFilter *colorFilter; Shader *shader; bool useXfermode; PorterDuffMode xfermode;
 } Paint;
 void  Paint_init(Paint *p, int flags);                 /* new Paint(flags) */
+Paint *Paint_new(int flags);                           /* new Paint(flags) no heap (codigo traduzido: TournamentBracketView, NewMenu) */
 void  Paint_setColor(Paint *p, ColorInt c);
 void  Paint_setARGB(Paint *p, int a, int r, int g, int b);
 void  Paint_setAlpha(Paint *p, int a);                 /* troca so o alfa da cor */

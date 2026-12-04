@@ -26,10 +26,10 @@ void XMLBattleAnimationEngine_anon9_run(XMLBattleAnimationEngine_anon9 *self) {
     float logicalStartY = (refHeight * self->e->y);
     float logicalEndX = (refWidth * self->e->moveToX);
     float logicalEndY = (refHeight * self->e->moveToY);
-    float startX = ((XMLBattleAnimationEngine_offsetX + (logicalStartX * XMLBattleAnimationEngine_scaleXFactor)) - (View_getWidthWithUnused(self->iv, NULL) / 2.0f));
-    float startY = ((XMLBattleAnimationEngine_offsetY + (logicalStartY * XMLBattleAnimationEngine_scaleYFactor)) - (j2c_virt_getHeight_0((void *)(self->iv)) / 2.0f));
-    float endX = ((XMLBattleAnimationEngine_offsetX + (logicalEndX * XMLBattleAnimationEngine_scaleXFactor)) - (View_getWidthWithUnused(self->iv, NULL) / 2.0f));
-    float endY = ((XMLBattleAnimationEngine_offsetY + (logicalEndY * XMLBattleAnimationEngine_scaleYFactor)) - (j2c_virt_getHeight_0((void *)(self->iv)) / 2.0f));
+    float startX = ((XMLBattleAnimationEngine_offsetX + (logicalStartX * XMLBattleAnimationEngine_scaleXFactor)) - (View_getWidth(self->iv, NULL) / 2.0f));
+    float startY = ((XMLBattleAnimationEngine_offsetY + (logicalStartY * XMLBattleAnimationEngine_scaleYFactor)) - (View_getHeight(self->iv, NULL) / 2.0f));
+    float endX = ((XMLBattleAnimationEngine_offsetX + (logicalEndX * XMLBattleAnimationEngine_scaleXFactor)) - (View_getWidth(self->iv, NULL) / 2.0f));
+    float endY = ((XMLBattleAnimationEngine_offsetY + (logicalEndY * XMLBattleAnimationEngine_scaleYFactor)) - (View_getHeight(self->iv, NULL) / 2.0f));
     View_setX(self->iv, startX);
     View_setY(self->iv, startY);
     View_setVisibility(self->iv, 0);

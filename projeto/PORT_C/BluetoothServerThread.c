@@ -41,7 +41,7 @@ const char * BluetoothServerThread_doInBackground(BluetoothServerThread *self, V
         static const int32_t j2c_tc1[] = { J2C_EX_IOException };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
-            j2c_virt_setSocket_2((void *)(ConnectionManajer_getInstance()), J2C_TODO("metodo de objeto externo", "BluetoothServerSocket.accept"), true);
+            j2c_virt_setSocket_2_BluetoothSocket_boolean((void *)(ConnectionManajer_getInstance()), J2C_TODO("metodo de objeto externo", "BluetoothServerSocket.accept"), true);
             J2C_ex_pop(&j2c_tf1);
         } else {
             void *j2c_te1 = j2c_tf1.exc;

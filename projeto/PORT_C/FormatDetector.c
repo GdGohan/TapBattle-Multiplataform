@@ -28,7 +28,7 @@ int32_t FormatDetector_detect__0(int8_t * d) {
 
 /* completo: 0 TODO */
 int32_t FormatDetector_detect__1(int8_t * d, int32_t off, int32_t len) {
-    if (((((d == NULL) || (off < 0)) || (len < 4)) || ((off + len) > J2C_ALEN(d)))) {
+    if ((((((d == NULL) || (off < 0)) || (len < 4)) || (len > J2C_ALEN(d))) || (off > (J2C_ALEN(d) - len)))) {
         return FormatDetector_UNKNOWN;
     }
     int32_t b0 = (d[off] & 0xFF);

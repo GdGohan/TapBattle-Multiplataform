@@ -28,7 +28,8 @@ public final class FormatDetector {
     }
 
     public static int detect(byte[] d, int off, int len) {
-        if (d == null || off < 0 || len < 4 || off + len > d.length) return UNKNOWN;
+        // sem "off + len": com offset lixo (tabela de pac invalida) a soma estoura o int e passava na checagem (crash no port C)
+        if (d == null || off < 0 || len < 4 || len > d.length || off > d.length - len) return UNKNOWN;
 
         int b0 = d[off] & 0xFF, b1 = d[off + 1] & 0xFF, b2 = d[off + 2] & 0xFF, b3 = d[off + 3] & 0xFF;
 

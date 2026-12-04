@@ -9,7 +9,7 @@ MenuKit_anon8 *MenuKit_anon8_new(void) {
     MenuKit_anon8 *self = (MenuKit_anon8 *)J2C_OBJECT_CALLOC(1, sizeof(MenuKit_anon8));
     if (!self) return NULL;
     self->__cls = MenuKit_anon8_CLSID;
-    self->p = J2C_TODO("new de classe externa", "Paint");
+    self->p = Paint_new(Paint_ANTI_ALIAS_FLAG);
     MenuKit_anon8___init(self);
     return self;
 }

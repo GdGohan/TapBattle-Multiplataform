@@ -17,7 +17,7 @@ Picker_anon5 *Picker_anon5_new(Picker *j2c_outer, TextView * j2c_cap_chip) {
 
 /* parcial: 1 TODO */
 void Picker_anon5_run(Picker_anon5 *self) {
-    int32_t target = (View_getLeft(self->chip) - ((View_getWidthWithUnused(self->j2c_outer->scroller, NULL) - View_getWidthWithUnused(self->chip, NULL)) / 2));
+    int32_t target = (View_getLeft(self->chip) - ((View_getWidth(self->j2c_outer->scroller, NULL) - View_getWidth(self->chip, NULL)) / 2));
     J2C_TODO("metodo de objeto externo", "HorizontalScrollView.smoothScrollTo");
 }
 

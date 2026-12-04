@@ -193,7 +193,7 @@ bool FormCache_stepRebuild(GlobalWork * gw, TCBManajer * t) {
             static const int32_t j2c_tc1[] = { J2C_EX_RuntimeException };
             J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
             if (setjmp(j2c_tf1.jb) == 0) {
-                FormCache_loadOne(gw, t, ((void *)(it[0])), ((Form *)(it[1])));
+                FormCache_loadOne(gw, t, J2C_unbox_i(((void *)(it[0]))), ((Form *)(it[1])));
                 J2C_ex_pop(&j2c_tf1);
             } else {
                 void *j2c_te1 = j2c_tf1.exc;

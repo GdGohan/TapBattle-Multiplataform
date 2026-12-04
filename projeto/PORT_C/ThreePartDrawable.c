@@ -13,7 +13,7 @@ ThreePartDrawable *ThreePartDrawable_new(Bitmap * left, Bitmap * center, Bitmap 
     if (!self) return NULL;
     self->__cls = ThreePartDrawable_CLSID;
     self->tmp = J2C_TODO("new de classe externa", "Rect");
-    self->paint = J2C_TODO("new de classe externa", "Paint");
+    self->paint = Paint_new(Paint_FILTER_BITMAP_FLAG);
     ThreePartDrawable___init(self, left, center, right);
     return self;
 }

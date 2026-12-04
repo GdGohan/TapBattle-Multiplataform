@@ -23,9 +23,10 @@ TournamentBracketView *TournamentBracketView_new(Context * c, int32_t rounds, in
     TournamentBracketView *self = (TournamentBracketView *)J2C_OBJECT_CALLOC(1, sizeof(TournamentBracketView));
     if (!self) return NULL;
     self->__cls = TournamentBracketView_CLSID;
-    self->line = J2C_TODO("new de classe externa", "Paint");
-    self->fill = J2C_TODO("new de classe externa", "Paint");
-    self->text = J2C_TODO("new de classe externa", "Paint");
+    ui_custom_register(self, (UiCustomDraw)TournamentBracketView_onDraw);   /* extends View: View customizado */
+    self->line = Paint_new(Paint_ANTI_ALIAS_FLAG);
+    self->fill = Paint_new(Paint_ANTI_ALIAS_FLAG);
+    self->text = Paint_new(Paint_ANTI_ALIAS_FLAG);
     self->icons = J2CMap_new();
     self->iconPx = 0;
     TournamentBracketView___init(self, c, rounds, slots, aiWin, playerSlot, stage);
@@ -96,11 +97,11 @@ float TournamentBracketView_nodeY(TournamentBracketView *self, int32_t level, in
     return ((bi + 0.5f) * (h / perSide));
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void TournamentBracketView_onDraw(TournamentBracketView *self, Canvas * cv) {
-    J2C_TODO("super sem base traduzida");
-    float w = J2C_TODO("metodo desconhecido", "getWidth");
-    float h = J2C_TODO("metodo desconhecido", "getHeight");
+    ((void)0);
+    float w = View_getWidth(ui_custom_host(self), NULL);
+    float h = View_getHeight(ui_custom_host(self), NULL);
     if (((w <= 0) || (h <= 0))) {
         return;
     }

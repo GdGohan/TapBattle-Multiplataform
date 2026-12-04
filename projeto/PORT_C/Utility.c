@@ -355,7 +355,7 @@ int32_t Utility_getChrBgEffectAno(int32_t i) {
 J2CList * Utility_cachedLines(const char * rel) {
     int64_t nowMs = J2C_millis();
     void * * hit0 = ((void * *)(J2CMap_get(Utility_LINE_CACHE, ((const void *)(rel)))));
-    if (((((hit0 != NULL) && (J2C_ALEN(hit0) > 3)) && (nowMs >= J2C_unboxl(((void *)(hit0[3]))))) && ((nowMs - J2C_unboxl(((void *)(hit0[3])))) < 1000LL))) {
+    if (((((hit0 != NULL) && (J2C_ALEN(hit0) > 3)) && (nowMs >= J2C_unbox_l(((void *)(hit0[3]))))) && ((nowMs - J2C_unbox_l(((void *)(hit0[3])))) < 1000LL))) {
         {
         J2CList * fast = ((J2CList *)(hit0[2]));
         return fast;
@@ -371,7 +371,7 @@ J2CList * Utility_cachedLines(const char * rel) {
     int64_t m = File_lastModified(f);
     int64_t len = File_length(f);
     void * * hit = ((void * *)(J2CMap_get(Utility_LINE_CACHE, ((const void *)(rel)))));
-    if (((((hit != NULL) && (((void *)(hit[0])) == m)) && (((void *)(hit[1])) == len)) && (hit[2] != NULL))) {
+    if (((((hit != NULL) && (J2C_unbox_l(((void *)(hit[0]))) == m)) && (J2C_unbox_l(((void *)(hit[1]))) == len)) && (hit[2] != NULL))) {
         {
         (hit[3] = J2C_boxl(nowMs));
         J2CList * cached = ((J2CList *)(hit[2]));
@@ -3785,7 +3785,7 @@ void Utility_SetVibrator(Context * context, int32_t i) {
     }
     if ((Utility_vibrator == NULL)) {
         {
-        (Utility_vibrator = ((Vibrator *)(((Activity *)(context)))));
+        (Utility_vibrator = ((Vibrator *)(Context_getSystemService(((Activity *)(context)), "vibrator"))));
         }
     }
     Vibrator_vibrateObj(Utility_vibrator, i);
@@ -3890,10 +3890,10 @@ int8_t * Utility_http2data(const char * str) {
     return J2C_ARRLIT(int8_t, 1, 49);
 }
 
-/* completo: 0 TODO */
+/* parcial: 2 TODO */
 const char * Utility_loadSharedPreferences(Context * context, const char * str, const char * str2) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    return ((Activity *)(context));
+    return J2C_TODO("metodo de objeto sem tipo", "getString");
 }
 
 /* completo: 0 TODO */
@@ -4023,17 +4023,17 @@ int8_t * Utility_readDataRaw(Context * context, const char * str) {
     return Utility_readDataFile__0(context, str);
 }
 
-/* parcial: 2 TODO */
+/* parcial: 4 TODO */
 void Utility_saveSharedPreferences(Context * context, const char * str, const char * str2, const char * str3) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    Editor * edit = ((Activity *)(context));
+    Editor * edit = J2C_TODO("metodo de objeto sem tipo", "edit");
     J2C_TODO("metodo de objeto externo", "Editor.putString");
     J2C_TODO("metodo de objeto externo", "Editor.commit");
 }
 
-/* completo: 0 TODO */
+/* parcial: 2 TODO */
 void Utility_startBrowser(Context * context, const char * str) {
-    ((Activity *)(context));
+    J2C_TODO("metodo de objeto externo", "Activity.startActivityForResult");
 }
 
 bool Utility_writeDataFile__0(Context * context, const char * str, int8_t * bArr, bool z) {

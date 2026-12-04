@@ -5,7 +5,7 @@
 #include <string.h>
 #include <math.h>
 
-typedef enum { VK_PLAIN, VK_LINEAR, VK_FRAME, VK_RELATIVE, VK_SCROLL, VK_TEXT, VK_BUTTON, VK_IMAGE, VK_SEEK, VK_EDIT, VK_LIST } UKind;
+typedef enum { VK_PLAIN, VK_LINEAR, VK_FRAME, VK_RELATIVE, VK_SCROLL, VK_TEXT, VK_BUTTON, VK_IMAGE, VK_SEEK, VK_EDIT, VK_LIST, VK_CUSTOM } UKind;
 enum { MS_UNSPEC = 0, MS_EXACT = 1, MS_ATMOST = 2 };
 typedef struct { int mode, size; } Spec;
 
@@ -33,6 +33,7 @@ struct View {
   /* scroll */ int scrollX, scrollY; ValueAnimator *scrollAnim;
   struct ListState *list;
   ValueAnimator *anim; struct ViewAnim *vanim;
+  /* custom (View de classe traduzida) */ void *cobj; UiCustomDraw cdraw;
 };
 
 extern int g_ui_gen;                         /* incrementa a cada mudanca visual */

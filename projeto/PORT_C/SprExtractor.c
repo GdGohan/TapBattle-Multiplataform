@@ -210,7 +210,7 @@ int8_t * SprExtractor_sprBinExtractor(int8_t * seg, File * sprDir) {
         SprWriter_writeLine(w, J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$MOVIE_", Str_valueOfI((int32_t)(m))), ": {$INFO:{"), "$PSZ: "), Str_valueOfI((int32_t)(psz))), ", $PCO: "), Str_valueOfI((int32_t)(pco))), ", $SSZ: "), Str_valueOfI((int32_t)(ssz))), ", $SCO: "), Str_valueOfI((int32_t)(sco))), ", $FCO: "), Str_valueOfI((int32_t)(fco))), ", $LP: "), Str_valueOfI((int32_t)(lp))), ", $TP: "), Str_valueOfI((int32_t)(tp))), "},"));
         TickState * * * ticks = J2C_NEWARR2(TickState * *, pco, fco);
         double * prevRotByLayer = J2C_NEWARR(double, pco);
-        J2C_arrfill;
+        ({ __typeof__(prevRotByLayer) j2c_fa = (prevRotByLayer); __typeof__(*j2c_fa) j2c_fv = (J2C_TODO("campo externo estatico", "Double.NaN")); if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (0), (J2C_ALEN(j2c_fa)), &j2c_fv); });
         for (int32_t tick = 0; (tick < fco); (tick++)) {
             {
             for (int32_t layer = 0; (layer < pco); (layer++)) {

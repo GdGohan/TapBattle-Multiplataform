@@ -165,6 +165,7 @@ static inline void put_px(uint32_t *dst, ColorInt src, const Paint *p) {
 void Paint_init(Paint *p, int flags) {
   memset(p, 0, sizeof *p); p->color = Color_BLACK; p->style = Paint_Style_FILL; p->textSize = 12.f; p->flags = flags; p->join = Paint_Join_MITER; p->typeface = Typeface_DEFAULT;
 }
+Paint *Paint_new(int flags) { Paint *p = (Paint *)calloc(1, sizeof(Paint)); if (p) Paint_init(p, flags); return p; }
 void Paint_setColor(Paint *p, ColorInt c) { p->color = c; }
 void Paint_setARGB(Paint *p, int a, int r, int g, int b) { p->color = Color_argb(a, r, g, b); }
 void Paint_setAlpha(Paint *p, int a) { p->color = (p->color & 0x00FFFFFFu) | ((uint32_t)clampi(a, 0, 255) << 24); }

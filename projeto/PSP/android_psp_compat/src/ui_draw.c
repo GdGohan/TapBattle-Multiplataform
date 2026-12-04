@@ -174,6 +174,7 @@ void view_draw_content(View *v, Canvas *c, float alpha) {
       Paint_setColor(&p, mula(0xFF888888u, alpha)); Canvas_drawRect(c, r, y - 2 * d, r + tw, y + 2 * d, &p);
       Paint_setColor(&p, mula(0xFF33B5E5u, alpha)); Canvas_drawRect(c, r, y - 2 * d, r + tw * f, y + 2 * d, &p); Canvas_drawCircle(c, r + tw * f, y, r, &p); break;
     }
+    case VK_CUSTOM: if (v->cdraw) v->cdraw(v->cobj, c); break;
     default: break;
   }
 }

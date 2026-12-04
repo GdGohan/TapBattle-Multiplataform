@@ -17,7 +17,7 @@ Slice *Slice_new(Bitmap * bmp, int32_t * caps, float fixedScale, ColorFilter * f
     Slice *self = (Slice *)J2C_OBJECT_CALLOC(1, sizeof(Slice));
     if (!self) return NULL;
     self->__cls = Slice_CLSID;
-    self->paint = J2C_TODO("new de classe externa", "Paint");
+    self->paint = Paint_new((Paint_FILTER_BITMAP_FLAG | Paint_ANTI_ALIAS_FLAG));
     self->src = J2C_TODO("new de classe externa", "Rect");
     self->dst = J2C_TODO("new de classe externa", "Rect");
     Slice___init(self, bmp, caps, fixedScale, filter);

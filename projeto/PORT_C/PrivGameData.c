@@ -329,7 +329,7 @@ bool PrivGameData_decodeData(PrivGameData *self, GlobalWork * var1, int32_t var2
             if ((var4 > 0)) {
                 {
                 (self->sprite = PrivSpriteData_new());
-                j2c_virt_Init_3((void *)(self->sprite), var1, ByteBuffer_position(var3), var3);
+                j2c_virt_Init_3_GlobalWork_int_ByteBuffer((void *)(self->sprite), var1, ByteBuffer_position(var3), var3);
                 }
             }
             }

@@ -73,6 +73,12 @@ int   View_generateViewId(void);
 
 /* ---------- arvore ---------- */
 void  ViewGroup_addView(View *parent, View *child, const LayoutParams *lp);   /* lp NULL = WRAP/WRAP */
+/* View customizada de uma classe traduzida (extends View, desenha no onDraw): o objeto do j2c nao e um View desta camada.
+ * ui_custom_register cria o View hospedeiro (desenha chamando draw(obj, canvas)); as funcoes de arvore/tamanho aceitam o
+ * proprio objeto no lugar do View e trocam pelo hospedeiro (ui_custom_host). */
+typedef void (*UiCustomDraw)(void *obj, struct Canvas *c);
+View *ui_custom_register(void *obj, UiCustomDraw draw);
+View *ui_custom_host(void *objOrView);
 void  ViewGroup_removeView(View *parent, View *child);                         /* devolve a posse ao chamador (nao libera) */
 void  ViewGroup_removeAllViews(View *parent);                                  /* libera os filhos */
 int   ViewGroup_getChildCount(const View *parent);
@@ -101,7 +107,8 @@ void  View_setEnabled(View *v, bool e);  bool View_isEnabled(const View *v);
 void  View_setClickable(View *v, bool c); void View_setFocusable(View *v, bool f);
 bool  View_requestFocus(View *v);
 int   View_getLeft(const View *v), View_getTop(const View *v), View_getRight(const View *v), View_getBottom(const View *v);
-int   View_getWidth(const View *v, ...), View_getHeight(const View *v, ...);
+int   View_getWidth(const View *v, ...);
+int   View_getHeight(const View *v, ...);
 static inline int View_getWidthWithUnused(const View *v, void *unused) { (void)unused; return View_getWidth(v); }
 int   View_getMeasuredWidth(const View *v, ...), View_getMeasuredHeight(const View *v, ...);
 void  View_getLocationInWindow(const View *v, int out[2]);

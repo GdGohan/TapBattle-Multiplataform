@@ -77,6 +77,7 @@ typedef struct TCBMan_2 {
     StringTexture * * stringTexture;
     bool gpStartPrev;
     int32_t * gpPrev;
+    J2CMap * teamNames;
     int32_t badObjLogs;
 } TCBMan_2;
 

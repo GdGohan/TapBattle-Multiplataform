@@ -450,7 +450,7 @@ GameData * * CharT_InitTransformations(GlobalWork * var1) {
                     }
                 }
                 (t[i]->id = i2);
-                j2c_virt_Init_4((void *)(t[i]), var1, var5, 2, 0);
+                j2c_virt_Init_4_GlobalWork_String_int_int((void *)(t[i]), var1, var5, 2, 0);
                 }
             }
             GameData * * j2c_return_2 = t;

@@ -26,10 +26,10 @@ Slant *Slant_new(int32_t top, int32_t bottom, int32_t stroke, float strokePx, fl
     Slant *self = (Slant *)J2C_OBJECT_CALLOC(1, sizeof(Slant));
     if (!self) return NULL;
     self->__cls = Slant_CLSID;
-    self->fill = J2C_TODO("new de classe externa", "Paint");
-    self->line = J2C_TODO("new de classe externa", "Paint");
-    self->glow = J2C_TODO("new de classe externa", "Paint");
-    self->rim = J2C_TODO("new de classe externa", "Paint");
+    self->fill = Paint_new(Paint_ANTI_ALIAS_FLAG);
+    self->line = Paint_new(Paint_ANTI_ALIAS_FLAG);
+    self->glow = Paint_new(Paint_ANTI_ALIAS_FLAG);
+    self->rim = Paint_new(Paint_ANTI_ALIAS_FLAG);
     self->path = Path_new();
     Slant___init(self, top, bottom, stroke, strokePx, cutPx, rimColor);
     return self;

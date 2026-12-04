@@ -6631,6 +6631,7 @@ public class TCBManajer {
             }
 
             TeamMode.beforeLoad(); // modo equipe: volta o lider de cada lado a cada round
+            if (TeamMode.active()) { this.teamNamesClear(var1); teamHudRevive[0] = teamHudRevive[1] = false; }
             LoadData[3] = -1;
             LoadData[4] = -1;
             iJoyBufCount = 0;
@@ -20419,6 +20420,9 @@ public class TCBManajer {
             if (Life[var5] == 0) {
                var19 = objExec;
                var19.wObjFlag |= 1;
+            } else if (teamHudRevive[var5]) {   // modo equipe: reserva em campo, mostra a barra de novo
+               teamHudRevive[var5] = false;
+               objExec.wObjFlag &= -2;
             }
 
             objExec.iOffsetSprXSize = -var2;
@@ -33158,6 +33162,7 @@ public class TCBManajer {
             GameData gd = ChrGameData[i];
             AirType[side] = gd.piGameData[gd.piGameDataPos[3] + gd.piGameDataXSize[3] * 0 + 6] != 0;
             PlayerYLimit[side] = gd.piGameData[gd.piGameDataPos[3] + gd.piGameDataXSize[3] * 0 + 4];
+            teamSwitchName(gw, side, newChar);
             return true;
          } catch (Exception e) {
             LogUtil.log("teamSwitch: " + e);
@@ -33168,8 +33173,36 @@ public class TCBManajer {
       }
    }
 
+   /** Nome no HUD (slots 27/28, carregados do PlayerType no inicio da luta): o teamSwitch so trocava o lutador (3/4) e o nome
+    *  do anterior ficava. Cache por lado+personagem: cada nome e lido do disco uma vez por luta. */
+   private final java.util.HashMap<Integer, GameData> teamNames = new java.util.HashMap<Integer, GameData>();
+
+   private void teamSwitchName(GlobalWork gw, int side, int newChar) {
+      int slot = side + 27;
+      if (LoadData[slot] == newChar) return;
+      GameData cur = ChrGameData[slot];
+      if (cur != null && LoadData[slot] >= 0) teamNames.put(Integer.valueOf(slot * 1000 + LoadData[slot]), cur);
+      GameData nm = teamNames.get(Integer.valueOf(slot * 1000 + newChar));
+      if (nm == null) nm = this.initGameData(gw, newChar, slot);
+      if (nm == null) return;   // sem o arquivo do nome: mantem o anterior (melhor que um buraco no HUD)
+      ChrGameData[slot] = nm;
+      LoadData[slot] = newChar;
+   }
+
+   /** Chamar quando a luta acaba: os nomes guardados que nao estao em campo sao liberados. */
+   void teamNamesClear(GlobalWork gw) {
+      for (GameData g : teamNames.values()) {
+         if (g != null && g != ChrGameData[27] && g != ChrGameData[28]) g.Dispose(gw);
+      }
+      teamNames.clear();
+   }
+
+   /** Barra de vida escondida pelo KO (HUD 800/0 liga o bit 1 com Life 0 e ninguem desligava): o reserva entra com a barra. */
+   static boolean[] teamHudRevive = new boolean[2];
+
    /** Modo equipe: reinicia o lutador do lado {@code side} em pe, com a vida/energia guardadas (-1 = padrao). */
    void teamEnter(GlobalWork gw, int side, int savedLife, int savedSynchro) {
+      teamHudRevive[side] = true;
       Life[side] = savedLife < 0 ? PlayerLife[side] : Math.min(savedLife, PlayerLife[side]);
       if (Life[side] <= 0) Life[side] = 1;
       Synchro[side] = savedSynchro < 0 ? this.GetCardSynchro(gw, side) : savedSynchro;
@@ -35715,8 +35748,20 @@ public void checkGLError(GlobalWork gw, String label) {
          if (t.prio != 16131 || !t.act || t.obj == null || t.md != 5) continue;
          if (tile >= 0 && t._work[2] != tile * 512) continue;
          int old = t._work[1];
+         int nw = old + 3 * step;
+         // So avanca se o bloco tiver esse quadro (o 1o u16 do pacote de sprites e a quantidade de quadros). Antes contava com uma
+         // excecao para desfazer, mas o SpriteSet engole as excecoes e o port em C nao checa limites: o bloco sem quadro de
+         // destruicao ia para um quadro inexistente e sumia (retangulo preto no fundo ao quebrar a parede).
          try {
-            t._work[1] = old + 3 * step;
+            int at = t.obj.acttype;
+            if ((at & 1044480) != 0 || this.ChrGameData[at] == null || this.ChrGameData[at].getSprite() == null) continue;
+            byte[] sd = this.ChrGameData[at].getSprite().getData();
+            if (sd == null || sd.length < 2 || nw < 0 || nw >= ((sd[0] & 255) | (sd[1] & 255) << 8)) continue;
+         } catch (Throwable e) {
+            continue;
+         }
+         try {
+            t._work[1] = nw;
             this.SpriteSet(t.obj, t._work[1]);
          } catch (Throwable e) {
             t._work[1] = old;

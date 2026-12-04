@@ -93,7 +93,7 @@ View * ItemdataAdapter_getView(ItemdataAdapter *self, int32_t i, View * view, Vi
         (vh = ((ViewHolder *)(View_getTag(view))));
         }
     }
-    LinearLayout * row = ((LinearLayout *)(((LinearLayout *)(view))));
+    LinearLayout * row = ((LinearLayout *)(ViewGroup_getChildAt(((LinearLayout *)(view)), 0)));
     Drawable * bg = J2C_TODO("API externa sem esse metodo", "LinearLayout.getBackground");
     if ((self->j2c_outer->tintedDrawable[0] == NULL)) {
         {

@@ -3757,7 +3757,7 @@ bool TCBMan_2_InitGameData(TCBMan_2 *self, GlobalWork * var1) {
         }
     }
     (self->pGameData = PrivGameData_newGameDataInstance());
-    j2c_virt_Init_4((void *)(self->pGameData), var1, TCBMan_2_GetResName2(self, var1, 14, 0), 3, 0);
+    j2c_virt_Init_4_GlobalWork_String_int_int((void *)(self->pGameData), var1, TCBMan_2_GetResName2(self, var1, 14, 0), 3, 0);
     if ((self->pTextData != NULL)) {
         {
         GameData_Dispose(self->pTextData, var1);
@@ -3765,7 +3765,7 @@ bool TCBMan_2_InitGameData(TCBMan_2 *self, GlobalWork * var1) {
         }
     }
     (self->pTextData = PrivGameData_newGameDataInstance());
-    j2c_virt_Init_4((void *)(self->pTextData), var1, TCBMan_2_GetResName2(self, var1, 15, 0), 3, 0);
+    j2c_virt_Init_4_GlobalWork_String_int_int((void *)(self->pTextData), var1, TCBMan_2_GetResName2(self, var1, 15, 0), 3, 0);
     return true;
 }
 

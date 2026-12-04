@@ -28,29 +28,30 @@ SpotlightView *SpotlightView_new(Context * c, RectF * hole, bool needHit, Listen
     SpotlightView *self = (SpotlightView *)J2C_OBJECT_CALLOC(1, sizeof(SpotlightView));
     if (!self) return NULL;
     self->__cls = SpotlightView_CLSID;
-    self->dim = J2C_TODO("new de classe externa", "Paint");
-    self->clear = J2C_TODO("new de classe externa", "Paint");
-    self->border = J2C_TODO("new de classe externa", "Paint");
+    ui_custom_register(self, (UiCustomDraw)SpotlightView_onDraw);   /* extends View: View customizado */
+    self->dim = Paint_new(0);
+    self->clear = Paint_new(Paint_ANTI_ALIAS_FLAG);
+    self->border = Paint_new(Paint_ANTI_ALIAS_FLAG);
     self->phase = 0.0f;
     SpotlightView___init(self, c, hole, needHit, l);
     return self;
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void SpotlightView_onDetachedFromWindow(SpotlightView *self) {
-    J2C_TODO("super sem base traduzida");
+    ((void)0);
     if ((self->pulse != NULL)) {
         ValueAnimator_cancel(self->pulse);
     }
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void SpotlightView_onDraw(SpotlightView *self, Canvas * cv) {
     if ((self->hole == NULL)) {
         return;
     }
-    int32_t w = J2C_TODO("metodo desconhecido", "getWidth");
-    int32_t h = J2C_TODO("metodo desconhecido", "getHeight");
+    int32_t w = View_getWidth(ui_custom_host(self), NULL);
+    int32_t h = View_getHeight(ui_custom_host(self), NULL);
     Canvas_saveLayer(cv, 0, 0, w, h, NULL);
     Canvas_drawRect(cv, 0, 0, w, h, self->dim);
     float grow = (self->phase * 6.0f);

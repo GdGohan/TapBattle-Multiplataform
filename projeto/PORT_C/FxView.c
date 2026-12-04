@@ -14,10 +14,11 @@ FxView *FxView_new(Context * c, bool solid) {
     FxView *self = (FxView *)J2C_OBJECT_CALLOC(1, sizeof(FxView));
     if (!self) return NULL;
     self->__cls = FxView_CLSID;
-    self->bg = J2C_TODO("new de classe externa", "Paint");
-    self->line = J2C_TODO("new de classe externa", "Paint");
-    self->vignette = J2C_TODO("new de classe externa", "Paint");
-    self->gridPaint = J2C_TODO("new de classe externa", "Paint");
+    ui_custom_register(self, (UiCustomDraw)FxView_onDraw);   /* extends View: View customizado */
+    self->bg = Paint_new(0);
+    self->line = Paint_new(Paint_ANTI_ALIAS_FLAG);
+    self->vignette = Paint_new(0);
+    self->gridPaint = Paint_new(Paint_FILTER_BITMAP_FLAG);
     self->dst = J2C_TODO("new de classe externa", "Rect");
     self->step = FxView_anon1_new(self);
     FxView___init(self, c, solid);
@@ -30,25 +31,25 @@ void FxView_onSizeChanged(FxView *self, int32_t w, int32_t h, int32_t ow, int32_
     Paint_setShader(self->vignette, RadialGradient_new((w / 2.0f), (h / 2.0f), (J2C_maxI(w, h) * 0.7f), J2C_ARRLIT(int32_t, 3, 0x00000000, 0x00000000, 0xA0000000), J2C_ARRLIT(float, 3, 0.0f, 0.6f, 1.0f), J2C_TODO("campo de objeto sem tipo", "CLAMP")));
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 void FxView_onAttachedToWindow(FxView *self) {
-    J2C_TODO("super sem base traduzida");
+    ((void)0);
     (self->running = true);
     (self->last = 0);
     J2C_TODO("metodo desconhecido", "postOnAnimation");
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 void FxView_onDetachedFromWindow(FxView *self) {
     (self->running = false);
     J2C_TODO("metodo desconhecido", "removeCallbacks");
-    J2C_TODO("super sem base traduzida");
+    ((void)0);
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 void FxView_onDraw(FxView *self, Canvas * cv) {
-    int32_t w = J2C_TODO("metodo desconhecido", "getWidth");
-    int32_t h = J2C_TODO("metodo desconhecido", "getHeight");
+    int32_t w = View_getWidth(ui_custom_host(self), NULL);
+    int32_t h = View_getHeight(ui_custom_host(self), NULL);
     if ((w == 0)) {
         return;
     }

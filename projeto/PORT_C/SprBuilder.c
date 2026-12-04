@@ -158,7 +158,7 @@ int8_t * SprBuilder_buildBinFromText__2(const char * fullText, const char * file
         int32_t * * modeG = J2C_NEWARR2(int32_t *, pco, fco);
         for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(imgG); j2c_iNone++) {
             int32_t * row = imgG[j2c_iNone];
-            J2C_arrfill;
+            ({ __typeof__(row) j2c_fa = (row); __typeof__(*j2c_fa) j2c_fv = ((-1)); if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (0), (J2C_ALEN(j2c_fa)), &j2c_fv); });
         }
         for (int32_t layerIdx = 0; ((layerIdx < J2CList_size(layerBlocks)) && (layerIdx < pco)); (layerIdx++)) {
             {

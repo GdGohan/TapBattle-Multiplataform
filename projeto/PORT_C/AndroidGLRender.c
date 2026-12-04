@@ -244,11 +244,11 @@ void AndroidGLRender_onSurfaceCreated(AndroidGLRender *self, GL10 * gl10, EGLCon
 void AndroidGLRender_resumeBGM(AndroidGLRender *self) {
     if (J2C_isinst((const void *)(self->tm), (int32_t)(TCBManajer_CLSID))) {
         {
-        ((TCBManajer *)(self->tm));
+        j2c_virt_resumeBGM_1((void *)(((TCBManajer *)(self->tm))), self->gw);
         }
     } else if (J2C_isinst((const void *)(self->tm), (int32_t)(TCBMan_2_CLSID))) {
         {
-        ((TCBMan_2 *)(self->tm));
+        TCBMan_2_resumeBGM(((TCBMan_2 *)(self->tm)), self->gw);
         }
     }
 }
@@ -257,39 +257,20 @@ void AndroidGLRender_resumeBGM(AndroidGLRender *self) {
 void AndroidGLRender_suspendBGM(AndroidGLRender *self) {
     if (J2C_isinst((const void *)(self->tm), (int32_t)(TCBManajer_CLSID))) {
         {
-        ((TCBManajer *)(self->tm));
+        j2c_virt_suspendBGM_0((void *)(((TCBManajer *)(self->tm))));
         }
     } else if (J2C_isinst((const void *)(self->tm), (int32_t)(TCBMan_2_CLSID))) {
         {
-        ((TCBMan_2 *)(self->tm));
+        TCBMan_2_suspendBGM(((TCBMan_2 *)(self->tm)));
         }
     }
 }
 
-/* completo: 0 TODO */
+/* No Android o setGlobalWork chama tm.Init(gw). No port, o game_boot.c (TCB_boot) ja chama TCBManajer_Init uma vez antes do
+ * AndroidGLView_setGlobalWork e checa o retorno; chamar de novo aqui inicializaria o jogo duas vezes. Ate a correcao do cast com
+ * seletor no j2c.py, a traducao gerava so "!ptr" (Init nunca era chamado aqui): este override mantem esse comportamento. */
 void AndroidGLRender_setGlobalWork(AndroidGLRender *self, GlobalWork * globalWork) {
     (self->gw = globalWork);
-    if ((self->tm != NULL)) {
-        {
-        if (J2C_isinst((const void *)(self->tm), (int32_t)(TCBManajer_CLSID))) {
-            {
-            if ((!((TCBManajer *)(self->tm)))) {
-                {
-                (globalWork->bThreadActive = false);
-                }
-            }
-            }
-        } else if (J2C_isinst((const void *)(self->tm), (int32_t)(TCBMan_2_CLSID))) {
-            {
-            if ((!((TCBMan_2 *)(self->tm)))) {
-                {
-                (globalWork->bThreadActive = false);
-                }
-            }
-            }
-        }
-        }
-    }
     (self->_KeyguardManager = ((KeyguardManager *)(Context_getSystemService(globalWork->context, "keyguard"))));
 }
 

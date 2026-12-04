@@ -57,6 +57,7 @@ stroke:
 /* ======================= criacao ======================= */
 static int g_next_id = 0x7f000000;
 int View_generateViewId(void) { return ++g_next_id; }
+static void custom_forget(View *v);
 static View *vnew(UKind k) {
   View *v = calloc(1, sizeof *v); if (!v) return NULL; v->kind = k; v->lp = LayoutParams_make(LP_WRAP_CONTENT, LP_WRAP_CONTENT); v->id = -1; v->enabled = true; v->alpha = 1.f; v->sx = v->sy = 1.f;
   v->textColor = Color_BLACK; v->textSize = ui_sp(14); v->tgravity = Gravity_TOP | Gravity_LEFT; v->maxW = -1; v->smax = 100; v->lgravity = Gravity_TOP | Gravity_LEFT; return v;
@@ -84,16 +85,33 @@ void View_free(View *v) {
   if (v->list) { list_free_rows(v); free(v->list->checked); free(v->list); }
   if (v->anim) ValueAnimator_free(v->anim); if (v->scrollAnim) ValueAnimator_free(v->scrollAnim);
   View_clearAnimation(v);
+  if (v->kind == VK_CUSTOM) custom_forget(v);
   Drawable_free(v->bg); free(v->kids); free(v->text); free(v->hint); free(v); ui_relayout();
 }
 
+/* ======================= views customizadas (classes traduzidas) ======================= */
+static struct { void *obj; View *host; } *g_cust; static int g_ncust, g_ccap;
+View *ui_custom_register(void *obj, UiCustomDraw draw) {
+  if (!obj) return NULL;
+  View *v = vnew(VK_CUSTOM); if (!v) return NULL; v->cobj = obj; v->cdraw = draw;
+  if (g_ncust == g_ccap) { g_ccap = g_ccap ? g_ccap * 2 : 16; g_cust = realloc(g_cust, (size_t)g_ccap * sizeof *g_cust); }
+  g_cust[g_ncust].obj = obj; g_cust[g_ncust].host = v; g_ncust++; return v;
+}
+View *ui_custom_host(void *p) {
+  for (int i = g_ncust - 1; i >= 0; i--) if (g_cust[i].obj == p) return g_cust[i].host;
+  return (View *)p;
+}
+static void custom_forget(View *v) { for (int i = 0; i < g_ncust; i++) if (g_cust[i].host == v) { g_cust[i] = g_cust[--g_ncust]; return; } }
+
 /* ======================= arvore ======================= */
 void ViewGroup_addView(View *p, View *c, const LayoutParams *lp) {
+  p = ui_custom_host(p); c = ui_custom_host(c);
   if (!p || !c) return; if (c->parent) ViewGroup_removeView(c->parent, c);
   if (p->nkids == p->kcap) { p->kcap = p->kcap ? p->kcap * 2 : 4; p->kids = realloc(p->kids, (size_t)p->kcap * sizeof *p->kids); }
   p->kids[p->nkids++] = c; c->parent = p; if (lp) c->lp = *lp; ui_relayout();
 }
 void ViewGroup_removeView(View *p, View *c) {
+  p = ui_custom_host(p); c = ui_custom_host(c); if (!p || !c) return;
   for (int i = 0; i < p->nkids; i++) if (p->kids[i] == c) { memmove(&p->kids[i], &p->kids[i + 1], (size_t)(p->nkids - i - 1) * sizeof *p->kids); p->nkids--; c->parent = NULL; ui_relayout(); return; }
 }
 void ViewGroup_removeAllViews(View *p) { for (int i = 0; i < p->nkids; i++) View_free(p->kids[i]); p->nkids = 0; ui_relayout(); }
@@ -121,7 +139,7 @@ float View_getX(const View *v) { return (float)v->left + v->tx; } float View_get
 void View_setEnabled(View *v, bool e) { v->enabled = e; ui_dirty(); } bool View_isEnabled(const View *v) { return v->enabled; }
 void View_setClickable(View *v, bool c) { v->clickable = c; } void View_setFocusable(View *v, bool f) { v->focusable = f; }
 int View_getLeft(const View *v) { return v->left; } int View_getTop(const View *v) { return v->top; } int View_getRight(const View *v) { return v->right; } int View_getBottom(const View *v) { return v->bottom; }
-int View_getWidth(const View *v, ...) { return v->right - v->left; } int View_getHeight(const View *v, ...) { return v->bottom - v->top; }
+int View_getWidth(const View *v, ...) { v = ui_custom_host((void *)v); return v->right - v->left; } int View_getHeight(const View *v, ...) { v = ui_custom_host((void *)v); return v->bottom - v->top; }
 int View_getMeasuredWidth(const View *v, ...) { return v->mw; } int View_getMeasuredHeight(const View *v, ...) { return v->mh; }
 void View_invalidate(View *v) { (void)v; ui_dirty(); }
 void View_post(View *v, Task fn, void *u) { (void)v; Handler *h = Handler_new(Looper_getMainLooper()); Handler_post(h, fn, u); /* handler vaza 1 struct por chamada: aceitavel */ }

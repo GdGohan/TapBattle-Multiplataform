@@ -14,7 +14,7 @@ Video_anon1_anon1 *Video_anon1_anon1_new(Video_anon1 *j2c_outer) {
     return self;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 23 TODO */
 void Video_anon1_anon1_run(Video_anon1_anon1 *self) {
     {
         J2CExFrame j2c_tf1;
@@ -124,9 +124,9 @@ void Video_anon1_anon1_run(Video_anon1_anon1 *self) {
                                     const char * pause = Str_replaceAll(Str_trim(Str_split(Str_split(line, "PAUSE:")[1], "STOPBGM:")[0]), "\\s+", "");
                                     if (Str_eq(pause, Str_valueOfI(0))) {
                                         {
-                                        ((Activity *)(self->j2c_outer->context));
-                                        ((Activity *)(self->j2c_outer->context));
-                                        ((Activity *)(self->j2c_outer->context));
+                                        J2C_TODO("metodo de objeto sem tipo", "addFlags");
+                                        J2C_TODO("metodo de objeto externo", "Activity.addContentView");
+                                        J2C_TODO("metodo de objeto sem tipo", "setSystemUiVisibility");
                                         Video_VideoTime2(duration, myLayout, videoView);
                                         (Video_dialogisshow = false);
                                         }
@@ -155,15 +155,15 @@ void Video_anon1_anon1_run(Video_anon1_anon1 *self) {
                                         {
                                         if ((30 >= 28)) {
                                             {
-                                            ((Activity *)(self->j2c_outer->context));
-                                            LayoutParams * layoutParams2 = ((Activity *)(self->j2c_outer->context));
+                                            J2C_TODO("metodo de objeto sem tipo", "setFlags");
+                                            LayoutParams * layoutParams2 = J2C_TODO("metodo de objeto sem tipo", "getAttributes");
                                             (layoutParams2->layoutInDisplayCutoutMode = 1);
-                                            ((Activity *)(self->j2c_outer->context));
+                                            J2C_TODO("metodo de objeto sem tipo", "setAttributes");
                                             }
                                         }
-                                        ((Activity *)(self->j2c_outer->context));
-                                        ((Activity *)(self->j2c_outer->context));
-                                        ((Activity *)(self->j2c_outer->context));
+                                        J2C_TODO("metodo de objeto sem tipo", "addFlags");
+                                        J2C_TODO("metodo de objeto externo", "Activity.addContentView");
+                                        J2C_TODO("metodo de objeto sem tipo", "setSystemUiVisibility");
                                         Video_VideoTime2(duration, myLayout, videoView);
                                         (Video_dialogisshow = false);
                                         View_setOnTouchListener(videoView, (OnViewTouchCb)j2c_tramp_OnViewTouchCb_onTouch_2, (void *)(Video_anon1_anon1_anon2_new(self, myLayout, videoView)));
@@ -181,7 +181,7 @@ void Video_anon1_anon1_run(Video_anon1_anon1 *self) {
                                         Dialog_setCancelable(dialog, false);
                                         Dialog_show(dialog);
                                         Window_setLayout(Dialog_getWindow(dialog), -1, -1);
-                                        LayoutParams * dialogp = ((Activity *)(self->j2c_outer->context));
+                                        LayoutParams * dialogp = J2C_TODO("metodo de objeto sem tipo", "getAttributes");
                                         (dialogp->layoutInDisplayCutoutMode = 1);
                                         Window_setAttributes(Dialog_getWindow(dialog), dialogp);
                                         View_setSystemUiVisibility(videoView, ((((((256 | 256) | 512) | 1024) | 2) | 4) | 4096));

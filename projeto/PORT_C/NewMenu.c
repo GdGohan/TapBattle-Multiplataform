@@ -810,7 +810,7 @@ void NewMenu_resolveRef(Elem * e) {
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(NewMenu_CATALOG); j2c_iNone++) {
         void * * c = NewMenu_CATALOG[j2c_iNone];
         {
-        if ((!((const char *)(c[0])))) {
+        if ((!Str_eq(((const char *)(c[0])), e->ref))) {
             continue;
         }
         if ((e->group < 0)) {
@@ -2188,7 +2188,7 @@ void NewMenu_drawText(GL10 * gl, Graphics2D * g, Elem * e, int32_t ox, int32_t o
     Graphics2D_drawTexture__0(g, gl, AndroidGLTexture_GetImage(e->txt), (ox + dx), (oy + dy), dw, dh, 0.0f, 0.0f, 1.0f, 1.0f);
 }
 
-/* parcial: 4 TODO */
+/* parcial: 3 TODO */
 void NewMenu_buildText(GL10 * gl, Elem * e, const char * s, const char * key) {
     Bitmap * volatile bmp = NULL;
     {
@@ -2197,7 +2197,7 @@ void NewMenu_buildText(GL10 * gl, Elem * e, const char * s, const char * key) {
         static const int32_t j2c_tc1[] = { J2C_EX_Throwable, J2C_EX_Throwable };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 2);
         if (setjmp(j2c_tf1.jb) == 0) {
-            Paint * p = J2C_TODO("new de classe externa", "Paint");
+            Paint * p = Paint_new(Paint_ANTI_ALIAS_FLAG);
             Paint_setTypeface(p, NewMenu_faceOf(e));
             Paint_setTextSize(p, (e->size * NewMenu_Q));
             int32_t pad = ((e->outlineW * NewMenu_Q) + 2);

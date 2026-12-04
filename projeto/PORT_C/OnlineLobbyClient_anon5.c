@@ -14,11 +14,11 @@ OnlineLobbyClient_anon5 *OnlineLobbyClient_anon5_new(OnlineLobbyClient *j2c_oute
     return self;
 }
 
-/* completo: 0 TODO */
+/* parcial: 1 TODO */
 void OnlineLobbyClient_anon5_run(OnlineLobbyClient_anon5 *self) {
     if (J2C_isinst((const void *)(self->j2c_outer->ctx), (int32_t)(OnlineSearch_CLSID))) {
         {
-        ((OnlineSearch *)(self->j2c_outer->ctx));
+        OnlineSearch_mostrarConvite(((OnlineSearch *)(self->j2c_outer->ctx)), J2C_TODO("campo desconhecido", "from"));
         }
     }
 }

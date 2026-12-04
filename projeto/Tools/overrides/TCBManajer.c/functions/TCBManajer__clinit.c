@@ -262,4 +262,5 @@ void TCBManajer__clinit(void) {
     TCBManajer_tcbPlayer = J2C_NEWARR(TCB *, 2);
     TCBManajer_tcbReqHit = J2C_NEWARR(TCB *, 32);
     TCBManajer_GP_KEYS = J2C_ARRLIT(int32_t, 7, (-1), KeyEvent_KEYCODE_BUTTON_A, KeyEvent_KEYCODE_BUTTON_B, KeyEvent_KEYCODE_BUTTON_X, KeyEvent_KEYCODE_BUTTON_Y, KeyEvent_KEYCODE_BUTTON_R1, KeyEvent_KEYCODE_BUTTON_R2);
+    TCBManajer_teamHudRevive = J2C_NEWARR(bool, 2);   /* modo equipe: barra de vida volta com o reserva (TCBManajer.java) */
 }

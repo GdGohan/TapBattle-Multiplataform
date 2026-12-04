@@ -8,16 +8,17 @@ Data * LoadingOverlay_pending;
 void LoadingOverlay___init(LoadingOverlay *self, Context * c) {
     if (!self) return;
     0;
-    J2C_TODO("metodo desconhecido", "setClickable");
-    J2C_TODO("metodo desconhecido", "setFocusable");
-    J2C_TODO("metodo desconhecido", "setVisibility");
+    View_setClickable(ui_custom_host(self), false);
+    View_setFocusable(ui_custom_host(self), false);
+    View_setVisibility(ui_custom_host(self), J2C_TODO("campo desconhecido", "GONE"));
 }
 
 LoadingOverlay *LoadingOverlay_new(Context * c) {
     LoadingOverlay *self = (LoadingOverlay *)J2C_OBJECT_CALLOC(1, sizeof(LoadingOverlay));
     if (!self) return NULL;
     self->__cls = LoadingOverlay_CLSID;
-    self->paint = J2C_TODO("new de classe externa", "Paint");
+    ui_custom_register(self, (UiCustomDraw)LoadingOverlay_onDraw);   /* extends View: View customizado */
+    self->paint = Paint_new(Paint_FILTER_BITMAP_FLAG);
     self->dst = J2C_TODO("new de classe externa", "Rect");
     LoadingOverlay___init(self, c);
     return self;
@@ -138,14 +139,14 @@ void LoadingOverlay_set(LoadingOverlay *self, Data * nd) {
     J2C_TODO("metodo desconhecido", "setLayerType");
 }
 
-/* parcial: 5 TODO */
+/* parcial: 3 TODO */
 void LoadingOverlay_onDraw(LoadingOverlay *self, Canvas * c) {
     Data * x = self->d;
     if ((x == NULL)) {
         return;
     }
-    int32_t W = J2C_TODO("metodo desconhecido", "getWidth");
-    int32_t H = J2C_TODO("metodo desconhecido", "getHeight");
+    int32_t W = View_getWidth(ui_custom_host(self), NULL);
+    int32_t H = View_getHeight(ui_custom_host(self), NULL);
     if ((H <= 0)) {
         return;
     }

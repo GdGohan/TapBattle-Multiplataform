@@ -14,7 +14,7 @@ BitmapTextRenderer *BitmapTextRenderer_new(Canvas * canvas, J2CList * fonts) {
     self->__cls = BitmapTextRenderer_CLSID;
     self->ypos = 0;
     self->drawCount = 0;
-    self->paint = J2C_TODO("new de classe externa", "Paint");
+    self->paint = Paint_new(0);
     self->lastRgb = (-1);
     self->tint = NULL;
     BitmapTextRenderer___init(self, canvas, fonts);

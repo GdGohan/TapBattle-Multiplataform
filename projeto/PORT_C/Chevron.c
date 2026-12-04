@@ -19,16 +19,17 @@ Chevron *Chevron_new(Context * c, bool right) {
     Chevron *self = (Chevron *)J2C_OBJECT_CALLOC(1, sizeof(Chevron));
     if (!self) return NULL;
     self->__cls = Chevron_CLSID;
-    self->glow = J2C_TODO("new de classe externa", "Paint");
-    self->core = J2C_TODO("new de classe externa", "Paint");
+    ui_custom_register(self, (UiCustomDraw)Chevron_onDraw);   /* extends View: View customizado */
+    self->glow = Paint_new(Paint_ANTI_ALIAS_FLAG);
+    self->core = Paint_new(Paint_ANTI_ALIAS_FLAG);
     Chevron___init(self, c, right);
     return self;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 void Chevron_onDraw(Chevron *self, Canvas * cv) {
-    float w = J2C_TODO("metodo desconhecido", "getWidth");
-    float h = J2C_TODO("metodo desconhecido", "getHeight");
+    float w = View_getWidth(ui_custom_host(self), NULL);
+    float h = View_getHeight(ui_custom_host(self), NULL);
     Bitmap * sprite = MenuSkin_bitmap(J2C_TODO("metodo desconhecido", "getContext"), "arrow_left");
     if ((sprite != NULL)) {
         {

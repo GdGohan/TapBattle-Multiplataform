@@ -38,8 +38,8 @@ View * Listview1Adapter_getView(Listview1Adapter *self, int32_t i, View * view, 
         (view = J2C_TODO("metodo de objeto externo", "LayoutInflater.inflate"));
         }
     }
-    ((TextView *)(View_findViewById(view, J2C_TODO("metodo de objeto sem tipo", "getIdentifier"))));
-    ((LinearLayout *)(View_findViewById(view, J2C_TODO("metodo de objeto sem tipo", "getIdentifier"))));
+    TextView_setText(((TextView *)(View_findViewById(view, J2C_TODO("metodo de objeto sem tipo", "getIdentifier")))), j2c_virt_toString_0((void *)(((void *)(J2CMap_get(((J2CMap *)(((J2CMap *)(J2CList_get(self->j2c_outer->map_blue_mess, i))))), ((const void *)("a"))))))));
+    LinearLayout_setGravity(((LinearLayout *)(View_findViewById(view, J2C_TODO("metodo de objeto sem tipo", "getIdentifier")))), 5);
     MainActivity__radius_4(self->j2c_outer, "#E0E0E0", "#1565C0", 8.0, 25.0, 25.0, 0.0, 25.0, ((LinearLayout *)(View_findViewById(view, J2C_TODO("metodo de objeto sem tipo", "getIdentifier")))));
     return view;
 }

@@ -628,6 +628,7 @@ TCB * TCBManajer_tcbStock;
 int32_t TCBManajer_wSystemFlag;
 bool TCBManajer_gpStartEdge;
 int32_t * TCBManajer_GP_KEYS;
+bool * TCBManajer_teamHudRevive;
 void TCBManajer___init(TCBManajer *self) {
     if (!self) return;
     (self->mp = MediaPlayer_new());
@@ -728,6 +729,7 @@ TCBManajer *TCBManajer_new(void) {
     self->expanded = (-1);
     self->panel = NULL;
     self->gpPrev = J2C_NEWARR(int32_t, 7);
+    self->teamNames = J2CMap_new();
     TCBManajer___init(self);
     return self;
 }
@@ -5982,7 +5984,7 @@ void TCBManajer_GLContextRecreated(TCBManajer *self, GlobalWork * gw) {
                     static const int32_t j2c_tc2[] = { J2C_EX_Exception };
                     J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
                     if (setjmp(j2c_tf2.jb) == 0) {
-                        j2c_virt_Init_4((void *)(gd), gw, gd->NAME, 2, 0);
+                        j2c_virt_Init_4_GlobalWork_String_int_int((void *)(gd), gw, gd->NAME, 2, 0);
                         J2C_ex_pop(&j2c_tf2);
                     } else {
                         void *j2c_te2 = j2c_tf2.exc;
@@ -6970,7 +6972,7 @@ void TCBManajer_MyMenus(TCBManajer *self, GlobalWork * gw, int32_t md) {
             if ((TCBManajer_newMenuOrder == NULL)) {
                 {
                 (TCBManajer_newMenuOrder = J2C_NEWARR(int32_t, J2C_ALEN(TCBManajer_bCharIndex)));
-                J2C_arrfill;
+                ({ __typeof__(TCBManajer_newMenuOrder) j2c_fa = (TCBManajer_newMenuOrder); __typeof__(*j2c_fa) j2c_fv = ((-1)); if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (0), (J2C_ALEN(j2c_fa)), &j2c_fv); });
                 }
             }
             int32_t menuPos = 0;
@@ -7327,7 +7329,7 @@ int32_t TCBManajer_CheckSelectionPaged(TCBManajer *self, GlobalWork * gw, int32_
         }
         (self->currentPage = (unlockedBefore / cellsPerPage));
         int32_t * menuToChar = J2C_NEWARR(int32_t, TCBManajer_cstatusCount);
-        J2C_arrfill;
+        ({ __typeof__(menuToChar) j2c_fa = (menuToChar); __typeof__(*j2c_fa) j2c_fv = ((-1)); if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (0), (J2C_ALEN(j2c_fa)), &j2c_fv); });
         for (int32_t charId = 0; (charId < J2C_ALEN(TCBManajer_newMenuOrder)); (charId++)) {
             {
             int32_t pos = TCBManajer_newMenuOrder[charId];
@@ -8177,6 +8179,12 @@ void TCBManajer_Game1(TCBManajer *self, GlobalWork * var1, int32_t var2) {
                 }
             }
             TeamMode_beforeLoad();
+            if (TeamMode_active()) {
+                {
+                TCBManajer_teamNamesClear(self, var1);
+                (TCBManajer_teamHudRevive[0] = (TCBManajer_teamHudRevive[1] = false));
+                }
+            }
             (TCBManajer_LoadData[3] = (-1));
             (TCBManajer_LoadData[4] = (-1));
             (TCBManajer_iJoyBufCount = 0);
@@ -25102,6 +25110,11 @@ void TCBManajer_Game4(TCBManajer *self, GlobalWork * var1, int32_t var2) {
                 (var19 = TCBManajer_objExec);
                 (var19->wObjFlag |= 1);
                 }
+            } else if (TCBManajer_teamHudRevive[var5]) {
+                {
+                (TCBManajer_teamHudRevive[var5] = false);
+                (TCBManajer_objExec->wObjFlag &= (-2));
+                }
             }
             (TCBManajer_objExec->iOffsetSprXSize = (-var2));
             if ((var5 == 1)) {
@@ -38483,7 +38496,7 @@ bool TCBManajer_InitGameData(TCBManajer *self, GlobalWork * var1) {
     } else {
         {
         int8_t * gdRaw = j2c_virt_GetResData2_3((void *)(self), var1, 14, 0);
-        j2c_virt_Init_4((void *)(self->pGameData), var1, gdRaw, 3, 0);
+        j2c_virt_Init_4_GlobalWork_byteArr_int_int((void *)(self->pGameData), var1, gdRaw, 3, 0);
         if ((!self->pGameData->keepsSource)) {
             Utility_freeArray(gdRaw);
         }
@@ -38504,7 +38517,7 @@ bool TCBManajer_InitGameData(TCBManajer *self, GlobalWork * var1) {
     } else {
         {
         int8_t * txRaw = j2c_virt_GetResData2_3((void *)(self), var1, 15, 0);
-        j2c_virt_Init_4((void *)(self->pTextData), var1, txRaw, 3, 0);
+        j2c_virt_Init_4_GlobalWork_byteArr_int_int((void *)(self->pTextData), var1, txRaw, 3, 0);
         if ((!self->pTextData->keepsSource)) {
             Utility_freeArray(txRaw);
         }
@@ -38607,7 +38620,7 @@ bool TCBManajer_LoadingProcess(TCBManajer *self, GlobalWork * var1) {
                         }
                         }
                     }
-                    if ((!j2c_virt_Init_4((void *)(self->ChrGameData[var2]), var1, var4, 2, TCBManajer_LoadFilter[var2]))) {
+                    if ((!j2c_virt_Init_4_GlobalWork_String_int_int((void *)(self->ChrGameData[var2]), var1, var4, 2, TCBManajer_LoadFilter[var2]))) {
                         {
                         (TCBManajer_bDLError = true);
                         }
@@ -40621,6 +40634,7 @@ bool TCBManajer_teamSwitch(TCBManajer *self, GlobalWork * gw, int32_t side, int3
             GameData * gd = self->ChrGameData[i];
             (TCBManajer_AirType[side] = (gd->piGameData[((gd->piGameDataPos[3] + (gd->piGameDataXSize[3] * 0)) + 6)] != 0));
             (TCBManajer_PlayerYLimit[side] = gd->piGameData[((gd->piGameDataPos[3] + (gd->piGameDataXSize[3] * 0)) + 4)]);
+            TCBManajer_teamSwitchName(self, gw, side, newChar);
             bool j2c_return_4 = true;
             J2C_ex_pop(&j2c_tf1);
             (TCBManajer_bChrLoading = false);
@@ -40648,7 +40662,42 @@ bool TCBManajer_teamSwitch(TCBManajer *self, GlobalWork * gw, int32_t side, int3
 }
 
 /* completo: 0 TODO */
+void TCBManajer_teamSwitchName(TCBManajer *self, GlobalWork * gw, int32_t side, int32_t newChar) {
+    int32_t slot = (side + 27);
+    if ((TCBManajer_LoadData[slot] == newChar)) {
+        return;
+    }
+    GameData * cur = self->ChrGameData[slot];
+    if (((cur != NULL) && (TCBManajer_LoadData[slot] >= 0))) {
+        J2CMap_putK(self->teamNames, ((const void *)(J2C_box(((slot * 1000) + TCBManajer_LoadData[slot])))), (void *)((void *)(cur)), J2C_K_INT);
+    }
+    GameData * nm = ((GameData *)(J2CMap_get(self->teamNames, ((const void *)(J2C_box(((slot * 1000) + newChar)))))));
+    if ((nm == NULL)) {
+        (nm = TCBManajer_initGameData__0(self, gw, newChar, slot));
+    }
+    if ((nm == NULL)) {
+        return;
+    }
+    (self->ChrGameData[slot] = nm);
+    (TCBManajer_LoadData[slot] = newChar);
+}
+
+/* completo: 0 TODO */
+void TCBManajer_teamNamesClear(TCBManajer *self, GlobalWork * gw) {
+    for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(J2CMap_values(self->teamNames)); j2c_iNone++) {
+        GameData * g = (GameData *)J2CList_get(J2CMap_values(self->teamNames), j2c_iNone);
+        {
+        if ((((g != NULL) && (g != self->ChrGameData[27])) && (g != self->ChrGameData[28]))) {
+            GameData_Dispose(g, gw);
+        }
+        }
+    }
+    J2CMap_clear(self->teamNames);
+}
+
+/* completo: 0 TODO */
 void TCBManajer_teamEnter(TCBManajer *self, GlobalWork * gw, int32_t side, int32_t savedLife, int32_t savedSynchro) {
+    (TCBManajer_teamHudRevive[side] = true);
     (TCBManajer_Life[side] = ((savedLife < 0) ? TCBManajer_PlayerLife[side] : J2C_minI(savedLife, TCBManajer_PlayerLife[side])));
     if ((TCBManajer_Life[side] <= 0)) {
         (TCBManajer_Life[side] = 1);
@@ -40772,7 +40821,7 @@ GameData * TCBManajer_initGameData__1(TCBManajer *self, GlobalWork * var1, int32
             (self->ChrGameData[var3] = temp);
             (TCBManajer_LoadData[var3] = var2);
             (swapped = true);
-            bool volatile ok = ((sub == NULL) ? j2c_virt_Init_4((void *)(temp), var1, var5, 2, 0) : GameData_InitSub(temp, var1, var5, sub, 2, 0));
+            bool volatile ok = ((sub == NULL) ? j2c_virt_Init_4_GlobalWork_String_int_int((void *)(temp), var1, var5, 2, 0) : GameData_InitSub(temp, var1, var5, sub, 2, 0));
             if (((!ok) && (sub != NULL))) {
                 {
                 const char * plain = Str_replace(Str_replace(var5, TCBManajer_slotpath, ""), TCBManajer_slotprefix, "");
@@ -43808,31 +43857,57 @@ void TCBManajer_advanceBackSprites(TCBManajer *self, GlobalWork * var1, int32_t 
             continue;
         }
         int32_t old = t->_work[1];
+        int32_t nw = (old + (3 * step));
         {
             J2CExFrame j2c_tf1;
             static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
             J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
             if (setjmp(j2c_tf1.jb) == 0) {
-                (t->_work[1] = (old + (3 * step)));
-                j2c_virt_SpriteSet_2((void *)(self), t->obj, t->_work[1]);
+                int32_t at = t->obj->acttype;
+                if (((((at & 1044480) != 0) || (self->ChrGameData[at] == NULL)) || (GameData_getSprite(self->ChrGameData[at]) == NULL))) {
+                    J2C_ex_pop(&j2c_tf1);
+                    continue;
+                }
+                int8_t * sd = SpriteData_getData__0(GameData_getSprite(self->ChrGameData[at]));
+                if (((((sd == NULL) || (J2C_ALEN(sd) < 2)) || (nw < 0)) || (nw >= ((sd[0] & 255) | ((sd[1] & 255) << 8))))) {
+                    J2C_ex_pop(&j2c_tf1);
+                    continue;
+                }
                 J2C_ex_pop(&j2c_tf1);
             } else {
                 void *j2c_te1 = j2c_tf1.exc;
                 if (J2C_ex_is(j2c_te1, J2C_EX_Throwable)) {
                     void * e = j2c_te1;
                     (void)e;
+                    continue;
+                }
+            }
+        }
+        {
+            J2CExFrame j2c_tf2;
+            static const int32_t j2c_tc2[] = { J2C_EX_Throwable };
+            J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
+            if (setjmp(j2c_tf2.jb) == 0) {
+                (t->_work[1] = nw);
+                j2c_virt_SpriteSet_2((void *)(self), t->obj, t->_work[1]);
+                J2C_ex_pop(&j2c_tf2);
+            } else {
+                void *j2c_te2 = j2c_tf2.exc;
+                if (J2C_ex_is(j2c_te2, J2C_EX_Throwable)) {
+                    void * e = j2c_te2;
+                    (void)e;
                     (t->_work[1] = old);
                     {
-                        J2CExFrame j2c_tf2;
-                        static const int32_t j2c_tc2[] = { J2C_EX_Throwable };
-                        J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
-                        if (setjmp(j2c_tf2.jb) == 0) {
+                        J2CExFrame j2c_tf3;
+                        static const int32_t j2c_tc3[] = { J2C_EX_Throwable };
+                        J2C_ex_push(&j2c_tf3, j2c_tc3, 1);
+                        if (setjmp(j2c_tf3.jb) == 0) {
                             j2c_virt_SpriteSet_2((void *)(self), t->obj, old);
-                            J2C_ex_pop(&j2c_tf2);
+                            J2C_ex_pop(&j2c_tf3);
                         } else {
-                            void *j2c_te2 = j2c_tf2.exc;
-                            if (J2C_ex_is(j2c_te2, J2C_EX_Throwable)) {
-                                void * ignored = j2c_te2;
+                            void *j2c_te3 = j2c_tf3.exc;
+                            if (J2C_ex_is(j2c_te3, J2C_EX_Throwable)) {
+                                void * ignored = j2c_te3;
                                 (void)ignored;
                             }
                         }
@@ -44375,5 +44450,6 @@ void TCBManajer__clinit(void) {
     TCBManajer_tcbPlayer = J2C_NEWARR(TCB *, 2);
     TCBManajer_tcbReqHit = J2C_NEWARR(TCB *, 32);
     TCBManajer_GP_KEYS = J2C_ARRLIT(int32_t, 7, (-1), KeyEvent_KEYCODE_BUTTON_A, KeyEvent_KEYCODE_BUTTON_B, KeyEvent_KEYCODE_BUTTON_X, KeyEvent_KEYCODE_BUTTON_Y, KeyEvent_KEYCODE_BUTTON_R1, KeyEvent_KEYCODE_BUTTON_R2);
+    TCBManajer_teamHudRevive = J2C_NEWARR(bool, 2);   /* modo equipe: barra de vida volta com o reserva (TCBManajer.java) */
 }
 

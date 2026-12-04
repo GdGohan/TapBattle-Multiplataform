@@ -267,5 +267,13 @@ void gles_soft_set_scale(int s) {
   if (gs_fb != gs_fb_static) free(gs_fb);
   gs_fb = nb; gs_w = w; gs_h = h; scx0 = 0; scy0 = 0; scx1 = w; scy1 = h;
 }
+void gles_soft_set_size(int w, int h) {
+  if (w < GS_BASE_W) w = GS_BASE_W; if (h < GS_BASE_H) h = GS_BASE_H; if (w > 4096) w = 4096; if (h > 4096) h = 4096;
+  if (w == gs_w && h == gs_h) return;
+  uint32_t *nb = (w == GS_BASE_W && h == GS_BASE_H) ? gs_fb_static : (uint32_t *)calloc((size_t)w * h, sizeof(uint32_t));
+  if (!nb) return;
+  if (gs_fb != gs_fb_static) free(gs_fb);
+  gs_fb = nb; gs_w = w; gs_h = h; scx0 = 0; scy0 = 0; scx1 = w; scy1 = h;
+}
 const uint32_t *gles_soft_framebuffer(void) { return gs_fb; }
 #endif

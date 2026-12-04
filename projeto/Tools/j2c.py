@@ -978,24 +978,48 @@ def compute_overrides():
             anc = CLS[anc].extends
 
 
-def implementers(m, n):
-    """Classes (concretas) com metodo de instancia m/n proprio ou herdado: [(info, owner, sig)]."""
+def implementers(m, n, ptypes=None):
+    """Classes (concretas) com metodo de instancia m/n proprio ou herdado: [(info, owner, sig)].
+    Com ptypes, so a sobrecarga com esses tipos de parametro (Init(gw, String, int, int) x Init(gw, byte[], int, int))."""
     out = []
     for info in CLS.values():
         owner, cands = info.find_method(m)
         if not cands:
             continue
         sigs = [s for s in cands if not s['static'] and len(s['p']) == n]
+        if ptypes is not None:
+            sigs = [s for s in sigs if list(s['p']) == list(ptypes)]
         if sigs:
             out.append((info, owner, sigs[0], cands))
     return out
 
 
-def virt_call(m, n, recv, codes):
-    VIRT_REQ[(m, n)] = True
-    impls = [x for x in implementers(m, n) if not x[0].abstract]
+def same_arity_overloaded(m, n):
+    """True se alguma classe tem duas sobrecargas de instancia de m com n parametros de tipos diferentes."""
+    for info in CLS.values():
+        _, cands = info.find_method(m)
+        ps = {tuple(s['p']) for s in (cands or []) if not s['static'] and len(s['p']) == n}
+        if len(ps) > 1:
+            return True
+    return False
+
+
+def virt_name(key):
+    m, n = key[0], key[1]
+    if len(key) == 2:
+        return f'j2c_virt_{c_ident(m)}_{n}'
+    suf = '_'.join(re.sub(r'\W', '', t.split('.')[-1].replace('[]', 'Arr')) for t in key[2])
+    return f'j2c_virt_{c_ident(m)}_{n}_{suf}'
+
+
+def virt_call(m, n, recv, codes, ptypes=None):
+    # despachante por aridade junta sobrecargas: GameData.Init(gw, String, ..) caia em Init(gw, byte[], ..) (nome do pac lido como
+    # bytes -> crash no versus 2v2 ao pre-carregar o reserva). Com a sobrecarga conhecida, usa um despachante por tipos.
+    key = (m, n, tuple(ptypes)) if ptypes is not None and same_arity_overloaded(m, n) else (m, n)
+    VIRT_REQ[key] = True
+    impls = [x for x in implementers(m, n, key[2] if len(key) == 3 else None) if not x[0].abstract]
     rt = impls[0][2]['rt'] if impls else 'long'
-    return f'j2c_virt_{c_ident(m)}_{n}((void *)({recv}){", " if codes else ""}{", ".join(codes)})', rt
+    return f'{virt_name(key)}((void *)({recv}){", " if codes else ""}{", ".join(codes)})', rt
 
 
 def callback_method_for(typedef, cmeth, jtype):
@@ -1225,8 +1249,14 @@ def _expr_ct(e, ctx):
         if t in PRIM and t != 'boolean' and (it_ in BOXES or it_ == 'Object'):
             box = {'int': 'Integer', 'short': 'Short', 'byte': 'Byte', 'char': 'Character', 'long': 'Long',
                    'float': 'Float', 'double': 'Double'}.get(t)
-            return f'(({ctype(t)})({list_unbox(box, ic)}))', t
-        return f'(({ctype(t)})({ic}))', t
+            code = f'(({ctype(t)})({list_unbox(box, ic)}))'
+        else:
+            code = f'(({ctype(t)})({ic}))'
+        # `((Integer) o).intValue()`, `((Foo) o).campo`: os seletores depois do cast eram descartados e sobrava so o
+        # ponteiro (ex.: FormCache passava o endereco do Integer como numero do slot -> crash do versus 2v2+).
+        if getattr(e, 'selectors', None):
+            return chain(code, t, e.selectors, ctx)
+        return code, t
     if isinstance(e, ArrayCreator):
         return array_creator(e, ctx)
     if isinstance(e, ClassCreator):
@@ -1481,7 +1511,7 @@ def class_creator(e, ctx):
     c = ext_new(base_of(t))
     if c:
         defaults = {'AccelerateInterpolator': '1.0f', 'DecelerateInterpolator': '1.0f',
-                    'OvershootInterpolator': '2.0f'}
+                    'OvershootInterpolator': '2.0f', 'Paint': '0'}
         if not codes and base_of(t) in defaults:
             return f'{c["cname"]}({defaults[base_of(t)]})', t
         return ext_call(c, None, codes, True, base_of(t), 'new', types=types), t
@@ -1747,6 +1777,11 @@ def call_ct(e, ctx):
                 if recv is None:
                     break
         if not cands:
+            if custom_view_class(ctx.cls) and not ctx.static_ctx:
+                c_ = ext_lookup('View', m)    # getWidth/getHeight/invalidate/getContext... do View hospedeiro
+                if c_:
+                    return (ext_call(c_, 'ui_custom_host(self)', codes, False, 'View', m, types),
+                            jt_from_c_ret(c_.get('rt')))
             return t_todo(ctx, 'metodo desconhecido', m), None
         sig = pick_sig(cands, types)
         sym = sym_of(owner, m, cands, sig)
@@ -1765,7 +1800,7 @@ def call_ct(e, ctx):
         if not inherited and outer_recv is None and not CLS[ctx.cls].inner_nonstatic:
             return t_todo(ctx, 'metodo de instancia da classe externa sem instancia', m), sig['rt']
         if (owner.key, m, len(codes)) in OVERRIDDEN:
-            return virt_call(m, len(codes), receiver, codes)   # this.metodo() sobrescrito numa subclasse
+            return virt_call(m, len(codes), receiver, codes, sig['p'])   # this.metodo() sobrescrito numa subclasse
         return f'{sym}({receiver}{", " if codes else ""}{", ".join(codes)})', sig['rt']
     parts = q.split('.')
     if parts[0] == 'Math':
@@ -1967,7 +2002,15 @@ def system_call(m, codes):
 
 def arrays_call(m, codes, types):
     if m == 'fill':
-        return 'J2C_arrfill'
+        # Antes virava so 'J2C_arrfill' (sem argumentos, sem efeito): Arrays.fill(x, -1) deixava o array em 0
+        # (ex.: newMenuOrder da selecao, contador de personagens parado em 1/N).
+        if len(codes) in (2, 4):
+            arr = codes[0]
+            frm, to, val = ('0', None, codes[1]) if len(codes) == 2 else (codes[1], codes[2], codes[3])
+            to = to or 'J2C_ALEN(j2c_fa)'
+            return ('({ __typeof__(' + arr + ') j2c_fa = (' + arr + '); __typeof__(*j2c_fa) j2c_fv = (' + val + '); '
+                    'if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (' + frm + '), (' + to + '), &j2c_fv); })')
+        return todo('Arrays.fill')
     if m == 'copyOf' and len(codes) == 2:   # v030_1: copia com tamanho novo (zera o resto)
         return f'J2C_arrcopyOf({codes[0]}, {codes[1]}, sizeof(*({codes[0]})))'
     if m == 'copyOfRange' and len(codes) == 3:
@@ -2117,7 +2160,7 @@ def method_ct(code, t, m, codes, types, ctx):
         if sig['static']:
             return f'{sym_of(owner, m, cands, sig)}({", ".join(codes)})', sig['rt']
         if (b, m, len(codes)) in OVERRIDDEN or (owner.key, m, len(codes)) in OVERRIDDEN:
-            return virt_call(m, len(codes), code, codes)   # despacho dinamico do Java
+            return virt_call(m, len(codes), code, codes, sig['p'])   # despacho dinamico do Java
         return f'{sym_of(owner, m, cands, sig)}({code}{", " if codes else ""}{", ".join(codes)})', sig['rt']
     if b == 'FloatBuffer' and m == 'put' and types and types[0] and types[0].endswith('[]'):
         c_arr = BYCNAME.get('FloatBuffer_putArray')
@@ -2548,10 +2591,28 @@ def box_call(code, b, m, codes):
     return todo(f'{b}.{m}')
 
 
+def custom_view_class(key):
+    """True se a classe traduzida estende (direta ou indiretamente) android.view.View externo: o objeto vira um View
+    customizado da camada de UI (ui_custom_register), desenhado pelo onDraw da classe (TournamentBracketView, SpotlightView...)."""
+    seen = set()
+    while key in CLS and key not in seen:
+        seen.add(key)
+        base = CLS[key].extends
+        if not base:
+            return False
+        if base not in CLS:
+            return base.split('.')[-1] == 'View'
+        key = base
+    return False
+
+
 def super_call(e, ctx):
     base = CLS[ctx.cls].extends
     codes = [expr(a, ctx) for a in (e.arguments or [])]
     if not base or base not in CLS:
+        if custom_view_class(ctx.cls) and e.member in ('onDraw', 'onSizeChanged', 'onMeasure', 'onLayout',
+                                                       'onAttachedToWindow', 'onDetachedFromWindow'):
+            return '((void)0)', 'void'   # View.onDraw etc. do Android nao desenham nada
         return t_todo(ctx, 'super sem base traduzida'), None
     owner, cands = CLS[base].find_method(e.member)
     if not cands:
@@ -3104,10 +3165,15 @@ def gen_class(info, outdir):
         outer_init = '    self->j2c_outer = j2c_outer;\n' if info.inner_nonstatic and info.outer_key else ''
         for n, jt in caps:
             outer_init += f'    self->{c_ident(n)} = {keep_str("j2c_cap_" + c_ident(n), jt)};\n'
+        reg = ''
+        if custom_view_class(key):
+            _, dc = info.find_method('onDraw')
+            draw = next((sym_of(info, 'onDraw', dc, s_) for s_ in (dc or []) if len(s_['p']) == 1 and not s_['static']), None)
+            reg = f'    ui_custom_register(self, {"(UiCustomDraw)" + draw if draw else "NULL"});   /* extends View: View customizado */\n'
         src.append(f'{key} *{nm2}({", ".join(newp) if newp else "void"}) {{\n'
                    f'    {key} *self = ({key} *)J2C_OBJECT_CALLOC(1, sizeof({key}));\n'
                    f'    if (!self) return NULL;\n'
-                   + '    self->__cls = ' + key + '_CLSID;\n' + outer_init + inits +
+                   + '    self->__cls = ' + key + '_CLSID;\n' + reg + outer_init + inits +
                    f'    {nm}(self{", " if args else ""}{args});\n    return self;\n}}\n')
     # metodos
     for mname, cands in info.methods.items():
@@ -3181,21 +3247,23 @@ def gen_dispatch():
     j2c_tramp_<Typedef>_<m>_<n>(params C..., void *user) que chamam o despachante com o objeto em `user`."""
     hdr, src = ['', '/* despacho virtual e trampolins de callback (j2c.py gen_dispatch) */'], ['']
     sigs = {}
-    for (m, n) in sorted(VIRT_REQ):
+    for key in sorted(VIRT_REQ):
+        m, n = key[0], key[1]
         # classes com '$' (touhouflowerstap$1...) nao entram no build (ver Makefiles)
-        impls = [x for x in implementers(m, n) if not x[0].abstract and '$' not in x[0].key and '$' not in x[1].key]
-        name = f'j2c_virt_{c_ident(m)}_{n}'
+        impls = [x for x in implementers(m, n, key[2] if len(key) == 3 else None)
+                 if not x[0].abstract and '$' not in x[0].key and '$' not in x[1].key]
+        name = virt_name(key)
         if not impls:
             hdr.append(f'int64_t {name}();              /* sem implementacao traduzida: devolve 0 */')
             src.append(f'int64_t {name}() {{ return 0; }}')
-            sigs[(m, n)] = ('int64_t', None)
+            sigs[key] = ('int64_t', None)
             continue
         base = impls[0][2]
         rt = ctype(base['rt'])
         ptypes = [ctype(p) for p in base['p']]
         params = ', '.join(['void *self'] + [f'{t} a{i}' for i, t in enumerate(ptypes)])
         hdr.append(f'{rt} {name}({params});')
-        sigs[(m, n)] = (rt, ptypes)
+        sigs[key] = (rt, ptypes)
         body = [f'{rt} {name}({params}) {{', '    switch (self ? *(const int32_t *)self : 0) {']
         for info, owner, sig, cands in impls:
             call_args = [f'({owner.key} *)self'] + [_cast(ctype(sig['p'][i]), ptypes[i], f'a{i}') for i in range(n)]

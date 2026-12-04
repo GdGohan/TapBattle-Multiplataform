@@ -14,7 +14,7 @@ BluetoothSearch_anon1 *BluetoothSearch_anon1_new(BluetoothSearch *j2c_outer) {
     return self;
 }
 
-/* parcial: 4 TODO */
+/* parcial: 10 TODO */
 void BluetoothSearch_anon1_onReceive(BluetoothSearch_anon1 *self, Context * context, Intent * intent) {
     const char * action = J2C_TODO("metodo de objeto externo", "Intent.getAction");
     if (Str_eq("android.bluetooth.adapter.action.DISCOVERY_STARTED", action)) {
@@ -35,7 +35,7 @@ void BluetoothSearch_anon1_onReceive(BluetoothSearch_anon1 *self, Context * cont
                     {
                     break;
                     }
-                } else if (((BluetoothDevice *)(((BluetoothDevice *)(J2CList_get(self->j2c_outer->aDeviceList, i)))))) {
+                } else if (J2C_TODO("metodo de objeto sem tipo", "equals")) {
                     {
                     (z = true);
                     break;
@@ -67,7 +67,7 @@ void BluetoothSearch_anon1_onReceive(BluetoothSearch_anon1 *self, Context * cont
                 {
                 break;
                 }
-            } else if (((BluetoothDevice *)(((BluetoothDevice *)(J2CList_get(self->j2c_outer->aDeviceList, i2)))))) {
+            } else if (J2C_TODO("metodo de objeto sem tipo", "equals")) {
                 {
                 (z2 = true);
                 break;
