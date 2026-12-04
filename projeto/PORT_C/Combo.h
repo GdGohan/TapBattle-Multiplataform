@@ -13,6 +13,8 @@ typedef struct Combo {
     int32_t when;
     int32_t * from;
     int32_t cost;
+    int32_t maxDist;
+    bool noFlash;
     int32_t priority;
     const char * source;
 } Combo;

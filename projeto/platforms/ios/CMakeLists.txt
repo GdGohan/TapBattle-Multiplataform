@@ -2,7 +2,7 @@
 #   cmake -S projeto/platforms/ios -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
 #         -DSDL2_SRC=/caminho/SDL2-2.30.9
 #   cmake --build build-ios --config Release -- CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
-# Os dados do jogo (assets/, font.ttf) ficam na pasta Documents do app (iTunes/Arquivos); TCB_DEFAULT_ROOT nao e usado.
+# Os dados do jogo (assets/, font.ttf) ficam na pasta Documents do app (iTunes/Arquivos): sdl_main.c.
 cmake_minimum_required(VERSION 3.16)
 project(TapBattle C OBJC)
 include(../common.cmake)
@@ -18,7 +18,16 @@ add_subdirectory(${SDL2_SRC} sdl2 EXCLUDE_FROM_ALL)
 # a pasta AppIcon.appiconset solta nao entrava no .app.
 set(TCB_ICON_CATALOG "${CMAKE_CURRENT_LIST_DIR}/Assets.xcassets")
 set_source_files_properties(${TCB_ICON_CATALOG} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-add_executable(tapbattle MACOSX_BUNDLE ${TCB_SOURCES} ${TCB_ICON_CATALOG})
+file(GLOB TCB_IOS_RES "${CMAKE_CURRENT_LIST_DIR}/Default*.png")      # telas de abertura: sem elas o app abre com barras pretas
+# 32 bits (iPhone 4, 4S, 5 e 5c): o Xcode atual nao gera armv7, entao o build usa "Unix Makefiles" + SDK antigo (README.md).
+if(CMAKE_OSX_ARCHITECTURES MATCHES "armv7")
+  list(APPEND TCB_SOURCES ${TCB_COMPAT}/src/ios_old.m)
+  set(TCB_ICON_CATALOG "")                                             # o catalogo de icones so o Xcode compila
+  list(APPEND TCB_IOS_RES ${CMAKE_CURRENT_LIST_DIR}/Assets.xcassets/AppIcon.appiconset/icon-120.png)
+  set(TCB_PLIST_EXTRA "<key>MinimumOSVersion</key><string>${CMAKE_OSX_DEPLOYMENT_TARGET}</string><key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array><key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array><key>CFBundleIconFiles</key><array><string>icon-120.png</string></array>")
+endif()
+set_source_files_properties(${TCB_IOS_RES} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+add_executable(tapbattle MACOSX_BUNDLE ${TCB_SOURCES} ${TCB_ICON_CATALOG} ${TCB_IOS_RES})
 target_include_directories(tapbattle PRIVATE ${TCB_INCLUDES} ${SDL2_SRC}/include)
 target_compile_options(tapbattle PRIVATE ${TCB_CFLAGS})
 target_compile_definitions(tapbattle PRIVATE TCB_CAM_APPLE)

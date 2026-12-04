@@ -3192,7 +3192,7 @@ public class TCBManajer {
                if (PlayerXPos[var10] > PlayerXPos[var11]) var14.wObjFlag |= 16;
                else var14.wObjFlag &= -17;
             }
-            tcbNow.md = 880;
+            tcbNow.md = ComboEngine.startState;
             tcbNow.lp = 0;
             this.Game(var1, tcbNow.md);
             var2 = true;
@@ -12088,6 +12088,7 @@ public class TCBManajer {
          }
          break;
       case 272:
+         NewsData.stop();
          if (iFade == 255 || iFade == 0) {
             for(var2 = 0; var2 < 7; ++var2) {
                BallGetCount[var2] = 0;
@@ -17839,6 +17840,7 @@ public class TCBManajer {
          }
          break;
       case 765:
+         NewsData.stop();
          bDrawSkip = true;
          tcbNow.md = 766;
          tcbNow.lp = 0;
@@ -23361,7 +23363,7 @@ public class TCBManajer {
          var6 = SpecialType[var4];
          if (CancelTime[var4] > 0 && (PlayerState[var4] & 524288) == 0) {
             if (ComboEngine.tryStart(this, var1, var4, true)) { // combo configurável como cancelamento
-               tcbNow.md = 929;
+               tcbNow.md = ComboEngine.startState;
                tcbNow.lp = 0;
                this.Game(var1, tcbNow.md);
                break;
@@ -36050,23 +36052,12 @@ public void checkGLError(GlobalWork gw, String label) {
         this._iCardCost = null;
     }
 
-    public void CardFlash(int var1) {
-        if (this._iCardBufVal < var1) {
-            this._iCardBufVal = var1;
-
-            for(var1 = 0; var1 < 8; ++var1) {
-                this._iCardWork[0][var1] = this._iCardWork[1][var1];
-            }
-        }
-
-    }
-
     public void atCardBuf(int var1, int var2) {
         this._iCardBufCount = 0;
 
         for(int var3 = 1; var3 < 90; ++var3) {
             int var4 = this.this$0.GetCardLevel(TCBManajer.access$000(this.this$0), var3);
-            if (var4 >= 0 && (short)((this.this$0.pGameData.piGameData[this.this$0.pGameData.piGameDataPos[var3 + 170] + this.this$0.pGameData.piGameDataXSize[var3 + 170] * 48 + var4 * 2 + 1] & 255) << 8 | this.this$0.pGameData.piGameData[this.this$0.pGameData.piGameDataPos[var3 + 170] + this.this$0.pGameData.piGameDataXSize[var3 + 170] * 48 + var4 * 2] & 255) <= var1) {
+            if (var4 >= 0 && var4 < this.this$0.pGameData.piGameDataXSize[var3 + 170] && (short)((this.this$0.pGameData.piGameData[this.this$0.pGameData.piGameDataPos[var3 + 170] + this.this$0.pGameData.piGameDataXSize[var3 + 170] * 48 + var4 * 2 + 1] & 255) << 8 | this.this$0.pGameData.piGameData[this.this$0.pGameData.piGameDataPos[var3 + 170] + this.this$0.pGameData.piGameDataXSize[var3 + 170] * 48 + var4 * 2] & 255) <= var1) {
                 this._iCardBuf[this._iCardBufCount] = var3;
                 this._bCardLevelBuf[this._iCardBufCount] = (byte)var4;
                 this._iCardCost[this._iCardBufCount] = (short)((this.this$0.pGameData.piGameData[this.this$0.pGameData.piGameDataPos[var3 + 170] + this.this$0.pGameData.piGameDataXSize[var3 + 170] * 48 + var4 * 2 + 1] & 255) << 8 | this.this$0.pGameData.piGameData[this.this$0.pGameData.piGameDataPos[var3 + 170] + this.this$0.pGameData.piGameDataXSize[var3 + 170] * 48 + var4 * 2] & 255);
@@ -36104,37 +36095,33 @@ public void checkGLError(GlobalWork gw, String label) {
 
     }
 
-    public void atCardSet(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (!this.bCancel) {
-            if (var1 >= 8) {
-                this.CardFlash(var5);
-            } else {
-                int var8 = var2;
-
-                for(int var7 = var2; var7 < this._iCardBufCount; var8 = var2) {
-                    this._iCardWork[1][var1] = this._iCardBuf[var7];
-                    int var9 = this._iCardCost[var7];
-                    int var10 = this._iCardVal[var7];
-                    if (var4 + var9 <= var3) {
-                        var2 = var8 + 1;
-                        this.atCardSet(var1 + 1, var2, var3, var4 + var9, var5 + var10, var6);
-                    } else {
-                        var2 = var8;
-                        if (var4 + var9 > var3) {
-                            this._iCardWork[1][var1] = 0;
-                            this.CardFlash(var5);
-                            var2 = var8 + 1;
-                        }
-                    }
-
-                    ++var7;
+    /* Melhor soma de valor com ate 8 cartas dentro do custo. O original testava todas as combinacoes: com muitas cartas no save nao terminava.
+     * best[n * w + c]: melhor valor com n cartas somando custo c; pick: quais cartas. */
+    public void pickBest() {
+        int w = this._cost_max + 1;
+        if (w <= 0) return;
+        int[] best = new int[9 * w];
+        byte[] pick = new byte[9 * w * 8];
+        for (int i = 1; i < 9 * w; ++i) best[i] = -1;
+        for (int i = 0; i < this._iCardBufCount && !this.bCancel; ++i) {
+            int cost = this._iCardCost[i];
+            if (cost < 0) continue;
+            for (int n = 7; n >= 0; --n) {
+                for (int c = this._cost_max - cost; c >= 0; --c) {
+                    int from = n * w + c;
+                    int to = from + w + cost;
+                    if (best[from] < 0 || best[from] + this._iCardVal[i] <= best[to]) continue;
+                    best[to] = best[from] + this._iCardVal[i];
+                    for (int k = 0; k < n; ++k) pick[to * 8 + k] = pick[from * 8 + k];
+                    pick[to * 8 + n] = (byte)this._iCardBuf[i];
                 }
-
-                this._iCardWork[1][var1] = 0;
-                this.CardFlash(var5);
             }
         }
-
+        for (int i = w; i < 9 * w; ++i) {
+            if (best[i] <= this._iCardBufVal) continue;
+            this._iCardBufVal = best[i];
+            for (int k = 0; k < 8; ++k) this._iCardWork[0][k] = k < i / w ? pick[i * 8 + k] : 0;
+        }
     }
 
     public void cancel() {
@@ -36154,68 +36141,13 @@ public void checkGLError(GlobalWork gw, String label) {
     }
 
     public void run() {
-        label48: {
-            label50: {
-                boolean var10001;
-                try {
-                    this._iCardBuf = new int[90];
-                    this._bCardLevelBuf = new byte[90];
-                    this._iCardVal = new int[90];
-                    this._iCardCost = new int[90];
-                    this.atCardBuf(this._cost_max, this._type);
-                } catch (Exception var6) {
-                    var10001 = false;
-                    break label50;
-                }
-
-                int var1 = 0;
-
-                while(true) {
-                    try {
-                        if (var1 >= this._iCardBufCount) {
-                            break label48;
-                        }
-
-                        if (this.bCancel) {
-                            break;
-                        }
-                    } catch (Exception var5) {
-                        var10001 = false;
-                        break label50;
-                    }
-
-                    try {
-                        this.atCardSet(0, var1, this._cost_max, 0, 0, this._type);
-                    } catch (Exception var4) {
-                        var10001 = false;
-                        break label50;
-                    }
-
-                    ++var1;
-                }
-
-                var1 = 0;
-
-                while(true) {
-                    if (var1 >= 8) {
-                        break label48;
-                    }
-
-                    try {
-                        this._iCardWork[0][var1] = 0;
-                        this._iCardWork[1][var1] = 0;
-                    } catch (Exception var3) {
-                        var10001 = false;
-                        break;
-                    }
-
-                    ++var1;
-                }
-            }
-
-            this.iError = 1;
-        }
-
+        this._iCardBuf = new int[90];
+        this._bCardLevelBuf = new byte[90];
+        this._iCardVal = new int[90];
+        this._iCardCost = new int[90];
+        this.atCardBuf(this._cost_max, this._type);
+        this.pickBest();
+        if (this.bCancel) this.iError = 1;
         this._iCardBuf = null;
         this._bCardLevelBuf = null;
         this._iCardVal = null;

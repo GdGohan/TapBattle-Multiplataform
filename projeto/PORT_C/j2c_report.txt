@@ -1,5 +1,5 @@
-classes: 629  traduzidas: 629  metodos: 3253
-completos: 2558  revisar: 0  parciais: 695
+classes: 629  traduzidas: 629  metodos: 3252
+completos: 2557  revisar: 0  parciais: 695
 
 TODOs por motivo:
      762  metodo de objeto sem tipo

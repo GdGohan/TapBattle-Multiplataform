@@ -201,7 +201,13 @@ static inline int32_t InputStream_readAll(InputStream *s, uint8_t *buf) { return
 static inline int32_t InputStream_available(InputStream *s) {
     if (!s || s->fd < 0) return 0;
     fd_set r; FD_ZERO(&r); FD_SET(s->fd, &r); struct timeval tv = {0, 0};
-    return select(s->fd + 1, &r, NULL, NULL, &tv) > 0 ? 1 : 0;
+    if (select(s->fd + 1, &r, NULL, NULL, &tv) <= 0) return 0;
+#ifdef MSG_PEEK
+    char peek[1024]; int32_t k = (int32_t)recv(s->fd, peek, sizeof peek, MSG_PEEK);   /* quantidade real (reset() descarta tudo); conexao fechada: 1, para o read() devolver o fim */
+    return k > 0 ? k : 1;
+#else
+    return 1;
+#endif
 }
 static inline void InputStream_close(InputStream *s) { if (s && s->fp) { fclose(s->fp); s->fp = NULL; } }
 static inline InputStream *ContentResolver_openInputStreamJava(const void *resolver, const Uri *uri) {

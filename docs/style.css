@@ -1,0 +1,70 @@
+/* Visual inspirado no site promocional de 2013; tudo aqui e CSS e capturas do port. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: #111; color: #10251a; font: 16px/1.5 "Trebuchet MS", "Segoe UI", Meiryo, sans-serif; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #fff200; outline-offset: 2px; }
+#container { background:
+  radial-gradient(circle at 12% 190px, #fff 0, #fffbb0 120px, transparent 420px),
+  radial-gradient(circle at 88% 190px, #fff 0, #fffbb0 120px, transparent 420px),
+  linear-gradient(#e6f27a 0, #0c8f5c 620px, #04cf9a 1100px, #0c9c70 100%); }
+#main { max-width: 960px; margin: auto; box-shadow: 0 0 45px 18px #000; background: #00915f; overflow: hidden; }
+
+#head { position: relative; height: 723px; background:
+  radial-gradient(circle at 74% 78%, #ffe11a 0 60px, transparent 64px),
+  radial-gradient(circle at 24% 36%, #fff 0, #fff8a0 190px, transparent 400px),
+  radial-gradient(circle at 96% 60%, #ffee00 0, transparent 150px),
+  repeating-conic-gradient(from 4deg at 24% 40%, #ffffff30 0 3deg, transparent 3deg 9deg),
+  linear-gradient(115deg, #f3ee35 0, #7cc02c 38%, #00834a 62%, #00925b 100%); }
+.aviso { position: absolute; top: 10px; right: 14px; background: #000b; color: #fff; font-size: 13px; padding: 3px 12px; border-radius: 12px; z-index: 3; }
+#capa { position: absolute; left: -8px; top: 122px; height: 510px; width: auto; max-width: none; }
+h1 { position: absolute; right: 22px; top: 48px; width: 520px; text-align: center; font: italic 900 84px/.9 "Arial Black", Impact, sans-serif; letter-spacing: -4px; }
+h1 span, .faixa b, .agora, .painel h2 { paint-order: stroke fill; }
+h1 span { display: block; color: #ffc814; -webkit-text-stroke: 12px #111; text-shadow: 0 5px 0 #111; }
+h1 span + span { color: #58b8ff; font-size: 76px; }
+h1 small { display: block; margin-top: 18px; font: italic 900 24px/1.2 "Arial Black", sans-serif; letter-spacing: 0; color: #fff; -webkit-text-stroke: 6px #0d4a86; paint-order: stroke fill; }
+#pv { position: absolute; left: 459px; top: 293px; width: 460px; height: 250px; border: 3px solid #0a9c63; display: block; overflow: hidden; text-decoration: none; background: #000; }
+#pv img { width: 100%; height: 100%; object-fit: cover; }
+#pv b { position: absolute; left: 0; bottom: 0; background: #000; color: #fff; font: italic 900 22px/46px "Arial Black", sans-serif; padding: 0 44px 0 14px; clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%); }
+#pv:hover b { color: #ffe11a; }
+.faixa { position: absolute; left: 0; right: 0; bottom: 14px; height: 78px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px 0 34px; }
+.faixa::before { content: ""; position: absolute; left: -10px; width: 715px; top: 4px; bottom: 4px; transform: rotate(-1.5deg); background: linear-gradient(90deg, #d3001b, #ea3a12 70%, #f79a1c); clip-path: polygon(0 12%, 30% 4%, 62% 10%, 100% 0, 97% 48%, 99% 92%, 55% 100%, 20% 92%, 0 100%); }
+.faixa b { position: relative; transform: rotate(-1.5deg); font: italic 900 27px/1 "Arial Black", sans-serif; color: #fff; -webkit-text-stroke: 5px #8d0010; letter-spacing: -1px; }
+.faixa .agora { position: relative; color: #ffef2c; -webkit-text-stroke: 6px #b31200; font-size: 24px; text-decoration: none; }
+
+.quadro { margin: 0 30px 26px; border: 4px solid #8fc31f; padding: 18px 18px 8px; background: repeating-linear-gradient(105deg, #a4d69c 0 7px, #97cf96 7px 11px); }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 24px; }
+.painel h2, .titulo { position: relative; min-height: 64px; display: grid; place-items: center; text-align: center; border: 3px solid #1272a5; border-radius: 10px; margin: 0 8px 10px; padding: 4px 26px;
+  background: linear-gradient(#2a9cc4, #8fdbe8 55%, #6cc9dd); color: #fff; font: 900 20px/1.2 "Trebuchet MS", sans-serif; -webkit-text-stroke: 5px #0d6ba6; paint-order: stroke fill; }
+.painel h2::before, .painel h2::after, .titulo::before, .titulo::after { content: ""; position: absolute; top: calc(50% - 12px); width: 24px; height: 24px; border-radius: 50%; border: 2px solid #7c3200; background: radial-gradient(circle at 35% 30%, #ffd9a0, #e66a00 55%, #a13b00); }
+.painel h2::before, .titulo::before { left: -13px; } .painel h2::after, .titulo::after { right: -13px; }
+.painel img { width: 304px; height: 172px; object-fit: cover; border: 2px solid #fff; margin: 0 auto 10px; }
+.painel p { border-left: 16px solid #000; padding: 2px 0 2px 12px; min-height: 76px; font-weight: 600; }
+.titulo { margin-bottom: 16px; }
+.rola { overflow-x: auto; background: #fffffff0; border: 2px solid #1272a5; margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 15px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #b9dcc4; vertical-align: top; }
+thead th { background: #0d6ba6; color: #fff; } thead th:last-child { background: #d3001b; }
+td:last-child { background: #fff9c8; font-weight: 600; }
+.nao { color: #5f6d65; }
+.nota { font-size: 14px; margin: 0 4px 12px; }
+
+#ficha { background: linear-gradient(90deg, #003a20, #0a5a2c 50%, #003a20); color: #fff; padding: 20px 90px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; }
+#ficha div { display: grid; grid-template-columns: 60px 1fr; gap: 0 8px; align-items: center; }
+#ficha i { grid-row: span 2; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font: 900 17px/.9 sans-serif; text-align: center; color: #c4000f; border: 2px solid #fff3; background: radial-gradient(circle at 35% 28%, #fffbd0, #ffc21c 45%, #ef7d00); }
+#ficha dt { background: linear-gradient(90deg, #f0a21c, transparent 70%); color: #1b1200; font-weight: 700; padding: 0 8px; }
+#ficha dd { font-weight: 700; padding-left: 8px; }
+footer { background: #000; color: #cfd8d2; font-size: 13px; text-align: center; padding: 18px 30px 26px; }
+footer p + p { margin-top: 6px; }
+
+@media (max-width: 800px) {
+  #head { height: auto; padding: 44px 14px 16px; display: grid; gap: 14px; justify-items: center; }
+  #capa, h1, #pv, .faixa { position: relative; inset: auto; }
+  #capa { height: 300px; } h1 { order: -1; width: auto; font-size: 13vw; letter-spacing: -2px; } h1 span { -webkit-text-stroke-width: 8px; } h1 span + span { font-size: 12vw; } h1 small { font-size: 17px; }
+  #pv { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .faixa { height: auto; width: 100%; flex-direction: column; gap: 10px; padding: 14px 0; } .faixa::before { width: auto; right: -10px; height: auto; } .faixa b { font-size: 18px; text-align: center; }
+  .quadro { margin: 0 10px 20px; padding: 14px 10px 4px; } .grade, #ficha { grid-template-columns: minmax(0, 1fr); } #ficha { padding: 18px 16px; }
+  .painel h2, .titulo { margin-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

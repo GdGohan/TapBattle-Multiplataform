@@ -135,6 +135,8 @@ bool TCB_inBattle(void) {
   GameData *g = t->ChrGameData[1];
   return g && g->NAME && g->NAME[0] == 'b' && g->NAME[1] == 'a' && g->NAME[2] == 'c' && g->NAME[3] == 'k';
 }
+/* Duas telas (3DS): nos menus aparecem as duas; na luta, so a de baixo com o controle por toque (opcao do jogo) e so a de cima com o gamepad. */
+int TCB_screens(void) { return !TCB_inBattle() ? 3 : TCBManajer_iControlType && TCBManajer_iControlType[TCBManajer_iPlayerNo] == 2 ? 2 : 1; }
 /* Quadro so de UI (sem rodar o jogo): usado quando a thread do jogo espera um dialogo (ver ap_sleep_hook). */
 void TCB_ui_frame(bool hasTouch) {
   if (!g_view) return;

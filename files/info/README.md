@@ -268,6 +268,7 @@ HDATs conhecidos: 3 = ataque/defesa iniciais, barras de Ki e vida · 7 = níveis
 5. (Opcional) transformação: linhas em `CharTransformation.dac` (subida + reversão) — o char destino também precisa dos `.pac`.
 6. (Opcional) troca de lado: `SwapChar.dac`; animação XML: `Xml.dac` + `Config/xml/`.
 7. (Opcional) história: `[charNN]` e frames em `StoryMode.ini`; ícone no menu: `Icons.dac`.
+8. Personagem de MUGEN: o conversor faz os passos 1 e 2 sozinho. Veja `MUGEN.md`.
 
 ---
 

@@ -49,8 +49,9 @@ unsigned int sceUserMainThreadStackSize = 4 * 1024 * 1024;
 #endif
 static SDL_Window *g_win; static SDL_Renderer *g_ren; static SDL_Texture *g_tex;
 #if defined(__3DS__) || defined(_3DS)
-/* 3DS: segunda janela na tela de baixo (toque). Menus: o jogo tambem aparece la (toque direto); partida: so na de cima, a de baixo fica apagada. */
-static SDL_Window *g_win2; static SDL_Renderer *g_ren2; static SDL_Texture *g_tex2; static bool g_bottomShown = true, g_bottomInit;
+/* 3DS: segunda janela na tela de baixo (toque). Menus: o jogo aparece nas duas; na luta, so em uma (TCB_screens). */
+extern int TCB_screens(void);
+static SDL_Window *g_win2; static SDL_Renderer *g_ren2; static SDL_Texture *g_tex2; static bool g_bottomShown = true;
 #endif
 static SDL_GameController *g_pad;
 #ifndef TCB_SDL12
@@ -370,7 +371,7 @@ static void resize_script(int frame) {
 
 /* Thread_sleep na thread principal enquanto o jogo espera um dialogo (ExtraModes_pauseGame): processa eventos, UI e apresenta o quadro. */
 extern bool ExtraModes_pauseGame; extern int32_t TeamMode_size; void TeamMode_showSizeMenu(void);
-static void ui_pump(void) {
+static void ui_pump(void) { { extern void tcb_test_pause(void); tcb_test_pause(); }
   static bool in; if (in || !ExtraModes_pauseGame || !g_tex && !g_gpu) return; in = true;
   events();
   if (g_gpu) { SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren); TCB_ui_frame(g_hasTouch); SDL_RenderPresent(g_ren); }
@@ -409,17 +410,22 @@ static void frame(void) {
   uint64_t tC = SDL_GetPerformanceCounter();
   auto_scale((double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)g_perfFreq);
   SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren);
+#if defined(__3DS__) || defined(_3DS)
+  if (!g_win2 || (TCB_screens() & 1))
+#endif
   SDL_RenderCopy(g_ren, g_tex, NULL, NULL);                /* SDL_RenderSetLogicalSize faz a proporcao */
   SDL_RenderPresent(g_ren);
 #if defined(__3DS__) || defined(_3DS)
   if (g_win2) {
-    bool show = !TCB_inBattle();
+    static int dark; bool show = (TCB_screens() & 2) != 0;
     if (show) {
       SDL_UpdateTexture(g_tex2, NULL, gles_soft_framebuffer(), GS_W * 4);
       SDL_SetRenderDrawColor(g_ren2, 0, 0, 0, 255); SDL_RenderClear(g_ren2); SDL_RenderCopy(g_ren2, g_tex2, NULL, NULL); SDL_RenderPresent(g_ren2);
-    } else if (g_bottomShown || !g_bottomInit) {          /* na partida: apaga uma vez e nao gasta mais nada */
-      SDL_SetRenderDrawColor(g_ren2, 0, 0, 0, 255); SDL_RenderClear(g_ren2); SDL_RenderPresent(g_ren2); g_bottomInit = true;
+    } else if (dark < 3) {          /* apaga os buffers da tela e nao gasta mais nada */
+      dark++;
+      SDL_SetRenderDrawColor(g_ren2, 0, 0, 0, 255); SDL_RenderClear(g_ren2); SDL_RenderPresent(g_ren2);
     }
+    if (show) dark = 0;
     g_bottomShown = show;
   }
 #endif
@@ -602,7 +608,7 @@ int main(int argc, char **argv) {
   fprintf(stderr, "[wiiu] main\n");
 #endif
 #ifdef __vita__
-  SDL_SetHint(SDL_HINT_RENDER_DRIVER, "vita");   /* GXM do SDL: sem vitaGL (que exige libshacccg.suprx e derruba o Vita3K) */
+  SDL_SetHint(SDL_HINT_RENDER_DRIVER, "VITA gxm");   /* nome exato do driver: com outro o SDL abre o vitaGL antes, que cria um 2o contexto GXM e derruba o jogo */
 #endif
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
     fprintf(stderr, "SDL_Init: %s\n", SDL_GetError()); return 1;
@@ -641,6 +647,15 @@ int main(int argc, char **argv) {
     if (d1) closedir(d1);
   }
 #endif
+#if defined(__APPLE__) && defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+  if (!root && getenv("HOME")) {                 /* pasta Documents do app (iTunes/Arquivos); se os dados vieram dentro do .app, usa os de la */
+    static char docs[512]; char t[1024]; FILE *f = NULL; snprintf(docs, sizeof docs, "%s/Documents", getenv("HOME"));
+    snprintf(t, sizeof t, "%s/assets/gamedata.pac", docs); f = fopen(t, "rb");
+    if (!f && base) { snprintf(t, sizeof t, "%s/assets/gamedata.pac", base); FILE *g = fopen(t, "rb"); if (g) { fclose(g); root = base; } }
+    if (f) fclose(f);
+    if (!root) root = docs;
+  }
+#endif
 #ifdef TCB_DEFAULT_ROOT
   if (!root) root = TCB_DEFAULT_ROOT;            /* consoles: ux0:data/TapBattle, sdmc:/switch/TapBattle... */
 #endif
@@ -671,12 +686,12 @@ int main(int argc, char **argv) {
   g_ren = SDL_CreateRenderer(g_win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
   if (!g_ren) g_ren = SDL_CreateRenderer(g_win, -1, 0);
   if (!g_ren) { fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError()); return 1; }
-  /* GPU nos PCs (SDL_Renderer acelerado); software nos demais (celular/consoles/web) ou com --soft / TCB_RENDERER=soft. */
+  /* GPU nos PCs e no Wii U (SDL_Renderer acelerado; a CPU do Wii U dava 11 a 26 quadros/s); software nos demais (celular/consoles/web) ou com --soft / TCB_RENDERER=soft. */
   { bool want = true;
-#if defined(__EMSCRIPTEN__) || defined(TCB_SDL12) || defined(TCB_LOWMEM) || defined(__vita__) || defined(__SWITCH__) || defined(__WIIU__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
+#if defined(__EMSCRIPTEN__) || defined(TCB_SDL12) || defined(TCB_LOWMEM) || defined(__vita__) || defined(__SWITCH__) || defined(__3DS__) || defined(_3DS) || defined(_EE) || defined(__dreamcast__) || defined(__DREAMCAST__) || defined(_arch_dreamcast)
     want = false;
 #endif
-#if defined(__APPLE__) && defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE          /* iOS: SDL.h ja inclui TargetConditionals.h */
+#if defined(__APPLE__) && defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE && defined(__LP64__)          /* iOS: SDL.h ja inclui TargetConditionals.h. Os de 32 bits (iPhone 4 e 5) sao lentos demais para desenhar pela CPU */
     want = false;
 #endif
     const char *re = getenv("TCB_RENDERER"); bool forced = false;
@@ -729,7 +744,7 @@ int main(int argc, char **argv) {
     if (g_win2) { g_ren2 = SDL_CreateRenderer(g_win2, -1, 0); if (g_ren2) { SDL_RenderSetLogicalSize(g_ren2, GS_W, GS_H);
         g_tex2 = SDL_CreateTexture(g_ren2, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GS_W, GS_H); } }
     if (!g_win2 || !g_ren2 || !g_tex2) { fprintf(stderr, "[3ds] tela de baixo indisponivel: %s\n", SDL_GetError()); if (g_tex2) SDL_DestroyTexture(g_tex2); if (g_ren2) SDL_DestroyRenderer(g_ren2); if (g_win2) SDL_DestroyWindow(g_win2); g_tex2 = NULL; g_ren2 = NULL; g_win2 = NULL; }
-    else fprintf(stderr, "[3ds] tela de baixo ligada (menus no toque, partida so na de cima)\n");
+    else fprintf(stderr, "[3ds] tela de baixo ligada (menus nas duas telas, luta em uma)\n");
   }
 #endif
   g_scale = GS_W / GS_BASE_W; g_perfFreq = SDL_GetPerformanceFrequency();

@@ -3,6 +3,12 @@
 * Atencao: o Wii U e **big-endian**; o codigo traduzido le os .pac byte a byte (portavel), mas a camada ainda nao foi
   auditada para big-endian (ver UNSUPPORTED.md).
 
+## Vídeo
+
+Desenha pela GPU (SDL_Renderer). Pela CPU ficava entre 11 e 26 quadros por segundo; no Cemu, o título passou a 60. `--soft` volta para a CPU.
+
+Os avisos `RPLLoader: Section N uncompresses to...` do Cemu não são erro.
+
 ## Controles
 
 O botão A do SDL toca nos menus e ataca, B é o ki, L toca no ícone do personagem. Tabela completa no `README.md` da raiz.

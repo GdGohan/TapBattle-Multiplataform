@@ -1,7 +1,15 @@
 # iOS (Xcode + SDL2)
 
-**Status:** experimental. Compila no CI com CMake para iOS moderno. **iOS antigo (iPhone OS 2.x, 3.x e 4.0.x, 32 bits) não é
-suportado:** o SDL2 2.30.9 não gera ARMv6, o CMake usa `DEPLOYMENT_TARGET 12.0` e o ES 2.0 não existe nesses sistemas.
+**Status:** experimental.
+
+| Aparelho | Arquivo do CI | Sistema |
+|---|---|---|
+| iPhone 5s em diante | `TCB-iOS-unsigned-gles2` | iOS 12 ou mais novo |
+| iPhone 4, 4S, 5 e 5c | `TCB-iOS-armv7-unsigned` | iOS 7 ou mais novo |
+
+A versão de 32 bits (`ios-armv7` no CI) ainda não foi compilada nem testada em aparelho. O Xcode atual não traz um SDK com armv7,
+então o CI baixa o do iOS 14.5 do repositório `theos/sdks`. Nela não há vídeos, e os dados do jogo devem ser os de lowmem.
+iPhone 3GS e anteriores não são suportados.
 
 * Ícones **sem transparência** (a App Store recusa o canal alfa): 1024, 180, 120. `LaunchImage.png` paisagem.
 * Build sem assinatura (ver `CMakeLists.txt`):

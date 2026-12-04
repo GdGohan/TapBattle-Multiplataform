@@ -1,6 +1,7 @@
 ConnectionManajer *ConnectionManajer_new(void) {
     ConnectionManajer *self = (ConnectionManajer *)J2C_OBJECT_CALLOC(1, sizeof(ConnectionManajer));
     if (!self) return NULL;
+    self->__cls = ConnectionManajer_CLSID;
     self->btSocket = NULL;
     self->in = NULL;
     self->out = NULL;

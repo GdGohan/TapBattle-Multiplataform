@@ -24,9 +24,8 @@ typedef struct AutoCardTask {
 
 void AutoCardTask___init(AutoCardTask *self, TCBManajer * var1);
 AutoCardTask *AutoCardTask_new(TCBManajer *j2c_outer, TCBManajer * var1);
-void AutoCardTask_CardFlash(AutoCardTask *self, int32_t var1);
 void AutoCardTask_atCardBuf(AutoCardTask *self, int32_t var1, int32_t var2);
-void AutoCardTask_atCardSet(AutoCardTask *self, int32_t var1, int32_t var2, int32_t var3, int32_t var4, int32_t var5, int32_t var6);
+void AutoCardTask_pickBest(AutoCardTask *self);
 void AutoCardTask_cancel(AutoCardTask *self);
 int32_t AutoCardTask_get(AutoCardTask *self, int32_t var1);
 int32_t AutoCardTask_getError(AutoCardTask *self);

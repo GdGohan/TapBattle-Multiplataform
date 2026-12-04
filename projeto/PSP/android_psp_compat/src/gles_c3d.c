@@ -2,8 +2,7 @@
  *
  * O jogo entrega triangulos em coordenadas de tela do quadro 480x272 (origem no topo-esquerdo, como no GU do PSP).
  * Cada quadro e GRAVADO (vertices + estado) e, no fim, reproduzido para as duas telas:
- *   - tela de cima (400x240): sempre;
- *   - tela de baixo (320x240): so quando gles_c3d_set_bottom(true) (menus; na partida fica apagada).
+ *   - gles_c3d_set_screens diz quais (1 = de cima, 400x240; 2 = de baixo, 320x240; ver TCB_screens); a outra fica apagada.
  * Gravar primeiro evita desenhar o mesmo quadro duas vezes no jogo e deixa o recorte (scissor) por software, sem depender da
  * orientacao girada do framebuffer do 3DS.
  *
@@ -46,10 +45,10 @@ static unsigned g_serial = 2; static C3Tex *g_dead;       /* texturas apagadas q
 static int g_nv; static Cmd g_cmd[MAX_CMDS]; static int g_nc;
 static C3Tex *g_curTex; static bool g_lin = true, g_rep, g_blend; static GLenum g_bs = GL_ONE, g_bd = GL_ZERO;
 static bool g_scOn; static int g_scx, g_scy, g_scw, g_sch;
-static bool g_botOn = true, g_botDirty = true;
+static int g_screens = 3, g_dark[2];   /* g_dark: quadros em que a tela apagada ja foi pintada de preto */
 static unsigned g_dropV, g_dropC;
 
-void gles_c3d_set_bottom(bool on) { g_botOn = on; }
+void gles_c3d_set_screens(int mask) { g_screens = mask; }
 
 static bool b_init(int w, int h) {
   (void)w; (void)h;
@@ -152,6 +151,8 @@ static void dead_sweep(bool all) {
     *pp = t->next; tex_release(t);
   }
 }
+/* Tela apagada: preto por 3 quadros (sao dois buffers: um so deixava o ultimo menu no outro) e depois nao gasta mais nada. */
+static void dark(C3D_RenderTarget *t) { C3D_RenderTargetClear(t, C3D_CLEAR_ALL, 0x000000FF, 0); C3D_FrameDrawOn(t); }
 static void b_end(void) {
   static unsigned frames; if (++frames % 600 == 0 && (g_dropV || g_dropC)) { Log_wf("C3D", "descartados: %u vertices, %u comandos", g_dropV, g_dropC); g_dropV = g_dropC = 0; }
   if (g_nv > 0) GSPGPU_FlushDataCache(g_vbo, (u32)(sizeof(GLVertex) * (size_t)g_nv));
@@ -163,10 +164,10 @@ static void b_end(void) {
   BufInfo_Add(&g_buf, g_vbo, sizeof(GLVertex), 3, 0x021);      /* ordem no buffer: textura(attr1), cor(attr2), posicao(attr0) */
   C3D_SetBufInfo(&g_buf);
   float s3d = g_topR ? osGet3DSliderState() : 0.f;             /* controle deslizante do aparelho: em zero, um desenho so */
-  replay(g_top, 400, 240, -s3d);
-  if (s3d > 0.f) replay(g_topR, 400, 240, s3d);
-  if (g_botOn) { replay(g_bot, 320, 240, 0.f); g_botDirty = true; }
-  else if (g_botDirty) { C3D_RenderTargetClear(g_bot, C3D_CLEAR_ALL, 0x000000FF, 0); C3D_FrameDrawOn(g_bot); g_botDirty = false; }   /* apaga uma vez ao sair do menu */
+  if (g_screens & 1) { replay(g_top, 400, 240, -s3d); if (s3d > 0.f) replay(g_topR, 400, 240, s3d); g_dark[0] = 0; }
+  else if (g_dark[0] < 3) { g_dark[0]++; dark(g_top); if (s3d > 0.f) dark(g_topR); }
+  if (g_screens & 2) { replay(g_bot, 320, 240, 0.f); g_dark[1] = 0; }
+  else if (g_dark[1] < 3) { g_dark[1]++; dark(g_bot); }
   C3D_FrameEnd(0);
   g_serial++; g_vbi ^= 1; g_vbo = g_vbos[g_vbi]; g_nv = 0; g_nc = 0;
 }
@@ -265,5 +266,5 @@ static const GLBackend B = { b_init, b_shutdown, b_begin, b_end, b_clear, b_scis
 const GLBackend *gles_backend_c3d(void) { return &B; }
 #else
 const GLBackend *gles_backend_c3d(void) { return NULL; }
-void gles_c3d_set_bottom(bool on) { (void)on; }
+void gles_c3d_set_screens(int mask) { (void)mask; }
 #endif

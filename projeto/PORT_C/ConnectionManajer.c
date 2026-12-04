@@ -10,6 +10,7 @@ void ConnectionManajer___init(ConnectionManajer *self) {
 ConnectionManajer *ConnectionManajer_new(void) {
     ConnectionManajer *self = (ConnectionManajer *)J2C_OBJECT_CALLOC(1, sizeof(ConnectionManajer));
     if (!self) return NULL;
+    self->__cls = ConnectionManajer_CLSID;
     self->btSocket = NULL;
     self->in = NULL;
     self->out = NULL;
@@ -244,11 +245,17 @@ void ConnectionManajer_run(ConnectionManajer *self) {
                         (self->iBusyCount++);
                         if (((InputStream_available(self->in) > 0) || (self->iBusyCount > 200))) {
                             {
-                            int32_t read = InputStream_readBuf(self->in, self->bReadData, self->iBufferPos, J2C_ALEN(self->bReadData));
+                            int32_t read = InputStream_readBuf(self->in, self->bReadData, self->iBufferPos, (J2C_ALEN(self->bReadData) - self->iBufferPos));
                             (self->iBusyCount = 0);
-                            if ((read > 0)) {
+                            if ((read < 0)) {
                                 {
-                                (self->iBufferPos += read);
+                                J2C_ex_pop(&j2c_tf1);
+                                break;
+                                }
+                            }
+                            (self->iBufferPos += read);
+                            if (((read > 0) && ((self->iBufferPos % 90) == 0))) {
+                                {
                                 (self->bSendOK = false);
                                 (self->bReadOK = true);
                                 }

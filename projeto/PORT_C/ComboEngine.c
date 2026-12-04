@@ -28,6 +28,7 @@ int32_t * ComboEngine_prevKey;
 int32_t ComboEngine_DIRBITS;
 int32_t * ComboEngine_pending;
 int32_t * ComboEngine_cooldown;
+int32_t ComboEngine_startState;
 void ComboEngine___init(ComboEngine *self) {
     if (!self) return;
 }
@@ -305,6 +306,10 @@ void ComboEngine_parse(File * f, J2CList * out, bool charFile) {
                     (cur->window = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
                 } else if (Str_eq(k, "cost")) {
                     (cur->cost = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
+                } else if (Str_eq(k, "near")) {
+                    (cur->maxDist = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
+                } else if (Str_eq(k, "flash")) {
+                    (cur->noFlash = ((Str_eq(v, "0") || Str_eqIC(v, "no")) || Str_eqIC(v, "off")));
                 } else if (Str_eq(k, "priority")) {
                     (cur->priority = ((int32_t)(J2C_parseIntRadix((const char *)(v), (int32_t)(10)))));
                 } else if (Str_eq(k, "air")) {
@@ -634,13 +639,18 @@ bool ComboEngine_tryStart(TCBManajer * t, GlobalWork * gw, int32_t p, bool cance
                 if (((c->cost > 0) && (TCBManajer_Synchro[p] < c->cost))) {
                     continue;
                 }
+                if (((c->maxDist > 0) && (J2C_absI(((TCBManajer_PlayerXPos[0] >> 16) - (TCBManajer_PlayerXPos[1] >> 16))) > c->maxDist))) {
+                    continue;
+                }
                 if ((!ComboEngine_matchSeq(c, p))) {
                     continue;
                 }
                 int32_t row = ((c->type >= 0) ? c->type : (air ? (TCBManajer_PlayerAir[p] ? 6 : 3) : 0));
                 (TCBManajer_SpecialType[p] = row);
                 (ComboEngine_pending[p] = c->ano);
-                if ((c->cost > 0)) {
+                bool superMove = ((row >= 9) && (row <= 12));
+                (ComboEngine_startState = (superMove ? 923 : ((cancelCtx && (!c->noFlash)) ? 929 : 880)));
+                if (((c->cost > 0) && (!superMove))) {
                     TCBManajer_SYNCHRO_DEC(t, gw, p, c->cost);
                 }
                 (ComboEngine_count[p] = 0);
@@ -709,5 +719,6 @@ void ComboEngine__clinit(void) {
     ComboEngine_DIRBITS = ((((((((((1 | 2) | 4) | 8) | 16) | 32) | 64) | 128) | 512) | 1024) | 4096);
     ComboEngine_pending = J2C_ARRLIT(int32_t, 2, (-1), (-1));
     ComboEngine_cooldown = J2C_NEWARR(int32_t, 2);
+    ComboEngine_startState = 880;
 }
 

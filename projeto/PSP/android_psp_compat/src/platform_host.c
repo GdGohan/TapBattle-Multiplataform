@@ -72,7 +72,7 @@ void ap_plat_exit(void) { exit(0); }
 #if defined(AP_DC)
 void ap_plat_sleep_ms(int ms) { thd_sleep(ms > 0 ? ms : 1); }
 #else
-void ap_plat_sleep_ms(int ms) { struct timespec t = { ms / 1000, (long)(ms % 1000) * 1000000L }; nanosleep(&t, NULL); }
+void ap_plat_sleep_ms(int ms) { struct timespec t = { ms / 1000, (long)(ms % 1000) * 1000000L }, rest; nanosleep(&t, &rest); }   /* Wii U (wut): com NULL no 2o argumento o nanosleep grava no endereco 0 */
 #endif
 static pthread_mutex_t g_mx;
 static pthread_once_t g_once = PTHREAD_ONCE_INIT;

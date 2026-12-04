@@ -12,8 +12,10 @@ e o resultado fica em `projeto/PORT_C/`. A camada que substitui o Android (GL, �
 - `projeto/PORT_C/` — C gerado pelo tradutor + `include/jdk_shim.h` (shim do JDK).
 - `projeto/PSP/android_psp_compat/` — camada Android → plataforma (GU, áudio, rede, UI) + `test/`.
 - `projeto/platforms/` — um diretório por plataforma, com o `README.md` de build de cada uma.
+- `projeto/Tools/mugen_convert.py` — converte personagens de MUGEN (veja `files/info/MUGEN.md`).
 - `projeto/Tools/` — tradutor (`j2c.py`, `regen_port.py`), overrides, testes e scripts de build.
 - `projeto/DOCUMENTATION/` — documentação técnica. `HISTORICO.md` registra todas as rodadas.
+- `docs/` — site do projeto (abra `docs/index.html`; para publicar, ative o GitHub Pages na pasta `docs`).
 - `.github/workflows/build.yml` — CI: compila cada plataforma.
 
 **Não versionado** (ver `.gitignore`): os dados do jogo (`assets/**/*.pac`, `*.ogg`, `*.mp3`, `assets/Audios/`) e o
@@ -27,7 +29,7 @@ APK desempacotado. Eles são direitos autorais; o CI não precisa deles.
 | PC — Linux, macOS, Windows (SDL2) | o autor testou o backend SDL2 no PC | `platforms/linux`, `platforms/macos`, `platforms/windows` |
 | Android (APK) | experimental (CI) | `platforms/android/assemble.sh` |
 | HTML5 | experimental (CI) | `platforms/html5` |
-| iOS (SDL2) | experimental; iOS antigo não suportado | `platforms/ios` |
+| iOS (SDL2) | experimental; iPhone 5s em diante. iPhone 4 a 5c: build de 32 bits ainda não testado | `platforms/ios` |
 | 3DS, Switch, Wii U, Vita, PS2, Dreamcast | experimental (CI, `continue-on-error`) | ver o README de cada um |
 
 Os alvos marcados como experimentais compilam no CI, mas nenhum foi validado em hardware ou emulador.
@@ -54,7 +56,9 @@ A câmera no cenário da luta e os modos VR estão em [`projeto/platforms/CAMERA
 
 ## Telas que mudam nos ports
 
-- **Sala de música:** lista os `bgm_XX.ogg` da pasta `assets/`. Toque numa música para ouvir e de novo para parar.
+- **Sala de música:** lista os `bgm_XX.ogg` da pasta `assets/`. Toque numa música para ouvir e de novo para parar. As imagens dela e da loja são criadas em
+  `files/` quando faltam (menos no PS2 e no Dreamcast); para trocar uma, substitua o arquivo.
+- **3DS:** os menus aparecem nas duas telas. Na luta, o controle por toque usa só a de baixo e o gamepad só a de cima.
 - **Loja:** desbloqueia personagens e cartas com Zeni e dá o bônus diário. Nomes e preços vêm de `Store/*.txt`.
 - **Loja online** (dentro da loja): baixa personagens do catálogo de `Store/link.txt` (vazio = catálogo padrão) para a pasta `files`; depois é só
   desbloquear na loja. Existe no PC, Android e iOS.

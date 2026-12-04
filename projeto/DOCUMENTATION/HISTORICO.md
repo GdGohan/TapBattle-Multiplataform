@@ -427,5 +427,33 @@ ausentes marcados como indisponíveis e botão de posicionar botões removido da
 - `PortMenu`/`OnlineStore` refazem as telas do Android (`smap_main.xml`, `musicroom.xml`, `OnlineStoreActivity`). As imagens vêm de `files/Store/ui_*.png` e
   `files/Config/MusicRoom/*.jpg`; sem elas o fundo é uma cor lisa.
 - Com o gamepad fora da tela (`iMarkVisible == 1`), o botão A toca onde está o cursor. Na disputa de poder (tarefa 669) e nos painéis em sequência (671), cada apertada
-  de A, B, X ou Y vale um toque (`Utility.panelTap`). Falta conferir os dois em uma luta de verdade.
-- Conversor de personagens MUGEN: **em andamento**. Só existe `Tools/tcb_char.py`, que lê e grava `.pac`, `cnv` e `dac`.
+  de A, B, X ou Y vale um toque (`Utility.panelTap`). Testado no PC com `TCB_CLASH`/`TCB_TAPS`.
+
+## Personagens de MUGEN com os combos próprios (2026-12-04)
+
+- `Tools/mugen_convert.py` cria o personagem em highmem e lowmem. `mugen_read.py` lê os arquivos do MUGEN, `mugen_moves.py` converte golpes e combos, `tcb_char.py` lê e grava
+  os `.pac` do jogo. Uso e limites: `files/info/MUGEN.md`.
+- Testado no PC com dois personagens SFF v1. O SFF v2 (RLE8, RLE5, LZ5 e PNG) só foi testado com arquivos gerados. Nos consoles ainda não foi testado.
+- `ComboEngine`: novas chaves `near` (distância máxima) e `flash=0` (cancela sem clarão); as linhas 9 a 12 da tabela de golpes agora entram pelo estado do supremo (923).
+- Teste: `TCB_SEQ="z,,z"` aperta sequências de botões na luta, `TCB_KI=300` enche a barra.
+- Os golpes do jogo também são trocados (tabela HDAT 4, golpes normais e projéteis), não só os combos.
+- Teste: `TCB_MOVES=60` dispara cada golpe da tabela e mostra animação e dano.
+
+## LAN, Mission 100 com câmera, cartas automáticas, 3DS, Wii U e Vita (2026-12-04)
+
+- **LAN:** os objetos de conexão nasciam sem `__cls` (criadores em `overrides`), e toda chamada virtual devolvia 0: o jogo ia para a tela de erro. A leitura também
+  passou a aceitar pacotes partidos. Testado com duas instâncias no PC, com e sem atraso; falta o Android.
+- **Banner de novidades** ficava por cima do jogo ao sair do menu por um atalho: desligado também nos estados 272 e 765.
+- **Câmera no cenário:** o segundo round não começava, porque o jogo mede o cenário (`iBackXSize`) no primeiro desenho de cada round e a câmera o escondia.
+- **Cartas automáticas:** testavam todas as combinações e, com muitas cartas no save, não terminavam. Agora é um cálculo direto (`AutoCardTask.pickBest`).
+- **Sala de música e loja:** as imagens vão no executável (`ui_defaults.c`, gerado por `Tools/make_ui_defaults.py`).
+- **3DS:** na luta só uma tela é desenhada (`TCB_screens`). **Vita:** driver `VITA gxm`. **Wii U:** `nanosleep` com segundo argumento NULL quebrava o jogo; vídeo pela GPU.
+  As correções de 3DS e Vita ainda não foram compiladas nem testadas. As do Wii U foram testadas no Cemu alterando o executável anterior.
+- **Testes:** `TCB_LAN=s|c`, `TCB_EXTRA=2 TCB_WIN=1` (Mission 100 sozinho), `TCB_AUTOCARD=60`.
+- **Detecção de luta:** `GameData_Init2` guardava um ponteiro para texto já descartado, e `TCB_inBattle()` errava. Era a causa de o 3DS desenhar a segunda tela na luta.
+
+## Site e iPhone de 32 bits (2026-12-04)
+
+- **Site:** `docs/index.html`, com funções, comparação com o original e plataformas. As imagens são capturas do port.
+- **iPhone 4 a 5c:** job `ios-armv7` no CI (SDK do iOS 14.5, iOS 7 ou mais novo). Ainda não compilado nem testado.
+- **iOS:** os dados são procurados na pasta Documents do app, que agora aparece no iTunes e no Arquivos.

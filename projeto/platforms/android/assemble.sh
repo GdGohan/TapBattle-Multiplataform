@@ -63,6 +63,9 @@ grep -n 'EXTERNAL_STORAGE' "$M" || echo "AVISO: permissao nao inserida no manife
 sed -i 's/android:screenOrientation="[^"]*"/android:screenOrientation="sensorLandscape"/' "$M" 2>/dev/null || true
 # so paisagem (os dois sentidos, pelo sensor) mesmo que o manifesto do SDL nao tenha o atributo; sem reiniciar a atividade ao girar/mudar de tela
 grep -q 'android:screenOrientation' "$M" || sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' "$M"
+# Gravadores de tela captam o som do jogo (Android 10+): com targetSdk 28 o padrao do sistema e negar.
+grep -q 'allowAudioPlaybackCapture' "$M" || sed -i 's#<application#<application android:allowAudioPlaybackCapture="true"#' "$M"
+grep -c 'allowAudioPlaybackCapture="true"' "$M" | sed 's/^/captura de audio no manifesto: /'
 # Rede: sem INTERNET o socket() falha no Android (EPERM) e o jogo acha que nao ha Wi-Fi (ap_net_local_ip). WIFI/NETWORK_STATE e MULTICAST para o lobby local.
 for P in INTERNET ACCESS_NETWORK_STATE ACCESS_WIFI_STATE CHANGE_WIFI_MULTICAST_STATE; do
   grep -q "android.permission.$P\"" "$M" || sed -i "s#<application#<uses-permission android:name=\"android.permission.$P\" /><application#" "$M"

@@ -170,3 +170,16 @@ def write_dac(acts):
     if len(table) % 4 != 0:
         table += b'\xff\xff'
     return b'\x00\x11' + struct.pack('<HHH', len(acts), 8, 8 + len(table)) + table + body
+
+
+def read_table(d, n):
+    """Bloco n do bin (HDAT) como linhas de short."""
+    pos, x, y = struct.unpack_from('<IHH', d, 2 + 8 * n)
+    return [list(struct.unpack_from('<%dh' % x, d, pos + 2 * x * i)) for i in range(y)]
+
+
+def write_table(d, n, rows):
+    """Troca o bloco n; as linhas novas vao para o fim do bin."""
+    d = bytearray(d + b'\0' * (len(d) % 2))
+    struct.pack_into('<IHH', d, 2 + 8 * n, len(d), len(rows[0]), len(rows))
+    return bytes(d) + b''.join(struct.pack('<%dh' % len(r), *r) for r in rows)

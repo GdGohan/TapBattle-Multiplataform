@@ -86,12 +86,13 @@ static void lan_test(int frame, const char *mode) {
     if (frame < 150) return;
     g_pad = (frame % 60) < 4 ? AP_PAD_CROSS : 0;
     for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md == 264) {
-      TCBManajer_PlayerType[0] = 0; TCBManajer_PlayerType[1] = 1;
+      TCBManajer_PlayerType[0] = 0; TCBManajer_PlayerType[1] = 1; TCBManajer_iPlayMode = 8; TCBManajer_iBluetoothMode = 0; TCBManajer_bBTSend = false;
       t->md = 765; t->lp = 0; jumped = 1; g_pad = 0; fprintf(stderr, "[LAN f=%d] salto para a busca de rede (%s)\n", frame, mode); break;
     }
     return;
   }
   if (!started && g_net_wifi) {
+    if (getenv("TCB_LANPORT")) g_net_wifi->port = atoi(getenv("TCB_LANPORT"));
     started = 1;
     if (*mode == 's') WifiSearch_ServerStart(g_net_wifi, NULL, g_net_wifi->port);
     else { Thread_sleep(1500); WifiSearch_ClientStart(g_net_wifi, NULL, InetAddress_getByName("127.0.0.1"), g_net_wifi->port); }
@@ -99,10 +100,20 @@ static void lan_test(int frame, const char *mode) {
   }
   GlobalWork *gw = Utility_GetGlobalWork();
   int md = -1;
-  for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if (t->md >= 760 && t->md < 800) { md = t->md; break; }
+  for (TCB *t = TCBManajer_tcbHead ? TCBManajer_tcbHead->next : NULL; t; t = t->next) if ((t->prio & 0xff00) == 0x2000) { md = t->md; break; }
+  g_pad = (gw && gw->iBluetoothOK == 1 && frame % 40 < 3) ? AP_PAD_CROSS : 0;
+  { int k = frame % 40; float sc = GS_H / 320.f;                    /* montagem de cartas (1086): toque em confirmar */
+    if (last == 1086) { g_pad = 0; if (k == 10) TCB_touch(0, 445.f * sc + (GS_W - 480.f * sc) * .5f, 300.f * sc); else if (k == 12) TCB_touch(1, 445.f * sc + (GS_W - 480.f * sc) * .5f, 300.f * sc); } }
+  if (TCBManajer_bGameStart) {                                      /* luta: os dois lados tem de mostrar os mesmos numeros no mesmo tempo */
+    static int bf; bf++; g_pad = (bf / 60 + (*mode == 's')) % 3 == 0 ? AP_PAD_RIGHT : bf % 20 < 4 ? AP_PAD_SQUARE : 0;
+    if (TCBManajer_iTimer != err) { err = TCBManajer_iTimer; fprintf(stderr, "[LUTA] t=%d vida=%d,%d x=%d,%d\n", TCBManajer_iTimer, TCBManajer_Life[0], TCBManajer_Life[1], TCBManajer_PlayerXPos[0] >> 16, TCBManajer_PlayerXPos[1] >> 16); }
+  }
   if (md != last) { fprintf(stderr, "[LAN f=%d] md=%d iBluetoothOK=%d iBTErrMess=%d\n", frame, md, gw ? gw->iBluetoothOK : -9, TCBManajer_iBTErrMess); last = md; }
   if (md == 792 && !err) { err = 1; fprintf(stderr, "[LAN] ERRO: tela de erro (iBTErrMess=%d)\n", TCBManajer_iBTErrMess); }
 }
+
+/* TCB_EXTRA: o cartao antes de cada luta fecha sozinho. */
+void tcb_test_pause(void) { static int n; if (getenv("TCB_EXTRA") && ExtraModes_pauseGame && ++n % 40 == 0) ExtraModes_done(); }
 
 /* TCB_TEAM=n: versus em equipe n x n. Do menu principal entra na selecao do versus (1003) com TeamMode_size = n, aperta X a cada
  * 40 quadros (escolhe o personagem sob o cursor) e registra os estados e as escolhas, ate a luta. */
@@ -199,7 +210,17 @@ static void mode_test(int frame) {
   if (md != last) { fprintf(stderr, "[MODE f=%d] md=%d mode=%d started=%d gs=%d\n", frame, md, ExtraModes_mode, ExtraModes_started, (int)TCBManajer_bGameStart); last = md; }
 }
 
+/* TCB_AUTOCARD=custo: com o save carregado, roda a selecao automatica de cartas (3 tipos) e mostra nivel e custo de cada escolhida. */
+static void autocard_test(int cost) {
+  extern uint32_t SDL_GetTicks(void);
+  TCBManajer *m = (TCBManajer *)TCB_manager(); GameData *g = m->pGameData; GlobalWork *gw = Utility_GetGlobalWork();
+  for (int i = 1; i < 90; i++) if (TCBManajer_ConfigData[11000 + i]) { int l = TCBManajer_GetCardLevel(m, gw, i), x = g->piGameDataXSize[170 + i]; const uint8_t *q = (const uint8_t *)g->piGameData + g->piGameDataPos[170 + i] + x * 48;
+    fprintf(stderr, "[CARTA] %d bruto=%d nivel=%d xsize=%d custo=%d\n", i, TCBManajer_ConfigData[11000 + i], l, x, (int16_t)(q[l * 2] | q[l * 2 + 1] << 8)); }
+  for (int t = 0; t < 3; t++) { AutoCardTask *a = AutoCardTask_new(m, m); a->_cost_max = cost; a->_type = t; uint32_t t0 = SDL_GetTicks(); AutoCardTask_run(a);
+    fprintf(stderr, "[AUTO] tipo %d custo %d erro=%d valor=%d %lld ms:", t, cost, a->iError, a->_iCardBufVal, (long long)(SDL_GetTicks() - t0)); for (int i = 0; i < 8; i++) fprintf(stderr, " %d", AutoCardTask_get(a, i)); fprintf(stderr, "\n"); }
+}
 void tcb_test_frame(int frame) {
+  if (getenv("TCB_AUTOCARD")) { if (frame == 400) autocard_test(atoi(getenv("TCB_AUTOCARD"))); return; }
   if (getenv("TCB_MODESEL")) { mode_test(frame); return; }
   if (getenv("TCB_MENU")) {   /* N = item do menu principal (5 = opcoes, 6 = loja, 7 = sala de musica); 99 = lista de eventos */
     static int st, last = -1; int n = atoi(getenv("TCB_MENU")); int md = -1;
@@ -242,6 +263,7 @@ void tcb_test_frame(int frame) {
       if (getenv("TCB_STAGE")) PreBattle_stage = atoi(getenv("TCB_STAGE"));
       NewsData_draw = false; TCBManajer_iPlayMode = getenv("TCB_PLAYMODE") ? atoi(getenv("TCB_PLAYMODE")) : 2; TCBManajer_iStage = 0; TCBManajer_iPlayerNo = 0; TCBManajer_iDifficulty = 2;
       TCBManajer_PlayerType[0] = atoi(ab); TCBManajer_PlayerType[1] = atoi(getenv("TCB_ENEMY") ? getenv("TCB_ENEMY") : "1");
+      if (getenv("TCB_EXTRA")) { ExtraModes_mode = atoi(getenv("TCB_EXTRA")); ExtraModes_started = false; TCBManajer_iMissionClear = 1; }   /* 1 torneio, 2 Mission 100 */
       t->md = 185; t->lp = 0; g_jumped = 1; g_jframe = frame; fprintf(stderr, "[T f=%d] salto para a luta: char %s\n", frame, ab); break;
     }
     return;
@@ -274,6 +296,12 @@ void tcb_test_frame(int frame) {
       fprintf(stderr, "[OBJ] prio=%d actprio=%d acttype=%06x x=%d y=%d ano=%d img=%d flag=%x %s\n", o->prio, o->iActPrio, o->acttype, o->x >> 16, o->y >> 16, o->ano, o->img, o->wObjFlag, who);
     }
   }
+  if (getenv("TCB_WIN") && bf > 30) {   /* vence cada round: inimigo com 1 de vida, colado no jogador; avisa se a luta parar */
+    static int rd = -9, stg = -9; if (TCBManajer_Life[1] > 1) TCBManajer_Life[1] = 1;
+
+    if (bf % 90 == 58) { TCBManajer_PlayerXPos[1] = TCBManajer_PlayerXPos[0] + (64 << 16); TCBManajer_PlayerYPos[1] = TCBManajer_PlayerYPos[0]; }
+    if (TCBManajer_iRound != rd || TCBManajer_iStage != stg) { rd = TCBManajer_iRound; stg = TCBManajer_iStage; fprintf(stderr, "[WIN f=%d] bat=%d luta %d, round %d\n", frame, TCB_inBattle(), stg + 1, rd); }
+  }
   { static int gpd; extern void TCB_test_gamepad(void); if (!gpd && bf >= 2) { gpd = 1; TCB_test_gamepad(); } }
   Utility_useM = false; TCBManajer_useGP = true;                  /* entrada por controle (nao toque) */
   if (bf == 8) { TCBManajer *tm = (TCBManajer *)TCB_manager(); fprintf(stderr, "[T] padID=%d,%d,%d,%d,%d,%d,%d count=%d\n", tm->padID ? tm->padID[0] : -9, tm->padID ? tm->padID[1] : -9, tm->padID ? tm->padID[2] : -9, tm->padID ? tm->padID[3] : -9, tm->padID ? tm->padID[4] : -9, tm->padID ? tm->padID[5] : -9, tm->padID ? tm->padID[6] : -9, (int)Controller_GetCount(tm->controller)); }
@@ -294,6 +322,23 @@ void tcb_test_frame(int frame) {
   }
   const char *btn = getenv("TCB_BTN"); int st = getenv("TCB_BTN_START") ? atoi(getenv("TCB_BTN_START")) : 60;
   if (btn && bf >= st && ((bf - st) % 90) < (strpbrk(btn, "2468") ? 40 : 4)) { for (const char *c = btn; *c; c++) g_pad |= btn_bit(*c); }
+  if (getenv("TCB_SEQ") && bf >= st) {   /* sequencia de botoes, 4 quadros cada, repetida a cada 150: TCB_SEQ="2,26,6,6z" (direcoes 2 4 6 8) */
+    const char *c = getenv("TCB_SEQ"); int want = ((bf - st) % 150) / 4, at = 0; g_pad = 0; if (getenv("TCB_KI")) TCBManajer_Synchro[0] = atoi(getenv("TCB_KI"));
+    for (; *c; c++) { if (*c == ',') at++; else if (at == want) g_pad |= btn_bit(*c); }
+    static int la = -1; int an = TCBManajer_tcbPlayer[0]->obj ? (int)TCBManajer_tcbPlayer[0]->obj->ano : -1; if (an != la) { la = an; fprintf(stderr, "[SEQ bf=%d] md=%d ano=%d vida=%d dist=%d cancel=%d\n", bf, (int)TCBManajer_tcbPlayer[0]->md, an, (int)TCBManajer_Life[1], (int)((TCBManajer_PlayerXPos[1] - TCBManajer_PlayerXPos[0]) >> 16), (int)TCBManajer_CancelTime[0]); }
+  }
+  if (getenv("TCB_MOVES") && bf >= 60) {   /* dispara cada golpe da tabela (HDAT 4), um a cada 150 quadros: animacoes pelas quais passou e dano */
+    static const int T[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17 }; extern void tcb_shot_now(void);
+    static char an[300]; static int dmg, l0, la; int i = (bf - 60) / 150, k = (bf - 60) % 150; TCB *tp = TCBManajer_tcbPlayer[0]; g_pad = 0;
+    if (i < (int)(sizeof T / sizeof *T) && tp && tp->obj) {
+      if (k == 0) { TCBManajer_PlayerXPos[0] = TCBManajer_iBackXPos + (150 << 16); TCBManajer_PlayerXPos[1] = TCBManajer_PlayerXPos[0] + (atoi(getenv("TCB_MOVES")) << 16); TCBManajer_Life[1] = 100; }
+      if (k == 4) { dmg = 0; l0 = TCBManajer_Life[1]; an[0] = 0; la = -1; TCBManajer_SpecialType[0] = T[i]; tp->md = T[i] >= 9 && T[i] <= 12 ? 923 : 880; tp->lp = 0; }
+      if (k > 4 && tp->obj->ano != la && strlen(an) < 280) { la = tp->obj->ano; sprintf(an + strlen(an), " %d@%d", la, k - 4); }
+      if (k > 4) { if (TCBManajer_Life[1] < l0) dmg += l0 - TCBManajer_Life[1]; l0 = TCBManajer_Life[1]; }
+      if (k == 24 || k == 44 || k == 74) tcb_shot_now();
+      if (k == 149) fprintf(stderr, "[GOLPE %d] dano=%d ano:%s\n", T[i], dmg, an);
+    }
+  }
   if (getenv("TCB_PUSH") && bf >= atoi(getenv("TCB_PUSH"))) {   /* colisao: paineis de ataque e de ki (tarefa 620); nenhum botao automatico, use TCB_KEYS */
     TCBManajer *tm = (TCBManajer *)TCB_manager(); GlobalWork *gw = Utility_GetGlobalWork(); static int c0 = -1;
     if (bf == atoi(getenv("TCB_PUSH")) && tm && gw) { TCBManajer__TaskMake(tm, gw, 620, 13634); TCBManajer_iMarkVisible = 1; }
@@ -315,7 +360,11 @@ void tcb_test_frame(int frame) {
   }
   if (getenv("TCB_CLASH")) {   /* paineis do choque de poderes (tarefa 670, como em TCBManajer.Game) no quadro N da luta; o controle leva o cursor ao painel 1 e aperta X */
     int at = atoi(getenv("TCB_CLASH")); TCBManajer *tm = (TCBManajer *)TCB_manager(); GlobalWork *gw = Utility_GetGlobalWork();
-    if (bf == at && tm && gw) { TCBManajer__TKilx(tm, gw, 12624, 12624); TCBManajer__TaskMake(tm, gw, 670, 12624)->_work[0] = 0; TCBManajer_iMarkVisible = 1; }
+    if (bf == at && tm && gw) { TCBManajer__TKilx(tm, gw, 12624, 12624); TCBManajer__TaskMake(tm, gw, getenv("TCB_CLASH_TASK") ? atoi(getenv("TCB_CLASH_TASK")) : 670, 12624)->_work[0] = 0; TCBManajer_iMarkVisible = 1; }
+    if (getenv("TCB_CLASH_TASK") && bf >= at) { static int n; if (TCBManajer_bEventValueBuf[0] != 0) { n++; TCBManajer_bEventValueBuf[0] = 0; fprintf(stderr, "[TAP k=%d] toques=%d\n", bf - at, n); } }   /* 668 = disputa de poder */
+    if (getenv("TCB_TAPS")) {   /* so aperta A (X no PSP); mostra o resultado dos paineis */
+      if (bf >= at) { int k = bf - at; static int ks = -99; g_pad = k >= 30 && k % 12 < 4 ? AP_PAD_CROSS : 0; if (TCBManajer_iKeylockStatus != ks) { ks = TCBManajer_iKeylockStatus; fprintf(stderr, "[CLASH k=%d] iKeylockStatus=%d\n", k, ks); } return; }
+    }
     if (bf >= at) { int k = bf - at; g_pad = k >= 30 && k < 44 ? AP_PAD_LEFT : k >= 70 && k < 74 ? AP_PAD_CROSS : 0; log_state(frame); return; }
   }
   { const char *sa = getenv("TCB_SHOT_AT"); extern void tcb_shot_now(void); if (sa) { char tok[16]; snprintf(tok, sizeof tok, ",%d,", bf); char *hay = (char *)malloc(strlen(sa) + 3); sprintf(hay, ",%s,", sa); if (strstr(hay, tok)) tcb_shot_now(); free(hay); } }

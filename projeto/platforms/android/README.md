@@ -7,6 +7,8 @@
   (`-DTCB_FFMPEG`) e o `VideoView` toca o mp4 direto (o CI faz isso). Sem `FF_ROOT`, ou se o FFmpeg nao compilar, o APK sai **sem**
   decodificador: o `VideoView` avisa "concluido"/erro e o fluxo segue sem imagem. `minSdk` 21 (igual ao FFmpeg e ao `APP_PLATFORM`).
 
+* Gravadores de tela captam o som do jogo: o `assemble.sh` põe `allowAudioPlaybackCapture="true"` no manifesto.
+
 ## Controles
 
 Toque na tela ou controle Bluetooth (A toca nos menus e ataca, B é o ki, L toca no ícone do personagem). Tabela completa no `README.md` da raiz.

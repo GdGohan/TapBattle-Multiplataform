@@ -3899,7 +3899,7 @@ bool TCBManajer_CommonNormal(TCBManajer *self, GlobalWork * var1, bool volatile 
                         }
                         }
                     }
-                    (TCBManajer_tcbNow->md = 880);
+                    (TCBManajer_tcbNow->md = ComboEngine_startState);
                     (TCBManajer_tcbNow->lp = 0);
                     TCBManajer_Game(self, var1, TCBManajer_tcbNow->md);
                     (var2 = true);
@@ -14825,6 +14825,7 @@ void TCBManajer_Game12(TCBManajer *self, GlobalWork * var1, int32_t volatile var
         }
         break;
     case 272:
+        NewsData_stop();
         if (((TCBManajer_iFade == 255) || (TCBManajer_iFade == 0))) {
             {
             for ((var2 = 0); (var2 < 7); (++var2)) {
@@ -21884,6 +21885,7 @@ void TCBManajer_Game2(TCBManajer *self, GlobalWork * var1, int32_t var2) {
         }
         break;
     case 765:
+        NewsData_stop();
         (TCBManajer_bDrawSkip = true);
         (TCBManajer_tcbNow->md = 766);
         (TCBManajer_tcbNow->lp = 0);
@@ -28973,7 +28975,7 @@ void TCBManajer_Game5(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
             {
             if (ComboEngine_tryStart(self, var1, var4, true)) {
                 {
-                (TCBManajer_tcbNow->md = 929);
+                (TCBManajer_tcbNow->md = ComboEngine_startState);
                 (TCBManajer_tcbNow->lp = 0);
                 TCBManajer_Game(self, var1, TCBManajer_tcbNow->md);
                 break;

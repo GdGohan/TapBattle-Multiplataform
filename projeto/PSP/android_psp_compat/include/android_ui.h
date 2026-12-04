@@ -232,6 +232,7 @@ bool  UiOverlay_touch(const MotionEvent *e, float renderScale); /* idem; coorden
 void  UiOverlay_draw(float cx, float cy, float renderScale, int fbw, int fbh, bool showCursor);   /* depois do quadro do jogo, antes de GLES_endFrame */
 bool  UiRoot_isActive(const UiRoot *r);
 int   UiRoot_dialogCount(const UiRoot *r);
+void  UiRoot_dismissAll(UiRoot *r);
 bool  UiRoot_touchPasses(const UiRoot *r, float x, float y);
 bool  UiRoot_keysPass(const UiRoot *r);
 void  UiRoot_resize(UiRoot *r, int w, int h);

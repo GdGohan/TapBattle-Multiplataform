@@ -17,10 +17,18 @@ static AVCaptureSession *g_s; static TcbCam *g_d; static dispatch_queue_t g_q; s
 }
 @end
 
+#if TARGET_OS_IPHONE
+static AVCaptureDevice *side(bool front) {
+  AVCaptureDevicePosition p = front ? AVCaptureDevicePositionFront : AVCaptureDevicePositionBack;
+  if ([AVCaptureDevice respondsToSelector:@selector(defaultDeviceWithDeviceType:mediaType:position:)])
+    return [AVCaptureDevice defaultDeviceWithDeviceType:AVCaptureDeviceTypeBuiltInWideAngleCamera mediaType:AVMediaTypeVideo position:p];
+  for (AVCaptureDevice *d in [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo]) if (d.position == p) return d;      /* iOS 9 ou antes */
+  return nil;
+}
+#endif
 static AVCaptureDevice *pick(bool front) {
 #if TARGET_OS_IPHONE
-  AVCaptureDevice *d = [AVCaptureDevice defaultDeviceWithDeviceType:AVCaptureDeviceTypeBuiltInWideAngleCamera mediaType:AVMediaTypeVideo
-                                        position:front ? AVCaptureDevicePositionFront : AVCaptureDevicePositionBack];
+  AVCaptureDevice *d = side(front);
   if (d) return d;
 #endif
   return [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
@@ -52,8 +60,7 @@ static int c_sides(void) {
 #if TARGET_OS_IPHONE
   int r = 0;
   for (int f = 0; f < 2; f++)
-    if ([AVCaptureDevice defaultDeviceWithDeviceType:AVCaptureDeviceTypeBuiltInWideAngleCamera mediaType:AVMediaTypeVideo
-                                            position:f ? AVCaptureDevicePositionFront : AVCaptureDevicePositionBack]) r |= f ? 2 : 1;
+    if (side(f)) r |= f ? 2 : 1;
   return r;
 #else
   return 2;                                                   /* Mac: a camera olha para o usuario */

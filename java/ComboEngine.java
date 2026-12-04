@@ -26,13 +26,15 @@ import java.util.Locale;
  *   [NomeDoCombo]
  *   input = D, DF, F, A         sequência (tokens separados por vírgula; "+" = ao mesmo tempo)
  *   ano   = 120                 (opcional) número da ANIMAÇÃO no .dac do personagem
- *   type  = 2                   (opcional) linha 0-18 da tabela de golpes (HDAT 4, SpecialType): tipo, ANO padrão, projéteis.
+ *   type  = 2                   (opcional) linha da tabela de golpes (0-18 no jogo original) (HDAT 4, SpecialType): tipo, ANO padrão, projéteis.
  *                               Sem type: linha 0 no chão, 6 no ar em pulo, 3 no ar nos outros casos
  *   window= 10                  (opcional) quadros máximos entre um token e o próximo
  *   air   = any | ground | air  (opcional)
  *   when  = neutral | cancel | any   neutral = parado/andando; cancel = durante uma janela de cancelamento (golpe acertou)
  *   from  = 5, 6, 10-12         (opcional) só cancela a partir destas animações (ANO atual)
- *   cost  = 100                 (opcional) gasto de synchro
+ *   near  = 130                 (opcional) só sai com o oponente a até tantos pixels
+ *   flash = 0                   (opcional) cancela direto, sem a pausa com clarão dos especiais
+ *   cost  = 100                 (opcional) gasto de synchro (nas linhas 9-12 o próprio jogo cobra; aqui é só o mínimo)
  *   priority = 0                (opcional) maior vence quando dois combos casam
  *
  * Tokens: direções relativas ao lado em que o personagem olha — U D F(frente) B(trás) UF UB DF DB N(neutro);
@@ -61,6 +63,8 @@ final class ComboEngine {
         int when;     // 0 neutral, 1 cancel, 2 any
         int[] from;   // pares [min,max]
         int cost;
+        int maxDist;
+        boolean noFlash;
         int priority;
         String source;
     }
@@ -231,6 +235,8 @@ final class ComboEngine {
                 else if (k.equals("type")) cur.type = Integer.parseInt(v);
                 else if (k.equals("window")) cur.window = Integer.parseInt(v);
                 else if (k.equals("cost")) cur.cost = Integer.parseInt(v);
+                else if (k.equals("near")) cur.maxDist = Integer.parseInt(v);
+                else if (k.equals("flash")) cur.noFlash = v.equals("0") || v.equalsIgnoreCase("no") || v.equalsIgnoreCase("off");
                 else if (k.equals("priority")) cur.priority = Integer.parseInt(v);
                 else if (k.equals("air")) cur.air = v.equalsIgnoreCase("ground") ? 1 : v.equalsIgnoreCase("air") ? 2 : 0;
                 else if (k.equals("when")) cur.when = v.equalsIgnoreCase("cancel") ? 1 : v.equalsIgnoreCase("any") ? 2 : 0;
@@ -315,6 +321,8 @@ final class ComboEngine {
     private static final int DIRBITS = 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 512 | 1024 | 4096;
     private static final int[] pending = {-1, -1};
     private static final int[] cooldown = new int[2];
+    /** Estado em que o golpe começa: 880 direto, 929 cancelando com clarão, 923 supremo. */
+    static int startState = 880;
 
     private static int dirMask(int key, boolean facingLeft) {
         boolean up = (key & 1) != 0, down = (key & 2) != 0, left = (key & 4) != 0, right = (key & 8) != 0;
@@ -414,7 +422,7 @@ final class ComboEngine {
     // ------------------------------------------------------------------ início do combo
     /**
      * Verifica se algum combo casa agora. Em caso positivo prepara o golpe (linha SpecialType, ANO e
-     * custo) e devolve true: quem chamou entra no estado de ataque (880 parado / 929 cancelando).
+     * custo) e devolve true: quem chamou entra em {@link #startState}.
      */
     static boolean tryStart(TCBManajer t, GlobalWork gw, int p, boolean cancelCtx) {
         if (p < 0 || p > 1 || cooldown[p] > 0 || count[p] == 0) return false;
@@ -431,11 +439,14 @@ final class ComboEngine {
                 if (c.air == 2 && !air) continue;
                 if (cancelCtx && c.from != null && !inRanges(c.from, curAno)) continue;
                 if (c.cost > 0 && TCBManajer.Synchro[p] < c.cost) continue;
+                if (c.maxDist > 0 && Math.abs((TCBManajer.PlayerXPos[0] >> 16) - (TCBManajer.PlayerXPos[1] >> 16)) > c.maxDist) continue;
                 if (!matchSeq(c, p)) continue;
                 int row = c.type >= 0 ? c.type : (air ? (TCBManajer.PlayerAir[p] ? 6 : 3) : 0); // mesma regra do jogo para a Arte 1
                 TCBManajer.SpecialType[p] = row;
                 pending[p] = c.ano;
-                if (c.cost > 0) t.SYNCHRO_DEC(gw, p, c.cost);
+                boolean superMove = row >= 9 && row <= 12;
+                startState = superMove ? 923 : cancelCtx && !c.noFlash ? 929 : 880;
+                if (c.cost > 0 && !superMove) t.SYNCHRO_DEC(gw, p, c.cost);
                 count[p] = 0;
                 cooldown[p] = 6; // evita reaproveitar as mesmas teclas no quadro seguinte
                 if (Utility.DebugMode2()) Utility.showToast("combo: " + c.name + (c.ano >= 0 ? " ano=" + c.ano : "") + " type=" + row);

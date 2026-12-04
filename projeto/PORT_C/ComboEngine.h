@@ -33,6 +33,7 @@ extern int32_t * ComboEngine_prevKey;
 extern int32_t ComboEngine_DIRBITS;
 extern int32_t * ComboEngine_pending;
 extern int32_t * ComboEngine_cooldown;
+extern int32_t ComboEngine_startState;
 
 void ComboEngine___init(ComboEngine *self);
 ComboEngine *ComboEngine_new(void);

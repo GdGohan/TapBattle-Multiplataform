@@ -5,6 +5,10 @@
   reduzida pelo SDL; rode no New 3DS (o rasterizador por software e pesado para o ARM11 do 3DS antigo).
 * **Status: nao validado.** O job do CI e experimental (`continue-on-error`).
 
+## Telas
+
+Menus nas duas telas. Na luta, uma só: a de baixo com o controle por toque (opção do jogo), a de cima com o gamepad.
+
 ## Controles
 
 A toca nos menus e ataca, B é o ki, L toca no ícone do personagem. Tabela completa no `README.md` da raiz.

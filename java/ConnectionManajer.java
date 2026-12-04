@@ -208,10 +208,14 @@ public class ConnectionManajer extends Thread {
                     if (this.in != null && !this.bResdStop && this.bSendOK && !this.bReadOK) {
                         this.iBusyCount++;
                         if (this.in.available() > 0 || this.iBusyCount > 200) {
-                            int read = this.in.read(this.bReadData, this.iBufferPos, this.bReadData.length);
+                            int read = this.in.read(this.bReadData, this.iBufferPos, this.bReadData.length - this.iBufferPos);
                             this.iBusyCount = 0;
-                            if (read > 0) {
-                                this.iBufferPos += read;
+                            if (read < 0) {
+                                break;
+                            }
+                            this.iBufferPos += read;
+                            // O Wi-Fi pode entregar um pacote em pedaços: só libera quando fechar os 90 bytes
+                            if (read > 0 && this.iBufferPos % 90 == 0) {
                                 this.bSendOK = false;
                                 this.bReadOK = true;
                             }

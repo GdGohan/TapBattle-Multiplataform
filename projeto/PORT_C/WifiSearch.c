@@ -76,6 +76,7 @@ static void wifi_finish(WifiSearch *self, int32_t code) {
     WifiSearch_releaseNetwork(self);
     if (self->loadingDialog != NULL && Dialog_isShowing(self->loadingDialog)) { Dialog_dismiss(self->loadingDialog); }
     UiOverlay_setBackHandler(NULL, NULL);
+    UiRoot_dismissAll(UiOverlay_root());                         /* escolhas (servidor/cliente, IP) ainda abertas */
     UiRoot_setContentView(UiOverlay_root(), NULL);
     (self->cancelBtn = NULL); (self->retryBtn = NULL);
     GlobalWork *gw = (g_net_view != NULL) ? g_net_view->gw : NULL;

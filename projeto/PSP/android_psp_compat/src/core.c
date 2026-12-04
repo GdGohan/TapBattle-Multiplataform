@@ -135,6 +135,7 @@ Context *Context_new(const char *baseDir, const char *pkg) {
   snprintf(c->assets_, sizeof c->assets_, "%s/assets", c->base);
   snprintf(c->am.root, sizeof c->am.root, "%s", c->assets_);
   mkdir_p(c->files); mkdir_p(c->cache);
+  { extern void tcb_ui_defaults(const char *); tcb_ui_defaults(c->files); }
   return c;
 }
 void Context_free(Context *c) { free(c); }

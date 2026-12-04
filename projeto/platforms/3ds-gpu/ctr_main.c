@@ -18,11 +18,12 @@ void ctr_hw_exit(void);
 
 extern volatile uint32_t g_hostPadExtra;
 extern volatile uint8_t g_hostPadLX, g_hostPadLY;
-extern void gles_c3d_set_bottom(bool on);
+extern void gles_c3d_set_screens(int mask);
+extern int TCB_screens(void);
 extern void Audio_render(int16_t *out, int frames);
 static void audio_cb(void *u, Uint8 *s, int len) { (void)u; Audio_render((int16_t *)s, len / 4); }
 
-static void poll_input(bool menu) {
+static void poll_input(int screens) {
   static bool down; static float x, y;
   int lx, ly, touching, tx, ty; unsigned k = ctr_hw_poll(&lx, &ly, &touching, &tx, &ty); uint32_t b = 0;
   if (k & HW_A) b |= AP_PAD_CROSS;  if (k & HW_B) b |= AP_PAD_CIRCLE; if (k & HW_X) b |= AP_PAD_TRIANGLE; if (k & HW_Y) b |= AP_PAD_SQUARE;
@@ -30,8 +31,8 @@ static void poll_input(bool menu) {
   if (k & HW_L) b |= AP_PAD_L; if (k & HW_R) b |= AP_PAD_R; if (k & HW_START) b |= AP_PAD_START; if (k & HW_SELECT) b |= AP_PAD_SELECT;
   g_hostPadExtra = b;
   g_hostPadLX = (uint8_t)(128 + lx * 127 / 160); g_hostPadLY = (uint8_t)(128 - ly * 127 / 160);
-  gles_c3d_set_bottom(menu);
-  if (menu && touching) {                                /* a tela de baixo (320x240) mostra o quadro 480x272 centralizado com barras */
+  gles_c3d_set_screens(screens);
+  if ((screens & 2) && touching) {                                /* a tela de baixo (320x240) mostra o quadro 480x272 centralizado com barras */
     float s = 320.f / 480.f, oy = (240.f - 272.f * s) * 0.5f; x = tx / s; y = (ty - oy) / s;
     if (y < 0) y = 0; if (y > 271) y = 271;
     TCB_touch(down ? MotionEvent_ACTION_MOVE : MotionEvent_ACTION_DOWN, x, y); down = true;
@@ -41,7 +42,7 @@ static void poll_input(bool menu) {
 static void ui_pump(void) {
   static bool in; if (in || !ExtraModes_pauseGame) return; in = true;
   if (!ctr_hw_running()) { ctr_hw_exit(); exit(0); }
-  poll_input(true); TCB_ui_frame(false);
+  poll_input(3); TCB_ui_frame(false);
   in = false;
 }
 
@@ -62,7 +63,7 @@ int main(int argc, char **argv) {
   if (dev) SDL_PauseAudioDevice(dev, 0);
   ap_sleep_hook = ui_pump;
   while (ctr_hw_running()) {
-    poll_input(!TCB_inBattle());
+    poll_input(TCB_screens());
     TCB_frame(false);
   }
   if (dev) SDL_CloseAudioDevice(dev);

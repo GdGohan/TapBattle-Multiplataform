@@ -521,6 +521,38 @@ jobs:
           name: TCB-iOS-unsigned-${{ matrix.gl }}
           path: TapBattle-unsigned.ipa
 
+  # iPhone 4, 4S, 5 e 5c (32 bits, iOS 7 ou mais novo). O Xcode atual nao traz SDK com armv7, entao este job baixa o do iOS 14.5
+  # (repositorio theos/sdks); o -ld_classic ainda liga esse formato.
+  ios-armv7:
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDL2 (fontes) e SDK do iOS 14.5
+        run: |
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+          curl -fL -o /tmp/sdk.txz https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS14.5.sdk.tar.xz
+          tar -xJf /tmp/sdk.txz -C /tmp
+
+      - name: Configurar e compilar
+        run: |
+          cmake -S projeto/platforms/ios -B build-ios7 -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME=iOS \
+                -DCMAKE_OSX_ARCHITECTURES=armv7 -DCMAKE_OSX_DEPLOYMENT_TARGET=7.0 -DCMAKE_OSX_SYSROOT=/tmp/iPhoneOS14.5.sdk \
+                -DCMAKE_EXE_LINKER_FLAGS="-Wl,-ld_classic" -DSDL2_SRC=/tmp/SDL2-2.30.9 -DSDL_METAL=OFF -DSDL_RENDER_METAL=OFF \
+                -DSDL_VULKAN=OFF -DSDL_HIDAPI=OFF
+          cmake --build build-ios7 -j4
+          mkdir -p Payload
+          cp -R build-ios7/tapbattle.app Payload/
+          codesign --force --sign - Payload/tapbattle.app
+          zip -qr TapBattle-armv7-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-iOS-armv7-unsigned
+          path: TapBattle-armv7-unsigned.ipa
+
   wiiu:
     runs-on: ubuntu-latest
     continue-on-error: true

@@ -2,7 +2,7 @@ bool GameData_Init2(GameData *self, GlobalWork * globalWork, const char * str, i
     if ((self->SUB != NULL)) {
         return GameData_InitSub(self, globalWork, str, self->SUB, i, i2);
     }
-    (self->NAME = str);
+    (self->NAME = J2C_strkeep(str));
     GameData_Dispose(self, globalWork);
     if (((str == NULL) || (Str_len(str) <= 0))) {
         {

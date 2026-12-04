@@ -227,6 +227,7 @@ void Dialog_dismiss(Dialog *d) {
   if (d->onDismiss) d->onDismiss(d, d->dismissUser);
   if (d->autoFree) { Handler *h = Handler_new(Looper_getMainLooper()); Handler_post(h, free_deferred, d); }
 }
+void UiRoot_dismissAll(UiRoot *r) { while (r && r->ndlg) Dialog_dismiss(r->dlg[r->ndlg - 1]); }
 void Dialog_free(Dialog *d) { if (!d) return; if (d->showing) { d->autoFree = false; Dialog_dismiss(d); } View_free(d->content); ArrayAdapter_free(d->items); free(d); }
 
 struct AlertDialogBuilder {

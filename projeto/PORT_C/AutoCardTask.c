@@ -29,26 +29,12 @@ AutoCardTask *AutoCardTask_new(TCBManajer *j2c_outer, TCBManajer * var1) {
 }
 
 /* completo: 0 TODO */
-void AutoCardTask_CardFlash(AutoCardTask *self, int32_t var1) {
-    if ((self->_iCardBufVal < var1)) {
-        {
-        (self->_iCardBufVal = var1);
-        for ((var1 = 0); (var1 < 8); (++var1)) {
-            {
-            (self->_iCardWork[0][var1] = self->_iCardWork[1][var1]);
-            }
-        }
-        }
-    }
-}
-
-/* completo: 0 TODO */
 void AutoCardTask_atCardBuf(AutoCardTask *self, int32_t var1, int32_t var2) {
     (self->_iCardBufCount = 0);
     for (int32_t var3 = 1; (var3 < 90); (++var3)) {
         {
         int32_t var4 = j2c_virt_GetCardLevel_2((void *)(self->this$0), TCBManajer_access$000(self->this$0), var3);
-        if (((var4 >= 0) && (((int16_t)((((self->this$0->pGameData->piGameData[(((self->this$0->pGameData->piGameDataPos[(var3 + 170)] + (self->this$0->pGameData->piGameDataXSize[(var3 + 170)] * 48)) + (var4 * 2)) + 1)] & 255) << 8) | (self->this$0->pGameData->piGameData[((self->this$0->pGameData->piGameDataPos[(var3 + 170)] + (self->this$0->pGameData->piGameDataXSize[(var3 + 170)] * 48)) + (var4 * 2))] & 255)))) <= var1))) {
+        if ((((var4 >= 0) && (var4 < self->this$0->pGameData->piGameDataXSize[(var3 + 170)])) && (((int16_t)((((self->this$0->pGameData->piGameData[(((self->this$0->pGameData->piGameDataPos[(var3 + 170)] + (self->this$0->pGameData->piGameDataXSize[(var3 + 170)] * 48)) + (var4 * 2)) + 1)] & 255) << 8) | (self->this$0->pGameData->piGameData[((self->this$0->pGameData->piGameDataPos[(var3 + 170)] + (self->this$0->pGameData->piGameDataXSize[(var3 + 170)] * 48)) + (var4 * 2))] & 255)))) <= var1))) {
             {
             (self->_iCardBuf[self->_iCardBufCount] = var3);
             (self->_bCardLevelBuf[self->_iCardBufCount] = ((int8_t)(var4)));
@@ -88,44 +74,50 @@ void AutoCardTask_atCardBuf(AutoCardTask *self, int32_t var1, int32_t var2) {
 }
 
 /* completo: 0 TODO */
-void AutoCardTask_atCardSet(AutoCardTask *self, int32_t var1, int32_t var2, int32_t var3, int32_t var4, int32_t var5, int32_t var6) {
-    if ((!self->bCancel)) {
+void AutoCardTask_pickBest(AutoCardTask *self) {
+    int32_t w = (self->_cost_max + 1);
+    if ((w <= 0)) {
+        return;
+    }
+    int32_t * best = J2C_NEWARR(int32_t, (9 * w));
+    int8_t * pick = J2C_NEWARR(int8_t, ((9 * w) * 8));
+    for (int32_t i = 1; (i < (9 * w)); (++i)) {
+        (best[i] = (-1));
+    }
+    for (int32_t i = 0; ((i < self->_iCardBufCount) && (!self->bCancel)); (++i)) {
         {
-        if ((var1 >= 8)) {
+        int32_t cost = self->_iCardCost[i];
+        if ((cost < 0)) {
+            continue;
+        }
+        for (int32_t n = 7; (n >= 0); (--n)) {
             {
-            AutoCardTask_CardFlash(self, var5);
-            }
-        } else {
-            {
-            int32_t var8 = var2;
-            for (int32_t var7 = var2; (var7 < self->_iCardBufCount); (var8 = var2)) {
+            for (int32_t c = (self->_cost_max - cost); (c >= 0); (--c)) {
                 {
-                (self->_iCardWork[1][var1] = self->_iCardBuf[var7]);
-                int32_t var9 = self->_iCardCost[var7];
-                int32_t var10 = self->_iCardVal[var7];
-                if (((var4 + var9) <= var3)) {
-                    {
-                    (var2 = (var8 + 1));
-                    AutoCardTask_atCardSet(self, (var1 + 1), var2, var3, (var4 + var9), (var5 + var10), var6);
-                    }
-                } else {
-                    {
-                    (var2 = var8);
-                    if (((var4 + var9) > var3)) {
-                        {
-                        (self->_iCardWork[1][var1] = 0);
-                        AutoCardTask_CardFlash(self, var5);
-                        (var2 = (var8 + 1));
-                        }
-                    }
-                    }
+                int32_t from = ((n * w) + c);
+                int32_t to = ((from + w) + cost);
+                if (((best[from] < 0) || ((best[from] + self->_iCardVal[i]) <= best[to]))) {
+                    continue;
                 }
-                (++var7);
+                (best[to] = (best[from] + self->_iCardVal[i]));
+                for (int32_t k = 0; (k < n); (++k)) {
+                    (pick[((to * 8) + k)] = pick[((from * 8) + k)]);
+                }
+                (pick[((to * 8) + n)] = ((int8_t)(self->_iCardBuf[i])));
                 }
             }
-            (self->_iCardWork[1][var1] = 0);
-            AutoCardTask_CardFlash(self, var5);
             }
+        }
+        }
+    }
+    for (int32_t i = w; (i < (9 * w)); (++i)) {
+        {
+        if ((best[i] <= self->_iCardBufVal)) {
+            continue;
+        }
+        (self->_iCardBufVal = best[i]);
+        for (int32_t k = 0; (k < 8); (++k)) {
+            (self->_iCardWork[0][k] = ((k < (i / w)) ? pick[((i * 8) + k)] : 0));
         }
         }
     }
@@ -153,53 +145,15 @@ bool AutoCardTask_isEnd(AutoCardTask *self) {
 
 /* completo: 0 TODO */
 void AutoCardTask_run(AutoCardTask *self) {
-    {
-    {
-    bool var10001;
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     (self->_iCardBuf = J2C_NEWARR(int32_t, 90));
     (self->_bCardLevelBuf = J2C_NEWARR(int8_t, 90));
     (self->_iCardVal = J2C_NEWARR(int32_t, 90));
     (self->_iCardCost = J2C_NEWARR(int32_t, 90));
     AutoCardTask_atCardBuf(self, self->_cost_max, self->_type);
-    int32_t var1 = 0;
-    while (true) {
-        {
-        /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-        if ((var1 >= self->_iCardBufCount)) {
-            {
-            goto J2C_BRK_1;
-            }
-        }
-        if (self->bCancel) {
-            {
-            break;
-            }
-        }
-        /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-        AutoCardTask_atCardSet(self, 0, var1, self->_cost_max, 0, 0, self->_type);
-        (++var1);
-        }
+    AutoCardTask_pickBest(self);
+    if (self->bCancel) {
+        (self->iError = 1);
     }
-    (var1 = 0);
-    while (true) {
-        {
-        if ((var1 >= 8)) {
-            {
-            goto J2C_BRK_1;
-            }
-        }
-        /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-        (self->_iCardWork[0][var1] = 0);
-        (self->_iCardWork[1][var1] = 0);
-        (++var1);
-        }
-    }
-    }
-    J2C_BRK_2:;
-    (self->iError = 1);
-    }
-    J2C_BRK_1:;
     (self->_iCardBuf = NULL);
     (self->_bCardLevelBuf = NULL);
     (self->_iCardVal = NULL);
