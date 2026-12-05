@@ -97,7 +97,7 @@ void FormCache_remember__1(int32_t slot, int32_t ch, const char * sub, GameData 
     }
 }
 
-/* parcial: 4 TODO */
+/* completo: 0 TODO */
 void FormCache_clear(GlobalWork * gw) {
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(J2CMap_values(FormCache_map)); j2c_iNone++) {
         GameData * gd = (GameData *)J2CList_get(J2CMap_values(FormCache_map), j2c_iNone);
@@ -123,7 +123,7 @@ void FormCache_clear(GlobalWork * gw) {
         }
     }
     J2CMap_clear(FormCache_map);
-    (FormCache_curSub[3] = (FormCache_curSub[4] = NULL));
+    (FormCache_curSub[3] = J2C_strkeep((FormCache_curSub[4] = NULL)));
     (FormCache_curCh[3] = (FormCache_curCh[4] = 0));
     (FormCache_ready = false);
 }

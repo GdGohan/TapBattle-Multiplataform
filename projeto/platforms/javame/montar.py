@@ -153,7 +153,7 @@ def main():
         res = os.path.join(o.saida, 'res%d' % w)
         if not o.so_codigo:
             shutil.rmtree(res, ignore_errors=True)
-            recursos.generate(o.assets, res, w, chars, font, o.gcc if w > 128 else None)
+            recursos.generate(o.assets, res, w, chars, font, o.gcc)
         jar = os.path.join(o.saida, 'TapBattle-%d.jar' % w)
         man = 'MIDlet-Name: Tap Battle\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: Tap Battle, /icon.png, Tcb\n' \
               'MicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n'

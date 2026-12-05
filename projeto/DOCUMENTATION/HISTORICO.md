@@ -489,3 +489,16 @@ ausentes marcados como indisponíveis e botão de posicionar botões removido da
 - **Paletas:** o `Picker` funciona nos menus dos ports.
 - **Transformações:** a volta à forma normal não acontecia, porque a regra comparava com o personagem registrado. Agora compara com a forma em uso. Teste: `TCB_TRANSF=1` ou `2`.
 - **Wii U em OpenGL:** o mesmo arquivo funciona em Vulkan no Cemu. Provável limite da Intel HD 520.
+
+## JavaME com M3G e música MIDI (2026-12-05)
+
+- **JavaME com M3G:** o motor de 2013 roda em MIDP 2.1 + M3G. `Graphics2D` foi reescrito em M3G; texturas de 256 cores; texto do jogo convertido de Shift_JIS por tabela própria.
+  Mudanças no motor: sem checagem de versão pela rede, controle de botões no primeiro uso, `String.split` trocado, tela de carregamento do `loading.png` atual.
+  Testado no PC: abertura, menus, cartas, luta inteira até a tela de vitória. Memória medida na luta: ~3 MB do jogo + ~4 MB de texturas.
+- **Música MIDI:** `javame/musica.c` acha o compasso, o tom, o baixo, a melodia, os acordes e a bateria de um `.ogg`.
+  Conferido tocando o MIDI no sintetizador do Java: semelhança de notas de 0,65 a 0,82 com as originais, nas 13 músicas testadas.
+- **Cabelo do Goku SSJ3 e do Gotenks (JavaME reduzido):** cabelo, cauda, asas e capa ficam presos a pontos de acerto e giram em volta deles.
+- **iOS 3 e touchHLE:** funções que faltam no touchHLE, `getenv` e `setjmp` próprios. Falta rodar.
+- **CI e ícone:** o job `javame` também compila, verifica e monta a versão M3G (artefato `TCB-JavaME-M3G`). A versão M3G ganhou o mesmo ícone da reduzida.
+- **Torneio e Mission 100 na versão M3G:** menu antes do arcade, chave do torneio e cartão de cada luta, desenhados em M3G (`src/Modos.java`). Testado no PC até a luta do torneio.
+- **Contagem de plataformas:** 15 com o mesmo código C, mais os celulares com Java (16 no site).

@@ -4,6 +4,9 @@ public interface Player {
   void realize() throws MediaException;
   void prefetch() throws MediaException;
   void start() throws MediaException;
+  void stop() throws MediaException;
   int getState();
+  void setLoopCount(int n);
+  void close();
   long setMediaTime(long t) throws MediaException;
 }

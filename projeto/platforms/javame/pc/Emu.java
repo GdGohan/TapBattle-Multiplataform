@@ -17,12 +17,19 @@ public class Emu {
 
   static void frame(Canvas c) {
     BufferedImage b = new BufferedImage(W, H, 1);
-    c.paint(new Graphics(b.createGraphics()));
+    Graphics g = new Graphics(b.createGraphics()); g.target = b; c.paint(g);
     im = b; n++;
     if (view != null) { view.repaint(); return; }
     try {
       for (String s : script) if (s.length() > 0) {
-        String[] p = s.split(":"); int f = Integer.parseInt(p[0]), k = Integer.parseInt(p[1]), len = p.length > 2 ? Integer.parseInt(p[2]) : 1;
+        String[] p = s.split(":"); int f = Integer.parseInt(p[0]);
+        if (p[1].indexOf(',') > 0) {                                  // quadro:x,y = toque na tela
+          int x = Integer.parseInt(p[1].split(",")[0]), y = Integer.parseInt(p[1].split(",")[1]);
+          if (f == n) c.pointerPressed(x, y);
+          if (f + 5 == n) c.pointerReleased(x, y);
+          continue;
+        }
+        int k = Integer.parseInt(p[1]), len = p.length > 2 ? Integer.parseInt(p[2]) : 1;
         if (f == n) c.keyPressed(k);
         if (f + len == n) c.keyReleased(k);
       }
@@ -35,7 +42,7 @@ public class Emu {
     if (a.length > 0) { W = Integer.parseInt(a[0].split("x")[0]); H = Integer.parseInt(a[0].split("x")[1]); }
     touch = a.length > 1 && a[1].equals("toque");
     if (a.length > 5) { script = a[2].split(";"); dir = a[3]; every = Integer.parseInt(a[4]); last = Integer.parseInt(a[5]); } else window();
-    ((javax.microedition.midlet.MIDlet) Class.forName("Tcb").newInstance()).startApp();
+    ((javax.microedition.midlet.MIDlet) Class.forName(System.getProperty("midlet", "Tcb")).newInstance()).startApp();
   }
 
   private static int key(KeyEvent e) {

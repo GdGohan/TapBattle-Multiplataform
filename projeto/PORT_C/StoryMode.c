@@ -771,7 +771,7 @@ int32_t StoryMode_dp(int32_t v) {
     return ((int32_t)((v * ap_displayMetrics()->density)));
 }
 
-/* parcial: 2 TODO */
+/* parcial: 1 TODO */
 void StoryMode_showFrame(void) {
     StoryFrame * f = ((StoryFrame *)(J2CList_get(((StoryCharacter *)(J2CMap_get(StoryMode_storyMap, ((const void *)&(int32_t){(int32_t)(StoryMode_currentChar)}))))->frames, StoryMode_currentIndex)));
     TextView_setText(StoryMode_dialogText, ((f->dialog != NULL) ? f->dialog : ""));
@@ -808,7 +808,7 @@ void StoryMode_showFrame(void) {
     } else {
         {
         StoryMode_stopAnimation(StoryMode_dialogImage);
-        J2C_TODO("API externa sem esse metodo", "ImageView.setImageDrawable");
+        ImageView_setImageDrawable(StoryMode_dialogImage, NULL);
         }
     }
     if (((f->charframe != NULL) && (!Str_isEmpty(f->charframe)))) {

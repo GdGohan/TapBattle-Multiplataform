@@ -3,6 +3,7 @@ public class Graphics {
   public static final int HCENTER = 1, VCENTER = 2, LEFT = 4, RIGHT = 8, TOP = 16, BOTTOM = 32;
   private final java.awt.Graphics2D g;
   private Font f = new Font();
+  public java.awt.image.BufferedImage target;
   Graphics(java.awt.Graphics2D g) { this.g = g; g.setFont(f.f); }
   public void setColor(int c) { g.setColor(new java.awt.Color(c)); }
   public void setFont(Font n) { f = n; g.setFont(n.f); }

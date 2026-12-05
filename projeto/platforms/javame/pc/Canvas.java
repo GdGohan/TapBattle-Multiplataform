@@ -7,6 +7,7 @@ public abstract class Canvas extends Displayable {
   protected void keyReleased(int c) { }
   protected void pointerPressed(int x, int y) { }
   protected void pointerReleased(int x, int y) { }
+  protected void pointerDragged(int x, int y) { }
   protected void hideNotify() { }
   protected void sizeChanged(int w, int h) { }
   public void setFullScreenMode(boolean b) { }

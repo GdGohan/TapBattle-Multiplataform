@@ -20,8 +20,8 @@ Na coluna **Onde**:
 |---|---|---|
 | Versus contra a CPU | Luta avulsa, com escolha do adversário, do cenário e da música | Todos |
 | Equipe | De 1 contra 1 até 5 contra 5, no Versus e no Treino. Troca tocando no ícone do personagem | Todos, sem teste |
-| Torneio | Chave de 4, 8 ou 16 lutadores, conforme a dificuldade | Todos |
-| Mission 100 | 100 lutas seguidas, cada vez mais difíceis, com recorde salvo | Todos |
+| Torneio | Chave de 4, 8 ou 16 lutadores, conforme a dificuldade | Todos, e JavaME com M3G |
+| Mission 100 | 100 lutas seguidas, cada vez mais difíceis, com recorde salvo | Todos, e JavaME com M3G |
 | Eventos | Séries de lutas com data de início e fim e prêmio em Zeni | Todos |
 | História | Sagas e episódios com diálogos, vozes e vídeos, inclusive no meio da luta | Todos, sem teste |
 | Introdução | Tour guiado antes do título | Todos, sem teste |
@@ -77,4 +77,4 @@ Na coluna **Onde**:
 - As opções ficam em arquivos de texto na pasta `Config`. Não é preciso recompilar. A lista está em [`files/info/README.md`](files/info/README.md).
 - Os personagens podem ser lidos de `.pac`, de uma pasta ou de um ZIP.
 - O app Android abre e remonta os arquivos do jogo (`.pac`, `.dac`, `.spr`, `.cnv`) e tem menu de depuração.
-- O mesmo código roda em 13 plataformas, e há uma versão reduzida para celulares com JavaME. Veja a tabela no [`README.md`](README.md#plataformas).
+- O mesmo código roda em 15 plataformas, e há duas versões para celulares com JavaME: a original de 2013 em M3G e uma reduzida. Veja a tabela no [`README.md`](README.md#plataformas).

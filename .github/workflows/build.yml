@@ -799,6 +799,7 @@ jobs:
           path: projeto/platforms/dreamcast/*.elf
 
   # JavaME (MIDP 2.0 / CLDC 1.1): celulares antigos com Java e J2ME Loader no Android.
+  # Duas versoes: a reduzida (platforms/javame) e o jogo original em M3G (platforms/javame-m3g).
   # Sempre compila o codigo Java (pc/ e src/) para pegar erros; so monta os .jar/.jad (que levam dados do jogo)
   # quando o workflow e disparado com assets_zip_url.
   javame:
@@ -826,6 +827,9 @@ jobs:
           javac --release 8 -g:none -encoding UTF-8 -Xlint:-options -cp /tmp/jm/pc -d /tmp/jm/app projeto/platforms/javame/src/*.java
           ls /tmp/jm/app | head -20
 
+      - name: Compilar e verificar a versao M3G (sem assets)
+        run: python3 projeto/platforms/javame-m3g/montar.py nenhum --so-codigo --saida /tmp/m3g
+
       - name: Baixar assets
         if: ${{ needs.assets.result == 'success' }}
         uses: actions/download-artifact@v4
@@ -840,6 +844,12 @@ jobs:
           python3 projeto/platforms/javame/montar.py /tmp/in/assets $FONT --saida build-javame --gcc "$(command -v gcc)"
           ls -la build-javame/*.jar build-javame/*.jad
 
+      - name: Montar a versao M3G (jogo original, MIDP 2.0 + JSR-184)
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          python3 projeto/platforms/javame-m3g/montar.py /tmp/in/assets --saida build-javame-m3g --gcc "$(command -v gcc)"
+          ls -la build-javame-m3g/*.jar build-javame-m3g/*.jad
+
       - uses: actions/upload-artifact@v4
         if: ${{ needs.assets.result == 'success' }}
         with:
@@ -847,4 +857,13 @@ jobs:
           path: |
             build-javame/*.jar
             build-javame/*.jad
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ needs.assets.result == 'success' }}
+        with:
+          name: TCB-JavaME-M3G
+          path: |
+            build-javame-m3g/*.jar
+            build-javame-m3g/*.jad
           if-no-files-found: error

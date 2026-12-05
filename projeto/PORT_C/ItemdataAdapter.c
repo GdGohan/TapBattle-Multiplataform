@@ -31,7 +31,7 @@ int64_t ItemdataAdapter_getItemId(ItemdataAdapter *self, int32_t i) {
     return i;
 }
 
-/* parcial: 6 TODO */
+/* parcial: 5 TODO */
 View * ItemdataAdapter_getView(ItemdataAdapter *self, int32_t i, View * view, ViewGroup * vg) {
     ViewHolder * vh;
     CatalogEntry * ce = self->data[i];
@@ -137,7 +137,7 @@ View * ItemdataAdapter_getView(ItemdataAdapter *self, int32_t i, View * view, Vi
     if ((ce->icon != NULL)) {
         ImageView_setImageBitmap(vh->icon, ce->icon);
     } else {
-        J2C_TODO("API externa sem esse metodo", "ImageView.setImageDrawable");
+        ImageView_setImageDrawable(vh->icon, NULL);
     }
     return view;
 }

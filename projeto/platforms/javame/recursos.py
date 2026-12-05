@@ -2,7 +2,7 @@
 """Gera os desenhos, golpes e sons da versao JavaME a partir dos arquivos do jogo. Chamado pelo montar.py.
 Cada personagem vira uma folha PNG (cN.png) e uma lista de shorts (cN): poses e quadros dos golpes do .dac original."""
 import io, os, struct, subprocess, sys, tempfile
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'Tools'))
 import tcb_char as tc
@@ -46,14 +46,14 @@ def shrink(im, k):
 def save(im, path, cores, opaque=False):
     rgb = im.convert('RGB')
     if opaque:
-        rgb.quantize(cores, method=Image.MEDIANCUT, dither=Image.NONE).save(path, optimize=True)
+        rgb.quantize(cores, method=Image.MEDIANCUT, kmeans=4, dither=Image.NONE).save(path, optimize=True)
         return
     # a cor dos pixels invisiveis nao deve gastar a paleta
     a = im.getchannel('A')
     seen = im.getcolors(1 << 24)
     solid = Image.new('RGB', im.size, max((c for c in seen if c[1][3]), key=lambda c: c[0])[1][:3])
     solid.paste(rgb, mask=a)
-    q = solid.quantize(cores - 1, method=Image.MEDIANCUT, dither=Image.NONE)
+    q = solid.quantize(cores - 1, method=Image.MEDIANCUT, kmeans=4, dither=Image.NONE)
     pal = q.getpalette()[:3 * (cores - 1)]
     idx = Image.frombytes('P', q.size, bytes(v + 1 for v in q.tobytes()))
     idx.paste(0, mask=a.point(lambda v: 0 if v else 255))
@@ -104,27 +104,31 @@ def fighter(path, out, n, k):
 
     def pose(act, i):
         """Monta o corpo como o jogo: pernas e cabelo sao pecas ligadas, com posicao, giro, espelho e ordem proprios."""
-        parts = [(act.prio or 0, 1, 0, 0, act.frames[i])]
+        parts = [(act.prio or 0, 1, 0, 0, act.frames[i], 0, 0)]
         for n, (x, y, w) in enumerate(act.links or []):
-            a = acts[w & 0xfff] if w & 0x8000 and (w & 0xfff) < len(acts) else None            # 0x8000: anda junto com o corpo
-            if a:
-                parts.append((a.prio or 0, -n, x, y, a.frames[min(i, len(a.frames) - 1)]))
+            a = acts[w & 0xfff] if (w & 0xfff) < len(acts) else None
+            if a and (w & 0x8000 or not w & 0xf000 and not any(f.raz for f in a.frames)):      # 0x8000: anda junto com o corpo
+                parts.append((a.prio or 0, -n, x, y, a.frames[min(i, len(a.frames) - 1)], 0, 0))
+        for h in act.frames[i].hits or []:                                                      # cabelo do SSJ3, rabo, asas e capa: animacao = tipo do ponto + 130
+            a = acts[h[0] + 130] if 66 < h[0] < len(acts) - 130 else None
+            if a and (a.prio or 0) >= (1 if a.frames[0].raz else -1):
+                parts.append((a.prio or 0, -20, 0, 0, a.frames[0], h[1], h[2]))          # gira em torno do ponto, nao dos pes
         parts.sort(key=lambda q: (-q[0], q[1]))
-        parts = [(x, y, f.img, f.mid, (f.raz or (0,))[0], (f.wflag or 0) & 16) for _, _, x, y, f in parts
+        parts = [(x, y, f.img, f.mid, (f.raz or (0,))[0], (f.wflag or 0) & 16, px, py) for _, _, x, y, f, px, py in parts
                  if f.mid and 0 <= f.img < len(p.cnv) and (not f.raz or f.raz[1:] == (0, 100, 100))]         # com brilho ou zoom: efeito, nao corpo
         if act.frames[i].img < 0 or not parts:
             return -1
         key = tuple(parts)
         if key not in seen:
             c = Image.new('RGBA', (1000, 900))
-            for x, y, img, mid, rot, flip in parts:
+            for x, y, img, mid, rot, flip, px, py in parts:
                 l = Image.new('RGBA', c.size)
                 l.paste(p.spr(img), (500 + (x + mid[0]) * 2, 600 + (y + mid[1]) * 2))
                 if rot:
                     l = l.rotate(-rot, Image.BICUBIC, center=(500, 600))
                 if flip:
                     l = l.transpose(Image.FLIP_LEFT_RIGHT)
-                c.alpha_composite(l)
+                c.alpha_composite(ImageChops.offset(l, px * 2, py * 2))
             seen[key] = add(c, -500, -600)
         return seen[key]
 
@@ -232,6 +236,19 @@ def sounds(assets, out, gcc):
             subprocess.run([exe, os.path.join(assets, 'se_%02d.ogg' % n), os.path.join(out, name + '.wav'), '12000' if name == 'raio' else '5000'], check=True)
 
 
+def music(assets, gcc, songs):
+    """Musicas {numero: saida .mid}, transcritas por musica.c."""
+    tp = os.path.join(HERE, '..', '..', 'PSP', 'android_psp_compat', 'third_party')
+    env = dict(os.environ, PATH=os.path.dirname(gcc) + os.pathsep + os.environ.get('PATH', ''))
+    with tempfile.TemporaryDirectory() as t:
+        exe = os.path.join(t, 'm.exe')
+        subprocess.run([gcc, '-O2', '-w', '-I', tp, os.path.join(HERE, 'musica.c'), '-o', exe, '-lm'], check=True, env=env)
+        for n, out in songs.items():
+            f = os.path.join(assets, 'bgm_%02d.ogg' % n)
+            if os.path.exists(f):
+                subprocess.run([exe, f, out], check=True, stderr=subprocess.DEVNULL)
+
+
 def generate(assets, out, width, chars, font, gcc):
     os.makedirs(out, exist_ok=True)
     k = width / 350                                             # 350 pixels do jogo na largura da tela
@@ -242,4 +259,6 @@ def generate(assets, out, width, chars, font, gcc):
     with open(os.path.join(out, 'g'), 'wb') as f:
         f.write(struct.pack('>3h', round(k * 256), round(365 * k), len(chars)) + bytes(chars))
     if gcc:
-        sounds(assets, out, gcc)
+        if width > 128:                                         # celulares de 128 pontos: so a musica, por espaco
+            sounds(assets, out, gcc)
+        music(assets, gcc, {3: os.path.join(out, 'luta.mid')})

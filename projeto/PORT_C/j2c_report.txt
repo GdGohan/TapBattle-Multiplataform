@@ -1,13 +1,13 @@
-classes: 629  traduzidas: 629  metodos: 3252
-completos: 2557  revisar: 0  parciais: 695
+classes: 629  traduzidas: 629  metodos: 3254
+completos: 2560  revisar: 0  parciais: 694
 
 TODOs por motivo:
-     762  metodo de objeto sem tipo
-     753  nome desconhecido
-     534  campo de objeto sem tipo
+     759  metodo de objeto sem tipo
+     750  nome desconhecido
+     526  campo de objeto sem tipo
      428  metodo desconhecido
      402  metodo de objeto externo
-     212  API externa sem esse metodo
+     206  API externa sem esse metodo
      159  new de classe externa
      132  metodo inexistente
       67  super sem base traduzida
@@ -86,9 +86,9 @@ Por classe (parciais):
   IndexedImageHelper: 16 TODO
   MenuKit: 16 TODO
   SprExtractor: 16 TODO
-  StoryMode: 15 TODO
   AndroidGLView: 14 TODO
   Screen: 14 TODO
+  StoryMode: 14 TODO
   ComboEngine: 13 TODO
   LoadingOverlay: 13 TODO
   hdatChar: 13 TODO
@@ -140,18 +140,16 @@ Por classe (parciais):
   BluetoothClientThread: 7 TODO
   FxView: 7 TODO
   NetworkServerThread: 7 TODO
-  ItemdataAdapter: 6 TODO
-  Backdrop: 6 TODO
   OnlineManajer: 6 TODO
   Printer: 6 TODO
   BluetoothSearch_anon2: 6 TODO
   AndroidGLRender: 5 TODO
   BluetoothServerThread: 5 TODO
+  ItemdataAdapter: 5 TODO
   StringTexture: 5 TODO
   HdatTabela: 5 TODO
   SprBuilder: 5 TODO
   SoundEffect_anon2_anon1: 5 TODO
-  FormCache: 4 TODO
   GamepadInput: 4 TODO
   Slant: 4 TODO
   PreBattle: 4 TODO
@@ -198,6 +196,7 @@ Por classe (parciais):
   Config: 2 TODO
   Gate: 2 TODO
   ImageLoader: 2 TODO
+  Backdrop: 2 TODO
   Overlay: 2 TODO
   EqView: 2 TODO
   MenuSkin: 2 TODO

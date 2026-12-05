@@ -26,7 +26,7 @@ export INC="-I$C/include -I$C/third_party -I$C/src -I$P -I$P/include" C OUT
 xargs -P 4 -n 1 sh -c 'clang $BASE -std=gnu99 -D_GNU_SOURCE -Wno-error=int-conversion -Wno-error=incompatible-pointer-types \
   -Wno-error=implicit-function-declaration -Wno-error=incompatible-function-pointer-types -include "$C/include/ap_gl_rename.h" $INC -c "$0" -o "$OUT/obj/$(basename "$0" .c).o" || exit 255' < "$OUT/files.txt"
 clang $BASE -fno-objc-arc -fno-objc-exceptions $INC -c "$HERE/ios3_main.m" -o "$OUT/obj/ios3_main.o"
-clang -arch armv7 -isysroot "$SDK" -miphoneos-version-min=3.1 -nostartfiles -Wl,-ld_classic -Wl,-U,_ap_plat_log_flush -Wl,-U,_ap_plat_log "$OUT"/obj/*.o \
+clang -arch armv7 -isysroot "$SDK" -miphoneos-version-min=3.1 -nostartfiles -Wl,-ld_classic "$OUT"/obj/*.o \
   -framework UIKit -framework Foundation -framework CoreFoundation -framework CoreGraphics -framework QuartzCore -framework OpenGLES -framework AudioToolbox \
   -o "$OUT/Payload/tapbattle.app/tapbattle"
 cp "$HERE/Info.plist" "$OUT/Payload/tapbattle.app/"; cp "$HERE/../ios/Assets.xcassets/AppIcon.appiconset/icon-120.png" "$OUT/Payload/tapbattle.app/Icon.png"

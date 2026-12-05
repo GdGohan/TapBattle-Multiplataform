@@ -29,13 +29,14 @@ final class Screen extends Canvas implements Runnable {
   private final Player[] snd = new Player[SND.length];
   private Image back, fx, title, faces, buf;
   private short[] fxR, faceR;
-  private boolean mute, ready;
+  private Player song;
+  private boolean mute, ready, playing;
   private Font f;
   private String err;
 
   Screen(Tcb a) { app = a; setFullScreenMode(true); }
   synchronized void open() { if (!on) { on = true; new Thread(this).start(); } }
-  void close() { on = false; }
+  void close() { on = false; music(false); }
   protected void hideNotify() { held = 0; if (st == FIGHT) hits |= ESC; }
 
   /* ---------------------------------------------------------------- recursos */
@@ -55,7 +56,18 @@ final class Screen extends Canvas implements Runnable {
       InputStream s = getClass().getResourceAsStream("/" + SND[i] + ".wav");
       if (s != null) { snd[i] = Manager.createPlayer(s, "audio/x-wav"); snd[i].realize(); snd[i].prefetch(); }
     } catch (Throwable e) { snd[i] = null; }
+    try {
+      InputStream s = getClass().getResourceAsStream("/luta.mid");
+      if (s != null) { song = Manager.createPlayer(s, "audio/midi"); song.realize(); song.prefetch(); song.setLoopCount(-1); }
+    } catch (Throwable e) { song = null; }
     ready = true;
+  }
+
+  /** Musica da luta: toca em laco, para nos menus e na pausa. */
+  private void music(boolean p) {
+    if (song == null || p == playing) return;
+    playing = p;
+    try { if (p) song.start(); else song.stop(); } catch (Exception e) { }
   }
 
   private void store() {
@@ -85,7 +97,7 @@ final class Screen extends Canvas implements Runnable {
       if (!ready) { repaint(); serviceRepaints(); boot(); }
       long next = System.currentTimeMillis();
       while (on) {
-        synchronized (this) { update(); }
+        synchronized (this) { update(); if (on) music(st == FIGHT && !mute); }
         repaint(); serviceRepaints();
         next += 50;
         long w = next - System.currentTimeMillis();
@@ -134,7 +146,7 @@ final class Screen extends Canvas implements Runnable {
   private void rival() { who[1] = (who[0] + 1 + stageNo) % count; }
 
   private void begin(boolean next) {
-    if (!next) wins[0] = wins[1] = 0;
+    if (!next) { wins[0] = wins[1] = 0; if (song != null) try { song.setMediaTime(0); } catch (Exception e) { } }
     Fight.training = mode == 2; Fight.reset(next); go(FIGHT); round = wins[0] + wins[1] + 1;
   }
 

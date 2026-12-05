@@ -34,9 +34,27 @@ APK desempacotado. Eles são direitos autorais; o CI não precisa deles.
 | iOS 3.1 em diante, armv7 | novo; testado só no PC | `platforms/ios3` |
 | Raspberry Pi e portáteis com Linux ARM | novo; só compila no CI | `platforms/linux-arm` |
 | JavaME (celulares antigos) | versão reduzida; testada só no PC | `platforms/javame` |
+| JavaME com M3G | o jogo original de 2013; testado só no PC | `platforms/javame-m3g` |
 | 3DS, Switch, Wii U, Vita, PS2, Dreamcast | experimental (CI, `continue-on-error`) | ver o README de cada um |
 
 Os alvos marcados como experimentais compilam no CI, mas nenhum foi validado em hardware ou emulador.
+
+### Celulares com Java (JavaME)
+
+As duas versões ficam fora do pipeline C e levam os dados do jogo dentro do `.jar`. Ambas foram testadas só no PC.
+
+| | `platforms/javame-m3g` | `platforms/javame` |
+|---|---|---|
+| O que é | o Java original de 2013, desenhado com M3G | versão reduzida, escrita à parte |
+| Celular | MIDP 2.0 ou 2.1 com M3G (JSR-184), de preferência topo de linha | MIDP 2.0 e CLDC 1.1 |
+| Tamanho | 5,6 MB | 645, 404 ou 231 KB, conforme a tela |
+| Modos | arcade de 2013, Torneio e Mission 100 | arcade, Versus e treino |
+| Música | as 17 músicas em MIDI | a música da luta (`bgm_03`) em MIDI |
+| Não tem | rede, loja, Bluetooth e as imagens das cartas | cartas, história, loja, transformações e rede |
+| Artefato do CI | `TCB-JavaME-M3G` | `TCB-JavaME` |
+
+O job `javame` sempre compila e verifica o código das duas. Os `.jar` só saem com a entrada `assets_zip_url`.
+Como montar e jogar no PC: `projeto/platforms/javame-m3g/README.md` e `projeto/platforms/javame/README.md`.
 
 ## Controles
 

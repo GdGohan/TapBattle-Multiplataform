@@ -14,7 +14,7 @@
   <img id="capa" src="img/capa.webp" alt="Goku e Kuririn">
   <h1><span>TAP</span><span>BATTLE</span><small>Multiplataforma, por GdGohan</small></h1>
   <a id="pv" href="#novidades"><img src="img/super.jpg" alt="Golpe especial durante a luta"><b>Ver o que mudou</b></a>
-  <div class="faixa"><b>O jogo de celular, agora em 13 plataformas!</b><a class="agora" href="https://github.com/GdGohan/TapBattle-Multiplataform">Código no GitHub</a></div>
+  <div class="faixa"><b>O jogo de celular, agora em 16 plataformas!</b><a class="agora" href="https://github.com/GdGohan/TapBattle-Multiplataform">Código no GitHub</a></div>
 </header>
 
 <main>
@@ -45,7 +45,7 @@
   <div class="rola" tabindex="0" role="region" aria-label="Tabela de comparação"><table>
   <thead><tr><th>O que tem</th><th>Jogo de 2013</th><th><a href="https://github.com/Ramasticly/Tap-Battle-PSP">Port do original</a></th><th>Versão GdGohan</th></tr></thead>
   <tbody>
-  <tr><th>Onde roda</th><td>iPhone e Android</td><td>PSP e PC</td><td>13 plataformas</td></tr>
+  <tr><th>Onde roda</th><td>iPhone e Android</td><td>PSP e PC</td><td>16 plataformas, contando os celulares com Java</td></tr>
   <tr><th>Modos</th><td>Batalha, treino e ranking</td><td>Os originais, offline</td><td>História, Versus, torneio, Mission 100, eventos e equipe. O ranking saiu do menu</td></tr>
   <tr><th>Contra amigos</th><td>Bluetooth</td><td class="nao">Não tem</td><td>Rede local</td></tr>
   <tr><th>Controles</th><td>Toque</td><td>Botões e cursor</td><td>Toque, teclado e controle</td></tr>
@@ -73,9 +73,24 @@
   <tr><th>PS Vita e Wii U</th><td>Sim</td><td class="nao">Não</td><td>Experimental</td></tr>
   <tr><th>Switch, PS2 e Dreamcast</th><td class="nao">Não</td><td class="nao">Não</td><td>Experimental</td></tr>
   <tr><th>Raspberry Pi e portáteis Linux</th><td>Sim</td><td>Celular, TV 3D</td><td>Ainda não testado</td></tr>
+  <tr><th>Celulares com Java e M3G (jogo de 2013)</th><td class="nao">Não</td><td class="nao">Não</td><td>Testado só no PC</td></tr>
   <tr><th>Celulares com Java (versão reduzida)</th><td class="nao">Não</td><td class="nao">Não</td><td>Testado só no PC</td></tr>
   </tbody></table></div>
   <p class="nota">Os arquivos prontos ficam na aba <a href="https://github.com/GdGohan/TapBattle-Multiplataform/actions">Actions</a> do GitHub. Os dados do jogo não vêm junto.</p>
+</section>
+
+<section class="quadro" id="java">
+  <h2 class="titulo">Celulares antigos com Java</h2>
+  <div class="rola" tabindex="0" role="region" aria-label="Versões para celulares com Java"><table>
+  <thead><tr><th></th><th>Jogo de 2013 (M3G)</th><th>Versão reduzida</th></tr></thead>
+  <tbody>
+  <tr><th>Celular</th><td>MIDP 2.0 ou 2.1 com M3G (JSR-184), de preferência topo de linha</td><td>Qualquer um com MIDP 2.0 e CLDC 1.1</td></tr>
+  <tr><th>Tamanho</th><td>5,6 MB</td><td>De 231 a 645 KB, conforme a tela</td></tr>
+  <tr><th>Conteúdo</th><td>O jogo original, com história, cartas e os 13 lutadores, mais o Torneio e o Mission 100; as imagens das cartas ficam fora</td><td>13 lutadores, arcade, Versus e treino</td></tr>
+  <tr><th>Música</th><td>As 17 músicas, em MIDI</td><td>Música de luta em MIDI</td></tr>
+  <tr><th>Sem</th><td>Rede, loja e Bluetooth</td><td>Cartas, história, loja, transformações e rede</td></tr>
+  </tbody></table></div>
+  <p class="nota">As duas foram testadas só no PC. No Android, abrem no J2ME Loader. No GitHub Actions, são os arquivos <code>TCB-JavaME-M3G</code> e <code>TCB-JavaME</code>, gerados quando há dados do jogo.</p>
 </section>
 </main>
 

@@ -61,6 +61,57 @@ u64 __fixunssfdi(float f) { return __fixunsdfdi(f); }
 s64 __fixdfdi(double d) { return d < 0 ? -(s64)__fixunsdfdi(-d) : (s64)__fixunsdfdi(d); }
 s64 __fixsfdi(float f) { return __fixdfdi(f); }
 
+/* Funcoes que o touchHLE nao tem (ou que param o emulador). Servem tambem no aparelho. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <arpa/inet.h>
+void ap_plat_log_flush(void) { }
+void _exit(int r) { exit(r); }
+void __assert_rtn(const char *fn, const char *file, int line, const char *e) { fprintf(stderr, "assert: %s (%s, linha %d) em %s
+", e, file, line, fn ? fn : "?"); exit(1); }
+int rmdir(const char *p) { return remove(p); }
+char *strtok_r(char *s, const char *sep, char **save) {
+  if (!s) s = *save;
+  if (!s || !*(s += strspn(s, sep))) { *save = 0; return 0; }
+  char *e = s + strcspn(s, sep); if (*e) *e++ = 0;
+  *save = e; return s;
+}
+int inet_aton(const char *s, struct in_addr *a) { a->s_addr = inet_addr(s); return a->s_addr != INADDR_NONE || !strcmp(s, "255.255.255.255"); }
+char *inet_ntoa(struct in_addr a) { static char b[20]; const unsigned char *p = (const unsigned char *)&a; snprintf(b, sizeof b, "%d.%d.%d.%d", p[0], p[1], p[2], p[3]); return b; }
+/* So ha as variaveis que o proprio app define; o touchHLE escreve um aviso a cada consulta ao sistema. */
+static struct { char n[24], v[700]; } g_env[4];
+char *getenv(const char *n) { int i; for (i = 0; i < 4; i++) if (g_env[i].n[0] && !strcmp(g_env[i].n, n)) return g_env[i].v; return 0; }
+int setenv(const char *n, const char *v, int over) {
+  int i; char *o = getenv(n);
+  if (o) { if (over) snprintf(o, sizeof g_env[0].v, "%s", v); return 0; }
+  for (i = 0; i < 4; i++) if (!g_env[i].n[0]) { snprintf(g_env[i].n, sizeof g_env[i].n, "%s", n); snprintf(g_env[i].v, sizeof g_env[i].v, "%s", v); return 0; }
+  return -1;
+}
+/* try/catch do Java: o longjmp do touchHLE confere a pilha e nao guarda d8-d15. Ocupa 104 dos 112 bytes do jmp_buf. */
+__asm__(".text
+.align 2
+.code 32
+.globl _setjmp
+_setjmp:
+"
+        "mov r12, sp
+stmia r0!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}
+vstmia r0, {d8-d15}
+mov r0, #0
+bx lr
+"
+        ".align 2
+.globl _longjmp
+_longjmp:
+"
+        "ldmia r0!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}
+mov sp, r12
+vldmia r0, {d8-d15}
+movs r0, r1
+moveq r0, #1
+bx lr
+");
+
 /* Inicio do programa (crt1 do iOS 3.1, que os SDKs novos nao trazem): argc e argv estao na pilha. */
 int NXArgc; const char **NXArgv, **environ, *__progname = "tapbattle";
 extern const char _mh_execute_header;

@@ -33,7 +33,6 @@ bool Overlay_isCancel(int32_t k) {
 }
 
 /* Camada em tela cheia: vira um Dialog FULLSCREEN sem escurecer, na sobreposicao de UI. O Dialog fica guardado em `activity` (campo sem uso aqui). */
-/* Camada em tela cheia: vira um Dialog FULLSCREEN sem escurecer, na sobreposicao de UI. O Dialog fica guardado em `activity` (campo sem uso aqui). */
 void Overlay_show(Overlay *self) {
     if (self->shown) {
         return;

@@ -44,5 +44,6 @@ A camada cobre só `android.*` (e `javax.microedition.khronos`/GLES). Ainda prec
   de ficar no cartão de memória (JSR-75 FileConnection), não no JAR.
 * Conclusão: só como versão reduzida (texturas menores, menos cenas carregadas) e com uma camada MIDP escrita à mão.
 
-- **JavaME:** é uma versão reduzida, escrita à parte (`projeto/platforms/javame`). Não tem cartas, história, loja, transformações, rede nem música.
+- **JavaME:** há duas versões fora do pipeline C. `projeto/platforms/javame-m3g` é o Java de 2013 em MIDP 2.1 + M3G, sem rede, loja nem Bluetooth.
+  `projeto/platforms/javame` é uma versão reduzida para celulares sem M3G: sem cartas, história, loja, transformações e rede.
 - **Linux ARM e iOS 3:** sem vídeos da História.
