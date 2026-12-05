@@ -186,7 +186,12 @@ jobs:
 
       - name: Compiladores e cabecalhos do SDL2
         run: |
-          apt-get update || { sed -i "s,deb.debian.org,archive.debian.org,; s,security.debian.org,archive.debian.org,; /-updates/d" /etc/apt/sources.list; apt-get update; }   # Debian 11 ja saiu do suporte
+          # Debian 11 saiu do suporte: o indice do deb.debian.org ainda lista pacotes de seguranca que ja deram 404.
+          # Usa sempre o archive.debian.org (main + security), sem checar a validade do Release (arquivado).
+          rm -f /etc/apt/sources.list.d/* 2>/dev/null || true
+          printf 'deb http://archive.debian.org/debian bullseye main\ndeb http://archive.debian.org/debian-security bullseye-security main\n' > /etc/apt/sources.list
+          printf 'Acquire::Check-Valid-Until "false";\nAcquire::Retries "3";\n' > /etc/apt/apt.conf.d/99archive
+          apt-get update
           apt-get install -y make curl ca-certificates gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf libc6-dev-arm64-cross libc6-dev-armhf-cross
           curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
           tar -xzf /tmp/sdl.tgz -C /tmp

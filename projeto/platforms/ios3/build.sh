@@ -4,14 +4,20 @@ set -e
 SDK=$1; OUT=$2; HERE=$(cd "$(dirname "$0")" && pwd); C=$HERE/../../PSP/android_psp_compat; P=$HERE/../../PORT_C
 mkdir -p "$OUT/obj" "$OUT/Payload/tapbattle.app"; OUT=$(cd "$OUT" && pwd)
 # O SDK 9.3 do theos nao traz liblaunch.tbd, mas libSystem.tbd o reexporta; o ld da Xcode atual (-ld_classic) para com
-# "file not found: /usr/lib/system/liblaunch.dylib for architecture armv7". Dois remendos no SDK (idempotentes):
-#  1) cria um liblaunch.tbd vazio; 2) tira o liblaunch da lista de reexportados de libSystem.tbd.
+# "file not found: /usr/lib/system/liblaunch.dylib for architecture armv7". Remendos no SDK (idempotentes):
+#  1) cria um liblaunch.tbd vazio; 2) tira o liblaunch da lista de reexportados de libSystem.tbd;
+#  3) esse .tbd tambem nao lista memcpy/memset/strcmp... (existem no libsystem_platform do aparelho): sem eles o link da
+#     "Undefined symbols for architecture armv7: _memcpy, _strcmp...". Acrescenta-os aos simbolos de libsystem_platform.tbd.
 LL="$SDK/usr/lib/system/liblaunch.tbd"
 if [ ! -f "$LL" ]; then
   printf -- '---\narchs:                 [ armv7, armv7s, arm64, i386, x86_64 ]\nplatform:              ios\ninstall-name:          /usr/lib/system/liblaunch.dylib\ncurrent-version:       1\ncompatibility-version: 1\nexports:\n  - archs:              [ armv7, armv7s, arm64, i386, x86_64 ]\n    symbols:            [ ]\n...\n' > "$LL"
 fi
 if grep -q 'system/liblaunch.dylib' "$SDK/usr/lib/libSystem.tbd"; then
   sed -i.bak 's# /usr/lib/system/liblaunch.dylib,##' "$SDK/usr/lib/libSystem.tbd" && rm -f "$SDK/usr/lib/libSystem.tbd.bak"
+fi
+PL="$SDK/usr/lib/system/libsystem_platform.tbd"
+if ! grep -q '[ ,]_memcpy[ ,]' "$PL"; then
+  sed -i.bak '1,14s/^\(    symbols: *\[\) /\1 _bzero, _memchr, _memcmp, _memcpy, _memmove, _memset, _strchr, _strcmp, _strncmp, /' "$PL" && rm -f "$PL.bak"
 fi
 export BASE="-arch armv7 -isysroot $SDK -miphoneos-version-min=3.1 -O2 -w -fno-stack-protector -fno-common -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -DTCB_ES1"
 export INC="-I$C/include -I$C/third_party -I$C/src -I$P -I$P/include" C OUT
