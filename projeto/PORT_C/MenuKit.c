@@ -1,5 +1,6 @@
 /* j2c v4: MenuKit */
 #include "j2c_all.h"
+#define MK_SCALE 0.72f   /* os menus foram feitos para um celular com 360 dp de altura; aqui sao 272 */
 
 int32_t MenuKit_ACCENT;
 int32_t MenuKit_BLUE;
@@ -46,7 +47,7 @@ const char * MenuKit_tr(const char * en, const char * pt) {
 
 /* parcial: 1 TODO */
 int32_t MenuKit_dp(Context * c, float v) {
-    return lround(TypedValue_applyDimension(1, v, ap_displayMetrics()));
+    return lround(TypedValue_applyDimension(1, v * MK_SCALE, ap_displayMetrics()));
 }
 
 /* completo: 0 TODO */
@@ -286,7 +287,7 @@ Typeface * MenuKit_titleFont(void) {
     if ((MenuKit_titleFace == NULL)) {
         {
         /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-        (MenuKit_titleFace = Typeface_create("sans-serif-black", Typeface_ITALIC));
+        (MenuKit_titleFace = Typeface_create(Typeface_DEFAULT_BOLD, Typeface_BOLD | Typeface_ITALIC));
         }
     }
     return MenuKit_titleFace;
@@ -359,7 +360,7 @@ TextView * MenuKit_label(Context * c, const char * text, float sp, int32_t color
         }
     }
     TextView_setText(t, text);
-    TextView_setTextSizeUnit(t, 2, sp);
+    TextView_setTextSizeUnit(t, 2, sp * MK_SCALE);
     TextView_setTextColor(t, color);
     View_setFocusable(t, false);
     return t;
@@ -512,14 +513,14 @@ FxView * MenuKit_addFx__0(Context * c, FrameLayout * root) {
     return MenuKit_addFx__1(c, root, false);
 }
 
-/* FxView (View propria com onDraw: gradiente animado + grade + vinheta) nao existe no toolkit de UI: um View comum com o mesmo gradiente verde.
- * O retorno e o proprio View (callers so guardam/usam como View). */
+/* FxView (grade animada): no port e a imagem da grade parada. Sem "solid" fica so por cima de uma imagem, entao nao desenha nada. */
 FxView * MenuKit_addFx__1(Context * c, FrameLayout * root, bool solid) {
-    (void)c; (void)solid;
-    View * fx = View_new();
-    Drawable * g = GradientDrawable_new();
-    GradientDrawable_setColor(g, 0xFF0C8F0C);
-    View_setBackground(fx, g);
+    View * fx = ImageView_new();
+    if (solid) {
+        Bitmap * grid = MenuSkin_bitmap(c, "bg_grid");
+        ImageView_setScaleType(fx, ImageView_CENTER_CROP);
+        ImageView_setImageDrawable(fx, grid ? BitmapDrawable_new(grid) : GradientDrawable_vertical(0xFF0C8F0C, 0xFF065206));
+    }
     ViewGroup_addView(root, fx, LayoutParams_newA(-1, -1));
     return (FxView *)fx;
 }

@@ -7,9 +7,9 @@
 | iPhone 5s em diante | `TCB-iOS-unsigned-gles2` | iOS 12 ou mais novo |
 | iPhone 4, 4S, 5 e 5c | `TCB-iOS-armv7-unsigned` | iOS 7 ou mais novo |
 
-A versão de 32 bits (`ios-armv7` no CI) ainda não foi compilada nem testada em aparelho. O Xcode atual não traz um SDK com armv7,
+A versão de 32 bits (`ios-armv7` no CI) compila, mas ainda não foi testada em aparelho. No touchHLE ela não abre janela. O Xcode atual não traz um SDK com armv7,
 então o CI baixa o do iOS 14.5 do repositório `theos/sdks`. Nela não há vídeos, e os dados do jogo devem ser os de lowmem.
-iPhone 3GS e anteriores não são suportados.
+Para iOS 3 a 6, ver `../ios3`.
 
 * Ícones **sem transparência** (a App Store recusa o canal alfa): 1024, 180, 120. `LaunchImage.png` paisagem.
 * Build sem assinatura (ver `CMakeLists.txt`):

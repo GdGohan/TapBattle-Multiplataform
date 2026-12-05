@@ -703,7 +703,7 @@ public class Utility {
     }
    public static int getAspectRatio() {
         GlobalWork gw = GetGlobalWork();
-        return gw.iScreenBaseWidth / gw.iScreenBaseHeight;
+        return gw.iScreenBaseHeight == 0 ? 1 : gw.iScreenBaseWidth / gw.iScreenBaseHeight; // antes da 1a tela a altura e 0
    }
 
     /**

@@ -43,3 +43,5 @@ projeto/PSP/android_psp_compat/tcb.wasm
 projeto/PORT_C/*.d
 build-*/
 projeto/PSP/android_psp_compat/TCB_PSP.map
+projeto/PSP/android_psp_compat/es1_obj/
+projeto/PSP/android_psp_compat/tcb_es1*

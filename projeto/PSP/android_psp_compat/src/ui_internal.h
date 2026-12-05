@@ -10,7 +10,7 @@ enum { MS_UNSPEC = 0, MS_EXACT = 1, MS_ATMOST = 2 };
 typedef struct { int mode, size; } Spec;
 
 struct Drawable {
-  int kind;                                  /* 0 gradient, 1 bitmap, 2 statelist */
+  int kind;                                  /* 0 gradient, 1 bitmap, 2 statelist, 3 slice */ int cap[4]; float scale;
   ColorInt color; bool hasColor; ColorInt cols[8]; int ncols, orient; float radius; int strokeW; ColorInt strokeC;
   Bitmap *bmp; struct { int mask; Drawable *d; } st[8]; int nst;
 };
@@ -27,7 +27,7 @@ struct View {
   OnClickCb onClick; void *clickUser; OnViewTouchCb onTouch; void *touchUser; OnViewKeyCb onKey; void *keyUser;
   /* linear */ int orient, lgravity;
   /* texto */ char *text, *hint; ColorInt textColor; float textSize; int tgravity, minW, minH, maxW, inputType; Typeface *tf;
-              float shR, shDx, shDy; ColorInt shC; bool singleLine, hasShadow; Bitmap *compound; int compPad;
+              float shR, shDx, shDy; ColorInt shC; bool singleLine, hasShadow; float outPx; ColorInt outC; Bitmap *compound; int compPad;
   /* imagem */ Bitmap *bmp; int scaleType; bool adjust;
   /* seek */ int smax, sprog; OnSeekBarChangeCb onSeek; void *seekUser;
   /* scroll */ int scrollX, scrollY; ValueAnimator *scrollAnim;

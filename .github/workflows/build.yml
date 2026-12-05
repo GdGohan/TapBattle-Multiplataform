@@ -176,6 +176,33 @@ jobs:
           name: TCB-Linux-SDL2-${{ matrix.gl }}
           path: projeto/PSP/android_psp_compat/tcb_sdl
 
+  # Raspberry Pi e portateis com Linux. Debian 11: glibc antiga o bastante para os sistemas desses aparelhos.
+  linux-arm:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: debian:bullseye
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compiladores e cabecalhos do SDL2
+        run: |
+          apt-get update || { sed -i "s,deb.debian.org,archive.debian.org,; s,security.debian.org,archive.debian.org,; /-updates/d" /etc/apt/sources.list; apt-get update; }   # Debian 11 ja saiu do suporte
+          apt-get install -y make curl ca-certificates gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf libc6-dev-arm64-cross libc6-dev-armhf-cross
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+
+      - name: Compilar (64 e 32 bits)
+        run: |
+          for t in aarch64-linux-gnu arm-linux-gnueabihf; do sh projeto/platforms/linux-arm/build.sh $t /tmp/SDL2-2.30.9 build-arm; done
+          mkdir -p pacote/tapbattle
+          cp build-arm/tapbattle.aarch64 build-arm/tapbattle.armhf projeto/platforms/linux-arm/README.md pacote/tapbattle/
+          cp "projeto/platforms/linux-arm/Tap Battle.sh" pacote/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Linux-ARM
+          path: pacote
+
   sdl-macos:
     runs-on: macos-latest
     continue-on-error: true
@@ -552,6 +579,26 @@ jobs:
         with:
           name: TCB-iOS-armv7-unsigned
           path: TapBattle-armv7-unsigned.ipa
+
+  # iOS 3.1 a 6 (iPhone 3GS, iPod touch antigos e touchHLE/HyperHLE): entrada propria, sem SDL.
+  ios3:
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDK do iOS 9.3
+        run: |
+          curl -fL -o /tmp/sdk.txz https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS9.3.sdk.tar.xz
+          tar -xJf /tmp/sdk.txz -C /tmp
+
+      - name: Compilar
+        run: sh projeto/platforms/ios3/build.sh /tmp/iPhoneOS9.3.sdk build-ios3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-iOS3-unsigned
+          path: build-ios3/TapBattle-ios3-unsigned.ipa
 
   wiiu:
     runs-on: ubuntu-latest

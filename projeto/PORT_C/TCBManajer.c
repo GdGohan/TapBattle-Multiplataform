@@ -40550,8 +40550,9 @@ bool TCBManajer_SetLoad2__1(TCBManajer *self, GlobalWork * var1, int32_t volatil
                 }
             }
             (TCBManajer_bChrLoading = true);
-            FormCache_remember__1(i, TCBManajer_LoadData[i], FormCache_m_curSub(i), self->ChrGameData[i]);
+            FormCache_remember__1(i, FormCache_curChar(i), FormCache_m_curSub(i), self->ChrGameData[i]);
             FormCache_setCurSub(i, sub);
+            FormCache_setCurChar(i, newCharType);
             (self->ChrGameData[i] = next);
             TCBManajer_afterCharSwitch(self, var1, i, i);
             if (Utility_DebugMode2()) {
@@ -40603,7 +40604,7 @@ bool TCBManajer_teamSwitch(TCBManajer *self, GlobalWork * gw, int32_t side, int3
             GameData * volatile next = FormCache_get__1(i, newChar, NULL);
             if ((next == NULL)) {
                 {
-                if (((TCBManajer_LoadData[i] == newChar) && (FormCache_m_curSub(i) == NULL))) {
+                if (((FormCache_curChar(i) == newChar) && (FormCache_m_curSub(i) == NULL))) {
                     (next = self->ChrGameData[i]);
                 } else {
                     {
@@ -40619,11 +40620,12 @@ bool TCBManajer_teamSwitch(TCBManajer *self, GlobalWork * gw, int32_t side, int3
             (TCBManajer_bChrLoading = true);
             if ((next != self->ChrGameData[i])) {
                 {
-                FormCache_remember__1(i, TCBManajer_LoadData[i], FormCache_m_curSub(i), self->ChrGameData[i]);
+                FormCache_remember__1(i, FormCache_curChar(i), FormCache_m_curSub(i), self->ChrGameData[i]);
                 (self->ChrGameData[i] = next);
                 }
             }
             FormCache_setCurSub(i, NULL);
+            FormCache_setCurChar(i, (-1));
             (TCBManajer_LoadData[i] = newChar);
             (TCBManajer_CreatedAct[i] = (self->IDList[i] + newChar));
             (TCBManajer_PlayerType[side] = newChar);

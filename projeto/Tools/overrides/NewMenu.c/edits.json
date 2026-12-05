@@ -1,20 +1,76 @@
 {
-    "replace":  [
-                    [
-                        "IdentityHashMap * NewMenu_recs;",
-                        "J2CMap * NewMenu_recs;"
-                    ],
-                    [
-                        "IdentityHashMap * NewMenu_hiddenRoots;",
-                        "J2CMap * NewMenu_hiddenRoots;"
-                    ],
-                    [
-                        "IdentityHashMap * NewMenu_lrecs;",
-                        "J2CMap * NewMenu_lrecs;"
-                    ],
-                    [
-                        "IdentityHashMap * NewMenu_hiddenLinks;",
-                        "J2CMap * NewMenu_hiddenLinks;"
-                    ]
-                ]
+  "replace": [
+    [
+      "IdentityHashMap * NewMenu_recs;",
+      "J2CMap * NewMenu_recs;"
+    ],
+    [
+      "IdentityHashMap * NewMenu_hiddenRoots;",
+      "J2CMap * NewMenu_hiddenRoots;"
+    ],
+    [
+      "IdentityHashMap * NewMenu_lrecs;",
+      "J2CMap * NewMenu_lrecs;"
+    ],
+    [
+      "IdentityHashMap * NewMenu_hiddenLinks;",
+      "J2CMap * NewMenu_hiddenLinks;"
+    ],
+    [
+      "J2C_unboxi(((void *)(c[1])))",
+      "(intptr_t)(c[1])"
+    ],
+    [
+      "J2C_unboxi(((void *)(c[2])))",
+      "(intptr_t)(c[2])"
+    ],
+    [
+      "J2C_unboxi(((void *)(c[3])))",
+      "(intptr_t)(c[3])"
+    ],
+    [
+      "J2C_unboxi(((void *)(c[4])))",
+      "(intptr_t)(c[4])"
+    ],
+    [
+      "J2C_TODO(\"API externa sem stub\", \"Color.argb\")",
+      "(int32_t)Color_argb(a, r, g, b)"
+    ],
+    [
+      "(NewMenu_savedObj = J2C_TODO(\"metodo de objeto sem tipo\", \"copyOf\"))",
+      "(NewMenu_savedObj = J2C_arrcopyOf(NewMenu_savedObj, NewMenu_savedN * 2, sizeof(ObjReq *)))"
+    ],
+    [
+      "(NewMenu_savedX = J2C_TODO(\"metodo de objeto sem tipo\", \"copyOf\"))",
+      "(NewMenu_savedX = J2C_arrcopyOf(NewMenu_savedX, NewMenu_savedN * 2, sizeof(int32_t)))"
+    ],
+    [
+      "(NewMenu_savedY = J2C_TODO(\"metodo de objeto sem tipo\", \"copyOf\"))",
+      "(NewMenu_savedY = J2C_arrcopyOf(NewMenu_savedY, NewMenu_savedN * 2, sizeof(int32_t)))"
+    ],
+    [
+      "(NewMenu_savedRoot = J2C_TODO(\"metodo de objeto sem tipo\", \"copyOf\"))",
+      "(NewMenu_savedRoot = J2C_arrcopyOf(NewMenu_savedRoot, NewMenu_savedRn * 2, sizeof(ObjReq *)))"
+    ],
+    [
+      "(NewMenu_savedZx = J2C_TODO(\"metodo de objeto sem tipo\", \"copyOf\"))",
+      "(NewMenu_savedZx = J2C_arrcopyOf(NewMenu_savedZx, NewMenu_savedRn * 2, sizeof(int32_t)))"
+    ],
+    [
+      "(NewMenu_savedZy = J2C_TODO(\"metodo de objeto sem tipo\", \"copyOf\"))",
+      "(NewMenu_savedZy = J2C_arrcopyOf(NewMenu_savedZy, NewMenu_savedRn * 2, sizeof(int32_t)))"
+    ],
+    [
+      "(e->bold ? J2C_TODO(\"campo externo estatico\", \"Typeface.DEFAULT_BOLD\") : J2C_TODO(\"campo externo estatico\", \"Typeface.DEFAULT\"))",
+      "(e->bold ? Typeface_DEFAULT_BOLD : Typeface_DEFAULT)"
+    ],
+    [
+      "(intptr_t)(J2C_TODO(\"campo de objeto externo\", \"FontMetrics.descent\")) - (intptr_t)(J2C_TODO(\"campo de objeto externo\", \"FontMetrics.ascent\"))",
+      "((Paint_FontMetrics *)fm)->descent - ((Paint_FontMetrics *)fm)->ascent"
+    ],
+    [
+      "(intptr_t)(pad) - (intptr_t)(J2C_TODO(\"campo de objeto externo\", \"FontMetrics.ascent\"))",
+      "pad - ((Paint_FontMetrics *)fm)->ascent"
+    ]
+  ]
 }

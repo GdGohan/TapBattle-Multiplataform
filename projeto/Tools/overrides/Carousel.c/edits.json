@@ -1,0 +1,8 @@
+{
+ "replace": [
+  [
+   "View_setBackground(scrim, GradientDrawable_new());",
+   "View_setBackground(scrim, GradientDrawable_vertical(0x00000000, 0xE6000000));"
+  ]
+ ]
+}

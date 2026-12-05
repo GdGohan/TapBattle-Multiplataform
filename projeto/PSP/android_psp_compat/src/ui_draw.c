@@ -11,6 +11,7 @@ void TextView_setTextSizeUnit(View *v, int u, float s) { DisplayMetrics dm; Cont
 void TextView_setGravity(View *v, int g) { v->tgravity = g; ui_dirty(); }
 void TextView_setTypeface(View *v, Typeface *t) { v->tf = t; ui_relayout(); }
 void TextView_setShadowLayer(View *v, float r, float dx, float dy, ColorInt c) { v->hasShadow = r > 0 || dx != 0 || dy != 0; v->shR = r; v->shDx = dx; v->shDy = dy; v->shC = c; ui_dirty(); }
+void TextView_setOutline(View *v, float px, ColorInt c) { v->outPx = px; v->outC = c; ui_dirty(); }
 void TextView_setSingleLine(View *v, bool s) { v->singleLine = s; ui_relayout(); }
 void TextView_setMinWidth(View *v, int w) { v->minW = w; ui_relayout(); } void TextView_setMinHeight(View *v, int h) { v->minH = h; ui_relayout(); }
 void TextView_setMaxWidth(View *v, int w) { v->maxW = w; ui_relayout(); }
@@ -18,6 +19,10 @@ void TextView_setCompoundDrawable(View *v, Bitmap *l, int pad) { v->compound = l
 void EditText_setHint(View *v, const char *s) { free(v->hint); v->hint = strdup(s ? s : ""); ui_dirty(); }
 void EditText_setInputType(View *v, int t) { v->inputType = t; }
 void ImageView_setImageBitmap(View *v, Bitmap *b) { v->bmp = b; ui_relayout(); }
+void ImageView_setImageDrawable(View *v, Drawable *d) {
+  if (d && d->kind == 1) { v->bmp = d->bmp; Drawable_free(d); View_setBackground(v, NULL); } else { v->bmp = NULL; View_setBackground(v, d); }
+  ui_relayout();
+}
 void ImageView_setScaleType(View *v, int t) { v->scaleType = t; ui_dirty(); }
 void ImageView_setAdjustViewBounds(View *v, bool a) { v->adjust = a; ui_relayout(); }
 void SeekBar_setMax(View *v, int m) { v->smax = m < 1 ? 1 : m; if (v->sprog > v->smax) v->sprog = v->smax; ui_dirty(); }
@@ -151,6 +156,7 @@ static void draw_text_block(View *v, Canvas *c, float alpha, int w, int h) {
     if (hg == Gravity_CENTER_HORIZONTAL) x += ((float)cw - lw) / 2; else if (hg == Gravity_RIGHT) x += (float)cw - lw;
     float base = y0 + lh * (float)i - fm.ascent;
     if (v->hasShadow) { Paint sp = p; Paint_setColor(&sp, mula(v->shC, alpha)); Canvas_drawText(c, b, x + v->shDx, base + v->shDy, &sp); }
+    if (v->outPx > 0) { Paint op = p; float o = v->outPx; Paint_setColor(&op, mula(v->outC, alpha)); for (int k = 0; k < 8; k++) { static const float ox[8] = { -1, 1, 0, 0, -.7f, .7f, -.7f, .7f }, oy[8] = { 0, 0, -1, 1, -.7f, -.7f, .7f, .7f }; Canvas_drawText(c, b, x + ox[k] * o, base + oy[k] * o, &op); } }
     Canvas_drawText(c, b, x, base, &p);
   }
 }

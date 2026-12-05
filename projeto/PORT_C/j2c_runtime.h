@@ -259,7 +259,12 @@ static inline int64_t J2C_doubleToLongBits(double f) { int64_t v; memcpy(&v, &f,
 static inline const char *Str_toUpper(const char *s) {
     if (!s) return "";
     size_t n = strlen(s); char *d = J2C_stralloc(n + 1);
-    for (size_t i = 0; i < n; i++) d[i] = (char)((s[i] >= 'a' && s[i] <= 'z') ? s[i] - 32 : s[i]);
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (c >= 'a' && c <= 'z') c -= 32;
+        else if (i && (unsigned char)s[i - 1] == 0xC3 && c >= 0xA0 && c <= 0xBE && c != 0xB7) c -= 32;   /* acentos em UTF-8 */
+        d[i] = (char)c;
+    }
     d[n] = 0; return d;
 }
 static inline const char *Str_toLower(const char *s) {

@@ -431,6 +431,7 @@ def main():
             kind, nn, name.encode('ascii', 'replace').decode(), n, k, tex, ns, nm, os.path.getsize(os.path.join(out, 'char%s.pac' % nn)) / 1e6))
     if a.install:
         dst = os.path.join(a.game, 'files')
+        if not os.path.isdir(dst): dst = os.path.join(a.game, 'assets')   # instalacao nova: uma pasta so
         shutil.copytree(os.path.join(a.out, 'highmem'), dst, dirs_exist_ok=True)
         set_line(os.path.join(dst, 'Store', 'CharDescription.txt'), num, name + '|MUGEN', '')
         set_line(os.path.join(dst, 'Store', 'CharValues.txt'), num, '0', '0')

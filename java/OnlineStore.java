@@ -340,7 +340,11 @@ final class OnlineStore {
         boolean ok = true;
         for (int part = 1; part <= 3; part++) {
             File out = Utility.getFile(OnlineStoreIds.nomeLocal(pac(m, part), part, target));
-            if (out.exists()) out.delete();
+            if (out.exists()) { // guarda o arquivo original: nos ports a pasta do jogo pode ser uma so
+                File keep = new File(Utility.getFolder(DIR + "original"), out.getName());
+                if (keep.exists()) out.delete();
+                else out.renameTo(keep);
+            }
             if (!Utility.getFile(DIR + "part" + part + ".tmp").renameTo(out)) ok = false;
         }
         if (!ok) {

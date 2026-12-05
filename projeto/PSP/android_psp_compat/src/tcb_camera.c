@@ -156,7 +156,8 @@ void tcb_camera_next(void) {
   g_cam = c; changed();
 }
 void tcb_vr_allow(bool sbs) { g_sbs = sbs; }
-int tcb_vr_boot(const char *root) { snprintf(g_boot, sizeof g_boot, "%s/files", root ? root : "."); return tcb_vr_mode(); }   /* mesma pasta do Context (core.c) */
+extern void ap_files_dir(const char *base, char *out, size_t n);
+int tcb_vr_boot(const char *root) { ap_files_dir(root ? root : ".", g_boot, sizeof g_boot); return tcb_vr_mode(); }   /* mesma pasta do Context (core.c) */
 int tcb_camera_mode_raw(void) { return g_cam; }
 int tcb_vr_mode(void) { load(); return g_sbs ? g_vr : -1; }
 void tcb_vr_next(void) {

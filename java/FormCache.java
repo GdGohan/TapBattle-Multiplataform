@@ -20,6 +20,8 @@ final class FormCache {
     private static final HashMap<String, GameData> map = new HashMap<String, GameData>();
     /** Subforma (pasta dentro do pac) em uso por slot (3 = P1, 4 = P2); null = forma normal. */
     private static final String[] curSub = new String[5];
+    /** Personagem cuja forma está em uso por slot; guardado com +1 (0 = o próprio LoadData, que não muda na transformação). */
+    private static final int[] curCh = new int[5];
     private static boolean ready;
 
     /** Chave: slot|char|subforma. subforma null = char externo / forma base. */
@@ -35,8 +37,14 @@ final class FormCache {
 
     static synchronized String curSub(int slot) { return slot >= 0 && slot < curSub.length ? curSub[slot] : null; }
     static synchronized void setCurSub(int slot, String sub) { if (slot >= 0 && slot < curSub.length) curSub[slot] = sub; }
-    /** Troca de lado (Swap): a subforma acompanha o GameData. */
-    static synchronized void swapCurSub() { String t = curSub[3]; curSub[3] = curSub[4]; curSub[4] = t; }
+    /** Personagem em uso: depois de 0 virar 9, devolve 9. É com ele que as regras e os combos comparam. */
+    static synchronized int curChar(int slot) { return curCh[slot] > 0 ? curCh[slot] - 1 : TCBManajer.LoadData[slot]; }
+    static synchronized void setCurChar(int slot, int ch) { curCh[slot] = ch + 1; }
+    /** Troca de lado (Swap): a forma acompanha o GameData. */
+    static synchronized void swapCurSub() {
+        String t = curSub[3]; curSub[3] = curSub[4]; curSub[4] = t;
+        int c = curCh[3]; curCh[3] = curCh[4]; curCh[4] = c;
+    }
 
     /** Guarda a forma que está saindo de cena, para voltar a ela sem recarregar nada. */
     static synchronized void remember(int slot, int ch, GameData gd) { remember(slot, ch, curSub(slot), gd); }
@@ -56,7 +64,8 @@ final class FormCache {
             }
         }
         map.clear();
-        java.util.Arrays.fill(curSub, null);
+        curSub[3] = curSub[4] = null;
+        curCh[3] = curCh[4] = 0;
         ready = false;
     }
 

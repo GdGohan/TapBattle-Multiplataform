@@ -23,7 +23,7 @@ typedef uint32_t ColorInt;
 #define Color_blue(c)  ((int)((c) & 0xFF))
 #define Color_argb(a,r,g,b) ((ColorInt)((((uint32_t)(a)&0xFF)<<24)|(((uint32_t)(r)&0xFF)<<16)|(((uint32_t)(g)&0xFF)<<8)|((uint32_t)(b)&0xFF)))
 #define Color_rgb(r,g,b) Color_argb(255,r,g,b)
-bool     Color_parseColor(const char *s, ColorInt *out);   /* "#RRGGBB", "#AARRGGBB", "red"... */
+ColorInt Color_parseColor(const char *s, void *unused);   /* "#RRGGBB", "#AARRGGBB", "red"...; invalida = branco (o Java lanca excecao) */
 void     Color_colorToHSV(ColorInt c, float hsv[3]);       /* h 0..360, s,v 0..1 */
 ColorInt Color_HSVToColor(int alpha, const float hsv[3]);
 

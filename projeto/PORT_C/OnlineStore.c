@@ -350,7 +350,14 @@ void OnlineStore_finishInstall(Mod * m, int32_t target) {
         {
         File * out = Utility_getFile(OnlineStoreIds_nomeLocal(OnlineStore_pac(m, part), part, target));
         if (File_exists(out)) {
-            File_delete(out);
+            {
+            File * keep = File_new2(Utility_getFolder(J2C_concat(OnlineStore_DIR, "original")), File_getName(out));
+            if (File_exists(keep)) {
+                File_delete(out);
+            } else {
+                File_renameTo(out, keep);
+            }
+            }
         }
         if ((!File_renameTo(Utility_getFile(J2C_concat(J2C_concat(J2C_concat(OnlineStore_DIR, "part"), Str_valueOfI((int32_t)(part))), ".tmp")), out))) {
             (ok = false);

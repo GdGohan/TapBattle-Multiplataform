@@ -212,12 +212,11 @@ static void mode_test(int frame) {
 
 /* TCB_AUTOCARD=custo: com o save carregado, roda a selecao automatica de cartas (3 tipos) e mostra nivel e custo de cada escolhida. */
 static void autocard_test(int cost) {
-  extern uint32_t SDL_GetTicks(void);
   TCBManajer *m = (TCBManajer *)TCB_manager(); GameData *g = m->pGameData; GlobalWork *gw = Utility_GetGlobalWork();
   for (int i = 1; i < 90; i++) if (TCBManajer_ConfigData[11000 + i]) { int l = TCBManajer_GetCardLevel(m, gw, i), x = g->piGameDataXSize[170 + i]; const uint8_t *q = (const uint8_t *)g->piGameData + g->piGameDataPos[170 + i] + x * 48;
     fprintf(stderr, "[CARTA] %d bruto=%d nivel=%d xsize=%d custo=%d\n", i, TCBManajer_ConfigData[11000 + i], l, x, (int16_t)(q[l * 2] | q[l * 2 + 1] << 8)); }
-  for (int t = 0; t < 3; t++) { AutoCardTask *a = AutoCardTask_new(m, m); a->_cost_max = cost; a->_type = t; uint32_t t0 = SDL_GetTicks(); AutoCardTask_run(a);
-    fprintf(stderr, "[AUTO] tipo %d custo %d erro=%d valor=%d %lld ms:", t, cost, a->iError, a->_iCardBufVal, (long long)(SDL_GetTicks() - t0)); for (int i = 0; i < 8; i++) fprintf(stderr, " %d", AutoCardTask_get(a, i)); fprintf(stderr, "\n"); }
+  for (int t = 0; t < 3; t++) { AutoCardTask *a = AutoCardTask_new(m, m); a->_cost_max = cost; a->_type = t; uint32_t t0 = (uint32_t)ap_plat_ticks_ms(); AutoCardTask_run(a);
+    fprintf(stderr, "[AUTO] tipo %d custo %d erro=%d valor=%d %lld ms:", t, cost, a->iError, a->_iCardBufVal, (long long)((uint32_t)ap_plat_ticks_ms() - t0)); for (int i = 0; i < 8; i++) fprintf(stderr, " %d", AutoCardTask_get(a, i)); fprintf(stderr, "\n"); }
 }
 void tcb_test_frame(int frame) {
   if (getenv("TCB_AUTOCARD")) { if (frame == 400) autocard_test(atoi(getenv("TCB_AUTOCARD"))); return; }
@@ -240,6 +239,7 @@ void tcb_test_frame(int frame) {
     return;
   }
   if (getenv("TCB_MSTAGE")) {   /* abre o carrossel de cenario (MenuStage -> MenuKit.arrowButton/Chevron) */
+    if (frame == 400 && atoi(getenv("TCB_MSTAGE")) == 2) { MusicMenu_show((Context *)Utility_activ, "bgm_03", 1.f, NULL); return; }   /* 2 = menu de musica */
     if (frame == 400) { MenuStage_MBackno((Context *)Utility_activ); fprintf(stderr, "[MSTAGE f=%d] aberto\n", frame); }
     return;
   }
@@ -327,11 +327,15 @@ void tcb_test_frame(int frame) {
     for (; *c; c++) { if (*c == ',') at++; else if (at == want) g_pad |= btn_bit(*c); }
     static int la = -1; int an = TCBManajer_tcbPlayer[0]->obj ? (int)TCBManajer_tcbPlayer[0]->obj->ano : -1; if (an != la) { la = an; fprintf(stderr, "[SEQ bf=%d] md=%d ano=%d vida=%d dist=%d cancel=%d\n", bf, (int)TCBManajer_tcbPlayer[0]->md, an, (int)TCBManajer_Life[1], (int)((TCBManajer_PlayerXPos[1] - TCBManajer_PlayerXPos[0]) >> 16), (int)TCBManajer_CancelTime[0]); }
   }
+  if (getenv("TCB_TRANSF") && (bf == 5 || bf % 100 == 99)) {   /* confere os dados do lutador em uso (a transformacao nao pode passar para a luta seguinte) */
+    GameData *g = ((TCBManajer *)TCB_manager())->ChrGameData[3]; unsigned h = 0; for (int i = 0; g && g->piGameData && i < 400; i++) h = h * 31 + (unsigned)g->piGameData[i];
+    fprintf(stderr, "[TRANSF bf=%d] registrado %d, em uso %d, dados %08x\n", bf, (int)TCBManajer_LoadData[3], (int)FormCache_curChar(3), h);
+  }
   if (getenv("TCB_TRANSF") && bf >= 60) {   /* carrega a energia com a raiva cheia (bf 60) e depois leva dano (bf 300): mostra quando o personagem do jogador muda */
     static int lc = -99; TCB *p = TCBManajer_tcbPlayer[0];
     if (bf == 60 && p) { TCBManajer_AngryOn[0] = true; TCBManajer_Synchro[0] = TCBManajer_SynchroMax[0]; p->md = 902; p->lp = 0; }
-    if (bf == 300) { TCBManajer_Life[0] = 10; TCBManajer_Synchro[0] = 0; }
-    if (TCBManajer_LoadData[3] != lc) { lc = TCBManajer_LoadData[3]; fprintf(stderr, "[TRANSF bf=%d] personagem %d\n", bf, lc); }
+    if (bf == 300 && *getenv("TCB_TRANSF") != '2') { TCBManajer_Life[0] = 10; TCBManajer_SYNCHRO_DEC(TCB_manager(), Utility_GetGlobalWork(), 0, 1); }
+    if (FormCache_curChar(3) != lc) { lc = FormCache_curChar(3); fprintf(stderr, "[TRANSF bf=%d] personagem %d\n", bf, lc); }
   }
   if (getenv("TCB_MOVES") && bf >= 60) {   /* dispara cada golpe da tabela (HDAT 4), um a cada 150 quadros: animacoes pelas quais passou e dano */
     static const int T[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17 }; extern void tcb_shot_now(void);

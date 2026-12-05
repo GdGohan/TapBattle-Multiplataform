@@ -1,0 +1,8 @@
+{
+  "replace": [
+    [
+      "Palette_slot = J2C_TODO(\"new de classe externa\", \"AtomicReferenceArray\");",
+      "Palette_slot = (AtomicReferenceArray *)calloc(1, sizeof(AtomicReferenceArray)); if (Palette_slot) AtomicReferenceArray_init(Palette_slot, 31);"
+    ]
+  ]
+}

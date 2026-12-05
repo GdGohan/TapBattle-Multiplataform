@@ -15,6 +15,8 @@ int ctr_hw_running(void);
 unsigned ctr_hw_poll(int *lx, int *ly, int *touching, int *tx, int *ty);
 void ctr_hw_fail_wait(void);
 void ctr_hw_exit(void);
+void ctr_dsp_begin(void);
+void ctr_dsp_end(void);
 
 extern volatile uint32_t g_hostPadExtra;
 extern volatile uint8_t g_hostPadLX, g_hostPadLY;
@@ -54,7 +56,11 @@ int main(int argc, char **argv) {
   freopen("sdmc:/3ds/TapBattle/log.txt", "w", stderr);
   SDL_Init(SDL_INIT_AUDIO | SDL_INIT_TIMER);
   SDL_AudioSpec want = {0}, have; want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024; want.callback = audio_cb;
+  ctr_dsp_begin();
   SDL_AudioDeviceID dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+  if (!dev) fprintf(stderr, "[audio] %s
+", SDL_GetError());
+  ctr_dsp_end();
   g_gl_backend = gles_backend_c3d();
   if (!g_gl_backend || !TCB_boot("sdmc:/3ds/TapBattle")) {
     printf("Falha ao iniciar (dados em sdmc:/3ds/TapBattle? ver log.txt)\nSTART sai.\n");

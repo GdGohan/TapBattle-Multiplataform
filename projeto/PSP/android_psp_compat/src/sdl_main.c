@@ -274,7 +274,10 @@ static void events(void) {
 #ifndef TCB_SDL12
       case SDL_WINDOWEVENT: if (e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) g_fitDirty = true; break;
 #endif
-      case SDL_KEYDOWN: if (e.key.keysym.sym == SDLK_ESCAPE) g_quit = true;
+      case SDL_KEYDOWN: { /* com um menu aberto, Enter confirma e Esc volta */
+        bool ui = UiOverlay_active() && !Toast_current();
+        if (e.key.keysym.sym == SDLK_ESCAPE) { if (ui) g_keys |= AP_PAD_CIRCLE; else if (!(g_keys & AP_PAD_CIRCLE)) g_quit = true; break; }
+        if (ui && e.key.keysym.sym == SDLK_RETURN && !(e.key.keysym.mod & KMOD_ALT)) { g_keys |= AP_PAD_CROSS; break; } }
 #ifndef TCB_SDL12
         if (e.key.keysym.sym == SDLK_RETURN && (e.key.keysym.mod & KMOD_ALT)) { if (!e.key.repeat) toggle_fullscreen(); break; }   /* sem apertar START junto */
 #endif
@@ -287,7 +290,10 @@ static void events(void) {
         else if (e.key.keysym.sym == SDLK_F11) toggle_fullscreen();
 #endif
         break;
-      case SDL_KEYUP: g_keys &= ~key_bit(e.key.keysym.sym); break;
+      case SDL_KEYUP:
+        if (e.key.keysym.sym == SDLK_ESCAPE) g_keys &= ~AP_PAD_CIRCLE;
+        if (e.key.keysym.sym == SDLK_RETURN) g_keys &= ~AP_PAD_CROSS;
+        g_keys &= ~key_bit(e.key.keysym.sym); break;
 #ifdef TCB_SDL12
       case SDL_JOYBUTTONDOWN: g_padBtns |= dc_bit(e.jbutton.button); break;     /* controle do Dreamcast */
       case SDL_JOYBUTTONUP: g_padBtns &= ~dc_bit(e.jbutton.button); break;
@@ -373,7 +379,8 @@ static void resize_script(int frame) {
 extern bool ExtraModes_pauseGame; extern int32_t TeamMode_size; void TeamMode_showSizeMenu(void);
 static void ui_pump(void) { { extern void tcb_test_pause(void); tcb_test_pause(); }
   static bool in; if (in || !ExtraModes_pauseGame || !g_tex && !g_gpu) return; in = true;
-  events();
+  clicks_fire(g_frame); events();
+  if (g_quit || (g_frames >= 0 && g_frame >= g_frames)) exit(0);   /* fechar a janela com um menu aberto */
   if (g_gpu) { SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren); TCB_ui_frame(g_hasTouch); SDL_RenderPresent(g_ren); }
   else { TCB_ui_frame(g_hasTouch); SDL_UpdateTexture(g_tex, NULL, gles_soft_framebuffer(), GS_W * 4);
          SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren); SDL_RenderCopy(g_ren, g_tex, NULL, NULL); SDL_RenderPresent(g_ren); }
@@ -694,6 +701,9 @@ int main(int argc, char **argv) {
 #if defined(__APPLE__) && defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE && defined(__LP64__)          /* iOS: SDL.h ja inclui TargetConditionals.h. Os de 32 bits (iPhone 4 e 5) sao lentos demais para desenhar pela CPU */
     want = false;
 #endif
+#ifndef TCB_SDL12
+    { SDL_version v; SDL_GetVersion(&v); if (SDL_VERSIONNUM(v.major, v.minor, v.patch) < SDL_VERSIONNUM(2, 0, 18)) want = false; }   /* SDL do aparelho mais antigo que o da compilacao: sem SDL_RenderGeometry */
+#endif
     const char *re = getenv("TCB_RENDERER"); bool forced = false;
     if (re && !strcmp(re, "soft")) want = false; if (re && !strcmp(re, "gpu")) { want = true; forced = true; }
     if (rendererArg == 1) want = false; if (rendererArg == 2) { want = true; forced = true; }
@@ -708,7 +718,13 @@ int main(int argc, char **argv) {
 
   SDL_AudioSpec want = {0}, have;
   want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024; want.callback = audio_cb;
+#if defined(__3DS__) || defined(_3DS)
+  extern void ctr_dsp_begin(void), ctr_dsp_end(void); ctr_dsp_begin();
+#endif
   SDL_AudioDeviceID dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+#if defined(__3DS__) || defined(_3DS)
+  ctr_dsp_end();
+#endif
   if (!dev) fprintf(stderr, "sem audio: %s\n", SDL_GetError());
 
   g_gl_backend = g_gpu ? gles_backend_sdlr() : gles_backend_soft();

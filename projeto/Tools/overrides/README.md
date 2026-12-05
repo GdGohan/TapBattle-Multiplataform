@@ -32,7 +32,7 @@ Tools/overrides/<arquivo gerado>/
 | Arquivo | Adaptação | Motivo |
 |---|---|---|
 | `WhiteBallController.c` | `use = true` quando `!ap_plat_has_touch()`; clique e desenho na escala da tela | PSP, PS2 e Dreamcast não têm toque: o cursor dos menus fica sempre visível (o Java o escondia até o controle ser mexido e a cada toque real). |
-| `NewMenu.c/.h` | `IdentityHashMap` → `J2CMap` nas 4 globais | As funções do `NewMenu` (overrides) usam a API `J2CMap`; o `IdentityHashMap` do shim compara por ponteiro do mesmo jeito. |
+| `NewMenu.c/.h` | `IdentityHashMap` → `J2CMap` nas 4 globais; catálogo, cópias de vetores, cores e fonte dos textos | As funções do `NewMenu` (overrides) usam a API `J2CMap`; o `IdentityHashMap` do shim compara por ponteiro do mesmo jeito. |
 | `TCBManajer.c` | prelúdio: `TCBManajer_pspOffline`, `gamepadInputActive`, includes | Boot sem a descarga/consultas HTTP e estado da entrada por controle no PSP. |
 | `ExtraModes.c` | prelúdio: estado do `Random` (xorshift32) | `java.util.Random` mínimo usado pelos auxiliares `rnd*`. |
 | `GamepadInput.c` | `GamepadInput_MAX_KEYCODE 330` | `KeyEvent.getMaxKeyCode()` do Android (o array tinha 1 posição). |
@@ -46,4 +46,10 @@ Tools/overrides/<arquivo gerado>/
 | `Stereo.c` | todas as funções | Profundidade por camada (VR/3D) e câmera no cenário: `gles_stereo.c` e `tcb_camera.c`. |
 | `SoundEffect.c` | `SoundEffect_load`, `playBgm*`, `MPControl*` | `SoundPool` real, `setDataSource` por asset, espera de vídeo sem laço ocupado. |
 
+Menus de cenário e música: `MenuKit`, `MenuSkin`, `OutlineText`, `Backdrop`, `ImageLoader`, `EqView`, `Row`, `TrackAdapter`, `Screen*`, `Carousel*`, `Chevron`,
+`Overlay`, `Gate` e `Picker` usam o toolkit de UI dos ports. `Palette.c` cria o `slot`. Não reaplique só o override de `MenuKit.c` sobre um arquivo já corrigido: ele
+duplica a função `mk_grad`.
+
 Também: `PortMenu.c` e `OnlineStore.c` (só `edits.json`) corrigem a direção da rolagem de `ScrollView`/`HorizontalScrollView`; `NetFile_saveIcon` grava o ícone da loja.
+
+`Picker.c` e `Picker_anon5.c`: escolha de roupa e paleta antes da luta.

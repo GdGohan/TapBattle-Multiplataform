@@ -428,7 +428,7 @@ final class ComboEngine {
         if (p < 0 || p > 1 || cooldown[p] > 0 || count[p] == 0) return false;
         if (TCBManajer.AICtrl[p]) return false;
         try {
-            List<Combo> list = forChar(Utility.activ, TCBManajer.LoadData[p + 3]);
+            List<Combo> list = forChar(Utility.activ, FormCache.curChar(p + 3));
             if (list.isEmpty()) return false;
             boolean air = TCBManajer.PlayerYPos[p] != 15728640;
             int curAno = t.objExec != null ? t.objExec.ano : -1;

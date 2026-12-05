@@ -1,0 +1,8 @@
+{
+ "replace": [
+  [
+   "J2C_TODO(\"metodo inexistente\", \"TrackAdapter.notifyDataSetChanged\");",
+   "ListView_notifyDataSetChanged(self->j2c_outer->list);"
+  ]
+ ]
+}

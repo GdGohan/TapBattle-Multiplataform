@@ -1,5 +1,14 @@
 /* j2c v4: MenuSkin */
 #include "j2c_all.h"
+/* Margens fixas dos sprites (CAPS do MenuSkin.java): esquerda, topo, direita, base. */
+static const int *ms_caps(const char *n) {
+    static const struct { const char *n; int c[4]; } T[] = {
+        {"panel", {16, 16, 16, 16}}, {"plate_big", {26, 26, 26, 26}}, {"chip_blue", {26, 0, 26, 0}}, {"plate_cyan", {26, 0, 26, 0}}, {"bar_blue", {26, 0, 26, 0}},
+        {"bar_cyan", {26, 0, 26, 0}}, {"bar_dark", {20, 0, 20, 0}}, {"btn_green", {20, 0, 20, 0}}, {"bar_slim", {16, 0, 16, 0}}, {"plate_grey", {16, 0, 16, 0}},
+        {"plate_outline", {18, 0, 18, 0}}, {"bar_teal", {16, 0, 16, 0}} };
+    for (size_t i = 0; i < sizeof T / sizeof *T; i++) if (!strcmp(T[i].n, n)) return T[i].c;
+    return NULL;
+}
 
 J2CMap * MenuSkin_CACHE;
 Bitmap * MenuSkin_MISSING;
@@ -28,35 +37,11 @@ Bitmap * MenuSkin_bitmap(Context * c, const char * name) {
     return ((b == MenuSkin_MISSING) ? NULL : b);
 }
 
-/* completo: 0 TODO */
+/* No Android os sprites vem de assets/menu; nos ports eles ficam em files/menu. */
 Bitmap * MenuSkin_load(Context * c, const char * name) {
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     File * f = AndroidData_getFile(c, J2C_concat(J2C_concat("Config/menu/", name), ".png"));
-    if (File_isFile(f)) {
-        return BitmapFactory_decodeFile(File_getAbsolutePath(f), NULL);
-    }
-    {
-        J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
-        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
-        if (setjmp(j2c_tf1.jb) == 0) {
-            InputStream * in = AssetManager_openIS(Context_getAssets(c), J2C_concat(J2C_concat("menu/", name), ".png"));
-            /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-            Bitmap * j2c_return_2 = BitmapFactory_decodeStream(in, NULL);
-            InputStream_close(in);
-            J2C_ex_pop(&j2c_tf1);
-            return j2c_return_2;
-            InputStream_close(in);
-            J2C_ex_pop(&j2c_tf1);
-        } else {
-            void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
-                void * ignored = j2c_te1;
-                (void)ignored;
-                return NULL;
-            }
-        }
-    }
+    if (!File_isFile(f)) { f = AndroidData_getFile(c, J2C_concat(J2C_concat("menu/", name), ".png")); }
+    return File_isFile(f) ? BitmapFactory_decodeFile(File_getAbsolutePath(f), NULL) : NULL;
 }
 
 /* completo: 0 TODO */
@@ -64,29 +49,18 @@ bool MenuSkin_has(Context * c, const char * name) {
     return (MenuSkin_bitmap(c, name) != NULL);
 }
 
-/* completo: 0 TODO */
 Drawable * MenuSkin_bar(Context * c, const char * name) {
     Bitmap * b = MenuSkin_bitmap(c, name);
-    return ((b == NULL) ? NULL : Slice_new(b, ((int32_t *)(J2CMap_get(MenuSkin_CAPS, ((const void *)(name))))), 0.0f, NULL));
+    return b ? SliceDrawable_new(b, ms_caps(name), 0.0f) : NULL;
 }
 
-/* completo: 0 TODO */
 Drawable * MenuSkin_panel(Context * c, const char * name, float scale) {
     Bitmap * b = MenuSkin_bitmap(c, name);
-    return ((b == NULL) ? NULL : Slice_new(b, ((int32_t *)(J2CMap_get(MenuSkin_CAPS, ((const void *)(name))))), scale, NULL));
+    return b ? SliceDrawable_new(b, ms_caps(name), scale) : NULL;
 }
 
-/* parcial: 2 TODO */
 Drawable * MenuSkin_button(Context * c, const char * name) {
-    Bitmap * b = MenuSkin_bitmap(c, name);
-    if ((b == NULL)) {
-        return NULL;
-    }
-    int32_t * caps = ((int32_t *)(J2CMap_get(MenuSkin_CAPS, ((const void *)(name)))));
-    StateListDrawable * s = StateListDrawable_new();
-    StateListDrawable_addState(s, J2C_ARRLIT(int32_t, 1, J2C_TODO("campo de objeto sem tipo", "state_pressed")), Slice_new(b, caps, 0.0f, LightingColorFilter_new(0xFFFFFFFF, 0x00404040)));
-    StateListDrawable_addState(s, J2C_ARRLIT(int32_t, 0, 0), Slice_new(b, caps, 0.0f, NULL));
-    return s;
+    return MenuSkin_bar(c, name);
 }
 
 void MenuSkin__clinit(void) {

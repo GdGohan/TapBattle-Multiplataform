@@ -233,7 +233,7 @@ bool CharT_Back(int32_t i, int32_t i2, bool isDec) {
                 if ((r->dec != isDec)) {
                     continue;
                 }
-                if (((r->achar != i) || (TCBManajer_LoadData[i2] != i))) {
+                if (((r->achar != FormCache_curChar(i2)) || (TCBManajer_LoadData[i2] != i))) {
                     continue;
                 }
                 if (((r->asub == NULL) ? (cur != NULL) : (!Str_eq(r->asub, cur)))) {
@@ -296,7 +296,7 @@ int32_t CharT_pollAfterAno(int32_t slot) {
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             const char * cur = FormCache_m_curSub((slot + 3));
-            if ((((TCBManajer_LoadData[(slot + 3)] != r->achar) || ((r->asub == NULL) ? (cur != NULL) : (!Str_eq(r->asub, cur)))) || (!FormCache_has__1((slot + 3), r->tchar, r->sub)))) {
+            if ((((FormCache_curChar((slot + 3)) != r->achar) || ((r->asub == NULL) ? (cur != NULL) : (!Str_eq(r->asub, cur)))) || (!FormCache_has__1((slot + 3), r->tchar, r->sub)))) {
                 {
                 (CharT_pend[slot] = NULL);
                 int32_t j2c_return_2 = 0;

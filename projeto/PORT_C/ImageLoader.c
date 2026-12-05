@@ -1,13 +1,13 @@
 /* j2c v4: ImageLoader */
 #include "j2c_all.h"
+/* Port: carrega na hora e guarda so a imagem em uso (o Java tem cache e GC). */
+static Bitmap *il_cur;
 
 void ImageLoader___init(ImageLoader *self, Context * c) {
-    if (!self) return;
+    (void)c;
     DisplayMetrics * dm = ap_displayMetrics();
-    (self->w = J2C_maxI(dm->widthPixels, dm->heightPixels));
-    (self->h = J2C_minI(dm->widthPixels, dm->heightPixels));
-    int32_t bytes = ((int32_t)(J2C_maxL((8LL << 20), ((intptr_t)(J2C_TODO("metodo de objeto sem tipo", "maxMemory")) / (intptr_t)(10)))));
-    (self->cache = ImageLoader_anon1_new(self));
+    self->w = J2C_maxI(dm->widthPixels, dm->heightPixels);
+    self->h = J2C_minI(dm->widthPixels, dm->heightPixels);
 }
 
 ImageLoader *ImageLoader_new(Context * c) {
@@ -19,32 +19,23 @@ ImageLoader *ImageLoader_new(Context * c) {
     return self;
 }
 
-/* completo: 0 TODO */
 Bitmap * ImageLoader_peek(ImageLoader *self, File * f) {
-    return ((f == NULL) ? NULL : j2c_virt_get_1((void *)(self->cache), File_getAbsolutePath(f)));
+    (void)self; (void)f;
+    return NULL;
 }
 
-/* completo: 0 TODO */
 void ImageLoader_load(ImageLoader *self, File * f, Callback * cb) {
-    if (((f == NULL) || self->closed)) {
-        return;
-    }
-    Bitmap * hit = j2c_virt_get_1((void *)(self->cache), File_getAbsolutePath(f));
-    if ((hit != NULL)) {
-        {
-        j2c_virt_onLoaded_2((void *)(cb), f, hit);
-        return;
-        }
-    }
-    ExecutorService_execute(self->pool, (Task)j2c_tramp_Task_run_0, (void *)(ImageLoader_anon2_new(self, cb, f)));
+    if (f == NULL || self->closed) { return; }
+    Bitmap * b = MenuKit_decodeSampled(f, self->w, self->h);
+    if (b == NULL) { return; }
+    Bitmap * old = il_cur;
+    il_cur = b;
+    j2c_virt_onLoaded_2((void *)(cb), f, b);
+    if (old) { Bitmap_recycle(old); }
 }
 
-/* completo: 0 TODO */
 void ImageLoader_prefetch(ImageLoader *self, File * f) {
-    if ((((f == NULL) || self->closed) || (j2c_virt_get_1((void *)(self->cache), File_getAbsolutePath(f)) != NULL))) {
-        return;
-    }
-    ExecutorService_execute(self->pool, (Task)j2c_tramp_Task_run_0, (void *)(ImageLoader_anon3_new(self, f)));
+    (void)self; (void)f;
 }
 
 /* parcial: 1 TODO */
@@ -56,10 +47,8 @@ Bitmap * ImageLoader_decodeInto(ImageLoader *self, File * f) {
     return b;
 }
 
-/* parcial: 1 TODO */
 void ImageLoader_close(ImageLoader *self) {
-    (self->closed = true);
-    ExecutorService_shutdownNow(self->pool);
-    J2C_TODO("metodo de objeto externo", "LruCache.evictAll");
+    self->closed = true;
+    if (il_cur) { Bitmap_recycle(il_cur); il_cur = NULL; }
 }
 

@@ -360,7 +360,7 @@ int32_t NewMenu_parseColor(const char * volatile v, int32_t def) {
                 int32_t g = ((int32_t)(J2C_parseIntRadix((const char *)(Str_trim(p[1])), (int32_t)(10))));
                 int32_t b = ((int32_t)(J2C_parseIntRadix((const char *)(Str_trim(p[2])), (int32_t)(10))));
                 int32_t a = ((J2C_ALEN(p) >= 4) ? ((int32_t)(J2C_parseIntRadix((const char *)(Str_trim(p[3])), (int32_t)(10)))) : 255);
-                int32_t j2c_return_3 = J2C_TODO("API externa sem stub", "Color.argb");
+                int32_t j2c_return_3 = (int32_t)Color_argb(a, r, g, b);
                 J2C_ex_pop(&j2c_tf1);
                 return j2c_return_3;
                 }
@@ -814,16 +814,16 @@ void NewMenu_resolveRef(Elem * e) {
             continue;
         }
         if ((e->group < 0)) {
-            (e->group = ((int32_t)(J2C_unboxi(((void *)(c[1]))))));
+            (e->group = ((int32_t)((intptr_t)(c[1]))));
         }
         if ((e->actor < 0)) {
-            (e->actor = ((int32_t)(J2C_unboxi(((void *)(c[2]))))));
+            (e->actor = ((int32_t)((intptr_t)(c[2]))));
         }
         if ((e->act < 0)) {
-            (e->act = ((int32_t)(J2C_unboxi(((void *)(c[3]))))));
+            (e->act = ((int32_t)((intptr_t)(c[3]))));
         }
         if ((e->atx == NewMenu_NONE)) {
-            (e->atx = ((int32_t)(J2C_unboxi(((void *)(c[4]))))));
+            (e->atx = ((int32_t)((intptr_t)(c[4]))));
         }
         return;
         }
@@ -1046,9 +1046,9 @@ void NewMenu_beginObjectsCore(ObjReq * * tab, int32_t n) {
         }
         if ((NewMenu_savedN == J2C_ALEN(NewMenu_savedObj))) {
             {
-            (NewMenu_savedObj = J2C_TODO("metodo de objeto sem tipo", "copyOf"));
-            (NewMenu_savedX = J2C_TODO("metodo de objeto sem tipo", "copyOf"));
-            (NewMenu_savedY = J2C_TODO("metodo de objeto sem tipo", "copyOf"));
+            (NewMenu_savedObj = J2C_arrcopyOf(NewMenu_savedObj, NewMenu_savedN * 2, sizeof(ObjReq *)));
+            (NewMenu_savedX = J2C_arrcopyOf(NewMenu_savedX, NewMenu_savedN * 2, sizeof(int32_t)));
+            (NewMenu_savedY = J2C_arrcopyOf(NewMenu_savedY, NewMenu_savedN * 2, sizeof(int32_t)));
             }
         }
         (NewMenu_savedObj[NewMenu_savedN] = o);
@@ -1066,9 +1066,9 @@ void NewMenu_beginObjectsCore(ObjReq * * tab, int32_t n) {
                 {
                 if ((NewMenu_savedRn == J2C_ALEN(NewMenu_savedRoot))) {
                     {
-                    (NewMenu_savedRoot = J2C_TODO("metodo de objeto sem tipo", "copyOf"));
-                    (NewMenu_savedZx = J2C_TODO("metodo de objeto sem tipo", "copyOf"));
-                    (NewMenu_savedZy = J2C_TODO("metodo de objeto sem tipo", "copyOf"));
+                    (NewMenu_savedRoot = J2C_arrcopyOf(NewMenu_savedRoot, NewMenu_savedRn * 2, sizeof(ObjReq *)));
+                    (NewMenu_savedZx = J2C_arrcopyOf(NewMenu_savedZx, NewMenu_savedRn * 2, sizeof(int32_t)));
+                    (NewMenu_savedZy = J2C_arrcopyOf(NewMenu_savedZy, NewMenu_savedRn * 2, sizeof(int32_t)));
                     }
                 }
                 (NewMenu_savedRoot[NewMenu_savedRn] = root);
@@ -2071,7 +2071,7 @@ Typeface * NewMenu_faceOf(Elem * e) {
         }
     }
     if ((f == NULL)) {
-        (f = (e->bold ? J2C_TODO("campo externo estatico", "Typeface.DEFAULT_BOLD") : J2C_TODO("campo externo estatico", "Typeface.DEFAULT")));
+        (f = (e->bold ? Typeface_DEFAULT_BOLD : Typeface_DEFAULT));
     }
     J2CMap_putK(NewMenu_FACES, ((const void *)((void *)(J2C_strkeep(key)))), (void *)((void *)(f)), J2C_K_STR);
     return f;
@@ -2203,12 +2203,12 @@ void NewMenu_buildText(GL10 * gl, Elem * e, const char * s, const char * key) {
             int32_t pad = ((e->outlineW * NewMenu_Q) + 2);
             FontMetrics * fm = Paint_getFontMetricsObject(p);
             int32_t volatile tw = (((int32_t)(ceil(Paint_measureText(p, s)))) + (pad * 2));
-            int32_t volatile th = (((int32_t)(ceil(((intptr_t)(J2C_TODO("campo de objeto externo", "FontMetrics.descent")) - (intptr_t)(J2C_TODO("campo de objeto externo", "FontMetrics.ascent")))))) + (pad * 2));
+            int32_t volatile th = (((int32_t)(ceil((((Paint_FontMetrics *)fm)->descent - ((Paint_FontMetrics *)fm)->ascent)))) + (pad * 2));
             (tw = J2C_maxI(2, J2C_minI(2048, tw)));
             (th = J2C_maxI(2, J2C_minI(1024, th)));
             (bmp = Bitmap_createBitmap(tw, th, Bitmap_Config_ARGB_8888));
             Canvas * c = Canvas_new(bmp);
-            float baseY = ((intptr_t)(pad) - (intptr_t)(J2C_TODO("campo de objeto externo", "FontMetrics.ascent")));
+            float baseY = (pad - ((Paint_FontMetrics *)fm)->ascent);
             if ((e->outlineW > 0)) {
                 {
                 Paint_setStyle(p, Paint_Style_STROKE);

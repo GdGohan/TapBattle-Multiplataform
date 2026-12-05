@@ -1,0 +1,3 @@
+{
+ "prelude": "/* O jogo e a interface dividem a mesma thread: a espera precisa continuar desenhando a tela (ap_sleep_hook, ligado por ExtraModes_pauseGame). */\nstatic bool gate_waiting;\n"
+}

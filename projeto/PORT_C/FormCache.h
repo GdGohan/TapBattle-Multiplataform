@@ -8,6 +8,7 @@ typedef struct FormCache {
 
 extern J2CMap * FormCache_map;
 extern const char * * FormCache_curSub;
+extern int32_t * FormCache_curCh;
 extern bool FormCache_ready;
 extern J2CList * FormCache_pend;
 extern int32_t FormCache_pendPos;
@@ -22,6 +23,8 @@ GameData * FormCache_get__0(int32_t slot, int32_t ch);
 GameData * FormCache_get__1(int32_t slot, int32_t ch, const char * sub);
 const char * FormCache_m_curSub(int32_t slot);
 void FormCache_setCurSub(int32_t slot, const char * sub);
+int32_t FormCache_curChar(int32_t slot);
+void FormCache_setCurChar(int32_t slot, int32_t ch);
 void FormCache_swapCurSub(void);
 void FormCache_remember__0(int32_t slot, int32_t ch, GameData * gd);
 void FormCache_remember__1(int32_t slot, int32_t ch, const char * sub, GameData * gd);

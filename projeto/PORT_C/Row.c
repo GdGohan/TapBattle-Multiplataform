@@ -18,7 +18,7 @@ void Row___init(Row *self, Context * c) {
     ViewGroup_addView(texts, self->sub, NULL);
     ViewGroup_addView(self->view, texts, LayoutParams_newW(0, -2, 1.0f));
     (self->eq = EqView_new(c));
-    J2C_TODO("metodo inexistente", "EqView.setVisibility");
+    View_setVisibility(ui_custom_host(self->eq), 8);
     ViewGroup_addView(self->view, self->eq, LayoutParams_newA(MenuKit_dp(c, 26), MenuKit_dp(c, 22)));
 }
 

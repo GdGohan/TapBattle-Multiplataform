@@ -597,7 +597,11 @@ bool AndroidGLTexture_loadTexture__3(AndroidGLTexture *self, GL10 * gl10, int8_t
     bool z2 = Utility_loadPalette__0();
     const char * str = NULL;
     if (z2) {
-        (str = Utility_loadPalette__1(AtomicReferenceArray_get(Palette_slot, chrId), chrId, TCBManajer_LoadData[chrId]));
+        const char * chosen = (const char *)AtomicReferenceArray_get(Palette_slot, chrId);
+        (str = Utility_loadPalette__1(chosen, chrId, TCBManajer_LoadData[chrId]));
+        if (chosen && Str_eq(chosen, "cancel")) {
+            (str = NULL);
+        }
     }
     if ((((!z2) || (str == NULL)) || Str_eq(str, ""))) {
         return AndroidGLTexture_loadTexture__4(self, gl10, bArr, i, i2, z);

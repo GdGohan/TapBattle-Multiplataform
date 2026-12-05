@@ -1,0 +1,8 @@
+{
+ "replace": [
+  [
+   "J2C_TODO(\"metodo desconhecido\", \"getContext\")",
+   "(Context *)Utility_activ"
+  ]
+ ]
+}

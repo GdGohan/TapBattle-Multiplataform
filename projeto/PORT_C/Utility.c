@@ -942,7 +942,7 @@ void Utility_loadGamepadConfig(void) {
 /* completo: 0 TODO */
 int32_t Utility_getAspectRatio(void) {
     GlobalWork * gw = Utility_GetGlobalWork();
-    return (gw->iScreenBaseWidth / gw->iScreenBaseHeight);
+    return ((gw->iScreenBaseHeight == 0) ? 1 : (gw->iScreenBaseWidth / gw->iScreenBaseHeight));
 }
 
 /* completo: 0 TODO */

@@ -610,7 +610,7 @@ bool ComboEngine_tryStart(TCBManajer * t, GlobalWork * gw, int32_t p, bool cance
         static const int32_t j2c_tc1[] = { J2C_EX_RuntimeException };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
-            J2CList * list = ComboEngine_forChar(Utility_activ, TCBManajer_LoadData[(p + 3)]);
+            J2CList * list = ComboEngine_forChar(Utility_activ, FormCache_curChar((p + 3)));
             if ((J2CList_size(list) == 0)) {
                 bool j2c_return_2 = false;
                 J2C_ex_pop(&j2c_tf1);

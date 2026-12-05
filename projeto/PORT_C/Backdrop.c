@@ -25,26 +25,12 @@ ImageView * Backdrop_fullImage(Context * c) {
     return v;
 }
 
-/* parcial: 6 TODO */
 void Backdrop_show(Backdrop *self, Drawable * d, bool animate) {
-    j2c_virt_cancel_0((void *)(View_animate(self->front)));
-    if ((animate && (J2C_TODO("API externa sem esse metodo", "ImageView.getDrawable") != NULL))) {
-        {
-        J2C_TODO("API externa sem esse metodo", "ImageView.setImageDrawable");
-        View_setAlpha(self->front, 1.0f);
-        J2C_TODO("API externa sem esse metodo", "ImageView.setImageDrawable");
-        ViewAnim_start(ViewAnim_setDuration(ViewAnim_alpha(View_animate(self->front), 0.0f), 180));
-        }
-    } else {
-        {
-        J2C_TODO("API externa sem esse metodo", "ImageView.setImageDrawable");
-        J2C_TODO("API externa sem esse metodo", "ImageView.setImageDrawable");
-        }
-    }
+    (void)animate;   /* sem a troca suave: a imagem anterior ja pode ter sido liberada (ImageLoader) */
+    ImageView_setImageDrawable(self->back, d);
 }
 
-/* completo: 0 TODO */
 void Backdrop_stop(Backdrop *self) {
-    j2c_virt_cancel_0((void *)(View_animate(self->front)));
+    ImageView_setImageDrawable(self->back, NULL);
 }
 

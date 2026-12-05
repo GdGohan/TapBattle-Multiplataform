@@ -7,19 +7,20 @@
 #include "stb_image_write.h"
 
 /* ---------------- Color ---------------- */
-bool Color_parseColor(const char *s, ColorInt *out) {
+ColorInt Color_parseColor(const char *s, void *unused) {
+  (void)unused;
   static const struct { const char *n; ColorInt c; } names[] = {
     {"black",0xFF000000},{"white",0xFFFFFFFF},{"red",0xFFFF0000},{"green",0xFF00FF00},{"blue",0xFF0000FF},
     {"yellow",0xFFFFFF00},{"cyan",0xFF00FFFF},{"magenta",0xFFFF00FF},{"gray",0xFF888888},{"grey",0xFF888888},
     {"lightgray",0xFFCCCCCC},{"darkgray",0xFF444444},{"transparent",0x00000000}};
-  if (!s) return false;
+  if (!s) return Color_WHITE;
   if (s[0] == '#') {
-    size_t n = strlen(s + 1); char *end; if (n != 6 && n != 8) return false;
-    unsigned long v = strtoul(s + 1, &end, 16); if (*end) return false;
-    *out = (n == 6) ? (0xFF000000u | (uint32_t)v) : (uint32_t)v; return true;
+    size_t n = strlen(s + 1); char *end; if (n != 6 && n != 8) return Color_WHITE;
+    unsigned long v = strtoul(s + 1, &end, 16); if (*end) return Color_WHITE;
+    return (n == 6) ? (0xFF000000u | (uint32_t)v) : (uint32_t)v;
   }
-  for (size_t i = 0; i < sizeof names / sizeof *names; i++) if (!strcasecmp(s, names[i].n)) { *out = names[i].c; return true; }
-  return false;
+  for (size_t i = 0; i < sizeof names / sizeof *names; i++) if (!strcasecmp(s, names[i].n)) return names[i].c;
+  return Color_WHITE;
 }
 void Color_colorToHSV(ColorInt c, float hsv[3]) {
   float r = Color_red(c) / 255.f, g = Color_green(c) / 255.f, b = Color_blue(c) / 255.f;

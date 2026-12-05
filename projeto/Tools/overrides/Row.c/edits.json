@@ -1,0 +1,8 @@
+{
+ "replace": [
+  [
+   "J2C_TODO(\"metodo inexistente\", \"EqView.setVisibility\");",
+   "View_setVisibility(ui_custom_host(self->eq), 8);"
+  ]
+ ]
+}

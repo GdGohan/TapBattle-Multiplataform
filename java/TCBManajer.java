@@ -33112,8 +33112,9 @@ public class TCBManajer {
                 return false;
              }
              bChrLoading = true;
-             FormCache.remember(i, LoadData[i], FormCache.curSub(i), ChrGameData[i]); // preserva também a subforma atual
+             FormCache.remember(i, FormCache.curChar(i), FormCache.curSub(i), ChrGameData[i]); // preserva também a subforma atual
              FormCache.setCurSub(i, sub);
+             FormCache.setCurChar(i, newCharType);
              ChrGameData[i] = next;
              afterCharSwitch(var1, i, i);
              if (Utility.DebugMode2()) Utility.showToast("setLoad2: Transformation Loaded");
@@ -33140,7 +33141,7 @@ public class TCBManajer {
             if (ChrGameData[i] == null || newChar < 0 || !FormCache.isReady()) return false;
             GameData next = FormCache.get(i, newChar, null);
             if (next == null) {
-               if (LoadData[i] == newChar && FormCache.curSub(i) == null) next = ChrGameData[i];
+               if (FormCache.curChar(i) == newChar && FormCache.curSub(i) == null) next = ChrGameData[i];
                else {
                   LogUtil.log("teamSwitch: char " + newChar + " (slot " + i + ") nao esta no FormCache");
                   return false;
@@ -33148,10 +33149,11 @@ public class TCBManajer {
             }
             bChrLoading = true;
             if (next != ChrGameData[i]) {
-               FormCache.remember(i, LoadData[i], FormCache.curSub(i), ChrGameData[i]);
+               FormCache.remember(i, FormCache.curChar(i), FormCache.curSub(i), ChrGameData[i]);
                ChrGameData[i] = next;
             }
             FormCache.setCurSub(i, null);
+            FormCache.setCurChar(i, -1);
             LoadData[i] = newChar;
             CreatedAct[i] = IDList[i] + newChar;
             PlayerType[side] = newChar;

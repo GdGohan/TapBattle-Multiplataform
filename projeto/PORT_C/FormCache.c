@@ -3,6 +3,7 @@
 
 J2CMap * FormCache_map;
 const char * * FormCache_curSub;
+int32_t * FormCache_curCh;
 bool FormCache_ready;
 J2CList * FormCache_pend;
 int32_t FormCache_pendPos;
@@ -61,10 +62,23 @@ void FormCache_setCurSub(int32_t slot, const char * sub) {
 }
 
 /* completo: 0 TODO */
+int32_t FormCache_curChar(int32_t slot) {
+    return ((FormCache_curCh[slot] > 0) ? (FormCache_curCh[slot] - 1) : TCBManajer_LoadData[slot]);
+}
+
+/* completo: 0 TODO */
+void FormCache_setCurChar(int32_t slot, int32_t ch) {
+    (FormCache_curCh[slot] = (ch + 1));
+}
+
+/* completo: 0 TODO */
 void FormCache_swapCurSub(void) {
     const char * t = FormCache_curSub[3];
     (FormCache_curSub[3] = J2C_strkeep(FormCache_curSub[4]));
     (FormCache_curSub[4] = J2C_strkeep(t));
+    int32_t c = FormCache_curCh[3];
+    (FormCache_curCh[3] = FormCache_curCh[4]);
+    (FormCache_curCh[4] = c);
 }
 
 /* completo: 0 TODO */
@@ -109,7 +123,8 @@ void FormCache_clear(GlobalWork * gw) {
         }
     }
     J2CMap_clear(FormCache_map);
-    J2C_TODO("metodo de objeto sem tipo", "fill");
+    (FormCache_curSub[3] = (FormCache_curSub[4] = NULL));
+    (FormCache_curCh[3] = (FormCache_curCh[4] = 0));
     (FormCache_ready = false);
 }
 
@@ -283,6 +298,7 @@ J2CList * FormCache_closure(int32_t base, J2CList * edges) {
 void FormCache__clinit(void) {
     FormCache_map = J2CMap_new();
     FormCache_curSub = J2C_NEWARR(const char *, 5);
+    FormCache_curCh = J2C_NEWARR(int32_t, 5);
     FormCache_pend = J2CList_new();
 }
 

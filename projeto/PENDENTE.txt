@@ -28,8 +28,12 @@ FEITO NESTA SESSAO (compila no PC; falta testar no aparelho onde indicado)
 4. PSP - cursor na luta quando os botoes do gamepad somem (choque de poderes)
    - Utility.battleCursor(). Testado no PC com HOST_NO_TOUCH=1 TCB_CLASH=400 (TCB_AUTOBATTLE=0 TCB_ENEMY=1).
 
+5. 2026-12-04: iOS 3 (platforms/ios3), Linux ARM (platforms/linux-arm), JavaME (platforms/javame), paletas nos menus dos ports e volta das transformacoes.
+   - iOS 3 e Linux ARM: o CI ainda nao compilou. JavaME: testar num celular.
+
 FALTA
 -----
+- GBA: usar a luta de platforms/javame/src/Fight.java; falta o desenho em tiles e o som.
 - Testar em aparelhos: cameras de cada console/celular, 3D do 3DS, visor OpenXR real, cursor no PSP.
 - VR sem PC no Quest (OpenXR no Android) nao existe; la o APK roda como tela comum.
 - LAN "codigo errado": falta o cenario exato (quem cria, quem entra, qual codigo aparece).

@@ -30,7 +30,10 @@ APK desempacotado. Eles são direitos autorais; o CI não precisa deles.
 | PC — Linux, macOS, Windows (SDL2) | o autor testou o backend SDL2 no PC | `platforms/linux`, `platforms/macos`, `platforms/windows` |
 | Android (APK) | experimental (CI) | `platforms/android/assemble.sh` |
 | HTML5 | experimental (CI) | `platforms/html5` |
-| iOS (SDL2) | experimental; iPhone 5s em diante. iPhone 4 a 5c: build de 32 bits ainda não testado | `platforms/ios` |
+| iOS (SDL2) | experimental; iPhone 5s em diante. iPhone 4 a 5c: build de 32 bits compila, sem teste em aparelho | `platforms/ios` |
+| iOS 3.1 em diante, armv7 | novo; testado só no PC | `platforms/ios3` |
+| Raspberry Pi e portáteis com Linux ARM | novo; só compila no CI | `platforms/linux-arm` |
+| JavaME (celulares antigos) | versão reduzida; testada só no PC | `platforms/javame` |
 | 3DS, Switch, Wii U, Vita, PS2, Dreamcast | experimental (CI, `continue-on-error`) | ver o README de cada um |
 
 Os alvos marcados como experimentais compilam no CI, mas nenhum foi validado em hardware ou emulador.
@@ -57,11 +60,12 @@ A câmera no cenário da luta e os modos VR estão em [`projeto/platforms/CAMERA
 
 ## Telas que mudam nos ports
 
-- **Sala de música:** lista os `bgm_XX.ogg` da pasta `assets/`. Toque numa música para ouvir e de novo para parar. As imagens dela e da loja são criadas em
-  `files/` quando faltam (menos no PS2 e no Dreamcast); para trocar uma, substitua o arquivo.
+- **Sala de música:** lista os `bgm_XX.ogg` da pasta `assets/`. Toque numa música para ouvir e de novo para parar. As imagens dela e da loja são criadas na
+  pasta de dados quando faltam (menos no PS2 e no Dreamcast); para trocar uma, substitua o arquivo.
+- **Cenário e música da luta:** iguais aos do Android. No PC: setas, `Enter` ou `Z` confirma, `Esc` ou `X` volta.
 - **3DS:** os menus aparecem nas duas telas. Na luta, o controle por toque usa só a de baixo e o gamepad só a de cima.
 - **Loja:** desbloqueia personagens e cartas com Zeni e dá o bônus diário. Nomes e preços vêm de `Store/*.txt`.
-- **Loja online** (dentro da loja): baixa personagens do catálogo de `Store/link.txt` (vazio = catálogo padrão) para a pasta `files`; depois é só
+- **Loja online** (dentro da loja): baixa personagens do catálogo de `Store/link.txt` (vazio = catálogo padrão) para a pasta de dados; depois é só
   desbloquear na loja. Existe no PC, Android e iOS.
 - **Banner do menu** (`Config/news.ini`): baixado da internet no PC, Android, iOS e navegador. PSP, 3DS, Vita, Switch, Wii U, PS2 e Dreamcast não baixam:
   mostram o `Config/news.png`, se você o copiar para lá. No PC, o último banner baixado fica nesse arquivo e aparece sem internet. Com o
@@ -72,7 +76,9 @@ A câmera no cenário da luta e os modos VR estão em [`projeto/platforms/CAMERA
 ## Onde cada port procura os dados do jogo
 
 Em todas as plataformas a pasta de dados deve conter `assets/` (com `gamedata.pac`, `text00.pac`, `back*.pac`, `bobj*.pac`, `char*.pac`, `*.ogg`...)
-e o `font.ttf` ao lado dela. Opcionalmente, `files/Config/` (arquivos `.dac`/`.ini` de configuração). Nas versões SDL, `--root=PASTA` ou a
+e o `font.ttf` ao lado dela. Configurações, saves e downloads ficam na própria `assets/`. Se já existir uma
+pasta `files/` (instalações antigas), ela continua em uso; para juntar as duas, copie o conteúdo de `files/` para `assets/` e apague `files/`.
+Ao atualizar os dados, não sobrescreva `assets/Config` nem `assets/save.bin`. Nas versões SDL, `--root=PASTA` ou a
 variável `TCB_ROOT` valem sempre e têm prioridade sobre o que está abaixo. Cada tentativa aparece no log como `[root] ...`.
 
 | Plataforma | Onde procura (em ordem) |

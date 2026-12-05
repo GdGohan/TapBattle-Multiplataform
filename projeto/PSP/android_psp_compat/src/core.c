@@ -125,12 +125,23 @@ static void mkdir_p(const char *path) {
   for (char *p = tmp + 1; *p; p++) if (*p == '/') { *p = 0; mkdir(tmp, 0777); *p = '/'; }
   mkdir(tmp, 0777);
 }
+/* Pasta de configuracoes, save e downloads. Instalacao nova: a propria assets/ (uma pasta so). Continua em files/ se ela ja existir
+ * ou se assets/ for so leitura (CD, conteudo embutido). */
+void ap_files_dir(const char *base, char *out, size_t n) {
+  struct stat st; char p[600];
+  snprintf(out, n, "%s/files", base);
+  if (stat(out, &st) == 0) return;
+  snprintf(p, sizeof p, "%s/assets/_w.tmp", base);
+  FILE *f = fopen(p, "wb"); if (!f) return;
+  bool ok = fputc(1, f) != EOF; ok = fclose(f) == 0 && ok; remove(p);
+  if (ok) snprintf(out, n, "%s/assets", base);
+}
 Context *Context_new(const char *baseDir, const char *pkg) {
   Context *c = calloc(1, sizeof *c); if (!c) return NULL;
   snprintf(c->base, sizeof c->base, "%s", baseDir && *baseDir ? baseDir : AP_EXT_ROOT "app");
   size_t n = strlen(c->base); while (n > 1 && c->base[n-1] == '/') c->base[--n] = 0;
   snprintf(c->pkg, sizeof c->pkg, "%s", pkg ? pkg : "app");
-  snprintf(c->files, sizeof c->files, "%s/files", c->base);
+  ap_files_dir(c->base, c->files, sizeof c->files);
   snprintf(c->cache, sizeof c->cache, "%s/cache", c->base);
   snprintf(c->assets_, sizeof c->assets_, "%s/assets", c->base);
   snprintf(c->am.root, sizeof c->am.root, "%s", c->assets_);

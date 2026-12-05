@@ -1,5 +1,8 @@
 /* j2c v4: Screen */
 #include "j2c_all.h"
+/* BaseAdapter do Java -> ListAdapter do toolkit. */
+static int scr_count(void *u) { return TrackAdapter_getCount((TrackAdapter *)u); }
+static View *scr_view(void *u, int pos, View *convert) { (void)convert; return TrackAdapter_getView((TrackAdapter *)u, pos, NULL, NULL); }
 
 void Screen___init(Screen *self, Context * ctx, const char * current, float volume, Listener * listener) {
     if (!self) return;
@@ -105,7 +108,7 @@ void Screen_show(Screen *self) {
     if ((!(J2CList_size(self->gallery) == 0))) {
         Screen_shiftGallery(self, 0);
     } else {
-        Backdrop_show(self->backdrop, GradientDrawable_new(), false);
+        Backdrop_show(self->backdrop, GradientDrawable_vertical(0xFF0C8F0C, 0xFF065206), false);
     }
 }
 
@@ -144,7 +147,7 @@ void Screen_build(Screen *self, FrameLayout * root) {
     View_setFocusable(self->list, false);
     J2C_TODO("API externa sem esse metodo", "ListView.setOverScrollMode");
     (self->adapter = TrackAdapter_new(self));
-    ListView_setAdapter(self->list, self->adapter);
+    ListView_setAdapter(self->list, &(ListAdapter){ scr_count, NULL, scr_view, self->adapter });
     ListView_setOnItemClickListener(self->list, (OnItemClickCb)j2c_tramp_OnItemClickCb_onItemClick_3, (void *)(Screen_anon3_new(self)));
     ViewGroup_addView(panel, self->list, LayoutParams_newW(-1, 0, 1.0f));
     FrameLayout * bar = FrameLayout_new();
@@ -191,7 +194,7 @@ void Screen_moveCursor(Screen *self, int32_t delta) {
     int32_t n = J2CList_size(self->tracks);
     (self->cursor = ((((self->cursor + delta) % n) + n) % n));
     MenuKit_sfx(self->ctx, "menu_move.ogg");
-    J2C_TODO("metodo inexistente", "TrackAdapter.notifyDataSetChanged");
+    ListView_notifyDataSetChanged(self->list);
     ListView_smoothScrollToPosition(self->list, self->cursor);
 }
 
@@ -207,7 +210,7 @@ void Screen_tap(Screen *self, int32_t position) {
         (self->armed = (-1));
         Screen_stopPreview(self);
         Screen_setStatus(self, J2C_concat(J2C_concat(MenuKit_tr("File not found: ", "Arquivo não encontrado: "), t->file), ".ogg"));
-        J2C_TODO("metodo inexistente", "TrackAdapter.notifyDataSetChanged");
+        ListView_notifyDataSetChanged(self->list);
         return;
         }
     }
@@ -220,7 +223,7 @@ void Screen_tap(Screen *self, int32_t position) {
     (self->armed = position);
     Screen_showGalleryFor(self, t);
     Screen_startPreview(self, t);
-    J2C_TODO("metodo inexistente", "TrackAdapter.notifyDataSetChanged");
+    ListView_notifyDataSetChanged(self->list);
 }
 
 /* completo: 0 TODO */
@@ -354,7 +357,7 @@ void Screen_endPreview(Screen *self) {
         Screen_setStatus(self, J2C_concat(MenuKit_tr("Tap again to select: ", "Toque de novo para escolher: "), ((Track *)(J2CList_get(self->tracks, self->armed)))->name));
         }
     }
-    J2C_TODO("metodo inexistente", "TrackAdapter.notifyDataSetChanged");
+    ListView_notifyDataSetChanged(self->list);
 }
 
 /* completo: 0 TODO */

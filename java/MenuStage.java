@@ -225,7 +225,7 @@ public final class MenuStage extends Activity {
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                     Gravity.TOP | Gravity.LEFT));
 
-            TextView close = MenuKit.pill(ctx, MenuKit.tr("Character default", "Padrão do personagem"), new Runnable() {
+            TextView close = MenuKit.pill(ctx, MenuKit.tr("Default", "Padrão"), new Runnable() {
                 @Override public void run() { cancel(); }
             });
             ui.addView(close, new FrameLayout.LayoutParams(

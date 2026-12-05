@@ -5,6 +5,11 @@
   reduzida pelo SDL; rode no New 3DS (o rasterizador por software e pesado para o ARM11 do 3DS antigo).
 * **Status: nao validado.** O job do CI e experimental (`continue-on-error`).
 
+## Som
+
+O console precisa do arquivo `sdmc:/3ds/dspfirm.cdc`, gerado pelo app DSP1. Sem ele o jogo fica mudo (o `log.txt` avisa).
+No emulador (Citra, Azahar) o jogo cria um provisório ao abrir o áudio.
+
 ## Telas
 
 Menus nas duas telas. Na luta, uma só: a de baixo com o controle por toque (opção do jogo), a de cima com o gamepad.

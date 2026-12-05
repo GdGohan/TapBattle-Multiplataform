@@ -138,6 +138,8 @@ ACHAR:<id atual> TCHAR:<id destino> [SYNCHRO:<n>] [SYNCHROSPEED:<f>] [LIFE:<n>]
 
 - **Subir** (`CharT.Back(..., isDec=false)`): usa **linhas sem `SYNCHRO:`/`LIFE:`**. Disparo: quando `Synchro[lado] >= SynchroMax[lado]` e `AngryOn[lado]` (barra de sincronia/raiva cheia, ~linha 23699). Troca o char via `SwitchCharacter(gw, lado, TCHAR, false)`, zera `Synchro`.
 - **Reverter** (`isDec=true`): usa **linhas com `SYNCHRO:` e/ou `LIFE:`**; vale quando `Life[lado] <= LIFE` **e** `Synchro[lado] <= SYNCHRO` (cada condição ausente = sempre verdadeira). Verificado em ~30699/32378 (a cada tick de dano/sincronia).
+- **O personagem original continua registrado:** a forma em uso é guardada à parte (`FormCache.curChar`) e apagada a cada luta, então a transformação nunca passa para a
+  próxima luta nem para o modo História. Os combos seguem a forma em uso.
 - `SYNCHROSPEED` (float): multiplicador do ganho de sincronia (`SYNCHRO_ADD`) enquanto aquela forma está ativa; zerado em `md == 1014`.
 - Carregadas no início da luta em `transformations = CharT.InitTransformations(gw)` (~6395): cada `TCHAR` é pré-carregado em `GameData[]`. **Atenção:** na prática o `SetLoad2` recarrega o personagem inteiro com `initGameData()` (dados de golpes, hitboxes, sons e sprites do `charNN.pac` de destino); o ramo que "só troca o `imageList`" é código morto (ver seção 12).
 - Exemplo padrão: `ACHAR:0 TCHAR:9 SYNCHROSPEED:0.5` / `ACHAR:9 TCHAR:0 SYNCHRO:45 SYNCHROSPEED:0.8 LIFE:80`.

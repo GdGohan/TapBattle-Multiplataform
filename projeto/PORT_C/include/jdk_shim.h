@@ -28,6 +28,8 @@
 #include "j2c_except.h"      /* FileNotFoundException etc. (Tools/templates/j2c_except.h) */
 #include "jdk_xml.h"         /* DocumentBuilder/Element/NodeList (Tools/templates/j2c_xml.c) */
 #ifdef __PSP__
+#include <sys/time.h>
+#include <sys/select.h>
 #include <pspnet.h>
 #include <pspnet_inet.h>
 #include <netinet/in.h>
@@ -43,6 +45,46 @@ static inline int inet_aton(const char *h, struct in_addr *a) { unsigned long v 
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
+#endif
+/* Todo acesso a socket passa por estes nomes: no PSP a conexao e do sceNetInet e o recv/send da libc nao a reconhece. */
+#ifdef __PSP__
+int j2c_psp_net_socket(int domain, int type, int protocol);
+int j2c_psp_net_connect(int fd, const struct sockaddr *addr, int len);
+int j2c_psp_net_bind(int fd, const struct sockaddr *addr, int len);
+int j2c_psp_net_listen(int fd, int backlog);
+int j2c_psp_net_accept(int fd, struct sockaddr *addr, int *len);
+int j2c_psp_net_close(int fd);
+int j2c_psp_net_send(int fd, const void *buf, int len, int flags);
+int j2c_psp_net_recv(int fd, void *buf, int len, int flags);
+int j2c_psp_net_select(int nfds, fd_set *readfds, fd_set *writefds,
+                       fd_set *exceptfds, struct timeval *timeout);
+int j2c_psp_net_setsockopt(int fd, int level, int opt, const void *v, int len);
+int j2c_psp_net_avail(int fd);
+#define J2C_NET_SETSOCKOPT   j2c_psp_net_setsockopt
+#define J2C_NET_SOCKET       j2c_psp_net_socket
+#define J2C_NET_CONNECT      j2c_psp_net_connect
+#define J2C_NET_BIND         j2c_psp_net_bind
+#define J2C_NET_LISTEN       j2c_psp_net_listen
+#define J2C_NET_ACCEPT       j2c_psp_net_accept
+#define J2C_NET_CLOSE        j2c_psp_net_close
+#define J2C_NET_SEND         j2c_psp_net_send
+#define J2C_NET_RECV         j2c_psp_net_recv
+#define J2C_NET_SELECT       j2c_psp_net_select
+#else
+#define J2C_NET_SETSOCKOPT   setsockopt
+#define J2C_NET_SOCKET       socket
+#define J2C_NET_CONNECT      connect
+#define J2C_NET_BIND         bind
+#define J2C_NET_LISTEN       listen
+#define J2C_NET_ACCEPT       accept
+#ifdef _WIN32
+#define J2C_NET_CLOSE        closesocket
+#else
+#define J2C_NET_CLOSE        close
+#endif
+#define J2C_NET_SEND         send
+#define J2C_NET_RECV         recv
+#define J2C_NET_SELECT       select
 #endif
 #include "j2c_runtime.h"
 
@@ -182,12 +224,12 @@ static inline FileInputStream *FileInputStream_newPath(const char *p) {
     s->in = *in; free(in);
     return s;
 }
-static inline int32_t InputStream_read(InputStream *s) { if (!s) return -1; if (s->fd >= 0) { uint8_t c; return (int32_t)((recv(s->fd, &c, 1, 0) == 1) ? c : -1); } return s->fp ? fgetc(s->fp) : -1; }
+static inline int32_t InputStream_read(InputStream *s) { if (!s) return -1; if (s->fd >= 0) { uint8_t c; return (int32_t)((J2C_NET_RECV(s->fd, &c, 1, 0) == 1) ? c : -1); } return s->fp ? fgetc(s->fp) : -1; }
 static inline int32_t InputStream_readBuf(InputStream *s, uint8_t *buf, int32_t off, int32_t n) {
     if (!s || !buf) return -1;
     if (n <= 0) return 0;
     /* Java: read() devolve -1 fim de dados. fread/recv devolvem 0 -> converter (senao laco infinito). */
-    if (s->fd >= 0) { ssize_t r = recv(s->fd, buf + off, (size_t)n, 0); return r > 0 ? (int32_t)r : -1; }
+    if (s->fd >= 0) { ssize_t r = J2C_NET_RECV(s->fd, buf + off, (size_t)n, 0); return r > 0 ? (int32_t)r : -1; }
     if (!s->fp) return -1;
     size_t r = fread(buf + off, 1, (size_t)n, s->fp);
     return r > 0 ? (int32_t)r : -1;
@@ -200,13 +242,17 @@ static inline int32_t InputStream_readArray(InputStream *s, uint8_t *buf) {
 static inline int32_t InputStream_readAll(InputStream *s, uint8_t *buf) { return InputStream_readBuf(s, buf, 0, 1 << 24); }
 static inline int32_t InputStream_available(InputStream *s) {
     if (!s || s->fd < 0) return 0;
+#ifdef __PSP__
+    return j2c_psp_net_avail(s->fd);
+#else
     fd_set r; FD_ZERO(&r); FD_SET(s->fd, &r); struct timeval tv = {0, 0};
     if (select(s->fd + 1, &r, NULL, NULL, &tv) <= 0) return 0;
 #ifdef MSG_PEEK
-    char peek[1024]; int32_t k = (int32_t)recv(s->fd, peek, sizeof peek, MSG_PEEK);   /* quantidade real (reset() descarta tudo); conexao fechada: 1, para o read() devolver o fim */
+    char peek[1024]; int32_t k = (int32_t)J2C_NET_RECV(s->fd, peek, sizeof peek, MSG_PEEK);   /* quantidade real (reset() descarta tudo); conexao fechada: 1, para o read() devolver o fim */
     return k > 0 ? k : 1;
 #else
     return 1;
+#endif
 #endif
 }
 static inline void InputStream_close(InputStream *s) { if (s && s->fp) { fclose(s->fp); s->fp = NULL; } }
@@ -238,7 +284,7 @@ static inline FileOutputStream *FileOutputStream_newAppend(const File *f, bool a
     return s;
 }
 static inline void OutputStream_writeByte(OutputStream *s, int32_t b) { if (s && s->fp) fputc(b & 0xFF, s->fp); }
-static inline void OutputStream_write(OutputStream *s, const uint8_t *b, int32_t off, int32_t n) { if (!s || !b) return; if (s->fd >= 0) { int32_t sent = 0; while (sent < n) { int32_t k = (int32_t)send(s->fd, b + off + sent, (size_t)(n - sent), 0); if (k <= 0) break; sent += k; } } else if (s->fp) fwrite(b + off, 1, (size_t)n, s->fp); }
+static inline void OutputStream_write(OutputStream *s, const uint8_t *b, int32_t off, int32_t n) { if (!s || !b) return; if (s->fd >= 0) { int32_t sent = 0; while (sent < n) { int32_t k = (int32_t)J2C_NET_SEND(s->fd, b + off + sent, (size_t)(n - sent), 0); if (k <= 0) break; sent += k; } } else if (s->fp) fwrite(b + off, 1, (size_t)n, s->fp); }
 static inline void OutputStream_writeAll(OutputStream *s, const uint8_t *b, int32_t n) { OutputStream_write(s, b, 0, n); }
 static inline void OutputStream_writeArray(OutputStream *s, const uint8_t *b) { if (b) OutputStream_write(s, b, 0, (int32_t)J2C_ALEN(b)); }
 static inline void OutputStream_flush(OutputStream *s) { if (s && s->fp) fflush(s->fp); }
@@ -544,41 +590,6 @@ static inline InputDevice *InputManager_getInputDeviceJava(int32_t id) {
  * O Android usa java.net.Socket; no PSP a mesma sessão é TCP sobre pspnet_inet.
  * O protocolo do jogo não recebe cabeçalho: os buffers de 90 bytes continuam
  * sendo enviados diretamente pela conexão. */
-#ifdef __PSP__
-int j2c_psp_net_socket(int domain, int type, int protocol);
-int j2c_psp_net_connect(int fd, const struct sockaddr *addr, int len);
-int j2c_psp_net_bind(int fd, const struct sockaddr *addr, int len);
-int j2c_psp_net_listen(int fd, int backlog);
-int j2c_psp_net_accept(int fd, struct sockaddr *addr, int *len);
-int j2c_psp_net_close(int fd);
-int j2c_psp_net_send(int fd, const void *buf, int len, int flags);
-int j2c_psp_net_recv(int fd, void *buf, int len, int flags);
-int j2c_psp_net_select(int nfds, fd_set *readfds, fd_set *writefds,
-                       fd_set *exceptfds, struct timeval *timeout);
-#define J2C_NET_SOCKET       j2c_psp_net_socket
-#define J2C_NET_CONNECT      j2c_psp_net_connect
-#define J2C_NET_BIND         j2c_psp_net_bind
-#define J2C_NET_LISTEN       j2c_psp_net_listen
-#define J2C_NET_ACCEPT       j2c_psp_net_accept
-#define J2C_NET_CLOSE        j2c_psp_net_close
-#define J2C_NET_SEND         j2c_psp_net_send
-#define J2C_NET_RECV         j2c_psp_net_recv
-#define J2C_NET_SELECT       j2c_psp_net_select
-#else
-#define J2C_NET_SOCKET       socket
-#define J2C_NET_CONNECT      connect
-#define J2C_NET_BIND         bind
-#define J2C_NET_LISTEN       listen
-#define J2C_NET_ACCEPT       accept
-#ifdef _WIN32
-#define J2C_NET_CLOSE        closesocket
-#else
-#define J2C_NET_CLOSE        close
-#endif
-#define J2C_NET_SEND         send
-#define J2C_NET_RECV         recv
-#define J2C_NET_SELECT       select
-#endif
 
 typedef struct InetAddress InetAddress;
 typedef struct InetSocketAddress InetSocketAddress;
@@ -617,7 +628,7 @@ static inline void Socket_close(Socket *s) { if (s && s->fd >= 0) { J2C_NET_CLOS
 static inline ServerSocket *ServerSocket_new(int32_t port) {
     ServerSocket *s = (ServerSocket *)calloc(1, sizeof *s); if (!s) return NULL; s->fd = J2C_NET_SOCKET(AF_INET, SOCK_STREAM, 0);
     if (s->fd < 0) { free(s); return NULL; }
-    int one = 1; setsockopt(s->fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
+    int one = 1; J2C_NET_SETSOCKOPT(s->fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
     struct sockaddr_in sa; memset(&sa, 0, sizeof sa); sa.sin_family = AF_INET; sa.sin_addr.s_addr = htonl(INADDR_ANY); sa.sin_port = htons((uint16_t)port);
     if (J2C_NET_BIND(s->fd, (struct sockaddr *)&sa, sizeof sa) < 0 || J2C_NET_LISTEN(s->fd, 1) < 0) { J2C_NET_CLOSE(s->fd); free(s); return NULL; }
     return s;
@@ -627,7 +638,7 @@ static inline Socket *ServerSocket_accept(ServerSocket *s) {
     Socket *c = Socket_new(); if (!c) { J2C_NET_CLOSE(fd); return NULL; } c->fd = fd; c->connected = true; return c;
 }
 static inline void ServerSocket_setSoTimeout(ServerSocket *s, int32_t ms) { (void)s; (void)ms; /* accept fica bloqueante na thread PSP */ }
-static inline void ServerSocket_setReceiveBufferSize(ServerSocket *s, int32_t n) { if (s && s->fd >= 0) setsockopt(s->fd, SOL_SOCKET, SO_RCVBUF, &n, sizeof n); }
+static inline void ServerSocket_setReceiveBufferSize(ServerSocket *s, int32_t n) { if (s && s->fd >= 0) J2C_NET_SETSOCKOPT(s->fd, SOL_SOCKET, SO_RCVBUF, &n, sizeof n); }
 static inline void ServerSocket_close(ServerSocket *s) { if (s && s->fd >= 0) { J2C_NET_CLOSE(s->fd); s->fd = -1; s->closed = true; } }
 static inline ConnectivityManager *Context_getConnectivityManager(Context *c) { (void)c; static ConnectivityManager cm; return &cm; }
 static inline NetworkInfo *ConnectivityManager_getActiveNetworkInfo(ConnectivityManager *cm) { (void)cm; static NetworkInfo ni = { true }; return &ni; }

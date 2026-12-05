@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Monta o jogo para celulares com Java (MIDP 2.0 / CLDC 1.1).
+Uso: python montar.py <pasta assets do jogo> [--telas 240,176,128] [--chars 0,1,2...] [--saida build-javame] [--jdk pasta] [--gcc gcc]"""
+import argparse, glob, os, shutil, struct, subprocess, sys, zipfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+SIZES = {3: 5, 4: 5, 5: 9, 6: 9, 7: 3, 8: 3, 9: 5, 10: 5, 11: 5, 12: 5}
+
+
+def cldc(d):
+    """Classe do Java 8 -> classe que o celular aceita: versao antiga, StringBuffer no lugar de StringBuilder e StackMap no formato do CLDC."""
+    n, pool, p = struct.unpack_from('>H', d, 8)[0], [None], 10
+    while len(pool) < n:
+        t = d[p]
+        if t == 1:
+            ln = struct.unpack_from('>H', d, p + 1)[0]
+            pool.append((1, d[p + 3:p + 3 + ln].replace(b'java/lang/StringBuilder', b'java/lang/StringBuffer')))
+            p += 3 + ln
+        else:
+            pool.append((t, d[p:p + SIZES[t]]))                 # KeyError: recurso que o CLDC nao tem (lambda, por exemplo)
+            p += SIZES[t]
+            if t in (5, 6):
+                pool.append(None)
+    utf = lambda k: pool[k][1]
+    cls = lambda k: utf(struct.unpack('>H', pool[k][1][1:])[0])
+    names = {e[1]: k for k, e in enumerate(pool) if e and e[0] == 1}
+    this = struct.unpack_from('>H', d, p + 2)[0]
+
+    def cp_class(name):
+        for k, e in enumerate(pool):
+            if e and e[0] == 7 and cls(k) == name:
+                return k
+        if name not in names:
+            pool.append((1, name))
+            names[name] = len(pool) - 1
+        pool.append((7, struct.pack('>BH', 7, names[name])))
+        return len(pool) - 1
+
+    def vtype(b, q):                                            # um tipo do verificador
+        size = 3 if b[q] in (7, 8) else 1
+        return bytes(b[q:q + size]), q + size
+
+    def arguments(desc, static, ctor):
+        loc = [] if static else [b'\x06' if ctor else struct.pack('>BH', 7, this)]
+        s, q = desc[1:desc.index(b')')], 0
+        while q < len(s):
+            a = q
+            while s[q:q + 1] == b'[':
+                q += 1
+            q = s.index(b';', q) + 1 if s[q:q + 1] == b'L' else q + 1
+            t = s[a:q]
+            if t[:1] in (b'L', b'['):
+                loc.append(struct.pack('>BH', 7, cp_class(t[1:-1] if t[:1] == b'L' else t)))
+            else:
+                loc.append({b'J': b'\x04', b'F': b'\x02', b'D': b'\x03'}.get(t, b'\x01'))
+        return loc
+
+    def frames(b, loc):
+        cnt, q, off, o = struct.unpack_from('>H', b)[0], 2, -1, b''
+
+        def many(q):
+            k, q, r = struct.unpack_from('>H', b, q)[0], q + 2, []
+            for _ in range(k):
+                v, q = vtype(b, q)
+                r.append(v)
+            return r, q
+        for _ in range(cnt):
+            t, q, stack = b[q], q + 1, []
+            if t < 128:
+                delta = t & 63
+                if t >= 64:
+                    v, q = vtype(b, q)
+                    stack = [v]
+            else:
+                delta, q = struct.unpack_from('>H', b, q)[0], q + 2
+                if t == 247:
+                    v, q = vtype(b, q)
+                    stack = [v]
+                elif 248 <= t <= 250:
+                    loc = loc[:t - 251]
+                elif 252 <= t <= 254:
+                    loc = list(loc)
+                    for _ in range(t - 251):
+                        v, q = vtype(b, q)
+                        loc.append(v)
+                elif t == 255:
+                    loc, q = many(q)
+                    stack, q = many(q)
+            off += delta + 1
+            o += struct.pack('>HH', off, len(loc)) + b''.join(loc) + struct.pack('>H', len(stack)) + b''.join(stack)
+        return struct.pack('>H', cnt) + o
+
+    def attrs(src, q, loc):
+        cnt, q, o, kept = struct.unpack_from('>H', src, q)[0], q + 2, b'', 0
+        for _ in range(cnt):
+            name, ln = struct.unpack_from('>HI', src, q)
+            b, q = src[q + 6:q + 6 + ln], q + 6 + ln
+            if utf(name) == b'Code':
+                h = 8 + struct.unpack_from('>I', b, 4)[0]
+                h += 2 + 8 * struct.unpack_from('>H', b, h)[0]
+                b = b[:h] + attrs(b, h, loc)[0]
+            elif utf(name) == b'StackMapTable':
+                b = frames(b, loc)
+            elif utf(name) not in (b'ConstantValue', b'Exceptions', b'InnerClasses'):
+                continue
+            kept += 1
+            o += struct.pack('>HI', name, len(b)) + b
+        return struct.pack('>H', kept) + o, q
+
+    q = p + 6
+    q += 2 + 2 * struct.unpack_from('>H', d, q)[0]
+    out = d[p:q]
+    for _ in range(2):                                          # campos e metodos
+        k = struct.unpack_from('>H', d, q)[0]
+        out, q = out + d[q:q + 2], q + 2
+        for _ in range(k):
+            acc, name, desc = struct.unpack_from('>HHH', d, q)
+            a, e = attrs(d, q + 6, arguments(utf(desc), acc & 8, utf(name) == b'<init>') if utf(desc)[:1] == b'(' else [])
+            out, q = out + d[q:q + 6] + a, e
+    out += attrs(d, q, [])[0]
+    if b'StackMapTable' in names:
+        pool[names[b'StackMapTable']] = (1, b'StackMap')
+    head = b''.join(struct.pack('>BH', 1, len(e[1])) + e[1] if e[0] == 1 else e[1] for e in pool if e)
+    return struct.pack('>IHHH', 0xCAFEBABE, 0, 47, len(pool)) + head + out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('assets')
+    ap.add_argument('--telas', default='240,176,128')
+    ap.add_argument('--chars', default=','.join(map(str, range(13))))
+    ap.add_argument('--saida', default=os.path.join(ROOT, 'build-javame'))
+    ap.add_argument('--jdk', default=os.environ.get('JAVA_HOME', ''))
+    ap.add_argument('--gcc', default=next(iter(glob.glob(os.path.join(ROOT, 'toolchain/w64devkit/bin/gcc.exe'))), shutil.which('gcc')))
+    ap.add_argument('--font', default='')
+    ap.add_argument('--so-codigo', action='store_true', help='usa os recursos ja gerados')
+    o = ap.parse_args()
+    javac = os.path.join(o.jdk, 'bin', 'javac') if o.jdk else 'javac'
+    font = o.font or next((f for f in (os.path.join(o.assets, 'font.ttf'), os.path.join(o.assets, '..', 'font.ttf')) if os.path.exists(f)), '')
+    pc, app = os.path.join(o.saida, 'pc'), os.path.join(o.saida, 'app')
+    for x in (pc, app):
+        shutil.rmtree(x, ignore_errors=True)
+        os.makedirs(x)
+
+    def compile(*a):
+        subprocess.run([javac, '--release', '8', '-g:none', '-encoding', 'UTF-8', '-Xlint:-options', *a], check=True)
+    compile('-d', pc, *glob.glob(os.path.join(HERE, 'pc', '*.java')))                               # javax.microedition para o PC
+    compile('-cp', pc, '-d', app, *glob.glob(os.path.join(HERE, 'src', '*.java')))
+    import recursos
+    chars = [int(c) for c in o.chars.split(',')]
+    for w in map(int, o.telas.split(',')):
+        res = os.path.join(o.saida, 'res%d' % w)
+        if not o.so_codigo:
+            shutil.rmtree(res, ignore_errors=True)
+            recursos.generate(o.assets, res, w, chars, font, o.gcc if w > 128 else None)
+        jar = os.path.join(o.saida, 'TapBattle-%d.jar' % w)
+        man = 'MIDlet-Name: Tap Battle\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: Tap Battle, /icon.png, Tcb\n' \
+              'MicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n'
+        with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n' + man, zipfile.ZIP_DEFLATED)
+            for f in sorted(glob.glob(os.path.join(app, '*.class'))):
+                with open(f, 'rb') as h:
+                    z.writestr(os.path.basename(f), cldc(h.read()), zipfile.ZIP_DEFLATED)
+            for f in sorted(os.listdir(res)):
+                z.write(os.path.join(res, f), f)
+        with open(jar[:-1] + 'd', 'w', newline='\n') as f:
+            f.write(man + 'MIDlet-Jar-URL: %s\nMIDlet-Jar-Size: %d\n' % (os.path.basename(jar), os.path.getsize(jar)))
+        print(jar, os.path.getsize(jar) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main()

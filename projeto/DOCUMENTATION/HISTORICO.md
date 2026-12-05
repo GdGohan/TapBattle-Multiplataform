@@ -465,3 +465,27 @@ ausentes marcados como indisponíveis e botão de posicionar botões removido da
 - `CharT.formNodesFor` entrava em laço infinito com regras de ida e volta (0 vira 9, 9 vira 0): os conjuntos em C não usam `equals`. Agora compara por texto.
 - Teste: `TCB_TRANSF=1`. No PC o personagem 0 virou o 9. A animação XML rodou sem travar, mas não foi conferida na tela.
 - `NOVIDADES.md`: comparação com o código do jogo de 2013.
+
+## Queda no PC, pasta única, menus, som do 3DS e rede do PSP (2026-12-04)
+
+- **PC fechava ao abrir** com os arquivos padrão criados pelo `Utility`: divisão por zero em `getAspectRatio` (o `gamepad.cfg` é lido antes da primeira tela).
+  Depois dela havia mais três: cor e catálogo da tela de seleção (`Color_parseColor`, `NewMenu.resolveRef`) e `Palette.slot` nunca criado.
+  Teste sempre com uma pasta nova, só com `assets/`: com arquivos de `Config` vazios esses trechos não rodam.
+- **Uma pasta só:** `ap_files_dir` usa `assets/`, ou `files/` se ela já existir ou se `assets/` for só leitura. A loja online guarda o arquivo trocado em `Store/Online/original`.
+- **Menus de cenário e música** ligados nos ports, com a aparência do Android. Testados no PC: setas, confirmar, voltar, prévia da música e luta no cenário escolhido.
+  Falta a tira de roupas e paletas (`Picker`). `TCB_KEYS` agora vale dentro dos menus; `TCB_MSTAGE=1|2` abre cada um.
+- **3DS sem som:** faltava o `dspfirm.cdc`. Com um arquivo provisório o Azahar tocou. O código que o cria (`ctr_dsp.c`) ainda não foi compilado.
+- **PSP em rede:** a leitura e a escrita usavam `recv`/`send` da libc numa conexão do `sceNetInet`. Além disso, no PPSSPP os sockets não bloqueiam, e as threads
+  terminadas não eram apagadas (faltava memória para novas). Corrigido, ainda não compilado nem testado no PSP.
+- **CI:** o job `host` falhava por `SDL_GetTicks` em `test_battle.c`.
+
+## iOS 3, Linux ARM, JavaME, paletas e transformações (2026-12-04)
+
+- **iOS 3:** vídeo em OpenGL ES 1.1 (`gles_es1.c`), sem SDL. Testado no PC com OpenGL 1.1. Job `ios3` ainda não rodou.
+- **Linux ARM:** job `linux-arm` (64 e 32 bits, Debian 11). O programa usa o SDL2 do aparelho; na compilação entra uma biblioteca só com os nomes das funções.
+- **JavaME:** versão reduzida com os golpes lidos dos `.dac`. Testada no PC: menus, luta, fim de round e quatro tamanhos de tela; 845 lutas simuladas entre CPUs sem erro.
+  Os mapas de verificação do CLDC foram convertidos de volta e aceitos pela JVM.
+- **Formato do cenário (`backNN.pac`):** o `cnv` tem 3 camadas de blocos de 32x32, com 96 por linha. Leitura em `recursos.py`, função `stage`.
+- **Paletas:** o `Picker` funciona nos menus dos ports.
+- **Transformações:** a volta à forma normal não acontecia, porque a regra comparava com o personagem registrado. Agora compara com a forma em uso. Teste: `TCB_TRANSF=1` ou `2`.
+- **Wii U em OpenGL:** o mesmo arquivo funciona em Vulkan no Cemu. Provável limite da Intel HD 520.

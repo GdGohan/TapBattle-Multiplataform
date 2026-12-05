@@ -230,7 +230,7 @@ public class CharT extends Activity {
             for (int k = 0; k < trules.size(); k++) {
                 TRule r = trules.get(k);
                 if (r.dec != isDec) continue;
-                if (r.achar != i || TCBManajer.LoadData[i2] != i) continue;
+                if (r.achar != FormCache.curChar(i2) || TCBManajer.LoadData[i2] != i) continue;
                 if (r.asub == null ? cur != null : !r.asub.equals(cur)) continue; // forma atual != origem da regra
                 if (!FormCache.has(i2, r.tchar, r.sub)) continue; // forma não pré-carregada: não dispara (e não muda estado)
                 if ((r.life == -1 || tcb.Life[i2 - 3] <= r.life) && (r.synchro == -1 || tcb.Synchro[i2 - 3] <= r.synchro)) {
@@ -282,7 +282,7 @@ public class CharT extends Activity {
         try {
             String cur = FormCache.curSub(slot + 3);
             // a forma mudou por outro caminho: a regra armada não vale mais
-            if (TCBManajer.LoadData[slot + 3] != r.achar || (r.asub == null ? cur != null : !r.asub.equals(cur))
+            if (FormCache.curChar(slot + 3) != r.achar || (r.asub == null ? cur != null : !r.asub.equals(cur))
                     || !FormCache.has(slot + 3, r.tchar, r.sub)) {
                 synchronized (pend) { pend[slot] = null; }
                 return 0;

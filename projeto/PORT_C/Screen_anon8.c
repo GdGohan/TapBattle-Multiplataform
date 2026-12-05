@@ -23,7 +23,7 @@ void Screen_anon8_onSeekComplete(Screen_anon8 *self, MediaPlayer * mp) {
     MediaPlayer_start(mp);
     (self->j2c_outer->previewing = true);
     Screen_setStatus(self->j2c_outer, J2C_concat(MenuKit_tr("Previewing: ", "Ouvindo: "), self->t->name));
-    J2C_TODO("metodo inexistente", "TrackAdapter.notifyDataSetChanged");
+    ListView_notifyDataSetChanged(self->j2c_outer->list);
     Handler_postDelayed(MenuKit_ui(), (Runnable)j2c_tramp_Runnable_run_0, self->j2c_outer->tick, (int64_t)(MusicMenu_TICK_MS));
 }
 

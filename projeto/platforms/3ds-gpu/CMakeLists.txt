@@ -6,7 +6,7 @@ include(../common.cmake)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2 REQUIRED sdl2)
 list(FILTER TCB_SOURCES EXCLUDE REGEX "/sdl_main[.]c$")      # sem o video do SDL
-list(APPEND TCB_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/ctr_main.c ${CMAKE_CURRENT_SOURCE_DIR}/ctr_hw.c)
+list(APPEND TCB_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/ctr_main.c ${CMAKE_CURRENT_SOURCE_DIR}/ctr_hw.c ${CMAKE_CURRENT_SOURCE_DIR}/../3ds/ctr_dsp.c)
 # shader: picasso -> vshader.shbin -> embutido por vshader_blob.S (.incbin; define vshader_shbin e vshader_shbin_size)
 add_custom_command(OUTPUT vshader.shbin COMMAND ${DEVKITPRO}/tools/bin/picasso -o vshader.shbin ${CMAKE_CURRENT_SOURCE_DIR}/vshader.v.pica
                    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/vshader.v.pica)

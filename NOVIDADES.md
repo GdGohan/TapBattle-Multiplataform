@@ -18,7 +18,7 @@ Na coluna **Onde**:
 
 | Novidade | O que faz | Onde |
 |---|---|---|
-| Versus contra a CPU | Luta avulsa, com escolha do adversário, do cenário e da música | Todos, sem teste |
+| Versus contra a CPU | Luta avulsa, com escolha do adversário, do cenário e da música | Todos |
 | Equipe | De 1 contra 1 até 5 contra 5, no Versus e no Treino. Troca tocando no ícone do personagem | Todos, sem teste |
 | Torneio | Chave de 4, 8 ou 16 lutadores, conforme a dificuldade | Todos |
 | Mission 100 | 100 lutas seguidas, cada vez mais difíceis, com recorde salvo | Todos |
@@ -30,10 +30,10 @@ Na coluna **Onde**:
 
 | Novidade | O que faz | Onde |
 |---|---|---|
-| Transformações | O personagem vira outro durante a luta, sem tela de carregamento | Todos |
+| Transformações | O personagem vira outro durante a luta, sem tela de carregamento, e volta ao original no fim da luta | Todos |
 | Combos próprios | Sequências de botões por personagem, em arquivo de texto | Todos |
 | Roupas e versões | Várias versões do mesmo personagem | Todos, sem teste |
-| Paletas | Cores alternativas para personagens e cenários | Todos, sem teste |
+| Paletas | Cores alternativas, escolhidas antes da luta | Todos |
 | Troca de lado | Um golpe pode trocar os personagens dos dois jogadores | Todos, sem teste |
 | Personagens novos | Basta copiar os arquivos para a pasta do jogo | Todos |
 | Personagens de MUGEN | Conversor em desenvolvimento ([como usar](files/info/MUGEN.md)) | Ports |
@@ -60,7 +60,7 @@ Na coluna **Onde**:
 | Loja online | Baixa personagens novos | Android, PC e iOS |
 | Seleção de personagens | Posição dos ícones editável, com [editor visual](files/Config/select/editor_layout_selecao.html) | Todos |
 | Sala de música | Toca as trilhas do jogo | Todos |
-| Música da luta | Escolha com prévia antes da batalha | Todos, sem teste |
+| Música da luta | Escolha com prévia antes da batalha | Todos |
 | Banner de notícias | Imagem no menu, baixada da internet | Todos (consoles mostram um arquivo local) |
 | Idiomas | Aceita arquivos em português, inglês e espanhol | Todos, sem teste |
 
@@ -77,4 +77,4 @@ Na coluna **Onde**:
 - As opções ficam em arquivos de texto na pasta `Config`. Não é preciso recompilar. A lista está em [`files/info/README.md`](files/info/README.md).
 - Os personagens podem ser lidos de `.pac`, de uma pasta ou de um ZIP.
 - O app Android abre e remonta os arquivos do jogo (`.pac`, `.dac`, `.spr`, `.cnv`) e tem menu de depuração.
-- O mesmo código roda em 13 plataformas. Veja a tabela no [`README.md`](README.md#plataformas).
+- O mesmo código roda em 13 plataformas, e há uma versão reduzida para celulares com JavaME. Veja a tabela no [`README.md`](README.md#plataformas).

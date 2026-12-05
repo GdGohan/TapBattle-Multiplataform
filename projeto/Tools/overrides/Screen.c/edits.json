@@ -1,0 +1,29 @@
+{
+ "prelude": "/* BaseAdapter do Java -> ListAdapter do toolkit. */\nstatic int scr_count(void *u) { return TrackAdapter_getCount((TrackAdapter *)u); }\nstatic View *scr_view(void *u, int pos, View *convert) { (void)convert; return TrackAdapter_getView((TrackAdapter *)u, pos, NULL, NULL); }\n",
+ "replace": [
+  [
+   "J2C_TODO(\"metodo inexistente\", \"TrackAdapter.notifyDataSetChanged\");",
+   "ListView_notifyDataSetChanged(self->list);"
+  ],
+  [
+   "J2C_TODO(\"metodo inexistente\", \"TrackAdapter.notifyDataSetChanged\");",
+   "ListView_notifyDataSetChanged(self->list);"
+  ],
+  [
+   "J2C_TODO(\"metodo inexistente\", \"TrackAdapter.notifyDataSetChanged\");",
+   "ListView_notifyDataSetChanged(self->list);"
+  ],
+  [
+   "J2C_TODO(\"metodo inexistente\", \"TrackAdapter.notifyDataSetChanged\");",
+   "ListView_notifyDataSetChanged(self->list);"
+  ],
+  [
+   "ListView_setAdapter(self->list, self->adapter);",
+   "ListView_setAdapter(self->list, &(ListAdapter){ scr_count, NULL, scr_view, self->adapter });"
+  ],
+  [
+   "Backdrop_show(self->backdrop, GradientDrawable_new(), false);",
+   "Backdrop_show(self->backdrop, GradientDrawable_vertical(0xFF0C8F0C, 0xFF065206), false);"
+  ]
+ ]
+}

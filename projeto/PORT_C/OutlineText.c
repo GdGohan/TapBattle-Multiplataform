@@ -7,13 +7,12 @@ void OutlineText___init(OutlineText *self, Context * c) {
     (self->outlinePx = MenuKit_dp(c, 3.0f));
 }
 
+/* extends TextView: no port e um TextView de verdade, com contorno feito pelo toolkit. O objeto gerado era menor que um View e o
+ * setText seguinte escrevia fora dele (corrompia o heap ao abrir os menus do MenuKit). */
 OutlineText *OutlineText_new(Context * c) {
-    OutlineText *self = (OutlineText *)J2C_OBJECT_CALLOC(1, sizeof(OutlineText));
-    if (!self) return NULL;
-    self->__cls = OutlineText_CLSID;
-    self->outlineColor = 0xFF0A1A2A;
-    OutlineText___init(self, c);
-    return self;
+    View * t = TextView_new("");
+    TextView_setOutline(t, MenuKit_dp(c, 1.4f), 0xFF0A1A2A);
+    return (OutlineText *)t;
 }
 
 /* parcial: 18 TODO */

@@ -68,7 +68,7 @@ View * TrackAdapter_getView(TrackAdapter *self, int32_t position, View * convert
         TextView_setTextColor(row->title, MenuKit_GOLD);
     }
     TextView_setTextColor(row->sub, 0xFFFFFFFF);
-    J2C_TODO("metodo inexistente", "EqView.setVisibility");
+    View_setVisibility(ui_custom_host(row->eq), (isArmed && self->j2c_outer->previewing) ? 0 : 8);
     return convert;
 }
 

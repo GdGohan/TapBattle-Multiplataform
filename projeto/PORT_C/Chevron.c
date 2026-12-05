@@ -30,7 +30,7 @@ Chevron *Chevron_new(Context * c, bool right) {
 void Chevron_onDraw(Chevron *self, Canvas * cv) {
     float w = View_getWidth(ui_custom_host(self), NULL);
     float h = View_getHeight(ui_custom_host(self), NULL);
-    Bitmap * sprite = MenuSkin_bitmap(J2C_TODO("metodo desconhecido", "getContext"), "arrow_left");
+    Bitmap * sprite = MenuSkin_bitmap((Context *)Utility_activ, "arrow_left");
     if ((sprite != NULL)) {
         {
         float sz = fminf(w, h);

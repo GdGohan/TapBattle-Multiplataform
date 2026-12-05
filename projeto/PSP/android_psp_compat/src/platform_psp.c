@@ -97,7 +97,7 @@ void ap_plat_audio_unlock(void) { if (g_amx_ok) sceKernelUnlockLwMutex(&g_amx, 1
 
 /* ---- threads e semaforos ---- */
 typedef struct { void (*fn)(void *); void *arg; } PThr;
-static int pthr_main(SceSize len, void *argp) { PThr t = *(PThr *)argp; (void)len; t.fn(t.arg); return 0; }
+static int pthr_main(SceSize len, void *argp) { PThr t = *(PThr *)argp; (void)len; t.fn(t.arg); sceKernelExitDeleteThread(0); return 0; }   /* sem apagar, a pilha de 64 KB ficava presa e depois de ~25 threads nao dava para criar outra */
 ApThread ap_plat_thread_start(void (*fn)(void *), void *arg, int stack) {
   SceUID id = sceKernelCreateThread("ap_thr", pthr_main, 0x20, stack > 0 ? stack : 0x10000, 0, NULL); if (id < 0) return NULL;
   PThr t = { fn, arg }; sceKernelStartThread(id, sizeof t, &t);          /* argp e copiado pelo kernel */

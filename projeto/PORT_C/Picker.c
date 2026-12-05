@@ -21,19 +21,15 @@ Picker *Picker_new(Context * ctx, const char * title, J2CList * labels, Listener
 
 /* completo: 0 TODO */
 bool Picker_show(Picker *self) {
-    if ((J2CList_size(self->labels) == 0)) {
-        return false;
-    }
-    (self->overlay = Overlay_create(self->ctx, Picker_anon1_new(self)));
-    if ((self->overlay == NULL)) {
-        return false;
-    }
+    if (J2CList_size(self->labels) == 0) return false;
+    self->overlay = Overlay_create(self->ctx, Picker_anon1_new(self));
+    if (self->overlay == NULL) return false;
     Picker_build(self, self->overlay->root);
     Overlay_show(self->overlay);
     return true;
 }
 
-/* parcial: 9 TODO */
+/* ScrollView_new(true) = HorizontalScrollView */
 void Picker_build(Picker *self, FrameLayout * root) {
     View_setBackgroundColor(root, 0);
     LinearLayout * strip = LinearLayout_new(self->ctx);
@@ -55,9 +51,7 @@ void Picker_build(Picker *self, FrameLayout * root) {
     TextView * hint = MenuKit_label(self->ctx, MenuKit_tr("Tap to select, then Confirm", "Toque para selecionar e depois Confirmar"), 12, 0xFFCFEFFF, false);
     ViewGroup_addView(head, hint, NULL);
     ViewGroup_addView(strip, head, LayoutParams_newA(-1, -2));
-    (self->scroller = View_new());
-    J2C_TODO("metodo de objeto externo", "HorizontalScrollView.setHorizontalScrollBarEnabled");
-    J2C_TODO("metodo de objeto externo", "HorizontalScrollView.setOverScrollMode");
+    (self->scroller = (void *)ScrollView_new(true));
     LinearLayout * row = LinearLayout_new(self->ctx);
     LinearLayout_setOrientation(row, 0);
     LinearLayout_setGravity(row, Gravity_CENTER_VERTICAL);
@@ -77,7 +71,7 @@ void Picker_build(Picker *self, FrameLayout * root) {
         ViewGroup_addView(row, chip, lp);
         }
     }
-    ViewGroup_addView(self->scroller, row, LayoutParams_newA(J2C_TODO("campo de objeto sem tipo", "WRAP_CONTENT"), J2C_TODO("campo de objeto sem tipo", "WRAP_CONTENT")));
+    ViewGroup_addView(self->scroller, row, LayoutParams_newA(-2, -2));
     LayoutParams * scp = LayoutParams_newA(-1, -2);
     (scp->mt = MenuKit_dp(self->ctx, 8));
     ViewGroup_addView(strip, self->scroller, scp);

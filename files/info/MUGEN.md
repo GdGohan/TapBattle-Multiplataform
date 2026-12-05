@@ -11,7 +11,7 @@ python projeto/Tools/mugen_convert.py "PASTA/Personagem.def" SAIDA
 | `SAIDA/highmem` | PC, Android, Switch, Wii U | PNG, sprites ampliados quando cabem |
 | `SAIDA/lowmem` | PSP, PS2, 3DS e outros com pouca memória | paleta de 8 bits, menos quadros e golpes |
 
-Copie o conteúdo da pasta escolhida para a pasta de dados do jogo (`files`). O número do personagem é o próximo livre; não pode haver buraco na numeração.
+Copie o conteúdo da pasta escolhida para a pasta de dados do jogo (`assets`, ou `files` se ela existir). O número do personagem é o próximo livre; não pode haver buraco na numeração.
 
 O personagem novo começa bloqueado. Para liberar o número 13, acrescente a linha `13:1` em `Config/CharUnlocked.sav`.
 
@@ -19,7 +19,7 @@ O personagem novo começa bloqueado. Para liberar o número 13, acrescente a lin
 |---|---|
 | `--id 13` | escolhe o número do personagem |
 | `--name "Goku"` | troca o nome mostrado |
-| `--install` | copia a versão highmem para `files` e já libera o personagem |
+| `--install` | copia a versão highmem para a pasta de dados e já libera o personagem |
 | `--poses arquivo.txt` | troca a animação de um golpe do jogo (veja abaixo) |
 | `--game PASTA` | pasta que tem `assets/char00.pac` |
 

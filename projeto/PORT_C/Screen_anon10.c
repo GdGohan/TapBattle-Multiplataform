@@ -21,7 +21,7 @@ bool Screen_anon10_onError(Screen_anon10 *self, MediaPlayer * mp, int32_t what, 
         {
         Screen_stopPreview(self->j2c_outer);
         Screen_setStatus(self->j2c_outer, J2C_concat(MenuKit_tr("Could not play ", "Não foi possível tocar "), self->t->name));
-        J2C_TODO("metodo inexistente", "TrackAdapter.notifyDataSetChanged");
+        ListView_notifyDataSetChanged(self->j2c_outer->list);
         }
     }
     return true;

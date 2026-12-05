@@ -126,7 +126,7 @@ void Carousel_build(Carousel *self, FrameLayout * root) {
     (self->backdrop = Backdrop_new(self->ctx, root));
     MenuKit_addFx__0(self->ctx, root);
     View * scrim = View_new();
-    View_setBackground(scrim, GradientDrawable_new());
+    View_setBackground(scrim, GradientDrawable_vertical(0x00000000, 0xE6000000));
     ViewGroup_addView(root, scrim, LayoutParams_newG(-1, MenuKit_dp(self->ctx, 240), Gravity_BOTTOM));
     FrameLayout * ui = FrameLayout_new();
     int32_t side = MenuKit_dp(self->ctx, 28);
@@ -146,7 +146,7 @@ void Carousel_build(Carousel *self, FrameLayout * root) {
         }
     }
     ViewGroup_addView(ui, headBox, LayoutParams_newG(-1, -2, (Gravity_TOP | Gravity_LEFT)));
-    TextView * close = MenuKit_pill(self->ctx, MenuKit_tr("Character default", "Padrão do personagem"), Carousel_anon2_new(self));
+    TextView * close = MenuKit_pill(self->ctx, MenuKit_tr("Default", "Padrão"), Carousel_anon2_new(self));
     ViewGroup_addView(ui, close, LayoutParams_newG(-2, -2, (Gravity_BOTTOM | Gravity_LEFT)));
     View * prev = MenuKit_arrowButton(self->ctx, false, Carousel_anon3_new(self));
     View * next = MenuKit_arrowButton(self->ctx, true, Carousel_anon4_new(self));
@@ -267,13 +267,9 @@ void Carousel_showStage(Carousel *self, bool animate) {
     }
 }
 
-/* parcial: 6 TODO */
+/* Cenario sem imagem: a grade verde do jogo. */
 Drawable * Carousel_fallbackDrawable(Carousel *self) {
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    int32_t id = J2C_TODO("metodo de objeto sem tipo", "getIdentifier");
-    if ((id != 0)) {
-        return J2C_TODO("metodo de objeto sem tipo", "getDrawable");
-    }
-    return GradientDrawable_new();
+    Bitmap * grid = MenuSkin_bitmap(self->ctx, "bg_grid");
+    return grid ? BitmapDrawable_new(grid) : GradientDrawable_vertical(0xFF0C8F0C, 0xFF065206);
 }
 

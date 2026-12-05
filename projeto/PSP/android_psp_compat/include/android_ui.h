@@ -45,6 +45,8 @@ void GradientDrawable_setCornerRadii(Drawable *d, const float radii[8]);   /* ap
 void GradientDrawable_setStroke(Drawable *d, int width, ColorInt c);
 Drawable *BitmapDrawable_new(Bitmap *b);                         /* nao toma posse do bitmap */
 static inline Drawable *BitmapDrawable_newResources(void *resources, Bitmap *b) { (void)resources; return BitmapDrawable_new(b); }
+Drawable *SliceDrawable_new(Bitmap *b, const int caps[4], float scale);   /* pontas fixas (esq, topo, dir, base), miolo estica; scale 0 = pela altura. Nao toma posse */
+Drawable *GradientDrawable_vertical(ColorInt top, ColorInt bottom);
 Drawable *StateListDrawable_new(void);
 void StateListDrawable_addState(Drawable *d, int stateMask, Drawable *child);   /* toma posse do filho */
 void  Drawable_free(Drawable *d);
@@ -137,6 +139,7 @@ void  TextView_setTextSizeUnit(View *v, int unit, float size);   /* COMPLEX_UNIT
 void  TextView_setGravity(View *v, int g);
 void  TextView_setTypeface(View *v, Typeface *t);
 void  TextView_setShadowLayer(View *v, float radius, float dx, float dy, ColorInt c);
+void  TextView_setOutline(View *v, float px, ColorInt c);       /* contorno em volta das letras (0 = sem) */
 void  TextView_setSingleLine(View *v, bool s);
 void  TextView_setMinWidth(View *v, int w); void TextView_setMinHeight(View *v, int h); void TextView_setMaxWidth(View *v, int w);
 void  TextView_setCompoundDrawable(View *v, Bitmap *left, int padding);      /* setCompoundDrawablesWithIntrinsicBounds(left,..) */
@@ -146,6 +149,7 @@ void  EditText_setInputType(View *v, int t);
 
 /* ---------- ImageView ---------- */
 void  ImageView_setImageBitmap(View *v, Bitmap *b);              /* nao toma posse */
+void  ImageView_setImageDrawable(View *v, Drawable *d);          /* toma posse (do Drawable, nao do bitmap) */
 void  ImageView_setScaleType(View *v, int t);
 void  ImageView_setAdjustViewBounds(View *v, bool a);
 

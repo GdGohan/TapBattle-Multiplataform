@@ -7,7 +7,11 @@
 
 Desenha pela GPU (SDL_Renderer). Pela CPU ficava entre 11 e 26 quadros por segundo; no Cemu, o título passou a 60. `--soft` volta para a CPU.
 
+No Cemu, use Vulkan. Em OpenGL, numa Intel HD 520, a imagem sai errada com o mesmo arquivo que funciona em Vulkan.
+
 Os avisos `RPLLoader: Section N uncompresses to...` do Cemu não são erro.
+
+No Cemu, use **Vulkan**. No OpenGL (testado com Intel HD 520) só aparecem cores chapadas, sem as imagens; a causa ainda não foi encontrada.
 
 ## Controles
 

@@ -1,0 +1,3 @@
+{
+ "prelude": "/* Port: carrega na hora e guarda so a imagem em uso (o Java tem cache e GC). */\nstatic Bitmap *il_cur;\n"
+}

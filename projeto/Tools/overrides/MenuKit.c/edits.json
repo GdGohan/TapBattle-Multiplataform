@@ -1,0 +1,17 @@
+{
+ "replace": [
+  [
+   "Typeface_create(\"sans-serif-black\", Typeface_ITALIC)",
+   "Typeface_create(Typeface_DEFAULT_BOLD, Typeface_BOLD | Typeface_ITALIC)"
+  ],
+  [
+   "    return lround(TypedValue_applyDimension(1, v, ap_displayMetrics()));",
+   "    return lround(TypedValue_applyDimension(1, v * MK_SCALE, ap_displayMetrics()));"
+  ],
+  [
+   "TextView_setTextSizeUnit(t, 2, sp);",
+   "TextView_setTextSizeUnit(t, 2, sp * MK_SCALE);"
+  ]
+ ],
+ "prelude": "#define MK_SCALE 0.72f   /* os menus foram feitos para um celular com 360 dp de altura; aqui sao 272 */\n"
+}

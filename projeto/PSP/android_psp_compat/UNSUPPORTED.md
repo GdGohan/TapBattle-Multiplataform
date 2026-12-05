@@ -43,3 +43,6 @@ A camada cobre só `android.*` (e `javax.microedition.khronos`/GLES). Ainda prec
   sem escala livre), áudio sem OGG (converter para MP3/AAC/AMR), tela típica 240x320, e os 92 MB de `assets/` teriam
   de ficar no cartão de memória (JSR-75 FileConnection), não no JAR.
 * Conclusão: só como versão reduzida (texturas menores, menos cenas carregadas) e com uma camada MIDP escrita à mão.
+
+- **JavaME:** é uma versão reduzida, escrita à parte (`projeto/platforms/javame`). Não tem cartas, história, loja, transformações, rede nem música.
+- **Linux ARM e iOS 3:** sem vídeos da História.

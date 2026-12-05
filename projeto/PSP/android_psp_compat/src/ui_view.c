@@ -24,6 +24,8 @@ void GradientDrawable_setCornerRadius(Drawable *d, float r) { d->radius = r; ui_
 void GradientDrawable_setCornerRadii(Drawable *d, const float r[8]) { float m = 0; for (int i = 0; i < 8; i++) if (r[i] > m) m = r[i]; d->radius = m; ui_dirty(); }
 void GradientDrawable_setStroke(Drawable *d, int w, ColorInt c) { d->strokeW = w; d->strokeC = c; ui_dirty(); }
 Drawable *BitmapDrawable_new(Bitmap *b) { Drawable *d = dnew(1); if (d) d->bmp = b; return d; }
+Drawable *SliceDrawable_new(Bitmap *b, const int caps[4], float scale) { Drawable *d = dnew(3); if (d) { d->bmp = b; d->scale = scale; if (caps) memcpy(d->cap, caps, sizeof d->cap); } return d; }
+Drawable *GradientDrawable_vertical(ColorInt top, ColorInt bottom) { Drawable *d = dnew(0); ColorInt c[2] = { top, bottom }; if (d) GradientDrawable_setColors(d, GradientDrawable_TOP_BOTTOM, c, 2); return d; }
 Drawable *StateListDrawable_new(void) { return dnew(2); }
 void StateListDrawable_addState(Drawable *d, int mask, Drawable *c) { if (d->nst < 8) { d->st[d->nst].mask = mask; d->st[d->nst].d = c; d->nst++; } }
 void Drawable_free(Drawable *d) { if (!d) return; for (int i = 0; i < d->nst; i++) Drawable_free(d->st[i].d); free(d); }
@@ -37,6 +39,22 @@ void Drawable_draw(const Drawable *d, Canvas *c, float l, float t, float r, floa
     return;
   }
   if (d->kind == 1) { if (!d->bmp || d->bmp->recycled) return; Paint p; Paint_init(&p, Paint_FILTER_BITMAP_FLAG); Paint_setAlpha(&p, (int)(255 * alpha)); RectF dst = { l, t, r, b }; Canvas_drawBitmapRect(c, d->bmp, NULL, &dst, &p); return; }
+  if (d->kind == 3) {                                       /* placa do menu: 3x3 pedacos */
+    if (!d->bmp || d->bmp->recycled) return;
+    int W = d->bmp->width, H = d->bmp->height; bool fix = d->scale > 0; float w = r - l, h = b - t, s = fix ? d->scale : h / (float)H;
+    float cl = d->cap[0] * s, cr = d->cap[2] * s, ct = fix ? d->cap[1] * s : 0, cb = fix ? d->cap[3] * s : 0;
+    if (cl + cr > w) { float k = w / (cl + cr); cl *= k; cr *= k; }
+    if (ct + cb > h) { float k = h / (ct + cb); ct *= k; cb *= k; }
+    int sx[4] = { 0, d->cap[0], W - d->cap[2], W }, sy[4] = { 0, fix ? d->cap[1] : 0, fix ? H - d->cap[3] : H, H };
+    float dx[4] = { l, floorf(l + cl + .5f), floorf(r - cr + .5f), r }, dy[4] = { t, floorf(t + ct + .5f), floorf(b - cb + .5f), b };
+    Paint p; Paint_init(&p, Paint_FILTER_BITMAP_FLAG); Paint_setAlpha(&p, (int)(255 * alpha));
+    for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) {
+      if (sx[x + 1] <= sx[x] || sy[y + 1] <= sy[y] || dx[x + 1] <= dx[x] || dy[y + 1] <= dy[y]) continue;
+      Rect src = { sx[x], sy[y], sx[x + 1], sy[y + 1] }; RectF dst = { dx[x], dy[y], dx[x + 1], dy[y + 1] };
+      Canvas_drawBitmapRect(c, d->bmp, &src, &dst, &p);
+    }
+    return;
+  }
   Paint p; Paint_init(&p, 0); RectF rr = { l, t, r, b }; Shader *sh = NULL;
   if (d->ncols >= 2) {
     float x0 = l, y0 = t, x1 = l, y1 = b;
@@ -205,7 +223,7 @@ void view_content_size(View *v, Spec ws, Spec hs, int *cw, int *ch) {
       else for (int i = 0; i < n; i++) { char b[512]; int l = ln[i] < 511 ? ln[i] : 511; memcpy(b, s + st[i], (size_t)l); b[l] = 0; float w = Paint_measureText(&p, b); if (w > wmax) wmax = w; }
       *cw = (int)ceilf(wmax) + extra; *ch = (int)ceilf(lh * (float)n); if (v->compound && v->compound->height > *ch) *ch = v->compound->height;
       if (v->kind == VK_EDIT && *cw < (int)(120 * ui_density())) *cw = (int)(120 * ui_density());
-      *cw = imax(*cw, v->minW); *ch = imax(*ch, v->minH); break;
+      *cw = imax(*cw, v->minW - v->pl - v->pr); *ch = imax(*ch, v->minH - v->pt - v->pb);   /* o minimo do Android ja inclui o padding */ break;
     }
     case VK_IMAGE:
       if (v->bmp) { *cw = v->bmp->width; *ch = v->bmp->height;

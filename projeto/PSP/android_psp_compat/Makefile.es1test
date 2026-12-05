@@ -1,0 +1,16 @@
+# Teste no PC do port de iOS 3 (ver test/es1_win.c): make -f Makefile.es1test SDL2=<.../i686-w64-mingw32>
+OBJD = es1_obj
+CF = -std=gnu99 -O2 -w -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -D_GNU_SOURCE -DTCB_ES1 -include include/ap_win_compat.h -Iinclude -Ithird_party -Isrc -I../../PORT_C -I../../PORT_C/include
+PORT = $(foreach f,$(wildcard ../../PORT_C/*.c),$(if $(findstring $$,$(f)),,$(f)))
+SRC = $(filter-out src/demo_main.c src/game_main.c src/sdl_main.c,$(wildcard src/*.c))
+OBJ = $(patsubst %.c,$(OBJD)/%.o,$(notdir $(SRC) $(PORT)))
+VPATH = src ../../PORT_C
+tcb_es1.exe: $(OBJ) $(OBJD)/es1_win.o
+	$(CC) $^ -o $@ -L$(SDL2)/lib -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lws2_32 -lole32 -static-libgcc -Wl,-Bstatic -lpthread
+$(OBJD)/es1_win.o: test/es1_win.c | $(OBJD)
+	$(CC) -O2 -w -I$(SDL2)/include/SDL2 -Dmain=SDL_main -c $< -o $@
+$(OBJD)/%.o: %.c | $(OBJD)
+	$(CC) $(CF) -include include/ap_gl_rename.h -MMD -MP -c $< -o $@
+-include $(OBJ:.o=.d)
+$(OBJD):
+	mkdir -p $(OBJD)

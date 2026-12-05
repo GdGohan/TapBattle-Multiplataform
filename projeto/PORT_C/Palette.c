@@ -116,7 +116,7 @@ void Palette_complete(int32_t * slots, const char * result) {
 void Palette__clinit(void) {
     Palette_TAG = "Palette";
     Palette_mshow3 = true;
-    Palette_slot = J2C_TODO("new de classe externa", "AtomicReferenceArray");
+    Palette_slot = (AtomicReferenceArray *)calloc(1, sizeof(AtomicReferenceArray)); if (Palette_slot) AtomicReferenceArray_init(Palette_slot, 31);
     Palette_z2 = false;
     Palette_first = false;
     Palette_gate = Gate_new();

@@ -121,6 +121,7 @@ Regex fora do subconjunto (grupos, `|`, `{n,m}`) devolve a string igual e regist
   NOT_TOUCH_MODAL deixa o toque passar ao jogo fora de itens clicaveis, NOT_FOCUSABLE deixa as teclas com o jogo. So AlertDialog/ProgressDialog escurecem o fundo.
 - A raiz da UI acompanha o framebuffer (`Display_configure(GS_W, GS_H, density = escala)`, `UiOverlay_resize()` no `TCB_resize`): os dp da UI escalam com a resolucao do PC.
 - `j2c.py`: `Externa.Aninhada.metodoEstatico(...)` (ex. `MenuKit.Overlay.create`) agora e resolvido (antes TODO).
+- **Atualização (2026-12-04):** os menus estão ligados e funcionando; veja `HISTORICO.md`. O texto abaixo é o estado antigo.
 - `Overlay` (MenuKit): `Overlay_create/show/dismiss` viram um Dialog fullscreen na sobreposicao. **Desligado por padrao** (`Overlay_create` devolve NULL, o menu cancela como antes;
   `TCB_MENUKIT=1` liga): MusicMenu/Picker/MenuStage dependem de Views/Drawables proprios (FxView, Slant, EqView, Chevron, ThreePartDrawable, SpotlightView) e StateListDrawable com
   `int[]` que o toolkit ainda nao cobre; com a camada ligada o heap corrompe (nao isolado). Overrides de `MenuKit_slant/plate/slantPressable/panelBackground/pressable/addFx` ja trocam esses

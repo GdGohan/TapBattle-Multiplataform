@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>English</string>
+	<key>CFBundleExecutable</key><string>tapbattle</string>
+	<key>CFBundleIdentifier</key><string>com.gdgohan.tapbattle.port</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>Tap Battle</string>
+	<key>CFBundleDisplayName</key><string>Tap Battle</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleSignature</key><string>????</string>
+	<key>CFBundleShortVersionString</key><string>1.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleIconFile</key><string>Icon.png</string>
+	<key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+	<key>MinimumOSVersion</key><string>3.1</string>
+	<key>LSRequiresIPhoneOS</key><true/>
+	<key>UIFileSharingEnabled</key><true/>
+	<key>UIStatusBarHidden</key><true/>
+	<key>UIInterfaceOrientation</key><string>UIInterfaceOrientationLandscapeRight</string>
+</dict>
+</plist>
