@@ -10,11 +10,11 @@ base = importlib.util.module_from_spec(sp)
 sp.loader.exec_module(base)
 ROOT = base.ROOT
 # Metodos de java.* que o CLDC 1.1 tem (so os usados aqui); qualquer outro interrompe a montagem.
-CLDC = {'Hashtable': 'get', 'Random': '<init> nextInt', 'Object': '<init> getClass equals hashCode', 'Math': 'abs min max sin cos sqrt ceil floor', 'System': 'getProperty arraycopy currentTimeMillis gc', 'Thread': '<init> start sleep',
+CLDC = {'Hashtable': 'get', 'Random': '<init> nextInt', 'Object': '<init> getClass equals hashCode', 'Math': 'abs min max sin cos sqrt ceil floor', 'System': 'getProperty arraycopy currentTimeMillis gc', 'Thread': '<init> start sleep join',
         'String': '<init> length charAt equals substring indexOf startsWith toCharArray valueOf getBytes trim compareTo', 'Class': 'getResourceAsStream',
-        'StringBuffer': '<init> append toString length', 'Integer': '<init> parseInt intValue toString', 'Throwable': 'printStackTrace', 'Exception': '<init> printStackTrace',
+        'StringBuffer': '<init> append toString length', 'Integer': '<init> parseInt intValue toString', 'Throwable': 'printStackTrace getMessage', 'Exception': '<init> printStackTrace',
         'RuntimeException': '<init>', 'Vector': '<init> copyInto addElement elementAt size removeAllElements', 'InputStream': 'read close available', 'DataInputStream': '<init> readShort readFully close',
-        'ByteArrayInputStream': '<init>', 'IOException': '<init>'}
+        'ByteArrayInputStream': '<init>', 'IOException': '<init> getMessage', 'OutputStream': 'write flush close'}
 
 
 def check(name, d):
@@ -55,8 +55,8 @@ def main():
     def compile(*a):
         subprocess.run([javac, '--release', '8', '-g:none', '-encoding', 'UTF-8', '-nowarn', '-Xlint:-options', *a], check=True)
     g = lambda *x: glob.glob(os.path.join(HERE, *x))
-    compile('-d', pc, *g('..', 'javame', 'pc', '*.java'), *g('pc', '*.java'))
-    compile('-cp', pc, '-d', app, *g('motor', '*.java'), *g('src', '*.java'))
+    compile('-d', pc, *g('..', 'javame', 'pc', '*.java'), *g('..', 'rede-jme', 'pc', '*.java'), *g('pc', '*.java'))
+    compile('-cp', pc, '-d', app, *g('motor', '*.java'), *g('src', '*.java'), *g('..', 'rede-jme', '*.java'))
     if not o.so_codigo:
         shutil.rmtree(res, ignore_errors=True)
         import dados
@@ -75,7 +75,7 @@ def main():
         if o.gcc:
             d.sounds(o.gcc)
     jar, bad = os.path.join(o.saida, 'TapBattle-M3G.jar'), []
-    man = 'MIDlet-Name: Tap Battle M3G\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: Tap Battle, /icon.png, Jogo\nMicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n'
+    man = 'MIDlet-Name: Tap Battle M3G\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: Tap Battle, /icon.png, Jogo\nMicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n' + base.PERMISSOES
     with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n' + man)
         for f in sorted(glob.glob(os.path.join(app, '*.class'))):

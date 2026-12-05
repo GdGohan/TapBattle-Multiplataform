@@ -24,6 +24,7 @@
 #include <sys/stat.h>
 #include "android_psp.h"
 #include "gles_backend.h"
+#include <math.h>
 #include "gles_stereo.h"
 #include "tcb_camera.h"
 #include "xr_openxr.h"
@@ -286,6 +287,7 @@ static void events(void) {
         if (e.key.keysym.sym >= SDLK_F1 && e.key.keysym.sym <= SDLK_F4) { g_auto = false; apply_scale(e.key.keysym.sym - SDLK_F1 + 1); }
         else if (e.key.keysym.sym == SDLK_F5) { g_auto = !g_auto; g_workAcc = 0; g_workN = 0; fprintf(stderr, "[render] automatico %s\n", g_auto ? "ligado" : "desligado"); }
         else if (e.key.keysym.sym == SDLK_F6 && tcb_camera_mode() >= 0) tcb_camera_next();
+        else if (e.key.keysym.sym == SDLK_F8 && tcb_anchor_mode() >= 0) tcb_anchor_next();
         else if (e.key.keysym.sym == SDLK_F7 && tcb_vr_mode() >= 0) tcb_vr_next();
         else if (e.key.keysym.sym == SDLK_F11) toggle_fullscreen();
 #endif
@@ -387,6 +389,32 @@ static void ui_pump(void) { { extern void tcb_test_pause(void); tcb_test_pause()
   g_frame++; if (g_shotDir && g_shotEvery > 0 && g_frame % g_shotEvery == 0) shot();
   in = false;
 }
+/* Arena no mundo: le o giroscopio e entrega o giro do quadro a tcb_camera.c. */
+#if SDL_VERSION_ATLEAST(2, 0, 9)
+static SDL_Sensor *g_gyroDev;
+static void gyro_open(void) {
+  if (SDL_InitSubSystem(SDL_INIT_SENSOR) == 0)
+    for (int i = 0; i < SDL_NumSensors() && !g_gyroDev; i++)
+      if (SDL_SensorGetDeviceType(i) == SDL_SENSOR_GYRO) g_gyroDev = SDL_SensorOpen(i);
+  tcb_anchor_allow(g_gyroDev != NULL || getenv("TCB_ANCHOR_TEST") != NULL);
+}
+static void anchor_frame(void) {
+  static uint64_t last; uint64_t now = SDL_GetPerformanceCounter();
+  float dt = last ? (float)(now - last) / (float)SDL_GetPerformanceFrequency() : 0.f; last = now;
+  if (dt > 0.1f) dt = 0.1f;
+  float r[3] = { 0.f, 0.f, 0.f };
+  if (g_gyroDev) SDL_SensorGetData(g_gyroDev, r, 3);
+  /* eixos do aparelho em pe (x direita, y cima): deitado, o giro para os lados e no eixo x e o para cima/baixo no y */
+  float k = SDL_GetDisplayOrientation(0) == SDL_ORIENTATION_LANDSCAPE_FLIPPED ? -1.f : 1.f;
+  float yaw = k * r[0], pitch = -k * r[1];
+  if (fabsf(yaw) < 0.02f) yaw = 0.f;                  /* deriva do sensor parado */
+  if (fabsf(pitch) < 0.02f) pitch = 0.f;
+  tcb_anchor_rotate(yaw * dt, pitch * dt);
+}
+#else
+static void gyro_open(void) {}
+static void anchor_frame(void) {}
+#endif
 /* Visor OpenXR: entrega o quadro lado a lado (sai do ar quando a opcao muda). */
 static void xr_frame(void) {
   static bool on; static uint32_t *px; static int pw, ph;
@@ -402,6 +430,7 @@ static void frame(void) {
   events();
   resize_script(g_frame);
   if (g_fitDirty) gpu_fit();                       /* entre quadros: nunca no meio do desenho */
+  anchor_frame();
   uint64_t t0 = SDL_GetPerformanceCounter();
   if (g_gpu) {
     SDL_SetRenderDrawColor(g_ren, 0, 0, 0, 255); SDL_RenderClear(g_ren);       /* barras da proporcao; o jogo desenha em 480x272 logicos */
@@ -669,6 +698,7 @@ int main(int argc, char **argv) {
   if (!root) root = base ? base : ".";
 #if !defined(TCB_LOWMEM) && !defined(TCB_SDL12) && !defined(__3DS__) && !defined(_3DS)
   tcb_vr_allow(true);                                      /* tela dividida por olho: menu "Modos de Jogo", Config/CameraVR.ini ou TCB_STEREO=phone|sbs|openxr */
+  gyro_open();
   if (tcb_vr_boot(root) == 3 && rendererArg == 0) {        /* visor: o quadro vai pela CPU e o alfa dele mostra a camera do visor */
     rendererArg = 1;
   }

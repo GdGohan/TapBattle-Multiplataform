@@ -382,6 +382,13 @@ public class ExtraModes {
         return tr("Câmera no cenário: desligada", "Camera stage: off");
     }
 
+    static String anchorText() {
+        int m = Stereo.anchorMode();
+        if (m == 1) return tr("Arena no mundo: média", "World arena: medium");
+        if (m == 2) return tr("Arena no mundo: grande", "World arena: large");
+        return tr("Arena no mundo: desligada", "World arena: off");
+    }
+
     static String vrText() {
         int m = Stereo.vrMode();
         if (m == 1) return tr("VR: óculos de celular", "VR: phone headset");
@@ -1187,6 +1194,14 @@ public class ExtraModes {
             b.add(button(ctx, vrText(), new Runnable() {
                 public void run() {
                     Stereo.nextVr();
+                    buildModeMenu();
+                }
+            }));
+        }
+        if (Stereo.anchorMode() >= 0) {
+            b.add(button(ctx, anchorText(), new Runnable() {
+                public void run() {
+                    Stereo.nextAnchor();
                     buildModeMenu();
                 }
             }));

@@ -27,4 +27,9 @@ public final class Stereo {
     public static int vrMode() { return -1; }
 
     public static void nextVr() {}
+
+    /** Arena no mundo (giroscopio/visor): -1 = nao tem; 0 = desligada, 1 = media, 2 = grande. */
+    public static int anchorMode() { return -1; }
+
+    public static void nextAnchor() {}
 }

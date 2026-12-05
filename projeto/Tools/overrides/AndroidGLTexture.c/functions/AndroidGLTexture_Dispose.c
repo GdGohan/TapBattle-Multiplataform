@@ -1,5 +1,10 @@
 void AndroidGLTexture_Dispose(AndroidGLTexture *self, GL10 * gl10) {
     AndroidGLTexture_releaseVideo(self, true);
+    if (self->decoder != NULL) {                              /* quadros do GIF: o port em C nao tem coletor de lixo */
+        for (int i = 0; i < J2CList_size(self->decoder->frames); i++) Bitmap_destroy((Bitmap *)J2CList_get(self->decoder->frames, i));
+        J2CList_clear(self->decoder->frames);
+        self->decoder = NULL;
+    }
     /* J2C_REVIEW: try/catch aproximado */
     if ((self->tex[0] != 0)) {
         {

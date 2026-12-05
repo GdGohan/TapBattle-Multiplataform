@@ -2,7 +2,7 @@
 TARGET = TCB_PSP
 OBJS = src/core.o src/graphics_base.o src/graphics_canvas.o src/view.o src/media.o \
        src/gles_core.o src/gles_psp.o src/gles_stereo.o src/tcb_camera.o src/tcb_http.o src/cam_psp.o src/xr_openxr.o src/platform_psp.o \
-       src/stb_impl.o src/concurrent.o src/animation.o src/system.o src/ui_view.o src/ui_draw.o src/ui_root.o src/ui_overlay.o src/ui_defaults.o src/net_util.o src/vorbis_impl.o src/mp3_impl.o src/gles_tiles.o src/video_core.o src/video_psp.o src/game_video.o src/tcb_video.o src/bgm.o src/game_main.o src/prof.o src/platform_net_psp.o \
+       src/stb_impl.o src/concurrent.o src/animation.o src/system.o src/ui_view.o src/ui_draw.o src/ui_root.o src/ui_overlay.o src/ui_defaults.o src/net_util.o src/vorbis_impl.o src/mp3_impl.o src/gles_tiles.o src/video_core.o src/video_tex.o src/video_psp.o src/game_video.o src/tcb_video.o src/bgm.o src/game_main.o src/prof.o src/platform_net_psp.o \
        $(patsubst ../../PORT_C/%.c,../../PORT_C/%.o,$(foreach f,$(wildcard ../../PORT_C/*.c),$(if $(findstring $$,$(f)),,$(f)))) \
        src/platform_osk_psp.o
 INCDIR  = include third_party src ../../PORT_C ../../PORT_C/include

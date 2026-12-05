@@ -1,5 +1,6 @@
 /* j2c v4: AndroidGLTexture */
 #include "j2c_all.h"
+#include "video_tex.h"
 
 const char * AndroidGLTexture_TAG;
 J2CList * AndroidGLTexture__registry;
@@ -114,7 +115,7 @@ void AndroidGLTexture_invalidateAll(void) {
             {
             if ((t->video != NULL)) {
                 {
-                VideoTexture_release(t->video, false);
+                tcb_vtex_close((TcbVTex *)t->video);
                 (t->video = NULL);
                 (t->isVideo = false);
                 }
@@ -130,8 +131,9 @@ void AndroidGLTexture_invalidateAll(void) {
     }
 }
 
+/* Textura de video: precisa do FFmpeg (src/video_tex.c). Funciona em ES 1.1 e ES 2.0. */
 bool AndroidGLTexture_isVideoSupported(void) {
-    return ((14 >= 14) && AndroidGLRender_isDeviceSupportGLES2());
+    return tcb_vtex_supported();
 }
 
 /* completo: 0 TODO */
@@ -313,7 +315,6 @@ bool AndroidGLTexture_initAPNG(AndroidGLTexture *self, GL10 * gl, int8_t * bArr,
     }
 }
 
-/* completo: 0 TODO */
 void AndroidGLTexture_updateAPNGFrame(AndroidGLTexture *self, GL10 * gl) {
     if ((gl == NULL)) {
         return;
@@ -349,6 +350,7 @@ void AndroidGLTexture_updateAPNGFrame(AndroidGLTexture *self, GL10 * gl) {
         (self->tex = J2C_NEWARR(int32_t, 1));
     }
     (self->textureCreated = AndroidGLTexture_uploadFrame(self, gl, frame, self->isSmooth));
+    Bitmap_destroy(frame);                                  /* a textura ja tem a copia */
     (self->apngIndex++);
     if ((self->apngIndex >= J2CList_size(self->apngFrames))) {
         {
@@ -365,83 +367,55 @@ void AndroidGLTexture_updateAPNGFrame(AndroidGLTexture *self, GL10 * gl) {
 }
 
 bool AndroidGLTexture_initVideo(AndroidGLTexture *self, GL10 * gl, int8_t * bArr, int32_t offset, int32_t length, int32_t kind, bool smooth) {
-    if ((!AndroidGLTexture_isVideoSupported())) {
-        {
-        Log_w(AndroidGLTexture_TAG, J2C_concat(J2C_concat("video (", FormatDetector_name(kind)), ") exige API 14+, ignorado"));
+    if (!AndroidGLTexture_isVideoSupported()) {
+        Log_w(AndroidGLTexture_TAG, J2C_concat(J2C_concat("video (", FormatDetector_name(kind)), "): build sem FFmpeg, ignorado"));
         return false;
-        }
     }
-    /* J2C_REVIEW: try/catch aproximado */
-    if ((self->tex == NULL)) {
-        (self->tex = J2C_NEWARR(int32_t, 1));
-    }
-    glGenTextures(1, (GLuint *)self->tex);
-    File * cache = ((Utility_activ != NULL) ? Context_getCacheDir(Utility_activ) : NULL);
-    VideoTexture * v = VideoTexture_open(cache, bArr, offset, length, FormatDetector_extension(kind), self->tex[0], smooth);
-    if ((v == NULL)) {
-        {
-        glDeleteTextures(1, (const GLuint *)self->tex);
-        (self->tex[0] = 0);
-        return false;
-        }
-    }
-    (self->video = v);
-    (self->width = VideoTexture_getWidth(v));
-    (self->height = VideoTexture_getHeight(v));
-    (self->isSmooth = smooth);
-    (self->isVideo = true);
-    (self->textureCreated = true);
-    if ((Utility_GIFtex != NULL)) {
-        J2CList_add(Utility_GIFtex, (void *)(self));
-    }
+    TcbVTex * v = tcb_vtex_open(bArr + offset, length);
+    if (!v) return false;
+    int w = 0, h = 0;
+    const uint32_t * px = tcb_vtex_frame(v, true, &w, &h);
+    Bitmap * b = px ? Bitmap_createBitmap(w, h, Bitmap_Config_ARGB_8888) : NULL;
+    if (!b) { tcb_vtex_close(v); return false; }
+    memcpy(b->pixels, px, (size_t)w * h * 4);
+    if (self->tex == NULL) self->tex = J2C_NEWARR(int32_t, 1);
+    self->isSmooth = smooth;
+    self->textureCreated = AndroidGLTexture_loadTexture__1(self, gl, b, smooth);
+    Bitmap_destroy(b);
+    if (!self->textureCreated) { tcb_vtex_close(v); return false; }
+    self->video = (VideoTexture *)v;                           /* no port, o campo guarda o decodificador proprio */
+    self->isVideo = true;
+    if (Utility_GIFtex != NULL) J2CList_add(Utility_GIFtex, (void *)(self));
     return true;
-    J2C_TODO("try/catch não traduzido", "Throwable");
 }
 
-/* completo: 0 TODO */
 void AndroidGLTexture_updateVideoFrame(AndroidGLTexture *self, GL10 * gl) {
-    if ((gl == NULL)) {
-        return;
-    }
-    if ((self->video == NULL)) {
-        {
-        (self->isVideo = false);
-        return;
-        }
-    }
+    if (gl == NULL) return;
+    if (self->video == NULL) { self->isVideo = false; return; }
     bool used = self->usedThisFrame;
-    (self->usedThisFrame = false);
-    VideoTexture_setWanted(self->video, used);
-    if ((!VideoTexture_update(self->video))) {
-        {
-        AndroidGLTexture_releaseVideo(self, true);
-        }
-    }
+    self->usedThisFrame = false;
+    int w = 0, h = 0;
+    const uint32_t * px = tcb_vtex_frame((TcbVTex *)self->video, used, &w, &h);
+    if (!px) return;                                           /* quadro igual ao anterior, ou textura fora da tela */
+    Bitmap * b = Bitmap_createBitmap(w, h, Bitmap_Config_ARGB_8888);
+    if (!b) return;
+    memcpy(b->pixels, px, (size_t)w * h * 4);
+    AndroidGLTexture_uploadFrame(self, gl, b, self->isSmooth);
+    Bitmap_destroy(b);
 }
 
-/* completo: 0 TODO */
 void AndroidGLTexture_pauseVideo(AndroidGLTexture *self) {
-    if ((self->video != NULL)) {
-        VideoTexture_pause(self->video);
-    }
+    if (self->video != NULL) tcb_vtex_pause((TcbVTex *)self->video, true);
 }
 
-/* completo: 0 TODO */
 void AndroidGLTexture_resumeVideo(AndroidGLTexture *self) {
-    if ((self->video != NULL)) {
-        VideoTexture_resume(self->video);
-    }
+    if (self->video != NULL) tcb_vtex_pause((TcbVTex *)self->video, false);
 }
 
-/* completo: 0 TODO */
 void AndroidGLTexture_releaseVideo(AndroidGLTexture *self, bool glValid) {
-    if ((self->video != NULL)) {
-        {
-        VideoTexture_release(self->video, glValid);
-        (self->video = NULL);
-        }
-    }
-    (self->isVideo = false);
+    (void)glValid;
+    if (self->video != NULL) { tcb_vtex_close((TcbVTex *)self->video); self->video = NULL; }
+    self->isVideo = false;
 }
 
 bool AndroidGLTexture_uploadFrame(AndroidGLTexture *self, GL10 * gl, Bitmap * frame, bool smooth) {
@@ -700,6 +674,11 @@ GL10 * AndroidGLTexture_glFor(GL10 * gl) {
 
 void AndroidGLTexture_Dispose(AndroidGLTexture *self, GL10 * gl10) {
     AndroidGLTexture_releaseVideo(self, true);
+    if (self->decoder != NULL) {                              /* quadros do GIF: o port em C nao tem coletor de lixo */
+        for (int i = 0; i < J2CList_size(self->decoder->frames); i++) Bitmap_destroy((Bitmap *)J2CList_get(self->decoder->frames, i));
+        J2CList_clear(self->decoder->frames);
+        self->decoder = NULL;
+    }
     /* J2C_REVIEW: try/catch aproximado */
     if ((self->tex[0] != 0)) {
         {

@@ -25,7 +25,7 @@ final class Fight {
   static int clash, clashT;                                               /* choque dos dois raios: positivo = jogador 1 na frente */
   static int fxX, fxY, fxT, fxKind, shake, stop, sound, clock, over;      /* over: 0 lutando, 1 ou 2 = quem venceu, 3 = empate */
   static boolean training;
-  private static int seed = 12345;
+  static int seed = 12345;
   private static final int[] aiT = new int[2], aiK = new int[2];
 
   static int rnd(int n) { seed = seed * 1103515245 + 12345; return ((seed >>> 16) & 32767) % n; }

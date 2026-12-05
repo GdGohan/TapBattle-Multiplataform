@@ -99,8 +99,26 @@ final class Modos {
     } catch (Exception e) { }
   }
 
+  // --- opcao: esconder o desenho do direcional e dos botoes na luta (os toques e as teclas continuam) ---
+  private static int pad = -1;
+  static boolean semPad() {
+    if (pad < 0) {
+      pad = 0;
+      try { RecordStore r = RecordStore.openRecordStore("tcbpad", true); if (r.getNumRecords() > 0) pad = r.getRecord(1)[0] & 1; r.closeRecordStore(); } catch (Exception e) { }
+    }
+    return pad == 1;
+  }
+  private static void trocarPad() {
+    pad = semPad() ? 0 : 1;
+    try {
+      RecordStore r = RecordStore.openRecordStore("tcbpad", true); byte[] b = {(byte) pad};
+      if (r.getNumRecords() == 0) r.addRecord(b, 0, 1); else r.setRecord(1, b, 0, 1);
+      r.closeRecordStore();
+    } catch (Exception e) { }
+  }
+
   // --- teclas e toque ---
-  private static int itens() { return tela == MENU ? 4 : 2; }
+  private static int itens() { return tela == MENU ? 5 : 2; }
   /** 1 cima, 2 baixo, 3 esquerda, 4 direita, 5 confirma. */
   static void tecla(int k) {
     int n = itens();
@@ -111,7 +129,8 @@ final class Modos {
   static void voltar() { fechar(2); }
   private static void escolher(int i) {
     if (tela == MENU) {
-      if (i == 3) { fechar(2); return; }
+      if (i == 3) { trocarPad(); mudou = true; return; }
+      if (i == 4) { fechar(2); return; }
       modo = i == 1 ? TORNEIO : i == 2 ? MISSAO : NADA;
       fechar(0);
     } else fechar(i == 0 ? 0 : 2);
@@ -122,7 +141,7 @@ final class Modos {
       if (x >= bx(i) && x < bx(i) + bw() && y >= by(i) && y < by(i) + bh()) { sel = i; escolher(i); return; }
   }
   private static int bx(int i) { return tela == MENU ? 140 : i == 0 ? 256 : 94; }
-  private static int by(int i) { return tela == MENU ? 76 + i * 46 : 270; }
+  private static int by(int i) { return tela == MENU ? 54 + i * 43 : 270; }
   private static int bw() { return tela == MENU ? 200 : 130; }
   private static int bh() { return tela == MENU ? 36 : 36; }
 
@@ -164,10 +183,10 @@ final class Modos {
     caixa(-gw.iScreenOffsetX, 0, gw.iScreenScalWidth, 44, 0xff283860);
     if (tela == MENU) {
       texto(tr("Modos de jogo", "Game modes"), 240, 6, 400, 32, 0xffd34d);
-      String[] it = {"Arcade", tr("Torneio", "Tournament"), "Mission 100", tr("Voltar", "Back")};
-      for (int i = 0; i < 4; i++) { caixa(bx(i), by(i), bw(), bh(), i == sel ? 0xffe07000 : 0xff304060); texto(it[i], 240, by(i) + 6, bw() - 12, bh() - 12, 0xffffff); }
+      String[] it = {"Arcade", tr("Torneio", "Tournament"), "Mission 100", tr("Botoes na tela: ", "On-screen pad: ") + (semPad() ? tr("nao", "off") : tr("sim", "on")), tr("Voltar", "Back")};
+      for (int i = 0; i < 5; i++) { caixa(bx(i), by(i), bw(), bh(), i == sel ? 0xffe07000 : 0xff304060); texto(it[i], 240, by(i) + 6, bw() - 12, bh() - 12, 0xffffff); }
       int r = recorde();
-      if (r > 0) texto(tr("Recorde no Mission 100: luta ", "Mission 100 best: fight ") + r, 240, 266, 440, 20, 0xc0c8e0);
+      if (r > 0) texto(tr("Recorde no Mission 100: luta ", "Mission 100 best: fight ") + r, 240, 276, 440, 20, 0xc0c8e0);
     } else {
       String t = modo == TORNEIO ? (etapa == lutas - 1 ? tr("Torneio - Final", "Tournament - Final") : tr("Torneio - Rodada ", "Tournament - Round ") + (etapa + 1) + "/" + lutas)
           : "Mission 100 - " + tr("Luta ", "Fight ") + (etapa + 1) + "/" + lutas;

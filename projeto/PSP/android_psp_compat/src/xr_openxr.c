@@ -161,7 +161,8 @@ static unsigned __stdcall run(void *arg) {
       q[e].type = XR_TYPE_COMPOSITION_LAYER_QUAD; q[e].layerFlags = alpha ? XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT : 0; q[e].space = space;
       q[e].eyeVisibility = e ? XR_EYE_VISIBILITY_RIGHT : XR_EYE_VISIBILITY_LEFT; q[e].subImage.swapchain = sc;
       q[e].subImage.imageRect.offset.x = e ? sw / 2 : 0; q[e].subImage.imageRect.extent.width = sw / 2; q[e].subImage.imageRect.extent.height = sh;
-      q[e].pose.orientation.w = 1.f; q[e].pose.position.z = -SCREEN_DIST; q[e].size.width = SCREEN_W; q[e].size.height = sw ? SCREEN_W * (float)sh / (float)sw : 1.f;
+      q[e].pose.orientation.w = 1.f; q[e].pose.position.z = -SCREEN_DIST; float qw = SCREEN_W * tcb_anchor_zoom();      /* arena no mundo: a tela cresce e se acompanha com a cabeca */
+      q[e].size.width = qw; q[e].size.height = sw ? qw * (float)sh / (float)sw : 1.f;
       ly[e] = (const XrCompositionLayerBaseHeader *)&q[e];
     }
     XrFrameEndInfo fe = { XR_TYPE_FRAME_END_INFO }; fe.displayTime = fs.predictedDisplayTime;

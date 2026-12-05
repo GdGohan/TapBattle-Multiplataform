@@ -597,8 +597,22 @@ jobs:
           curl -fL -o /tmp/sdk.txz https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS9.3.sdk.tar.xz
           tar -xJf /tmp/sdk.txz -C /tmp
 
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-ios3
+          key: ffmpeg-ios3-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico armv7 (videos e texturas de video)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg_ios.sh /tmp/ff-ios3 armv7 /tmp/iPhoneOS9.3.sdk 3.1 || echo "::warning::FFmpeg nao compilou para iOS 3; os videos serao pulados"
+
       - name: Compilar
-        run: sh projeto/platforms/ios3/build.sh /tmp/iPhoneOS9.3.sdk build-ios3
+        run: |
+          sh projeto/platforms/ios3/build.sh /tmp/iPhoneOS9.3.sdk build-ios3 /tmp/ff-ios3 || {
+            echo "::warning::iOS 3 nao ligou com o FFmpeg; compilando sem video"
+            rm -rf build-ios3; sh projeto/platforms/ios3/build.sh /tmp/iPhoneOS9.3.sdk build-ios3; }
 
       - uses: actions/upload-artifact@v4
         with:
@@ -823,8 +837,8 @@ jobs:
       - name: Compilar o codigo Java (sem assets)
         run: |
           mkdir -p /tmp/jm/pc /tmp/jm/app
-          javac --release 8 -g:none -encoding UTF-8 -Xlint:-options -d /tmp/jm/pc projeto/platforms/javame/pc/*.java
-          javac --release 8 -g:none -encoding UTF-8 -Xlint:-options -cp /tmp/jm/pc -d /tmp/jm/app projeto/platforms/javame/src/*.java
+          javac --release 8 -g:none -encoding UTF-8 -Xlint:-options -d /tmp/jm/pc projeto/platforms/javame/pc/*.java projeto/platforms/rede-jme/pc/*.java
+          javac --release 8 -g:none -encoding UTF-8 -Xlint:-options -cp /tmp/jm/pc -d /tmp/jm/app projeto/platforms/javame/src/*.java projeto/platforms/rede-jme/*.java
           ls /tmp/jm/app | head -20
 
       - name: Compilar e verificar a versao M3G (sem assets)
@@ -847,7 +861,7 @@ jobs:
       - name: Montar a versao M3G (jogo original, MIDP 2.0 + JSR-184)
         if: ${{ needs.assets.result == 'success' }}
         run: |
-          python3 projeto/platforms/javame-m3g/montar.py /tmp/in/assets --saida build-javame-m3g --gcc "$(command -v gcc)"
+          python3 projeto/platforms/javame-m3g/montar.py /tmp/in/assets --cartas --saida build-javame-m3g --gcc "$(command -v gcc)"
           ls -la build-javame-m3g/*.jar build-javame-m3g/*.jad
 
       - uses: actions/upload-artifact@v4

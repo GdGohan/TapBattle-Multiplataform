@@ -3,7 +3,8 @@ import javax.microedition.m3g.*;
 import javax.microedition.midlet.MIDlet;
 
 /** Tela: chama o motor original e liga teclas e toque a ele. O jogo tem 480x320 pontos e e girado em celulares de tela em pe. */
-final class Screen extends Canvas implements Runnable {
+final class Screen extends Canvas implements Runnable, Link.Dono {
+  private static Screen self;
   private final GlobalWork gw = new GlobalWork();
   private final TCBManajer tm = new TCBManajer();
   private final MIDlet app;
@@ -14,7 +15,12 @@ final class Screen extends Canvas implements Runnable {
   private int vw, vh, vx, vy, keys, steps = 1, cx = 240, cy = 160, cursor;
   private long last;
 
-  Screen(MIDlet m) { app = m; Utility.gw = gw; setFullScreenMode(true); }
+  Screen(MIDlet m) { app = m; self = this; Utility.gw = gw; setFullScreenMode(true); }
+
+  // --- dois jogadores: o motor chama conectar() e espera gw.iBluetoothOK virar 1 (ligado) ou -1 (desistiu) ---
+  static void conectar() { self.gw.iBluetoothOK = 0; new Link(self.app, self).abrir(); }
+  public void ligado(Link l) { BluetoothManajer.getInstance().ligar(l); keys = 0; Display.getDisplay(app).setCurrent(this); gw.iBluetoothOK = 1; }
+  public void desistiu() { keys = 0; Display.getDisplay(app).setCurrent(this); gw.iBluetoothOK = -1; }
 
   void open() { if (!run) { run = true; new Thread(this).start(); } }
   void close() { run = false; SoundEffect.getInstance().stopBgm(); }

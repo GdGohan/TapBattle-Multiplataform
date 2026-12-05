@@ -125,6 +125,9 @@ def cldc(d):
     return struct.pack('>IHHH', 0xCAFEBABE, 0, 47, len(pool)) + head + out
 
 
+PERMISSOES = 'MIDlet-Permissions-Opt: ' + ', '.join('javax.microedition.io.Connector.' + p for p in ('bluetooth.client', 'bluetooth.server', 'socket', 'serversocket')) + '\n'
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('assets')
@@ -145,8 +148,8 @@ def main():
 
     def compile(*a):
         subprocess.run([javac, '--release', '8', '-g:none', '-encoding', 'UTF-8', '-Xlint:-options', *a], check=True)
-    compile('-d', pc, *glob.glob(os.path.join(HERE, 'pc', '*.java')))                               # javax.microedition para o PC
-    compile('-cp', pc, '-d', app, *glob.glob(os.path.join(HERE, 'src', '*.java')))
+    compile('-d', pc, *glob.glob(os.path.join(HERE, 'pc', '*.java')), *glob.glob(os.path.join(HERE, '..', 'rede-jme', 'pc', '*.java')))                               # javax.microedition para o PC
+    compile('-cp', pc, '-d', app, *glob.glob(os.path.join(HERE, 'src', '*.java')), *glob.glob(os.path.join(HERE, '..', 'rede-jme', '*.java')))
     import recursos
     chars = [int(c) for c in o.chars.split(',')]
     for w in map(int, o.telas.split(',')):
@@ -156,7 +159,7 @@ def main():
             recursos.generate(o.assets, res, w, chars, font, o.gcc)
         jar = os.path.join(o.saida, 'TapBattle-%d.jar' % w)
         man = 'MIDlet-Name: Tap Battle\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: Tap Battle, /icon.png, Tcb\n' \
-              'MicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n'
+              'MicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n' + PERMISSOES
         with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n' + man, zipfile.ZIP_DEFLATED)
             for f in sorted(glob.glob(os.path.join(app, '*.class'))):

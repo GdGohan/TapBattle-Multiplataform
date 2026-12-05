@@ -48,8 +48,11 @@ Na coluna **Onde**:
 | Clima | Efeitos animados na frente do cenário | Todos, sem teste |
 | Zoom da câmera | Ajustável por arquivo | Todos, sem teste |
 | Cenas de golpe | Animações em XML e vídeos durante a luta | Todos, sem teste |
-| Texturas animadas e modelos 3D | GIF, APNG, vídeo e OBJ dentro dos personagens e cenários | Android |
+| Texturas animadas | GIF e APNG dentro dos personagens e cenários | Todos, sem teste no jogo |
+| Texturas de vídeo | MP4 e WebM (com transparência) como textura | Android, PC, macOS, iOS e iOS 3, sem teste no jogo |
+| Modelos 3D | OBJ dentro dos personagens e cenários | Android |
 | Câmera no cenário | A imagem da câmera vira o fundo da luta | Ports |
+| Arena no mundo | A luta fica maior que a tela e você a acompanha girando o aparelho ou a cabeça | Android, iOS e OpenXR, sem teste em aparelho |
 | VR e 3D | Óculos de celular, TV 3D, OpenXR e a tela do 3DS | Ports |
 
 ## Menus, loja e som
@@ -70,6 +73,7 @@ Na coluna **Onde**:
 |---|---|---|
 | Controle e teclado | Jogam a luta, os menus e os minijogos | Todos |
 | Luta em rede local | Dois aparelhos na mesma rede | Todos, menos o navegador |
+| Dois jogadores no JavaME | Bluetooth ou Wi-Fi, nas duas versões | JavaME, sem teste em celular |
 | Lobby online | Lista de jogadores e convites | Android |
 
 ## Para quem faz mods

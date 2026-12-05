@@ -1,6 +1,6 @@
 import java.io.*;
 
-/* Pecas pequenas que o motor original espera do Android. Rede, loja e Bluetooth ficam desligados. */
+/* Pecas pequenas que o motor original espera do Android. A loja fica desligada. */
 final class GL10 { }
 final class Conta {
   static String[] split(String s, String sep) {
@@ -57,7 +57,7 @@ final class GlobalWork {
   int iAppFree, iBluetoothOK, iSmapEnd, iLocale, iFrameScalWidth, iFrameScalHeight, iScreenBaseWidth, iScreenBaseHeight, iScreenDrawOffsetX, iScreenDrawOffsetY,
     iScreenOffsetX, iScreenOffsetY, iScreenScalWidth, iScreenScalHeight, iScreenScalWidthMax = 568;
 }
-final class View { void SmapStart() { } void BluetoothStart() { Utility.gw.iBluetoothOK = -1; } void startBrowser(String s) { } }
+final class View { void SmapStart() { } void BluetoothStart() { Screen.conectar(); } void startBrowser(String s) { } }
 final class GlobalH {
   static final boolean isPriv = false;
   static final String[] dataFolder = { "common", "select0", "back", "back", "bobj", "bobj", "char", "chardemo", "charf", "effect", "demo_00", "demo_08", "font00", "card_preview", "gamedata", "text00", "card" };
@@ -77,18 +77,4 @@ final class Downloader {
   byte[] GetData() { return null; }
   int GetSize() { return -1; }
   boolean isDownload() { return false; }
-}
-final class BluetoothManajer {
-  private static final BluetoothManajer B = new BluetoothManajer();
-  static BluetoothManajer getInstance() { return B; }
-  static void clearInstance() { }
-  static int u8(byte b) { return b & 255; }
-  static int readShortLE(byte[] b, int o) { return b[o] & 255 | (b[o + 1] & 255) << 8; }
-  static int readIntLE(byte[] b, int o) { return readShortLE(b, o) | readShortLE(b, o + 2) << 16; }
-  void dispose() { } void reset() { } void clearData() { } void setData(byte[] b) { } void ReadStop(boolean b) { }
-  byte[] getData() { return null; }
-  byte[] getSendData() { return null; }
-  int getReadDataSize() { return 0; }
-  boolean isConnect() { return false; }
-  boolean isServer() { return true; }
 }

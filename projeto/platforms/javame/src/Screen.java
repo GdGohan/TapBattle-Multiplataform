@@ -11,11 +11,11 @@ import javax.microedition.media.Player;
 import javax.microedition.rms.RecordStore;
 
 /** Menus, desenho da luta, botoes e sons. 20 quadros por segundo; a luta anda 3 passos por quadro. */
-final class Screen extends Canvas implements Runnable {
-  private static final int TITLE = 0, MENU = 1, PICK = 2, VS = 3, FIGHT = 4, PAUSE = 5, END = 6, HELP = 7, ESC = 512;
+final class Screen extends Canvas implements Runnable, Link.Dono {
+  private static final int TITLE = 0, MENU = 1, PICK = 2, VS = 3, FIGHT = 4, PAUSE = 5, END = 6, HELP = 7, WAIT = 8, ESC = 512, NET = 3;
   private static final int TC = Graphics.TOP | Graphics.HCENTER, TL = Graphics.TOP | Graphics.LEFT, TR = Graphics.TOP | Graphics.RIGHT;
   private static final String[] NAME = {"Goku", "Kuririn", "Gohan", "Piccolo", "Vegeta", "Freeza", "Cell", "Trunks", "Majin Boo", "Goku SSJ3", "Gotenks", "Bardock", "Vegetto", "Lutador"};
-  private static final String[] MENUS = {"Arcade", "Versus CPU", "Treino", "Controles", "Som", "Sair"};
+  private static final String[] MENUS = {"Arcade", "Versus CPU", "Treino", "2 jogadores", "Controles", "Som", "Sair"};
   private static final String[] KEYS = {"4 e 6: andar", "2: pular", "8: defender", "5: atacar", "8+5: golpe forte", "7: energia", "9: golpe final", "1: carregar", "0: pausa"};
   private static final String[] SND = {"hit", "forte", "boom", "raio", "ki", "dash", "menu"};
 
@@ -33,10 +33,22 @@ final class Screen extends Canvas implements Runnable {
   private boolean mute, ready, playing;
   private Font f;
   private String err;
+  /* dois jogadores: os dois aparelhos rodam a mesma luta e trocam so os botoes (a luta e deterministica) */
+  private static final int ATRASO = 3;                                  // quadros entre apertar e valer, para esconder a rede
+  private Rede net;
+  private Link pronto;
+  private volatile boolean desistiu;
+  private int local, ra;                                                // 0: P1 (quem criou a sala); ra: semente do desenho
+  private final int[] meus = new int[ATRASO + 1];
+  private int frames;
+  private String aviso;
 
   Screen(Tcb a) { app = a; setFullScreenMode(true); }
   synchronized void open() { if (!on) { on = true; new Thread(this).start(); } }
-  void close() { on = false; music(false); }
+  void close() { on = false; music(false); soltar(); }
+  public void ligado(Link l) { pronto = l; }
+  public void desistiu() { desistiu = true; }
+  private void soltar() { if (net != null) net.fechar(); net = null; }
   protected void hideNotify() { held = 0; if (st == FIGHT) hits |= ESC; }
 
   /* ---------------------------------------------------------------- recursos */
@@ -108,8 +120,32 @@ final class Screen extends Canvas implements Runnable {
 
   private void go(int s) { st = s; sel = 0; tick = 0; hits = 0; held = 0; }
 
+  /** Ligacao feita ou desfeita: tratada aqui, na thread do jogo. */
+  private void rede() {
+    if (pronto != null) {
+      Link l = pronto; pronto = null;
+      net = new Rede(l); local = l.servidor ? 0 : 1; mode = NET;
+      app.mostrar(this);
+      net.enviar('T', count);
+      round = 0; go(PICK);
+    }
+    if (desistiu) { desistiu = false; app.mostrar(this); go(MENU); }
+    if (net != null && net.caiu()) { soltar(); if (st != END) { aviso = "A conexao caiu"; go(END); } }
+  }
+
+  /** Depois de escolher: espera o outro mandar o lutador dele. */
+  private void esperar() {
+    hits = 0;
+    if (net.disponivel() < 4) return;
+    int t = net.ler(), n = net.ler(), c = net.ler(), v = net.ler();
+    if (t != 'T' || c != 'C' || n != count || v >= count) { soltar(); aviso = "Versoes diferentes do jogo"; go(END); return; }
+    who[1 - local] = v; stageNo = 0; go(VS);
+  }
+
   private void update() throws Exception {
     tick++;
+    rede();
+    if (st == WAIT) { if ((hits & ESC) != 0) { soltar(); go(MENU); } else esperar(); return; }
     if (st == FIGHT) { battle(); return; }
     if (st == VS) { if (tick == 2) { load(0, who[0]); load(1, who[1]); } if (tick > 30) begin(false); return; }
     int b = hits, n = st == MENU ? MENUS.length : st == PICK ? count : st == PAUSE ? 2 : 1, col = st == PICK ? cols() : 1;
@@ -125,18 +161,20 @@ final class Screen extends Canvas implements Runnable {
     else if (st == MENU) {
       if (esc) go(TITLE);
       else if (ok && sel < 3) { mode = sel; round = 0; go(PICK); }
-      else if (ok && sel == 3) go(HELP);
-      else if (ok && sel == 4) { mute = !mute; store(); }
+      else if (ok && sel == 3) { aviso = null; new Link(app, this).abrir(); }
+      else if (ok && sel == 4) go(HELP);
+      else if (ok && sel == 5) { mute = !mute; store(); }
       else if (ok) { on = false; app.quit(); }
     } else if (st == PICK) {
-      if (esc) { if (round == 1) round = 0; else go(MENU); }
+      if (esc) { if (round == 1) round = 0; else { soltar(); go(MENU); } }
+      else if (ok && mode == NET) { who[local] = sel; net.enviar('C', sel); go(WAIT); }
       else if (ok) {
         who[round] = sel;
         if (round == 0 && mode == 1) round = 1; else { stageNo = 0; if (mode != 1) rival(); go(VS); }
       }
     } else if (st == PAUSE) { if (esc || ok && sel == 0) { st = FIGHT; sel = 0; held = 0; } else if (ok) go(MENU); }
     else if (ok || esc) {                                                 /* fim da luta */
-      if (esc || mode != 0) go(MENU);
+      if (esc || mode != 0) { soltar(); aviso = null; go(MENU); }
       else if (wins[0] < 2) go(VS);                                       /* perdeu no arcade: tenta de novo */
       else if (++stageNo < rivals()) { rival(); go(VS); } else go(MENU);
     }
@@ -148,14 +186,46 @@ final class Screen extends Canvas implements Runnable {
   private void begin(boolean next) {
     if (!next) { wins[0] = wins[1] = 0; if (song != null) try { song.setMediaTime(0); } catch (Exception e) { } }
     Fight.training = mode == 2; Fight.reset(next); go(FIGHT); round = wins[0] + wins[1] + 1;
+    if (mode == NET) {                                                  // a mesma semente nos dois; botoes vazios cobrem o atraso
+      if (!next) Fight.seed = 1;
+      frames = 0;
+      for (int i = 0; i < ATRASO; i++) net.botoes(0, 0);
+    }
+  }
+
+  /** Um quadro da luta em rede: so anda quando os botoes do outro ja chegaram. */
+  private boolean passoRede() {
+    if (net.disponivel() < 2) return false;
+    int b = hits; hits = 0;
+    net.botoes((held | b) & 255, held & 255);
+    meus[frames % meus.length] = ((held | b) & 255) << 8 | (held & 255);
+    int r = net.ler() << 8 | net.ler();
+    int m = frames < ATRASO ? 0 : meus[(frames - ATRASO) % meus.length];
+    frames++;
+    for (int i = 0; i < 3; i++) {
+      int a = i < 2 ? m >> 8 : m & 255, o = i < 2 ? r >> 8 : r & 255;
+      Fight.step(local == 0 ? a : o, local == 0 ? o : a);
+    }
+    return true;
   }
 
   private void battle() {
+    if (mode == NET) {
+      if ((hits & ESC) != 0) { soltar(); aviso = "Voce saiu da luta"; go(END); return; }
+      if (tick < 34 || !passoRede()) { if (tick >= 34) tick--; return; }
+      depois();
+      return;
+    }
     int b = hits, lv = mode == 0 ? Math.min(12, stageNo + 1) : 5;
     hits = 0;
     if ((b & ESC) != 0) { int t = tick; go(PAUSE); tick = t; return; }
     if (tick < 34) return;
     for (int i = 0; i < 3; i++) { Fight.step(held | b, mode == 2 ? 0 : Fight.cpu(1, lv)); if (i == 1) b = 0; }
+    depois();
+  }
+
+  /** Sons, fim do round e fim da luta. */
+  private void depois() {
     int s = Fight.sound; Fight.sound = 0;
     for (int i = 0; i < 6; i++) if ((s >> i & 1) != 0) { play(i); break; }
     if (Fight.over == 0) { sel = 0; return; }
@@ -261,22 +331,24 @@ final class Screen extends Canvas implements Runnable {
     else if (st == MENU) {
       g.drawImage(title, W / 2, Math.min(4, listY(MENUS.length) - title.getHeight() - 2), TC);
       String[] m = new String[MENUS.length];
-      for (int i = 0; i < m.length; i++) m[i] = i == 4 ? mute ? "Som: desligado" : "Som: ligado" : i == 0 && best > 0 ? "Arcade (recorde " + best + ")" : MENUS[i];
+      for (int i = 0; i < m.length; i++) m[i] = i == 5 ? mute ? "Som: desligado" : "Som: ligado" : i == 0 && best > 0 ? "Arcade (recorde " + best + ")" : MENUS[i];
       list(g, m);
     } else if (st == HELP) { int y = (H - KEYS.length * row()) / 2; panel(g, y - 4, KEYS.length * row() + 8); for (int i = 0; i < KEYS.length; i++) text(g, KEYS[i], W / 2, y + i * row(), 0xFFFFFF, TC); }
     else if (st == PICK) pick(g);
+    else if (st == WAIT) text(g, "Esperando o outro...", W / 2, mid, 0xFFFFFF, TC);
     else if (st == VS) {
       text(g, name(who[0]), W / 2, mid - 2 * row(), 0xFFD000, TC); text(g, "contra", W / 2, mid - row(), 0xFFFFFF, TC); text(g, name(who[1]), W / 2, mid, 0xFF7040, TC);
       if (mode == 0) text(g, "Luta " + (stageNo + 1) + " de " + rivals(), W / 2, mid + 2 * row(), 0xFFFFFF, TC);
+    } else if (aviso != null) { text(g, aviso, W / 2, mid - row(), 0xFFE34D, TC); text(g, "5: menu", W / 2, mid + row(), 0xFFFFFF, TC);
     } else {
-      boolean w = wins[0] >= 2;
+      boolean w = wins[mode == NET ? local : 0] >= 2;
       label(g, w ? 4 : 5, H / 3);
       text(g, mode != 0 ? "5: menu" : !w ? "5: tentar de novo" : stageNo >= rivals() - 1 ? "Arcade completo!" : "5: próxima luta", W / 2, mid, 0xFFFFFF, TC);
     }
   }
 
   private void pick(Graphics g) {
-    text(g, round == 0 ? "Escolha o lutador" : "Escolha o rival", W / 2, 2, 0xFFFFFF, TC);
+    text(g, round == 0 ? mode == NET ? local == 0 ? "Voce e o jogador 1" : "Voce e o jogador 2" : "Escolha o lutador" : "Escolha o rival", W / 2, 2, 0xFFFFFF, TC);
     int c = cols(), s = cell(), top = f.getHeight() + 4, x0 = (W - c * s) / 2;
     for (int i = 0; i < count; i++) {
       int x = x0 + i % c * s, y = top + i / c * s;
@@ -288,6 +360,8 @@ final class Screen extends Canvas implements Runnable {
     }
     text(g, name(sel), W / 2, Math.min(H - f.getHeight() - 2, top + (count + c - 1) / c * s + 4), 0xFFD000, TC);
   }
+
+  private int acaso(int n) { ra = ra * 1103515245 + 12345; return ((ra >>> 16) & 32767) % n; }
 
   private void arena(Graphics g) {
     int world = Fight.WORLD * k >> 8, r = k / 8, base = H - (hasPointerEvents() ? H / 4 : H / 6);
@@ -301,7 +375,7 @@ final class Screen extends Canvas implements Runnable {
       int p = Fight.mv[1] >= Fight.HIT1 ? i : 1 - i, x = (Fight.x[p] * k >> 16) - cam, y = base + (Fight.y[p] * k >> 16), m = Fight.mv[p];
       g.setColor(0x4A7A28); g.fillArc(x - r, floor - r / 6, r * 2, r / 3 + 1, 0, 360);
       if (m == Fight.CHARGING) for (int j = 0; j < 12; j++) {
-        int a = Fight.rnd(r * 3) - r * 3 / 2, h = Fight.rnd(r * 2) + r;
+        int a = acaso(r * 3) - r * 3 / 2, h = acaso(r * 2) + r;
         g.setColor(j % 3 == 0 ? 0xFFFFFF : 0xFFE95A); g.drawLine(x + a, y, x + a, y - h); g.drawLine(x + a + 1, y, x + a + 1, y - h * 2 / 3);
       }
       boolean flip = Fight.dir[p] < 0;

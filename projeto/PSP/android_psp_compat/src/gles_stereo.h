@@ -18,6 +18,11 @@ void  gles_stereo_set_depth(float d);               /* profundidade dos proximos
 float gles_stereo_depth(void);
 float gles_stereo_depth_for_prio(int prio);         /* camada do objeto do jogo -> profundidade */
 bool  gles_stereo_active(void);
+/* "Arena no mundo": os desenhos marcados como mundo sao ampliados (zoom) e deslocados; o resto (HUD, menus) fica preso na tela.
+ * ox/oy = deslocamento em fracao da largura/altura. zoom <= 1 desliga. */
+void  gles_stereo_set_view(float zoom, float ox, float oy);
+void  gles_stereo_set_world(bool on);               /* proximos desenhos fazem parte da arena */
+bool  gles_stereo_world(void);
 void  gles_stereo_fill(bool on);                    /* VR: proximos desenhos enchem a vista do olho (camera), sem as barras do jogo */
 float gles_stereo_fill_aspect(float normal);        /* proporcao largura/altura que um desenho "fill" ocupa na tela */
 void  gles_stereo_unmap(float *x, float *y, float w, float h);   /* toque na tela dividida -> coordenada do jogo */

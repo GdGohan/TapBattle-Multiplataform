@@ -30,6 +30,14 @@ void tcb_vr_next(void);
 int  tcb_vr_boot(const char *root);                 /* le as opcoes antes de o jogo existir (escolha do renderizador); devolve tcb_vr_mode */
 void tcb_vr_allow(bool sideBySide);                /* ports que sabem dividir a tela (sdl_main.c) */
 
+/* "Arena no mundo" (Anchor=off|medium|large): a arena e maior que a tela e o giroscopio escolhe a parte que se ve. */
+int  tcb_anchor_mode(void);                        /* -1 = aparelho sem giroscopio nem visor; 0 desligada, 1 media, 2 grande */
+void tcb_anchor_next(void);
+float tcb_anchor_zoom(void);                       /* 1 = desligada */
+bool tcb_anchor_world(int prio);                   /* o objeto desta prioridade faz parte da arena (so durante a luta) */
+void tcb_anchor_allow(bool available);             /* ha giroscopio (sdl_main.c) */
+void tcb_anchor_rotate(float yaw, float pitch);    /* giro desde o quadro anterior, em radianos: + = vista para a esquerda / para cima */
+
 /* ---- laco do jogo ---- */
 bool tcb_camera_covers(int prio, int acttype, int flags);   /* true = objeto do cenario coberto pela camera (nao desenhar) */
 void tcb_camera_frame(void);                       /* fim do quadro: carrega opcoes, abre/fecha a camera */

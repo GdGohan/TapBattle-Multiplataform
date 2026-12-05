@@ -72,6 +72,7 @@ void ExtraModes_setContent(Context * ctx, View * content);
 View * ExtraModes_menuLayout(Context * ctx, const char * title, J2CList * buttons);
 void ExtraModes_showModeMenu(void);
 const char * ExtraModes_cameraText(void);
+const char * ExtraModes_anchorText(void);
 const char * ExtraModes_vrText(void);
 void ExtraModes_buildModeMenu(void);
 int64_t ExtraModes_parseDate(const char * v, bool endOfDay);

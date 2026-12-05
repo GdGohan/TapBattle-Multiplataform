@@ -10,7 +10,7 @@ void AndroidGLTexture_invalidateAll(void) {
             {
             if ((t->video != NULL)) {
                 {
-                VideoTexture_release(t->video, false);
+                tcb_vtex_close((TcbVTex *)t->video);
                 (t->video = NULL);
                 (t->isVideo = false);
                 }

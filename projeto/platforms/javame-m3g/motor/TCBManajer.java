@@ -25915,23 +25915,23 @@ case 714:
                      var2 = this.controller.GetY(this.padID[0]);
                      iGamePadWork[this.padID[0]] = var17[0];
                      if ((var17[0] & 1) != 0 && (var17[0] & 4) != 0) {
-                        this.CreatePanelSingle(var1, var3, 5, 208, var8, 0, var4, var2);
+                        this.desenhoPad(var1, var3, 5, 208, var8, 0, var4, var2);
                      } else if ((var17[0] & 1) != 0 && (var17[0] & 8) != 0) {
-                        this.CreatePanelSingle(var1, var3, 5, 202, var8, 0, var4, var2);
+                        this.desenhoPad(var1, var3, 5, 202, var8, 0, var4, var2);
                      } else if ((var17[0] & 2) != 0 && (var17[0] & 4) != 0) {
-                        this.CreatePanelSingle(var1, var3, 5, 206, var8, 0, var4, var2);
+                        this.desenhoPad(var1, var3, 5, 206, var8, 0, var4, var2);
                      } else if ((var17[0] & 2) != 0 && (var17[0] & 8) != 0) {
-                        this.CreatePanelSingle(var1, var3, 5, 204, var8, 0, var4, var2);
+                        this.desenhoPad(var1, var3, 5, 204, var8, 0, var4, var2);
                      } else if ((var17[0] & 1) != 0) {
-                        this.CreatePanelSingle(var1, var3, 5, 201, var8, 0, var4, var2);
+                        this.desenhoPad(var1, var3, 5, 201, var8, 0, var4, var2);
                      } else if ((var17[0] & 2) != 0) {
-                        this.CreatePanelSingle(var1, var3, 5, 205, var8, 0, var4, var2);
+                        this.desenhoPad(var1, var3, 5, 205, var8, 0, var4, var2);
                      } else if ((var17[0] & 4) != 0) {
-                        this.CreatePanelSingle(var1, var3, 5, 207, var8, 0, var4, var2);
+                        this.desenhoPad(var1, var3, 5, 207, var8, 0, var4, var2);
                      } else if ((var17[0] & 8) != 0) {
-                        this.CreatePanelSingle(var1, var3, 5, 203, var8, 0, var4, var2);
+                        this.desenhoPad(var1, var3, 5, 203, var8, 0, var4, var2);
                      } else {
-                        this.CreatePanelSingle(var1, var3, 5, 200, var8, 0, var4, var2);
+                        this.desenhoPad(var1, var3, 5, 200, var8, 0, var4, var2);
                      }
                   }
 
@@ -26373,7 +26373,7 @@ case 714:
 
                         var3 = var7;
                         if (var23 >= 0) {
-                           this.CreatePanelSingle(var1, var7, 5, var23, var8, 0, var16, var15);
+                           this.desenhoPad(var1, var7, 5, var23, var8, 0, var16, var15);
                            var3 = var7;
                         }
                      }
@@ -28230,6 +28230,11 @@ case 714:
       }
 
       return var4;
+   }
+
+   // direcional e botoes da luta: a opcao do menu dos modos esconde so o desenho
+   private void desenhoPad(GlobalWork g, int prio, int tipo, int no, int a, int b, int x, int y) {
+      if (!Modos.semPad()) this.CreatePanelSingle(g, prio, tipo, no, a, b, x, y);
    }
 
    int GetGamePadKey(GlobalWork var1, int var2) {

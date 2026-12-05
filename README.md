@@ -47,10 +47,10 @@ As duas versões ficam fora do pipeline C e levam os dados do jogo dentro do `.j
 |---|---|---|
 | O que é | o Java original de 2013, desenhado com M3G | versão reduzida, escrita à parte |
 | Celular | MIDP 2.0 ou 2.1 com M3G (JSR-184), de preferência topo de linha | MIDP 2.0 e CLDC 1.1 |
-| Tamanho | 5,6 MB | 645, 404 ou 231 KB, conforme a tela |
-| Modos | arcade de 2013, Torneio e Mission 100 | arcade, Versus e treino |
+| Tamanho | 5,6 MB (6,4 MB com as cartas) | 645, 404 ou 231 KB, conforme a tela |
+| Modos | arcade de 2013, Torneio, Mission 100 e dois jogadores | arcade, Versus, treino e dois jogadores |
 | Música | as 17 músicas em MIDI | a música da luta (`bgm_03`) em MIDI |
-| Não tem | rede, loja, Bluetooth e as imagens das cartas | cartas, história, loja, transformações e rede |
+| Não tem | loja e jogo pela internet | cartas, história, loja e transformações |
 | Artefato do CI | `TCB-JavaME-M3G` | `TCB-JavaME` |
 
 O job `javame` sempre compila e verifica o código das duas. Os `.jar` só saem com a entrada `assets_zip_url`.
@@ -71,10 +71,10 @@ Como montar e jogar no PC: `projeto/platforms/javame-m3g/README.md` e `projeto/p
 Na colisão dos personagens, o botão de ataque acerta os painéis verdes e o de ki, os vermelhos. Se só houver painéis de um tipo na tela, os
 dois botões valem. `A`/quadrado funciona como ataque, e `S`/triângulo como ki.
 
-Só no PC: `F1` a `F4` escolhem a escala, `F5` a deixa automática, `F6` troca a câmera, `F7` troca o VR, `F11` ou `Alt+Enter` liga a tela cheia
+Só no PC: `F1` a `F4` escolhem a escala, `F5` a deixa automática, `F6` troca a câmera, `F7` troca o VR, `F8` troca a arena no mundo, `F11` ou `Alt+Enter` liga a tela cheia
 sem borda e `Esc` sai.
 
-A câmera no cenário da luta e os modos VR estão em [`projeto/platforms/CAMERA_VR.md`](projeto/platforms/CAMERA_VR.md).
+A câmera no cenário da luta, a arena no mundo (giroscópio) e os modos VR estão em [`projeto/platforms/CAMERA_VR.md`](projeto/platforms/CAMERA_VR.md).
 
 ## Telas que mudam nos ports
 

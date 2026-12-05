@@ -158,6 +158,7 @@ typedef struct ExtraModes_anon21 ExtraModes_anon21;
 typedef struct ExtraModes_anon22 ExtraModes_anon22;
 typedef struct ExtraModes_anon23 ExtraModes_anon23;
 typedef struct ExtraModes_anon24 ExtraModes_anon24;
+typedef struct ExtraModes_anon25 ExtraModes_anon25;
 typedef struct ExtraModes_anon3 ExtraModes_anon3;
 typedef struct ExtraModes_anon4 ExtraModes_anon4;
 typedef struct ExtraModes_anon5 ExtraModes_anon5;

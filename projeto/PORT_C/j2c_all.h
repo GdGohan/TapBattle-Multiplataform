@@ -159,6 +159,7 @@
 #include "ExtraModes_anon22.h"
 #include "ExtraModes_anon23.h"
 #include "ExtraModes_anon24.h"
+#include "ExtraModes_anon25.h"
 #include "ExtraModes_anon3.h"
 #include "ExtraModes_anon4.h"
 #include "ExtraModes_anon5.h"

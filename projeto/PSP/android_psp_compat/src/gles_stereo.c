@@ -13,9 +13,11 @@
 #include "gles_backend.h"
 #include "gles_stereo.h"
 
+static float g_zoom = 1.f, g_ox, g_oy; static bool g_world, g_wrapped;
+#define SPLIT (g_mode == GLES_STEREO_VR || g_mode == GLES_STEREO_SBS)
 enum { C_CLEAR, C_SCISSOR, C_BLEND, C_BIND, C_DRAW };
 typedef struct {
-  int kind; float depth; bool fill;
+  int kind; float depth; bool fill, world;
   union {
     struct { uint32_t abgr; bool color, depth; } clear;
     struct { bool en; int x, y, w, h; } sc;
@@ -38,7 +40,7 @@ static bool g_blEn, g_scEn; static GLenum g_blS = GL_ONE, g_blD = GL_ZERO; stati
 
 static Cmd *push(int kind) {
   if (g_ncmd == g_ccap) { g_ccap = g_ccap ? g_ccap * 2 : 1024; g_cmd = realloc(g_cmd, (size_t)g_ccap * sizeof *g_cmd); }
-  Cmd *c = &g_cmd[g_ncmd++]; memset(c, 0, sizeof *c); c->kind = kind; c->depth = g_depth; c->fill = g_fill; return c;
+  Cmd *c = &g_cmd[g_ncmd++]; memset(c, 0, sizeof *c); c->kind = kind; c->depth = g_depth; c->fill = g_fill; c->world = g_world && !g_fill; return c;
 }
 
 void gles_stereo_set_depth(float d) { g_depth = d; }
@@ -57,7 +59,10 @@ float gles_stereo_depth_for_prio(int prio) {
   if (prio < 8192) return -0.12f;
   return 0.f;
 }
-bool gles_stereo_active(void) { return g_mode != GLES_STEREO_OFF; }
+bool gles_stereo_active(void) { return g_mode != GLES_STEREO_OFF || g_wrapped; }
+void gles_stereo_set_view(float zoom, float ox, float oy) { g_zoom = zoom > 1.f ? zoom : 1.f; g_ox = ox; g_oy = oy; }
+void gles_stereo_set_world(bool on) { g_world = on; }
+bool gles_stereo_world(void) { return g_world; }
 int gles_stereo_mode(void) { return g_want; }
 void gles_stereo_set_mode(int mode) { g_want = mode; }
 void gles_stereo_set_strength(float px) { if (px >= 0.f) g_px = px; }
@@ -86,7 +91,7 @@ void *gles_tex_from_abgr(const uint32_t *px, int w, int h, float *su, float *sv)
 
 static bool w_init(int w, int h) { g_fbW = w; g_fbH = h; return R->init(w, h); }
 static void w_shutdown(void) { R->shutdown(); }
-static void w_begin(void) { g_ncmd = 0; g_nv = 0; g_depth = 0.f; g_fill = false; R->begin(); }
+static void w_begin(void) { g_ncmd = 0; g_nv = 0; g_depth = 0.f; g_fill = false; g_world = false; R->begin(); }
 static void w_clear(uint32_t abgr, bool color, bool depth) { Cmd *c = push(C_CLEAR); c->u.clear.abgr = abgr; c->u.clear.color = color; c->u.clear.depth = depth; }
 static void w_scissor(bool en, int x, int y, int w, int h) {
   g_scEn = en; g_sc[0] = x; g_sc[1] = y; g_sc[2] = w; g_sc[3] = h;
@@ -112,19 +117,21 @@ static void w_blit(const uint32_t *px, int w, int h) {
   bool be = g_blEn, se = g_scEn; GLenum bs = g_blS, bd = g_blD; int sc[4]; memcpy(sc, g_sc, sizeof sc);
   GLVertex v[4]; memset(v, 0, sizeof v);
   for (int i = 0; i < 4; i++) { v[i].color = 0xFFFFFFFFu; v[i].u = (i & 1) ? su : 0.f; v[i].v = (i & 2) ? sv : 0.f; v[i].x = (i & 1) ? (float)g_fbW : 0.f; v[i].y = (i & 2) ? (float)g_fbH : 0.f; }
-  w_scissor(false, 0, 0, g_fbW, g_fbH); w_blend(false, GL_ONE, GL_ZERO); w_tex_bind(t, true, false); w_draw(GL_TRIANGLE_STRIP, v, 4, true);
+  g_world = false; w_scissor(false, 0, 0, g_fbW, g_fbH); w_blend(false, GL_ONE, GL_ZERO); w_tex_bind(t, true, false); w_draw(GL_TRIANGLE_STRIP, v, 4, true);
   w_blend(be, bs, bd); w_scissor(se, sc[0], sc[1], sc[2], sc[3]); w_tex_destroy(t);
 }
 
 static void replay(int eye) {
-  const int half = g_fbW / 2, ex = eye ? half : 0;
+  const bool split = SPLIT;
+  const int half = split ? g_fbW / 2 : g_fbW, ex = eye ? half : 0;
+  const float xk = split ? 0.5f : 1.f;
   const bool vr = g_mode == GLES_STEREO_VR;
   const float cx = (float)g_fbW * 0.5f, cy = (float)g_fbH * 0.5f;
-  bool scEn = false, fill = false; int sx = 0, sy = 0, sw = g_fbW, sh = g_fbH;
+  bool scEn = false, fill = false, world = false; int sx = 0, sy = 0, sw = g_fbW, sh = g_fbH;
   #define EYE_SCISSOR() do { \
     int x0 = ex, x1 = ex + half, y0 = 0, y1 = g_fbH; \
     if (vr && !fill) { y0 = g_fbH / 4; y1 = g_fbH - y0; } \
-    if (scEn && !fill) { int a = ex + sx / 2, b = ex + (sx + sw) / 2, c0 = sy, c1 = sy + sh; \
+    if (scEn && !fill && !world) { int a = ex + (int)(sx * xk), b = ex + (int)((sx + sw) * xk), c0 = sy, c1 = sy + sh; \
       if (vr) { c0 = (int)(cy + (c0 - cy) * .5f); c1 = (int)(cy + (c1 - cy) * .5f); } \
       if (a > x0) x0 = a; if (b < x1) x1 = b; if (c0 > y0) y0 = c0; if (c1 < y1) y1 = c1; } \
     if (x1 < x0) x1 = x0; if (y1 < y0) y1 = y0; \
@@ -139,14 +146,17 @@ static void replay(int eye) {
       case C_BIND: R->tex_bind(c->u.bind.h, c->u.bind.lin, c->u.bind.rep); break;
       case C_DRAW: {
         int n = c->u.draw.n;
-        if (c->fill != fill) { fill = c->fill; EYE_SCISSOR(); }
+        if (c->fill != fill || c->world != world) { fill = c->fill; world = c->world; EYE_SCISSOR(); }
         if (n > g_tcap) { g_tcap = n * 2; g_tmp = realloc(g_tmp, (size_t)g_tcap * sizeof *g_tmp); }
         memcpy(g_tmp, g_v + c->u.draw.first, (size_t)n * sizeof *g_tmp);
         float shift = g_px * (float)g_fbW / 480.f * 0.5f * c->depth * (eye ? 1.f : -1.f);
-        float s = c->depth > 0.f ? 1.f + c->depth * g_px / 480.f : 1.f;   /* amplia o fundo: sem faixa vazia na borda */
+        if (!split) shift = 0.f;
+        float s = split && c->depth > 0.f ? 1.f + c->depth * g_px / 480.f : 1.f;   /* amplia o fundo: sem faixa vazia na borda */
         float ys = vr && !fill ? s * 0.5f : s;
+        float z = world ? g_zoom : 1.f, mx = world ? g_ox * (float)g_fbW : 0.f, my = world ? g_oy * (float)g_fbH : 0.f;
         for (int k = 0; k < n; k++) {
-          g_tmp[k].x = (cx + (g_tmp[k].x - cx) * s + shift) * 0.5f + (float)ex;
+          if (world) { g_tmp[k].x = cx + (g_tmp[k].x - cx) * z + mx; g_tmp[k].y = cy + (g_tmp[k].y - cy) * z + my; }
+          g_tmp[k].x = (cx + (g_tmp[k].x - cx) * s + shift) * xk + (float)ex;
           if (ys != 1.f) g_tmp[k].y = cy + (g_tmp[k].y - cy) * ys;
         }
         R->draw(c->u.draw.mode, g_tmp, n, c->u.draw.tex);
@@ -158,7 +168,7 @@ static void replay(int eye) {
 }
 
 static void w_end(void) {
-  replay(0); replay(1);
+  replay(0); if (SPLIT) replay(1);
   R->scissor(g_scEn, g_sc[0], g_sc[1], g_sc[2], g_sc[3]);
   R->end();
   for (int i = 0; i < g_nkill; i++) R->tex_destroy(g_kill[i]);
@@ -166,13 +176,14 @@ static void w_end(void) {
 }
 
 void gles_stereo_sync(int w, int h) {
-  if (g_want == g_mode) return;
-  if (g_mode == GLES_STEREO_VR || g_mode == GLES_STEREO_SBS) {                  /* volta ao backend real */
+  const bool want = g_want == GLES_STEREO_VR || g_want == GLES_STEREO_SBS || (g_want == GLES_STEREO_OFF && g_zoom > 1.f);
+  if (g_want == g_mode && want == g_wrapped) return;
+  if (g_wrapped) {                                                              /* volta ao backend real */
     for (int i = 0; i < g_nkill; i++) R->tex_destroy(g_kill[i]);
     g_nkill = 0; g_gl_backend = R;
   }
-  g_mode = g_want; g_depth = 0.f; g_fill = false;
-  if (g_mode != GLES_STEREO_VR && g_mode != GLES_STEREO_SBS) return;
+  g_mode = g_want; g_depth = 0.f; g_fill = false; g_world = false; g_wrapped = want;
+  if (!want) return;
   R = g_gl_backend; g_fbW = w; g_fbH = h; g_scEn = false; g_sc[0] = g_sc[1] = 0; g_sc[2] = w; g_sc[3] = h;
   W = *R;
   W.init = w_init; W.shutdown = w_shutdown; W.begin = w_begin; W.end = w_end; W.clear = w_clear; W.scissor = w_scissor;

@@ -19,6 +19,11 @@ O build foi preparado para o touchHLE 0.3.0, comparando o código dele com o exe
 
 A rede pode parar o emulador, porque várias funções de socket do touchHLE estão incompletas.
 
+## Vídeos
+
+O job `ios3` compila o FFmpeg para armv7 e o liga ao jogo, para os vídeos da História e as texturas de vídeo. Se o FFmpeg não compilar ou não ligar,
+o aviso aparece no GitHub e o app sai sem vídeo. Essa parte ainda não rodou no CI. A decodificação é por software: use vídeos pequenos.
+
 ## Arquivos
 
 - `ios3_main.m`: janela, toque, som e relógio.

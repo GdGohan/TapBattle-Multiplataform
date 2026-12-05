@@ -15,22 +15,25 @@ Stereo *Stereo_new(void) {
     return self;
 }
 
-/* Stereo.layer(prio): profundidade dos proximos desenhos (gles_stereo.c). O lote pendente do Graphics2D sai antes, na profundidade dele. */
+/* Stereo.layer(prio): profundidade e "mundo" dos proximos desenhos (gles_stereo.c). O lote pendente do Graphics2D sai antes. */
 void Stereo_layer(int32_t prio) {
     if (!gles_stereo_active()) return;
     float d = gles_stereo_depth_for_prio(prio);
-    if (d == gles_stereo_depth()) return;
+    bool world = tcb_anchor_world(prio);
+    if (d == gles_stereo_depth() && world == gles_stereo_world()) return;
     GlobalWork *gw = Utility_GetGlobalWork();
     if (gw) Graphics2D_flash(Graphics2D_getInstance(), gw->gl);
     gles_stereo_set_depth(d);
+    gles_stereo_set_world(world);
 }
 
 /* Stereo.screen(): proximos desenhos no plano da tela. */
 void Stereo_screen(void) {
-    if (!gles_stereo_active() || gles_stereo_depth() == 0.f) return;
+    if (!gles_stereo_active() || (gles_stereo_depth() == 0.f && !gles_stereo_world())) return;
     GlobalWork *gw = Utility_GetGlobalWork();
     if (gw) Graphics2D_flash(Graphics2D_getInstance(), gw->gl);
     gles_stereo_set_depth(0.f);
+    gles_stereo_set_world(false);
 }
 
 /* Camera do aparelho no lugar do cenario da luta: tcb_camera.c. O 1o desenho do cenario em cada round mede iBackXSize, e o round so comeca depois disso. */
@@ -43,4 +46,8 @@ void Stereo_nextCamera(void) { tcb_camera_next(); }
 int32_t Stereo_vrMode(void) { return tcb_vr_mode(); }
 
 void Stereo_nextVr(void) { tcb_vr_next(); }
+
+int32_t Stereo_anchorMode(void) { return tcb_anchor_mode(); }
+
+void Stereo_nextAnchor(void) { tcb_anchor_next(); }
 

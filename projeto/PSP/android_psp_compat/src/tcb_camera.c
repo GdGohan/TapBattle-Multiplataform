@@ -96,7 +96,9 @@ static CamPic *take(void) {                             /* quadro novo, ou NULL 
 }
 
 /* ---------- opcoes ---------- */
-static int g_cam, g_vr; static bool g_loaded, g_sbs, g_dirty;
+static int g_cam, g_vr, g_anchor; static bool g_loaded, g_sbs, g_dirty, g_gyro;
+static float g_yaw, g_pitch;
+static const char *const ANCHOR_N[] = { "off", "medium", "large" };
 static const char *const CAM_N[] = { "off", "back", "front" };
 static const char *const VR_N[] = { "off", "phone", "sbs", "openxr" };
 
@@ -109,6 +111,7 @@ static int name_index(const char *const *v, int n, const char *s) { for (int i =
 static void set_key(const char *k, const char *v) {
   int i;
   if (!strcmp(k, "Camera") && (i = name_index(CAM_N, 3, v)) >= 0) g_cam = i;
+  else if (!strcmp(k, "Anchor") && (i = name_index(ANCHOR_N, 3, v)) >= 0) g_anchor = i;
   else if (!strcmp(k, "VR") && (i = name_index(VR_N, 4, v)) >= 0) g_vr = i;
   else if (!strcmp(k, "VRDepth")) gles_stereo_set_strength((float)atof(v));
 }
@@ -117,7 +120,8 @@ static void save(void) {
   FILE *f = fopen(p, "wb"); if (!f) return;
   fprintf(f, "// Camera = imagem da camera no lugar do cenario da luta: off, back (traseira), front (frontal)\n"
              "// VR = off, phone (celular em oculos tipo Cardboard), sbs (TV 3D lado a lado), openxr (visor ligado ao PC)\n"
-             "// VRDepth = distancia entre as camadas (0 a 20)\nCamera=%s\nVR=%s\nVRDepth=%g\n", CAM_N[g_cam], VR_N[g_vr], (double)gles_stereo_strength());
+             "// VRDepth = distancia entre as camadas (0 a 20)\n// Anchor = arena no mundo, acompanhada pelo giroscopio: off, medium, large\n"
+             "Camera=%s\nVR=%s\nVRDepth=%g\nAnchor=%s\n", CAM_N[g_cam], VR_N[g_vr], (double)gles_stereo_strength(), ANCHOR_N[g_anchor]);
   fclose(f);
 }
 static void apply_vr(void) {
@@ -136,11 +140,13 @@ static void load(void) {
   const char *v = getenv("TCB_CAMERA"); if (v) set_key("Camera", v);             /* testes: valem mais que o arquivo */
   if ((v = getenv("TCB_STEREO"))) set_key("VR", v);
   if ((v = getenv("TCB_STEREO_PX"))) set_key("VRDepth", v);
+  if ((v = getenv("TCB_ANCHOR"))) set_key("Anchor", v);
 #endif
   if (g_vr == 3 && !tcb_xr_available()) g_vr = 0;
   apply_vr();
 }
 static void changed(void) { g_dirty = true; save(); }
+static void changed_anchor(void) { save(); }
 /* Aparelho so com a camera frontal (notebook): "traseira" vira "frontal", e vice-versa. */
 static int g_sides = -1;
 static int sides(bool again) {
@@ -168,6 +174,29 @@ void tcb_vr_next(void) {
 
 /* ---------- desenho ---------- */
 static bool g_open, g_failed, g_drawn, g_cover; static int g_idle = 1000;
+
+/* ---------- arena no mundo ---------- */
+#define FOCAL 0.785f                                /* radianos -> fracao da largura (lente de ~65 graus) */
+void tcb_anchor_allow(bool a) { g_gyro = a; }
+int tcb_anchor_mode(void) { load(); return g_sbs && (g_gyro || tcb_xr_available()) ? g_anchor : -1; }
+void tcb_anchor_next(void) { load(); g_anchor = (g_anchor + 1) % 3; g_yaw = g_pitch = 0.f; changed_anchor(); }
+float tcb_anchor_zoom(void) { return tcb_anchor_mode() > 0 ? (g_anchor == 2 ? 2.2f : 1.6f) : 1.f; }
+bool tcb_anchor_world(int prio) { return g_anchor > 0 && g_idle <= 2 && prio >= 0 && prio < 299; }
+void tcb_anchor_rotate(float yaw, float pitch) {
+  float z = tcb_anchor_zoom();
+  if (z <= 1.f || g_idle > 2) { g_yaw = g_pitch = 0.f; }        /* fora da luta: a proxima comeca centralizada */
+  else {
+    float lim = (z - 1.f) * 0.5f / FOCAL;                       /* ate as bordas da arena, sem se perder */
+    g_yaw += yaw; g_pitch += pitch;
+    if (g_yaw > lim) g_yaw = lim; else if (g_yaw < -lim) g_yaw = -lim;
+    if (g_pitch > lim) g_pitch = lim; else if (g_pitch < -lim) g_pitch = -lim;
+  }
+  float ox = g_yaw * FOCAL, oy = g_pitch * FOCAL;
+#ifndef __PSP__
+  const char *e = getenv("TCB_ANCHOR_TEST"); if (e && g_idle <= 2) sscanf(e, "%f,%f", &ox, &oy);
+#endif
+  gles_stereo_set_view(g_vr == 3 ? 1.f : z, ox, oy);            /* no visor quem gira e a cabeca: so a tela virtual cresce */
+}
 static void *g_tex; static float g_su, g_sv; static int g_tw, g_th;
 
 static void quad(void) {
@@ -195,8 +224,9 @@ static void quad(void) {
   if (bl) glEnable(GL_BLEND);
 }
 bool tcb_camera_covers(int prio, int acttype, int flags) {
-  if (g_cam == 0 || prio < 12 || prio > 14 || acttype != 1 || !(flags & 2)) return false;      /* camadas do cenario (TCB_OBJDUMP) */
-  g_idle = 0;
+  if (prio < 12 || prio > 14 || acttype != 1 || !(flags & 2)) return false;                    /* camadas do cenario (TCB_OBJDUMP) */
+  g_idle = 0;                                                                                  /* ha luta na tela */
+  if (g_cam == 0) return false;
   if (g_drawn) return g_cover;
   g_drawn = true; g_cover = false;
   if (g_vr == 3 && tcb_xr_passthrough()) {                                          /* o visor mistura a camera dele onde o alfa for 0 */
@@ -220,9 +250,9 @@ static void cam_close(void) {
 }
 void tcb_camera_frame(void) {
   load(); g_drawn = false;
+  if (g_idle < 1000) g_idle++;
   const TcbCamDriver *d = cam_driver(); if (!d) return;
   if (g_dirty) { g_dirty = false; cam_close(); g_failed = false; }
-  if (g_idle < 1000) g_idle++;
   if (g_idle > 180) { if (g_open) cam_close(); g_failed = false; }                   /* fora da luta ha ~3 s */
   else if (!g_open && !g_failed && g_cam != 0 && !tcb_xr_passthrough()) {
     sides(true); g_open = d->open(real_cam() == 2); g_failed = !g_open;

@@ -1,5 +1,18 @@
 # Câmera no cenário da luta e VR
 
+## Arena no mundo
+
+Em **Modos de Jogo**, "Arena no mundo": desligada, média ou grande (`Anchor=off|medium|large`; no PC, `F8`).
+O cenário, os lutadores e os efeitos ficam maiores que a tela, e você escolhe a parte que vê **girando o aparelho** (giroscópio). O placar e os
+botões continuam presos na tela. A vista começa centralizada em cada luta e vai só até as bordas da arena. Combina com a câmera no cenário.
+
+- Aparece nas versões SDL em aparelho com giroscópio (Android e iOS) e no PC com visor OpenXR. Não existe no iOS 3, nos consoles nem no navegador.
+- No visor OpenXR, a tela virtual fica maior (1,6 ou 2,2 vezes) e você acompanha a luta com a cabeça. No Meta Quest 3 isso vale **pelo Link**, com o
+  jogo rodando no PC; um app próprio do Quest ainda não existe (veja [`CONSOLES.md`](CONSOLES.md)).
+- Testado só no PC, com o giro simulado (`TCB_ANCHOR_TEST=x,y`, em fração da tela). Falta confirmar num celular o sentido do giro e num visor o tamanho da tela.
+
+## Câmera e VR
+
 As duas opções ficam em **Modos de Jogo** e são gravadas em `files/Config/CameraVR.ini`. Vêm desligadas.
 No PC: `F6` troca a câmera e `F7` troca o modo VR.
 
@@ -7,6 +20,7 @@ No PC: `F6` troca a câmera e `F7` troca o modo VR.
 Camera=off
 VR=off
 VRDepth=8
+Anchor=off
 ```
 
 - `Camera`: `off`, `back` (traseira) ou `front` (frontal).

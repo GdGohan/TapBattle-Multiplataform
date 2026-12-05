@@ -1,5 +1,5 @@
 #!/bin/sh
-# FFmpeg MINIMO e ESTATICO para o VideoView/Story mode (mp4: demux mov, decodificadores h264 + aac + mp3). Entra no binario final de
+# FFmpeg MINIMO e ESTATICO para o VideoView/Story mode e as texturas de video (mp4 e webm: h264, vp8, vp9, aac, mp3). Entra no binario final de
 # cada plataforma: ninguem precisa instalar o FFmpeg. So LGPL (sem --enable-gpl/--enable-nonfree); como e estatico, quem distribuir o
 # binario deve oferecer os objetos para relink ou trocar para ligacao dinamica (ver https://ffmpeg.org/legal.html).
 #
@@ -32,9 +32,9 @@ cd "$WORK/build-$$"
   --disable-avdevice --disable-avfilter --disable-postproc \
   --enable-avformat --enable-avcodec --enable-avutil --enable-swscale --enable-swresample \
   --enable-protocol=file \
-  --enable-demuxer=mov --enable-demuxer=mp3 \
-  --enable-parser=h264 --enable-parser=aac --enable-parser=aac_latm --enable-parser=mpegaudio \
-  --enable-decoder=h264 --enable-decoder=aac --enable-decoder=aac_latm --enable-decoder=mp3 --enable-decoder=mp3float \
+  --enable-demuxer=mov --enable-demuxer=mp3 --enable-demuxer=matroska \
+  --enable-parser=h264 --enable-parser=aac --enable-parser=aac_latm --enable-parser=mpegaudio --enable-parser=vp8 --enable-parser=vp9 \
+  --enable-decoder=h264 --enable-decoder=aac --enable-decoder=aac_latm --enable-decoder=mp3 --enable-decoder=mp3float --enable-decoder=vp8 --enable-decoder=vp9 \
   --disable-shared --enable-static --enable-pic --enable-small --disable-asm \
   "$@"
 make -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 2)"

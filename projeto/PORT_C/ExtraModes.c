@@ -440,6 +440,18 @@ const char * ExtraModes_cameraText(void) {
 }
 
 /* completo: 0 TODO */
+const char * ExtraModes_anchorText(void) {
+    int32_t m = Stereo_anchorMode();
+    if ((m == 1)) {
+        return ExtraModes_tr("Arena no mundo: média", "World arena: medium");
+    }
+    if ((m == 2)) {
+        return ExtraModes_tr("Arena no mundo: grande", "World arena: large");
+    }
+    return ExtraModes_tr("Arena no mundo: desligada", "World arena: off");
+}
+
+/* completo: 0 TODO */
 const char * ExtraModes_vrText(void) {
     int32_t m = Stereo_vrMode();
     if ((m == 1)) {
@@ -1246,6 +1258,11 @@ void ExtraModes_addCameraButtons(Context * ctx, J2CList * b) {
     if ((Stereo_vrMode() >= 0)) {
         {
         J2CList_add(b, (void *)(ExtraModes_button(ctx, ExtraModes_vrText(), ExtraModes_anon24_new())));
+        }
+    }
+    if ((Stereo_anchorMode() >= 0)) {
+        {
+        J2CList_add(b, (void *)(ExtraModes_button(ctx, ExtraModes_anchorText(), ExtraModes_anon25_new())));
         }
     }
 }

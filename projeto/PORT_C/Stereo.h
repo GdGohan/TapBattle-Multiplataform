@@ -16,4 +16,6 @@ int32_t Stereo_cameraMode(void);
 void Stereo_nextCamera(void);
 int32_t Stereo_vrMode(void);
 void Stereo_nextVr(void);
+int32_t Stereo_anchorMode(void);
+void Stereo_nextAnchor(void);
 #endif

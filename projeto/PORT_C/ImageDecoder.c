@@ -1,5 +1,6 @@
 /* j2c v4: ImageDecoder */
 #include "j2c_all.h"
+#include "stb_image.h"
 
 int8_t * ImageDecoder_PNG_SIGNATURE;
 void ImageDecoder___init(ImageDecoder *self, int8_t * data, int32_t offset, int32_t length) {
@@ -188,45 +189,22 @@ void ImageDecoder_decodeAPNG(ImageDecoder *self, int8_t * data, int32_t offset, 
     }
 }
 
-/* parcial: 6 TODO */
+/* GIF pelo stb_image: quadros ja compostos, com o tempo de cada um (o Java usava android.graphics.Movie). */
 void ImageDecoder_decodeGIF(ImageDecoder *self, int8_t * data, int32_t offset, int32_t length) {
-    int8_t * gifBytes = (((offset == 0) && (length == J2C_ALEN(data))) ? data : J2C_arrcopyRange(data, offset, (offset + length), sizeof(*(data))));
-    int32_t loop = ImageDecoder_getGifLoopCount(gifBytes);
-    (self->plays = ((loop < 0) ? 1 : ((loop == 0) ? 0 : (loop + 1))));
-    int32_t frameCount = ImageDecoder_countGifFrames(self, data, offset, length);
-    if ((frameCount <= 0)) {
-        return;
+    int32_t loop = ImageDecoder_getGifLoopCount(((offset == 0) && (length == J2C_ALEN(data))) ? data : J2C_arrcopyRange(data, offset, (offset + length), sizeof(*(data))));
+    self->plays = ((loop < 0) ? 1 : ((loop == 0) ? 0 : (loop + 1)));
+    int w = 0, h = 0, n = 0, comp = 0, * delays = NULL;
+    unsigned char * px = stbi_load_gif_from_memory((const unsigned char *)data + offset, length, &delays, &w, &h, &n, &comp, 4);
+    for (int i = 0; px && i < n; i++) {
+        Bitmap * b = Bitmap_createBitmap(w, h, Bitmap_Config_ARGB_8888);
+        if (!b) break;
+        const unsigned char * s = px + (size_t)i * w * h * 4;
+        for (size_t k = 0, t = (size_t)w * h; k < t; k++, s += 4)
+            b->pixels[k] = ((uint32_t)s[3] << 24) | ((uint32_t)s[0] << 16) | ((uint32_t)s[1] << 8) | s[2];
+        J2CList_add(self->frames, (void *)(b));
+        J2CList_add(self->delays, J2C_box((delays && delays[i] > 0) ? delays[i] : 100));
     }
-    Movie * movie = J2C_TODO("metodo de objeto sem tipo", "decodeByteArray");
-    if ((movie == NULL)) {
-        return;
-    }
-    int32_t w = J2C_TODO("metodo de objeto externo", "Movie.width");
-    int32_t h = J2C_TODO("metodo de objeto externo", "Movie.height");
-    Bitmap * temp = Bitmap_createBitmap(w, h, Bitmap_Config_ARGB_8888);
-    Canvas * canvas = Canvas_new(temp);
-    int32_t duration = J2C_TODO("metodo de objeto externo", "Movie.duration");
-    if ((duration <= 0)) {
-        (duration = 1000);
-    }
-    int32_t step = (duration / frameCount);
-    if ((step <= 0)) {
-        (step = 1);
-    }
-    for (int32_t t = 0; (t < duration); (t += step)) {
-        {
-        Bitmap_eraseColor(temp, 0x00000000);
-        j2c_virt_setTime_1((void *)(movie), t);
-        J2C_TODO("metodo de objeto externo", "Movie.draw");
-        Bitmap * frame = Bitmap_copy(temp, Bitmap_Config_ARGB_8888, false);
-        J2CList_add(self->frames, (void *)(frame));
-        }
-    }
-    while ((J2CList_size(self->delays) < J2CList_size(self->frames))) {
-        {
-        J2CList_add(self->delays, J2C_box(100));
-        }
-    }
+    stbi_image_free(px); stbi_image_free(delays);
 }
 
 /* completo: 0 TODO */
@@ -550,19 +528,15 @@ int8_t * ImageDecoder_buildIHDR(int32_t width, int32_t height, int8_t * original
     return ByteArrayOutputStream_toByteArray(chunk);
 }
 
-/* parcial: 8 TODO */
 void ImageDecoder_writeChunk(OutputStream * os, const char * type, int8_t * data) {
-    ByteBuffer * buf = ByteBuffer_order(ByteBuffer_allocate(4), J2C_TODO("campo de objeto sem tipo", "BIG_ENDIAN"));
-    ByteBuffer_putInt(buf, J2C_ALEN(data));
-    OutputStream_writeArray(os, J2C_TODO("API externa sem esse metodo", "ByteBuffer.array"));
-    OutputStream_writeArray(os, Str_getBytes(type));
-    OutputStream_writeArray(os, data);
-    CRC32 * crc = J2C_TODO("new de classe externa", "CRC32");
-    J2C_TODO("metodo de objeto externo", "CRC32.update");
-    J2C_TODO("metodo de objeto externo", "CRC32.update");
-    ByteBuffer_clear(buf);
-    ByteBuffer_putInt(buf, ((int32_t)(J2C_TODO("metodo de objeto externo", "CRC32.getValue"))));
-    OutputStream_writeArray(os, J2C_TODO("API externa sem esse metodo", "ByteBuffer.array"));
+    ByteArrayOutputStream * out = (ByteArrayOutputStream *)os;  /* todos os chamadores passam um ByteArrayOutputStream */
+    uint8_t n[4], crc[4] = { 0, 0, 0, 0 };                      /* o stb_image nao confere o CRC */
+    uint32_t len = (uint32_t)J2C_ALEN(data);
+    n[0] = (uint8_t)(len >> 24); n[1] = (uint8_t)(len >> 16); n[2] = (uint8_t)(len >> 8); n[3] = (uint8_t)len;
+    ByteArrayOutputStream_write(out, n, 0, 4);
+    ByteArrayOutputStream_write(out, (const uint8_t *)type, 0, 4);
+    ByteArrayOutputStream_write(out, (const uint8_t *)data, 0, (int32_t)len);
+    ByteArrayOutputStream_write(out, crc, 0, 4);
 }
 
 /* completo: 0 TODO */
@@ -580,14 +554,14 @@ bool ImageDecoder_isPng(int8_t * bytes) {
     return true;
 }
 
-/* parcial: 5 TODO */
 int32_t ImageDecoder_readInt(int8_t * bytes, int32_t offset) {
-    return J2C_TODO("metodo de objeto sem tipo", "getInt");
+    const uint8_t * p = (const uint8_t *)bytes + offset;
+    return (int32_t)(((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3]);
 }
 
-/* parcial: 5 TODO */
 int32_t ImageDecoder_readShort(int8_t * bytes, int32_t offset) {
-    return ((intptr_t)(J2C_TODO("metodo de objeto sem tipo", "getShort")) & (intptr_t)(0xFFFF));
+    const uint8_t * p = (const uint8_t *)bytes + offset;
+    return (p[0] << 8) | p[1];
 }
 
 /* completo: 0 TODO */
@@ -600,13 +574,8 @@ int8_t * ImageDecoder_shortToBytes(int16_t value) {
     return J2C_ARRLIT(int8_t, 2, ((int8_t)((value >> 8))), ((int8_t)(value)));
 }
 
-/* parcial: 4 TODO */
 int32_t ImageDecoder_crc(const char * type, int8_t * data) {
-    CRC32 * crc = J2C_TODO("new de classe externa", "CRC32");
-    int8_t * typeBytes = Str_getBytes(type);
-    J2C_TODO("metodo de objeto externo", "CRC32.update");
-    J2C_TODO("metodo de objeto externo", "CRC32.update");
-    return ((int32_t)(J2C_TODO("metodo de objeto externo", "CRC32.getValue")));
+    (void)type; (void)data; return 0;                         /* o stb_image nao confere o CRC */
 }
 
 void ImageDecoder_saveAllFrames(APNG * apng, File * outputDir) {
