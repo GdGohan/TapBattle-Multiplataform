@@ -11,8 +11,7 @@ void ctr_dsp_begin(void) {
   if (f) { fclose(f); return; }
   s64 emu = 0;
   if (R_FAILED(svcGetSystemInfo(&emu, 0x20000, 0)) || emu != 1) {   /* 0x20000 so existe no emulador */
-    fprintf(stderr, "[audio] falta sdmc:/3ds/dspfirm.cdc (rode o app DSP1): sem som
-"); return;
+    fprintf(stderr, "[audio] falta sdmc:/3ds/dspfirm.cdc (rode o app DSP1): sem som\n"); return;
   }
   f = fopen(FIRM, "wb"); if (!f) return;
   static const char zero[512]; for (int i = 0; i < 96; i++) fwrite(zero, 1, sizeof zero, f);

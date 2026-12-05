@@ -58,8 +58,7 @@ int main(int argc, char **argv) {
   SDL_AudioSpec want = {0}, have; want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024; want.callback = audio_cb;
   ctr_dsp_begin();
   SDL_AudioDeviceID dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
-  if (!dev) fprintf(stderr, "[audio] %s
-", SDL_GetError());
+  if (!dev) fprintf(stderr, "[audio] %s\n", SDL_GetError());
   ctr_dsp_end();
   g_gl_backend = gles_backend_c3d();
   if (!g_gl_backend || !TCB_boot("sdmc:/3ds/TapBattle")) {

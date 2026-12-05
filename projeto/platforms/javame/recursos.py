@@ -103,20 +103,28 @@ def fighter(path, out, n, k):
         return len(ims) - 1
 
     def pose(act, i):
-        parts = []
-        for x, y, w in act.links or []:
-            leg = acts[w & 0x1fff] if w & 0x8000 and (w & 0x1fff) < len(acts) else None       # 0x8000: anda junto com o corpo (pernas)
-            if leg:
-                parts.append(leg.frames[min(i, len(leg.frames) - 1)])
-        parts.append(act.frames[i])
-        parts = [f for f in parts if f.mid and 0 <= f.img < len(p.cnv)]
-        key = tuple((f.img, f.mid) for f in parts)
-        if not parts or act.frames[i].img < 0:
+        """Monta o corpo como o jogo: pernas e cabelo sao pecas ligadas, com posicao, giro, espelho e ordem proprios."""
+        parts = [(act.prio or 0, 1, 0, 0, act.frames[i])]
+        for n, (x, y, w) in enumerate(act.links or []):
+            a = acts[w & 0xfff] if w & 0x8000 and (w & 0xfff) < len(acts) else None            # 0x8000: anda junto com o corpo
+            if a:
+                parts.append((a.prio or 0, -n, x, y, a.frames[min(i, len(a.frames) - 1)]))
+        parts.sort(key=lambda q: (-q[0], q[1]))
+        parts = [(x, y, f.img, f.mid, (f.raz or (0,))[0], (f.wflag or 0) & 16) for _, _, x, y, f in parts
+                 if f.mid and 0 <= f.img < len(p.cnv) and (not f.raz or f.raz[1:] == (0, 100, 100))]         # com brilho ou zoom: efeito, nao corpo
+        if act.frames[i].img < 0 or not parts:
             return -1
+        key = tuple(parts)
         if key not in seen:
             c = Image.new('RGBA', (1000, 900))
-            for f in parts:
-                c.alpha_composite(p.spr(f.img), (max(0, 500 + f.mid[0] * 2), max(0, 600 + f.mid[1] * 2)))
+            for x, y, img, mid, rot, flip in parts:
+                l = Image.new('RGBA', c.size)
+                l.paste(p.spr(img), (500 + (x + mid[0]) * 2, 600 + (y + mid[1]) * 2))
+                if rot:
+                    l = l.rotate(-rot, Image.BICUBIC, center=(500, 600))
+                if flip:
+                    l = l.transpose(Image.FLIP_LEFT_RIGHT)
+                c.alpha_composite(l)
             seen[key] = add(c, -500, -600)
         return seen[key]
 

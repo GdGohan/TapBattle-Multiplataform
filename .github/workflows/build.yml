@@ -792,3 +792,54 @@ jobs:
         with:
           name: TCB-Dreamcast-${{ matrix.gl }}
           path: projeto/platforms/dreamcast/*.elf
+
+  # JavaME (MIDP 2.0 / CLDC 1.1): celulares antigos com Java e J2ME Loader no Android.
+  # Sempre compila o codigo Java (pc/ e src/) para pegar erros; so monta os .jar/.jad (que levam dados do jogo)
+  # quando o workflow e disparado com assets_zip_url.
+  javame:
+    needs: assets
+    if: ${{ !cancelled() }}                    # roda mesmo sem assets_zip_url (so a verificacao de compilacao)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"                   # javac --release 8 (montar.py) funciona do JDK 8 ao 25
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+
+      - name: Compilar o codigo Java (sem assets)
+        run: |
+          mkdir -p /tmp/jm/pc /tmp/jm/app
+          javac --release 8 -g:none -encoding UTF-8 -Xlint:-options -d /tmp/jm/pc projeto/platforms/javame/pc/*.java
+          javac --release 8 -g:none -encoding UTF-8 -Xlint:-options -cp /tmp/jm/pc -d /tmp/jm/app projeto/platforms/javame/src/*.java
+          ls /tmp/jm/app | head -20
+
+      - name: Baixar assets
+        if: ${{ needs.assets.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-pc
+          path: /tmp/in
+
+      - name: Montar os .jar/.jad (240, 176 e 128)
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          FONT=""; [ -f /tmp/in/font.ttf ] && FONT="--font /tmp/in/font.ttf"
+          python3 projeto/platforms/javame/montar.py /tmp/in/assets $FONT --saida build-javame --gcc "$(command -v gcc)"
+          ls -la build-javame/*.jar build-javame/*.jad
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ needs.assets.result == 'success' }}
+        with:
+          name: TCB-JavaME
+          path: |
+            build-javame/*.jar
+            build-javame/*.jad
+          if-no-files-found: error
