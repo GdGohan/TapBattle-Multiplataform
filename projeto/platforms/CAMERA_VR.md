@@ -6,7 +6,9 @@ Em **Modos de Jogo**, "Arena no mundo": desligada, média ou grande (`Anchor=off
 O cenário, os lutadores e os efeitos ficam maiores que a tela, e você escolhe a parte que vê **girando o aparelho** (giroscópio). O placar e os
 botões continuam presos na tela. A vista começa centralizada em cada luta e vai só até as bordas da arena. Combina com a câmera no cenário.
 
-- Aparece nas versões SDL em aparelho com giroscópio (Android e iOS) e no PC com visor OpenXR. Não existe no iOS 3, nos consoles nem no navegador.
+- **Sem giroscópio** (ex.: Galaxy A05s), usa o acelerômetro: vire o aparelho como um volante para olhar para os lados e incline a tela para
+  olhar para cima ou para baixo. Girar o corpo não é percebido, porque a gravidade não muda. Ainda não testado em aparelho.
+- Aparece nas versões SDL em aparelho com giroscópio ou acelerômetro (Android e iOS) e no PC com visor OpenXR. Não existe no iOS 3, nos consoles nem no navegador.
 - No visor OpenXR, a tela virtual fica maior (1,6 ou 2,2 vezes) e você acompanha a luta com a cabeça. No Meta Quest 3 isso vale **pelo Link**, com o
   jogo rodando no PC; um app próprio do Quest ainda não existe (veja [`CONSOLES.md`](CONSOLES.md)).
 - Testado só no PC, com o giro simulado (`TCB_ANCHOR_TEST=x,y`, em fração da tela). Falta confirmar num celular o sentido do giro e num visor o tamanho da tela.

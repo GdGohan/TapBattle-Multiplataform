@@ -71,6 +71,8 @@ for P in INTERNET ACCESS_NETWORK_STATE ACCESS_WIFI_STATE CHANGE_WIFI_MULTICAST_S
   grep -q "android.permission.$P\"" "$M" || sed -i "s#<application#<uses-permission android:name=\"android.permission.$P\" /><application#" "$M"
 done
 grep -c 'permission.INTERNET' "$M" | sed 's/^/permissao INTERNET no manifesto: /'
+# Arena no mundo: giroscopio nao pede permissao; so e declarado como opcional (aparelho sem ele continua podendo instalar)
+grep -q 'sensor.gyroscope' "$M" || sed -i 's#<application#<uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false" /><application#' "$M"
 grep -q 'RECORD_AUDIO' "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' "$M"
 # Camera no cenario da luta: classe Java ao lado das do SDL + permissao (pedida so quando a opcao e ligada); aparelho sem camera continua podendo instalar
 cp "$HERE/java/TcbCamera.java" "$HERE/java/TcbHttp.java" "$OUT/app/src/main/java/org/libsdl/app/"

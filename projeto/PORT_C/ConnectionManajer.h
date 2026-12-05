@@ -25,6 +25,8 @@ typedef struct ConnectionManajer {
 } ConnectionManajer;
 
 extern ConnectionManajer * ConnectionManajer_instance;
+extern int8_t * ConnectionManajer_peerData;
+extern int32_t ConnectionManajer_HS;
 
 void ConnectionManajer___init(ConnectionManajer *self);
 ConnectionManajer *ConnectionManajer_new(void);
@@ -42,6 +44,8 @@ int8_t * ConnectionManajer_getSendData(ConnectionManajer *self);
 bool ConnectionManajer_isConnect(ConnectionManajer *self);
 bool ConnectionManajer_isServer(ConnectionManajer *self);
 void ConnectionManajer_reset(ConnectionManajer *self);
+void ConnectionManajer_trocarListas(ConnectionManajer *self);
+bool ConnectionManajer_emComum(int32_t tipo, int32_t i);
 void ConnectionManajer_setSocket(ConnectionManajer *self, BluetoothSocket * bluetoothSocket, bool z);
 void ConnectionManajer_setSocket2(ConnectionManajer *self, Socket * socket, bool isServer);
 void ConnectionManajer_run(ConnectionManajer *self);

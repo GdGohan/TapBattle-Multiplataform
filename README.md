@@ -74,7 +74,7 @@ dois botões valem. `A`/quadrado funciona como ataque, e `S`/triângulo como ki.
 Só no PC: `F1` a `F4` escolhem a escala, `F5` a deixa automática, `F6` troca a câmera, `F7` troca o VR, `F8` troca a arena no mundo, `F11` ou `Alt+Enter` liga a tela cheia
 sem borda e `Esc` sai.
 
-A câmera no cenário da luta, a arena no mundo (giroscópio) e os modos VR estão em [`projeto/platforms/CAMERA_VR.md`](projeto/platforms/CAMERA_VR.md).
+A câmera no cenário da luta, a arena no mundo (giroscópio ou acelerômetro) e os modos VR estão em [`projeto/platforms/CAMERA_VR.md`](projeto/platforms/CAMERA_VR.md).
 
 ## Telas que mudam nos ports
 

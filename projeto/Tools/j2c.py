@@ -1500,6 +1500,10 @@ def class_creator(e, ctx):
     if container == 'J2CMap':
         return 'J2CMap_new()', t
     if container == 'J2CSB':
+        a0 = re.sub(r'\s', '', java_codes[0]) if java_codes else ''
+        # new StringBuilder("texto"): o texto inicial nao pode se perder (new StringBuilder(64) e so capacidade)
+        if a0.startswith('"'):
+            return f'J2CSB_append(J2CSB_new(), {codes[0]})', t
         return 'J2CSB_new()', t
     if base_of(t) == 'RectF' and len(codes) in (0, 4):
         return ('RectF_newv(%s)' % ', '.join(codes) if codes else 'RectF_newv(0, 0, 0, 0)'), 'RectF'
@@ -2565,7 +2569,12 @@ def container_call(code, t, m, codes, types, ctx):
         translated = mp.get(m)
         return (translated if translated is not None else todo('Iterator.' + m)), 'Object'
     if c == 'J2CSB':
-        mp = {'append': f'J2CSB_append({code}, {codes[0] if codes else "\"\""})', 'toString': f'J2CSB_str({code})',
+        # append(char/numero) precisa da funcao certa: J2CSB_append so aceita texto (um char virava ponteiro invalido)
+        suf = {'char': 'C', 'int': 'I', 'short': 'I', 'byte': 'I', 'long': 'I', 'float': 'F', 'double': 'F',
+               'boolean': 'B'}.get(base_of(types[0]) if types and types[0] else None, '')
+        if codes and not suf and re.fullmatch(r"'(\.[^']*|[^'])'", codes[0]):
+            suf = 'C'
+        mp = {'append': f'J2CSB_append{suf}({code}, {codes[0] if codes else "\"\""})', 'toString': f'J2CSB_str({code})',
               'length': f'J2CSB_len({code})', 'setLength': f'J2CSB_setLen({code}, {codes[0] if codes else "0"})',
               'charAt': f'J2CSB_charAt({code}, {codes[0] if codes else "0"})'}
         translated = mp.get(m)

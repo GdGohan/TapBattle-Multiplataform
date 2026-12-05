@@ -166,6 +166,48 @@ public class ConnectionManajer extends Thread {
         this.iBufferPos = 0;
     }
 
+    /* Lutadores e cartas que os DOIS lados tem: os aparelhos podem ter dados diferentes (ex.: PSP x Android). */
+    static byte[] peerData;
+    private static final int HS = 4 + 32 + 128;   // "TCB1" + 256 lutadores + 1024 cartas, um bit cada
+
+    private void trocarListas() {
+        peerData = null;
+        try {
+            GlobalWork gw = Utility.GetGlobalWork();
+            byte[] meu = new byte[HS];
+            meu[0] = 'T'; meu[1] = 'C'; meu[2] = 'B'; meu[3] = '1';
+            for (int i = 0; i < 256; i++) {
+                if (Utility.checkFile(gw.context, "char" + Utility.InttoString(2, i) + ".pac")
+                        && Utility.checkFile(gw.context, "chardemo" + Utility.InttoString(2, i) + ".pac")
+                        && Utility.checkFile(gw.context, "charf00" + Utility.InttoString(2, i) + ".pac")) meu[4 + i / 8] |= 1 << (i & 7);
+            }
+            for (int i = 0; i < 1000; i++) {
+                if (Utility.checkFile(gw.context, "card" + Utility.InttoString(3, i) + ".pac")) meu[36 + i / 8] |= 1 << (i & 7);
+            }
+            this.out.write(meu);
+            byte[] outro = new byte[HS];
+            int n = 0;
+            while (n < HS) {
+                int k = this.in.read(outro, n, HS - n);
+                if (k < 0) return;
+                n += k;
+            }
+            if (outro[0] != 'T' || outro[1] != 'C' || outro[2] != 'B' || outro[3] != '1') return;
+            for (int i = 4; i < HS; i++) outro[i] &= meu[i];
+            peerData = outro;
+        } catch (Exception e) {
+            logError(e);
+        }
+    }
+
+    /** tipo 0 = lutador, 1 = carta. Sem conexao (ou lista) vale tudo. */
+    public static boolean emComum(int tipo, int i) {
+        byte[] p = peerData;
+        if (p == null) return true;
+        if (i < 0 || i >= (tipo == 0 ? 256 : 1024)) return false;
+        return (p[(tipo == 0 ? 4 : 36) + i / 8] & (1 << (i & 7))) != 0;
+    }
+
     public void setSocket(BluetoothSocket bluetoothSocket, boolean z) {
         this.btSocket = bluetoothSocket;
         this.bServer = z;
@@ -175,6 +217,7 @@ public class ConnectionManajer extends Thread {
         } catch (Exception e) {
             logError(e);
         }
+        trocarListas();
     }
     public void setSocket2(Socket socket, /*InetAddress ipAddress, int port,*/ boolean isServer) {
         this.btSocket2 = socket;//new Socket(ipAddress, port);
@@ -185,6 +228,7 @@ public class ConnectionManajer extends Thread {
         } catch (Exception e) {
             logError(e);
         }
+        trocarListas();
     }
 
     @Override

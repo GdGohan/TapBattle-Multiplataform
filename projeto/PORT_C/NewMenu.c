@@ -1622,10 +1622,10 @@ bool NewMenu_anoValid(TCBManajer * m, int32_t pac, int32_t ano) {
     return (NewMenu_anoProblem(m, pac, ano) == NULL);
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 void NewMenu_dumpPacs(GlobalWork * gw, TCBManajer * m) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    J2CSB * sb = J2CSB_new();
+    J2CSB * sb = J2CSB_append(J2CSB_new(), "// PACs carregados na tela de selecao e ANOs validos (use em type=ano: pac= ano=)\n");
     for (int32_t pac = 0; (pac < J2C_ALEN(m->ChrGameData)); (pac++)) {
         {
         GameData * gd = m->ChrGameData[pac];
@@ -1637,7 +1637,11 @@ void NewMenu_dumpPacs(GlobalWork * gw, TCBManajer * m) {
         (nm = j2c_virt_GetResName2_3((void *)(m), gw, pac, TCBManajer_LoadData[pac]));
         int8_t * d = GameData_getData(gd, 3);
         int32_t cnt = ((int16_t)((((d[3] & 255) << 8) | (d[2] & 255))));
-        J2C_TODO("metodo de objeto sem tipo", "append");
+        J2CSB_append(sb, "pac ");
+        J2CSB_appendI(sb, pac);
+        J2CSB_appendC(sb, ' ');
+        J2CSB_append(sb, ((nm == NULL) ? "?" : nm));
+        J2CSB_append(sb, " : ");
         int32_t start = (-1);
         for (int32_t a = 0; (a <= cnt); (a++)) {
             {
@@ -1647,13 +1651,20 @@ void NewMenu_dumpPacs(GlobalWork * gw, TCBManajer * m) {
             }
             if (((!ok) && (start >= 0))) {
                 {
-                J2C_TODO("String.append");
+                J2CSB_appendI(sb, start);
+                if ((start != (a - 1))) {
+                    {
+                    J2CSB_appendC(sb, '-');
+                    J2CSB_appendI(sb, (a - 1));
+                    }
+                }
+                J2CSB_appendC(sb, ' ');
                 (start = (-1));
                 }
             }
             }
         }
-        J2CSB_append(sb, '\n');
+        J2CSB_appendC(sb, '\n');
         }
     }
     FileWriter * w = FileWriter_newAppend(File_new2(NewMenu_selectDirFile(), "pacs.txt"), false);

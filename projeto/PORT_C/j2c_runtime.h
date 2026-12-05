@@ -670,6 +670,16 @@ static inline J2CSB *J2CSB_append(J2CSB *b, const char *x) {
     memcpy(b->s + b->n, v, (size_t)add); b->n += add; b->s[b->n] = 0;
     return b;
 }
+static inline J2CSB *J2CSB_appendC(J2CSB *b, uint32_t c) {   /* char Java -> UTF-8 */
+    char t[4] = {0};
+    if (c < 0x80) t[0] = (char)c;
+    else if (c < 0x800) { t[0] = (char)(0xC0 | (c >> 6)); t[1] = (char)(0x80 | (c & 63)); }
+    else { t[0] = (char)(0xE0 | ((c >> 12) & 15)); t[1] = (char)(0x80 | ((c >> 6) & 63)); t[2] = (char)(0x80 | (c & 63)); }
+    return J2CSB_append(b, t);
+}
+static inline J2CSB *J2CSB_appendI(J2CSB *b, long long v) { char t[24]; snprintf(t, sizeof t, "%lld", v); return J2CSB_append(b, t); }
+static inline J2CSB *J2CSB_appendF(J2CSB *b, double v) { char t[32]; snprintf(t, sizeof t, "%g", v); return J2CSB_append(b, t); }
+static inline J2CSB *J2CSB_appendB(J2CSB *b, int v) { return J2CSB_append(b, v ? "true" : "false"); }
 static inline const char *J2CSB_str(const J2CSB *b) { return b && b->s ? b->s : ""; }
 static inline int32_t J2CSB_len(const J2CSB *b) { return b ? b->n : 0; }
 static inline void J2CSB_setLen(J2CSB *b, int32_t n) { if (b && n >= 0 && n <= b->cap - 1) { b->n = n; b->s[n] = 0; } }

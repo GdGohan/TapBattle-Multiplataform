@@ -1,12 +1,12 @@
-classes: 630  traduzidas: 630  metodos: 3258
-completos: 2564  revisar: 0  parciais: 694
+classes: 630  traduzidas: 630  metodos: 3260
+completos: 2567  revisar: 0  parciais: 693
 
 TODOs por motivo:
-     759  metodo de objeto sem tipo
+     757  metodo de objeto sem tipo
      750  nome desconhecido
      526  campo de objeto sem tipo
      428  metodo desconhecido
-     402  metodo de objeto externo
+     401  metodo de objeto externo
      206  API externa sem esse metodo
      159  new de classe externa
      132  metodo inexistente
@@ -14,7 +14,7 @@ TODOs por motivo:
       57  API externa sem stub
       53  campo inexistente
       50  campo externo estatico
-      40  String.append
+      38  String.append
       33  campo estatico inexistente
       24  close de recurso sem stub
       15  campo de objeto externo
@@ -52,7 +52,7 @@ Por classe (parciais):
   MainActivity: 60 TODO
   FileAccessHelper: 56 TODO
   AndroidData: 55 TODO
-  NewMenu: 51 TODO
+  NewMenu: 48 TODO
   DumpMigrator: 44 TODO
   SoundEffect: 43 TODO
   offscreen: 42 TODO

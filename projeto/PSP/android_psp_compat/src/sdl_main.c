@@ -391,14 +391,32 @@ static void ui_pump(void) { { extern void tcb_test_pause(void); tcb_test_pause()
 }
 /* Arena no mundo: le o giroscopio e entrega o giro do quadro a tcb_camera.c. */
 #if SDL_VERSION_ATLEAST(2, 0, 9)
-static SDL_Sensor *g_gyroDev;
+static SDL_Sensor *g_gyroDev, *g_accDev;
+/* Sem giroscopio (ex.: Galaxy A05s): usa a inclinacao medida pelo acelerometro. Virar como um volante olha para os lados;
+ * inclinar a tela para cima/baixo olha para cima/baixo. Girar o corpo nao e percebido (a gravidade nao muda). */
+static void accel_frame(void) {
+  static float f[3], lastYaw, lastPitch; static int started;
+  float a[3] = { 0.f, 0.f, 0.f };
+  if (SDL_SensorGetData(g_accDev, a, 3) != 0 || (a[0] == 0.f && a[1] == 0.f && a[2] == 0.f)) return;
+  for (int i = 0; i < 3; i++) f[i] = started ? f[i] + (a[i] - f[i]) * 0.15f : a[i];     /* tira o tremor */
+  float k = SDL_GetDisplayOrientation(0) == SDL_ORIENTATION_LANDSCAPE_FLIPPED ? -1.f : 1.f;
+  float yaw = atan2f(-k * f[1], k * f[0]), pitch = atan2f(-f[2], k * f[0]);
+  /* quase deitado na mesa o volante nao tem referencia: mantem o ultimo valor */
+  if (f[0] * f[0] + f[1] * f[1] < 9.f) yaw = lastYaw;
+  float dy = yaw - lastYaw, dp = pitch - lastPitch;
+  if (started && fabsf(dy) < 1.f && fabsf(dp) < 1.f) tcb_anchor_rotate(dy * 2.f, dp);   /* volante tem curso curto: ganho 2 */
+  lastYaw = yaw; lastPitch = pitch; started = 1;
+}
 static void gyro_open(void) {
   if (SDL_InitSubSystem(SDL_INIT_SENSOR) == 0)
     for (int i = 0; i < SDL_NumSensors() && !g_gyroDev; i++)
       if (SDL_SensorGetDeviceType(i) == SDL_SENSOR_GYRO) g_gyroDev = SDL_SensorOpen(i);
-  tcb_anchor_allow(g_gyroDev != NULL || getenv("TCB_ANCHOR_TEST") != NULL);
+  for (int i = 0; !g_gyroDev && i < SDL_NumSensors() && !g_accDev; i++)
+    if (SDL_SensorGetDeviceType(i) == SDL_SENSOR_ACCEL) g_accDev = SDL_SensorOpen(i);
+  tcb_anchor_allow(g_gyroDev != NULL || g_accDev != NULL || getenv("TCB_ANCHOR_TEST") != NULL);
 }
 static void anchor_frame(void) {
+  if (!g_gyroDev && g_accDev) { accel_frame(); return; }
   static uint64_t last; uint64_t now = SDL_GetPerformanceCounter();
   float dt = last ? (float)(now - last) / (float)SDL_GetPerformanceFrequency() : 0.f; last = now;
   if (dt > 0.1f) dt = 0.1f;

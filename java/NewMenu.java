@@ -1270,13 +1270,22 @@ public final class NewMenu {
                 }
                 byte[] d = gd.getData(3);
                 int cnt = (short) ((d[3] & 255) << 8 | d[2] & 255);
-                sb.append("pac ").append(pac).append(' ').append(nm).append(" : ");
+                sb.append("pac ");
+                sb.append(pac);
+                sb.append(' ');
+                sb.append(nm == null ? "?" : nm);
+                sb.append(" : ");
                 int start = -1;
                 for (int a = 0; a <= cnt; a++) {
                     boolean ok = a < cnt && anoValid(m, pac, a);
                     if (ok && start < 0) start = a;
                     if (!ok && start >= 0) {
-                        sb.append(start == a - 1 ? String.valueOf(start) : start + "-" + (a - 1)).append(' ');
+                        sb.append(start);
+                        if (start != a - 1) {
+                            sb.append('-');
+                            sb.append(a - 1);
+                        }
+                        sb.append(' ');
                         start = -1;
                     }
                 }

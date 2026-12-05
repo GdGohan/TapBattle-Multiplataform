@@ -2725,7 +2725,7 @@ bool TCBManajer_CheckBallLine(TCBManajer *self, GlobalWork * var1) {
 /* completo: 0 TODO */
 bool TCBManajer_CheckCardFiles(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     bool var3 = false;
-    if (((var2 >= 0) && Utility_checkFile(var1->context, J2C_concat(J2C_concat("card", Utility_InttoString(3, var2)), ".pac")))) {
+    if ((((var2 >= 0) && ((TCBManajer_iPlayMode != 8) || ConnectionManajer_emComum(1, var2))) && Utility_checkFile(var1->context, J2C_concat(J2C_concat("card", Utility_InttoString(3, var2)), ".pac")))) {
         {
         (var3 = true);
         }
@@ -2761,7 +2761,7 @@ bool TCBManajer_CheckCardPackFiles(TCBManajer *self, GlobalWork * var1, int32_t 
 bool TCBManajer_CheckCharctorFiles(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     bool var4 = false;
     bool var3;
-    if ((var2 < 0)) {
+    if (((var2 < 0) || ((TCBManajer_iPlayMode == 8) && (!ConnectionManajer_emComum(0, var2))))) {
         {
         (var3 = var4);
         }

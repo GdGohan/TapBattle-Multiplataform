@@ -160,35 +160,35 @@ const char * BinBuilder_2_unescape(const char * s) {
             uint16_t n = Str_charAt(s, (i + 1));
             if ((n == 'n')) {
                 {
-                J2CSB_append(sb, '\n');
+                J2CSB_appendC(sb, '\n');
                 (i++);
                 continue;
                 }
             }
             if ((n == 'r')) {
                 {
-                J2CSB_append(sb, '\r');
+                J2CSB_appendC(sb, '\r');
                 (i++);
                 continue;
                 }
             }
             if ((n == '"')) {
                 {
-                J2CSB_append(sb, '"');
+                J2CSB_appendC(sb, '"');
                 (i++);
                 continue;
                 }
             }
             if ((n == '\\')) {
                 {
-                J2CSB_append(sb, '\\');
+                J2CSB_appendC(sb, '\\');
                 (i++);
                 continue;
                 }
             }
             }
         }
-        J2CSB_append(sb, c);
+        J2CSB_appendC(sb, c);
         }
     }
     return J2CSB_str(sb);

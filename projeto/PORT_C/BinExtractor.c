@@ -309,12 +309,12 @@ const char * BinExtractor_quoteText(int8_t * chunk) {
     if (((sjis != NULL) && ((s = BinExtractor_decodeExact(chunk, sjis)) != NULL))) {
         return J2C_concat(J2C_concat("SJIS\"", BinExtractor_escapeText(s)), "\"");
     }
-    J2CSB * sb = J2CSB_new();
+    J2CSB * sb = J2CSB_append(J2CSB_new(), "\"");
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(chunk); j2c_iNone++) {
         int8_t b = chunk[j2c_iNone];
         J2C_TODO("String.append");
     }
-    return J2CSB_append(sb, '"');
+    return J2CSB_appendC(sb, '"');
 }
 
 /* parcial: 2 TODO */
@@ -370,7 +370,7 @@ const char * BinExtractor_escapeText(const char * s) {
         } else if (((c < 0x20) || (c == 0x7F))) {
             J2C_TODO("String.append");
         } else {
-            J2CSB_append(sb, c);
+            J2CSB_appendC(sb, c);
         }
         }
     }

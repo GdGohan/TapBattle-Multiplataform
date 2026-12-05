@@ -455,7 +455,7 @@ int32_t DacParser_extractAfter(DacParser *self, const char * s, const char * tag
     J2CSB * sb = J2CSB_new();
     if (((p < n) && ((Str_charAt(s, p) == '-') || (Str_charAt(s, p) == '+')))) {
         {
-        J2CSB_append(sb, Str_charAt(s, p));
+        J2CSB_appendI(sb, Str_charAt(s, p));
         (p++);
         }
     }
@@ -464,7 +464,7 @@ int32_t DacParser_extractAfter(DacParser *self, const char * s, const char * tag
         uint16_t c = Str_charAt(s, p);
         if (((c >= '0') && (c <= '9'))) {
             {
-            J2CSB_append(sb, c);
+            J2CSB_appendC(sb, c);
             (p++);
             }
         } else {
@@ -511,7 +511,7 @@ int32_t DacParser_extractYesNot(DacParser *self, const char * s, const char * ta
     J2CSB * sb = J2CSB_new();
     while (((p < n) && J2C_isLetter(Str_charAt(s, p)))) {
         {
-        J2CSB_append(sb, Str_charAt(s, p));
+        J2CSB_appendI(sb, Str_charAt(s, p));
         (p++);
         }
     }
@@ -532,7 +532,7 @@ int32_t DacParser_pixelsToInternal(DacParser *self, const char * s, const char *
     J2CSB * sb = J2CSB_new();
     if (((p < n) && ((Str_charAt(s, p) == '-') || (Str_charAt(s, p) == '+')))) {
         {
-        J2CSB_append(sb, Str_charAt(s, (p++)));
+        J2CSB_appendI(sb, Str_charAt(s, (p++)));
         }
     }
     bool hasDecimal = false;
@@ -541,13 +541,13 @@ int32_t DacParser_pixelsToInternal(DacParser *self, const char * s, const char *
         uint16_t c = Str_charAt(s, p);
         if (((c >= '0') && (c <= '9'))) {
             {
-            J2CSB_append(sb, c);
+            J2CSB_appendC(sb, c);
             (p++);
             }
         } else if (((c == '.') && (!hasDecimal))) {
             {
             (hasDecimal = true);
-            J2CSB_append(sb, c);
+            J2CSB_appendC(sb, c);
             (p++);
             }
         } else {

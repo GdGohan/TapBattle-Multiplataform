@@ -75,12 +75,12 @@ const char * Text00Builder_2_unescapeQuotes(const char * s) {
         uint16_t c = Str_charAt(s, i);
         if ((((c == '\\') && ((i + 1) < Str_len(s))) && (Str_charAt(s, (i + 1)) == '"'))) {
             {
-            J2CSB_append(sb, '"');
+            J2CSB_appendC(sb, '"');
             (i++);
             }
         } else {
             {
-            J2CSB_append(sb, c);
+            J2CSB_appendC(sb, c);
             }
         }
         }

@@ -203,28 +203,28 @@ const char * BinBuilder_unescapeText(const char * s) {
             uint16_t n = Str_charAt(s, (i + 1));
             if ((n == 'n')) {
                 {
-                J2CSB_append(sb, '\n');
+                J2CSB_appendC(sb, '\n');
                 (i++);
                 continue;
                 }
             }
             if ((n == 'r')) {
                 {
-                J2CSB_append(sb, '\r');
+                J2CSB_appendC(sb, '\r');
                 (i++);
                 continue;
                 }
             }
             if (((n == '"') || (n == '\\'))) {
                 {
-                J2CSB_append(sb, n);
+                J2CSB_appendC(sb, n);
                 (i++);
                 continue;
                 }
             }
             }
         }
-        J2CSB_append(sb, c);
+        J2CSB_appendC(sb, c);
         }
     }
     return J2CSB_str(sb);
@@ -252,28 +252,28 @@ int8_t * BinBuilder_encodeText(const char * s, Charset * cs) {
             }
             if ((n == 'n')) {
                 {
-                J2CSB_append(pending, '\n');
+                J2CSB_appendC(pending, '\n');
                 (i++);
                 continue;
                 }
             }
             if ((n == 'r')) {
                 {
-                J2CSB_append(pending, '\r');
+                J2CSB_appendC(pending, '\r');
                 (i++);
                 continue;
                 }
             }
             if (((n == '"') || (n == '\\'))) {
                 {
-                J2CSB_append(pending, n);
+                J2CSB_appendC(pending, n);
                 (i++);
                 continue;
                 }
             }
             }
         }
-        J2CSB_append(pending, c);
+        J2CSB_appendC(pending, c);
         }
     }
     int8_t * e = Str_getBytes(J2CSB_str(pending));

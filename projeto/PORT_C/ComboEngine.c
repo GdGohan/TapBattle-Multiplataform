@@ -514,7 +514,7 @@ const char * ComboEngine_buttonNames(int32_t mask) {
         if ((((intptr_t)(mask) & (intptr_t)(J2C_TODO("metodo de objeto sem tipo", "intValue"))) != 0)) {
             {
             if ((J2CSB_len(sb) > 0)) {
-                J2CSB_append(sb, '+');
+                J2CSB_appendC(sb, '+');
             }
             J2CSB_append(sb, J2C_TODO("metodo inexistente", "Entry.getKey"));
             }

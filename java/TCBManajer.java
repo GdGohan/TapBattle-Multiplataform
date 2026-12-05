@@ -2363,7 +2363,7 @@ public class TCBManajer {
 
    boolean CheckCardFiles(GlobalWork var1, int var2) {
       boolean var3 = false;
-      if (var2 >= 0 && Utility.checkFile(var1.context, "card" + Utility.InttoString(3, var2) + ".pac")) {
+      if (var2 >= 0 && (iPlayMode != 8 || ConnectionManajer.emComum(1, var2)) && Utility.checkFile(var1.context, "card" + Utility.InttoString(3, var2) + ".pac")) {
          var3 = true;
       }
 
@@ -2394,7 +2394,7 @@ public class TCBManajer {
    boolean CheckCharctorFiles(GlobalWork var1, int var2) {
       boolean var4 = false;
       boolean var3;
-      if (var2 < 0) {
+      if (var2 < 0 || iPlayMode == 8 && !ConnectionManajer.emComum(0, var2)) {
          var3 = var4;
       } else {
          System.out.println("Comprobando " + var2);

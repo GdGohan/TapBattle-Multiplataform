@@ -3,6 +3,8 @@
 
 ConnectionManajer * ConnectionManajer_instance;
 static void cm_worker(void *p) { ConnectionManajer_run((ConnectionManajer *)p); }
+int8_t * ConnectionManajer_peerData;
+int32_t ConnectionManajer_HS;
 void ConnectionManajer___init(ConnectionManajer *self) {
     if (!self) return;
 }
@@ -190,6 +192,79 @@ void ConnectionManajer_reset(ConnectionManajer *self) {
     (self->iBufferPos = 0);
 }
 
+/* completo: 0 TODO */
+void ConnectionManajer_trocarListas(ConnectionManajer *self) {
+    (ConnectionManajer_peerData = NULL);
+    {
+        J2CExFrame j2c_tf1;
+        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
+        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
+        if (setjmp(j2c_tf1.jb) == 0) {
+            GlobalWork * gw = Utility_GetGlobalWork();
+            int8_t * volatile meu = J2C_NEWARR(int8_t, ConnectionManajer_HS);
+            (meu[0] = 'T');
+            (meu[1] = 'C');
+            (meu[2] = 'B');
+            (meu[3] = '1');
+            for (int32_t i = 0; (i < 256); (i++)) {
+                {
+                if (((Utility_checkFile(gw->context, J2C_concat(J2C_concat("char", Utility_InttoString(2, i)), ".pac")) && Utility_checkFile(gw->context, J2C_concat(J2C_concat("chardemo", Utility_InttoString(2, i)), ".pac"))) && Utility_checkFile(gw->context, J2C_concat(J2C_concat("charf00", Utility_InttoString(2, i)), ".pac")))) {
+                    (meu[(4 + (i / 8))] |= (1 << (i & 7)));
+                }
+                }
+            }
+            for (int32_t i = 0; (i < 1000); (i++)) {
+                {
+                if (Utility_checkFile(gw->context, J2C_concat(J2C_concat("card", Utility_InttoString(3, i)), ".pac"))) {
+                    (meu[(36 + (i / 8))] |= (1 << (i & 7)));
+                }
+                }
+            }
+            OutputStream_writeArray(self->out, meu);
+            int8_t * volatile outro = J2C_NEWARR(int8_t, ConnectionManajer_HS);
+            int32_t volatile n = 0;
+            while ((n < ConnectionManajer_HS)) {
+                {
+                int32_t k = InputStream_readBuf(self->in, outro, n, (ConnectionManajer_HS - n));
+                if ((k < 0)) {
+                    J2C_ex_pop(&j2c_tf1);
+                    return;
+                }
+                (n += k);
+                }
+            }
+            if (((((outro[0] != 'T') || (outro[1] != 'C')) || (outro[2] != 'B')) || (outro[3] != '1'))) {
+                J2C_ex_pop(&j2c_tf1);
+                return;
+            }
+            for (int32_t i = 4; (i < ConnectionManajer_HS); (i++)) {
+                (outro[i] &= meu[i]);
+            }
+            (ConnectionManajer_peerData = outro);
+            J2C_ex_pop(&j2c_tf1);
+        } else {
+            void *j2c_te1 = j2c_tf1.exc;
+            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
+                void * e = j2c_te1;
+                (void)e;
+                ConnectionManajer_logError(self, e);
+            }
+        }
+    }
+}
+
+/* completo: 0 TODO */
+bool ConnectionManajer_emComum(int32_t tipo, int32_t i) {
+    int8_t * p = ConnectionManajer_peerData;
+    if ((p == NULL)) {
+        return true;
+    }
+    if (((i < 0) || (i >= ((tipo == 0) ? 256 : 1024)))) {
+        return false;
+    }
+    return ((p[(((tipo == 0) ? 4 : 36) + (i / 8))] & (1 << (i & 7))) != 0);
+}
+
 /* parcial: 2 TODO */
 void ConnectionManajer_setSocket(ConnectionManajer *self, BluetoothSocket * bluetoothSocket, bool z) {
     (self->btSocket = bluetoothSocket);
@@ -197,6 +272,7 @@ void ConnectionManajer_setSocket(ConnectionManajer *self, BluetoothSocket * blue
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     (self->in = J2C_TODO("metodo de objeto externo", "BluetoothSocket.getInputStream"));
     (self->out = J2C_TODO("metodo de objeto externo", "BluetoothSocket.getOutputStream"));
+    ConnectionManajer_trocarListas(self);
 }
 
 void ConnectionManajer_setSocket2(ConnectionManajer *self, Socket * socket, bool isServer) {
@@ -206,6 +282,7 @@ void ConnectionManajer_setSocket2(ConnectionManajer *self, Socket * socket, bool
     (self->in = Socket_getInputStream(self->btSocket2));
     (self->out = Socket_getOutputStream(self->btSocket2));
     self->bConnect = self->in != NULL && self->out != NULL;
+    if (self->bConnect) ConnectionManajer_trocarListas(self);
     if (self->worker == NULL) { self->worker = Thread_new(cm_worker, self); Thread_start(self->worker); }
 }
 
@@ -354,5 +431,6 @@ void ConnectionManajer_logError(ConnectionManajer *self, Exception * e) {
 
 void ConnectionManajer__clinit(void) {
     ConnectionManajer_instance = NULL;
+    ConnectionManajer_HS = ((4 + 32) + 128);
 }
 
