@@ -8,16 +8,18 @@ mkdir -p "$OUT/obj" "$OUT/Payload/tapbattle.app"; OUT=$(cd "$OUT" && pwd)
 #  1) cria um liblaunch.tbd vazio; 2) tira o liblaunch da lista de reexportados de libSystem.tbd;
 #  3) esse .tbd tambem nao lista memcpy/memset/strcmp... (existem no libsystem_platform do aparelho): sem eles o link da
 #     "Undefined symbols for architecture armv7: _memcpy, _strcmp...". Acrescenta-os aos simbolos de libsystem_platform.tbd.
+# O sed grava num arquivo novo: no SDK do theos alguns .tbd sao links, e "sed -i" nao edita link.
+tbd() { f=$1; shift; sed "$@" "$f" > "$f.novo" && rm -f "$f" && mv "$f.novo" "$f"; }
 LL="$SDK/usr/lib/system/liblaunch.tbd"
 if [ ! -f "$LL" ]; then
   printf -- '---\narchs:                 [ armv7, armv7s, arm64, i386, x86_64 ]\nplatform:              ios\ninstall-name:          /usr/lib/system/liblaunch.dylib\ncurrent-version:       1\ncompatibility-version: 1\nexports:\n  - archs:              [ armv7, armv7s, arm64, i386, x86_64 ]\n    symbols:            [ ]\n...\n' > "$LL"
 fi
 if grep -q 'system/liblaunch.dylib' "$SDK/usr/lib/libSystem.tbd"; then
-  sed -i.bak 's# /usr/lib/system/liblaunch.dylib,##' "$SDK/usr/lib/libSystem.tbd" && rm -f "$SDK/usr/lib/libSystem.tbd.bak"
+  tbd "$SDK/usr/lib/libSystem.tbd" 's# /usr/lib/system/liblaunch.dylib,##'
 fi
 PL="$SDK/usr/lib/system/libsystem_platform.tbd"
 if ! grep -q '[ ,]_memcpy[ ,]' "$PL"; then
-  sed -i.bak '1,14s/^\(    symbols: *\[\) /\1 _bzero, _memchr, _memcmp, _memcpy, _memmove, _memset, _strchr, _strcmp, _strncmp, /' "$PL" && rm -f "$PL.bak"
+  tbd "$PL" '1,14s/^\(    symbols: *\[\) /\1 _bzero, _memchr, _memcmp, _memcpy, _memmove, _memset, _strchr, _strcmp, _strncmp, /'
 fi
 export BASE="-arch armv7 -isysroot $SDK -miphoneos-version-min=3.1 -O2 -w -fno-stack-protector -fno-common -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -DTCB_ES1"
 export INC="-I$C/include -I$C/third_party -I$C/src -I$P -I$P/include" C OUT

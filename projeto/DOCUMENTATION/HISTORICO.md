@@ -502,3 +502,4 @@ ausentes marcados como indisponíveis e botão de posicionar botões removido da
 - **CI e ícone:** o job `javame` também compila, verifica e monta a versão M3G (artefato `TCB-JavaME-M3G`). A versão M3G ganhou o mesmo ícone da reduzida.
 - **Torneio e Mission 100 na versão M3G:** menu antes do arcade, chave do torneio e cartão de cada luta, desenhados em M3G (`src/Modos.java`). Testado no PC até a luta do torneio.
 - **Contagem de plataformas:** 15 com o mesmo código C, mais os celulares com Java (16 no site).
+- **iOS 3, correção do CI:** em `ios3_rt.c`, os `\n` das strings do `__assert_rtn` e do `setjmp`/`longjmp` tinham virado quebras de linha. Em `build.sh`, os remendos dos `.tbd` agora funcionam quando o arquivo do SDK é um link.

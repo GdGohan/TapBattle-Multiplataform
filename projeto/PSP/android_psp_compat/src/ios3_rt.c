@@ -67,8 +67,7 @@ s64 __fixsfdi(float f) { return __fixdfdi(f); }
 #include <arpa/inet.h>
 void ap_plat_log_flush(void) { }
 void _exit(int r) { exit(r); }
-void __assert_rtn(const char *fn, const char *file, int line, const char *e) { fprintf(stderr, "assert: %s (%s, linha %d) em %s
-", e, file, line, fn ? fn : "?"); exit(1); }
+void __assert_rtn(const char *fn, const char *file, int line, const char *e) { fprintf(stderr, "assert: %s (%s, linha %d) em %s\n", e, file, line, fn ? fn : "?"); exit(1); }
 int rmdir(const char *p) { return remove(p); }
 char *strtok_r(char *s, const char *sep, char **save) {
   if (!s) s = *save;
@@ -88,29 +87,10 @@ int setenv(const char *n, const char *v, int over) {
   return -1;
 }
 /* try/catch do Java: o longjmp do touchHLE confere a pilha e nao guarda d8-d15. Ocupa 104 dos 112 bytes do jmp_buf. */
-__asm__(".text
-.align 2
-.code 32
-.globl _setjmp
-_setjmp:
-"
-        "mov r12, sp
-stmia r0!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}
-vstmia r0, {d8-d15}
-mov r0, #0
-bx lr
-"
-        ".align 2
-.globl _longjmp
-_longjmp:
-"
-        "ldmia r0!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}
-mov sp, r12
-vldmia r0, {d8-d15}
-movs r0, r1
-moveq r0, #1
-bx lr
-");
+__asm__(".text\n.align 2\n.code 32\n.globl _setjmp\n_setjmp:\n"
+        "mov r12, sp\nstmia r0!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}\nvstmia r0, {d8-d15}\nmov r0, #0\nbx lr\n"
+        ".align 2\n.globl _longjmp\n_longjmp:\n"
+        "ldmia r0!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}\nmov sp, r12\nvldmia r0, {d8-d15}\nmovs r0, r1\nmoveq r0, #1\nbx lr\n");
 
 /* Inicio do programa (crt1 do iOS 3.1, que os SDKs novos nao trazem): argc e argv estao na pilha. */
 int NXArgc; const char **NXArgv, **environ, *__progname = "tapbattle";
