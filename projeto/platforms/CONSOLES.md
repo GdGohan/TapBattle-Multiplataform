@@ -26,3 +26,17 @@ A versão M3G é Java, e nenhum destes aparelhos roda Java. Como base, há dois 
 1. **Meta Quest 3**: aproveita o port Android e o modo "arena no mundo" ([`CAMERA_VR.md`](CAMERA_VR.md)).
 2. **Wii**: leva o jogo completo, com pouca coisa nova.
 3. **Nintendo DS ou GBA**: primeiro reescrever o núcleo reduzido em C, que depois serve de base para PS1, N64, SNES e Mega Drive.
+
+## Pendente: multiplayer entre plataformas
+
+Pedido: qualquer versão com o motor de 2013 (Android, PC, PSP, M3G...) jogar com qualquer outra, usando sempre os dados da mais fraca. **Não está feito.**
+
+- Android, PC e PSP saem do mesmo código e usam TCP, porta 5000, pacotes de 90 bytes. Entre aparelhos diferentes isso não foi testado, e não há troca
+  de lista de dados: personagens ou cartas que só um lado tem quebram a partida.
+- A versão M3G usa o motor de 2013 sem as mudanças posteriores, a porta 5190 e só os pacotes originais. Para jogar com as outras é preciso: mesma porta
+  e mesma saudação, comparar pacote por pacote, trocar a lista de dados comuns e desligar em rede o que muda a luta (paredes, equipe, combos novos).
+
+## Pendente: dados leves no Dreamcast e no PS2
+
+A versão M3G gasta cerca de 3 MB no jogo e 4 MB em texturas (metade do tamanho, 256 cores). Levar esses dados reduzidos ao port em C é o caminho para o
+Dreamcast (16 MB) rodar; hoje ele não tem memória suficiente.

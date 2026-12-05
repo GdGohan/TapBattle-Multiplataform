@@ -55,7 +55,7 @@ Ficam de fora o modo História da versão GdGohan (precisa de vídeo e de roteir
 
 ## Dois jogadores
 
-A opção de Bluetooth do jogo original voltou a funcionar, por Bluetooth ou Wi-Fi (veja [`../rede-jme/README.md`](../rede-jme/README.md)). Os dois celulares precisam do mesmo JAR (mesmo `--chars`).
+A opção de Bluetooth do jogo original voltou a funcionar, por Bluetooth ou Wi-Fi (veja [`../rede-jme/README.md`](../rede-jme/README.md)). Os JARs podem ter listas de lutadores diferentes: ao conectar, os dois ficam só com os comuns (essa troca ainda não foi testada na versão M3G).
 Não conversa com a versão Android. No PC, a luta com duas cópias foi testada só pela imitação do Bluetooth.
 
 ## Diferenças do Android

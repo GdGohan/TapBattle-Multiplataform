@@ -9,7 +9,8 @@ View *view_hit(View *v, float x, float y) {
   if (lx < 0 || ly < 0 || lx >= w || ly >= h) return NULL;
   float cx = lx, cy = ly; if (v->kind == VK_SCROLL || v->kind == VK_LIST) { cx += (float)v->scrollX; cy += (float)v->scrollY; }
   for (int i = v->nkids - 1; i >= 0; i--) { View *r = view_hit(v->kids[i], cx, cy); if (r) return r; }
-  if (v->kind == VK_LIST) for (int i = v->list->nrows - 1; i >= 0; i--) { View *r = view_hit(v->list->rows[i], cx, cy); if (r && r != v->list->rows[i] ? true : (r && (r->clickable || r->onTouch))) return r; }
+  if (v->kind == VK_LIST) for (int i = v->list->nrows - 1; i >= 0; i--) { View *r = view_hit(v->list->rows[i], cx, cy);
+    for (View *c = r; c; c = c == v->list->rows[i] ? NULL : c->parent) if (c->clickable || c->onTouch) return c; }   /* linha so com textos: o toque e da lista (onItemClick) */
   return v;
 }
 bool view_focusable(const View *v) { return v->vis == View_VISIBLE && v->enabled && (v->focusable || v->clickable || v->kind == VK_LIST || v->kind == VK_EDIT || v->kind == VK_SEEK); }

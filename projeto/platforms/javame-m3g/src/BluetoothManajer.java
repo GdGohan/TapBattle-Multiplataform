@@ -12,7 +12,18 @@ final class BluetoothManajer extends Thread {
   static BluetoothManajer getInstance() { if (inst == null) inst = new BluetoothManajer(); return inst; }
   static void clearInstance() { if (inst != null) inst.dispose(); inst = null; }
 
-  void ligar(Link l) { link = l; start(); }
+  /** Antes da partida os dois trocam os lutadores que tem no JAR e ficam so com os comuns (a versao mais leve manda). */
+  void ligar(Link l, int meus) {
+    link = l;
+    try {
+      for (int i = 0; i < 32; i += 8) link.out.write(meus >> i);
+      link.out.flush();
+      int outro = 0;
+      for (int i = 0; i < 32; i += 8) outro |= link.in.read() << i;
+      TCBManajer.bitsComuns = meus & outro;
+    } catch (IOException e) { connected = false; return; }
+    start();
+  }
 
   public void run() {
     try {
@@ -29,7 +40,7 @@ final class BluetoothManajer extends Thread {
     connected = false;
   }
 
-  void dispose() { cancel = true; if (link != null) link.fechar(); try { join(); } catch (InterruptedException e) { } stop = false; }
+  void dispose() { cancel = true; if (link != null) link.fechar(); try { join(); } catch (InterruptedException e) { } stop = false; TCBManajer.bitsComuns = -1; }
   void reset() {
     try { if (link != null) { int n = link.in.available(); if (n > 0) link.in.read(new byte[n]); } } catch (IOException e) { }
     pending = sent = got = false; pos = 0;

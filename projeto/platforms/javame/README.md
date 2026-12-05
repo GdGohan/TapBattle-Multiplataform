@@ -47,7 +47,7 @@ O direcional também funciona. Em telas de toque aparecem quatro botões embaixo
 ## Dois jogadores
 
 Menu **2 jogadores**: um celular cria a partida e o outro entra (veja [`../rede-jme/README.md`](../rede-jme/README.md)). Cada um escolhe o seu lutador; quem criou é o jogador 1.
-Os celulares trocam só os botões, com 3 quadros de atraso, e a luta anda no ritmo do mais lento. Os dois precisam do mesmo JAR.
+Os celulares trocam só os botões, com 3 quadros de atraso, e a luta anda no ritmo do mais lento. Os JARs podem ser diferentes (tela ou `--chars`): a escolha mostra só os lutadores que os dois têm.
 
 ## Arquivos
 

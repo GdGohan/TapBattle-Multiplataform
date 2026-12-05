@@ -1778,7 +1778,16 @@ void j2c_virt_onIPSelected_1(void *self, InetAddress * a0) {
     default: break;
     }
 }
-int64_t j2c_virt_onItemClick_3() { return 0; }
+void j2c_virt_onItemClick_4(void *self, AdapterView * a0, View * a1, int32_t a2, int64_t a3) {
+    switch (self ? *(const int32_t *)self : 0) {
+    case ClickEvent_CLSID: ClickEvent_onItemClick((ClickEvent *)self, (AdapterView *)(a0), (View *)(a1), (int32_t)(a2), (int64_t)(a3)); return;
+    case ClickEvent_2_CLSID: ClickEvent_2_onItemClick((ClickEvent_2 *)self, (AdapterView *)(a0), (View *)(a1), (int32_t)(a2), (int64_t)(a3)); return;
+    case MusicItemClickListener_CLSID: MusicItemClickListener_onItemClick((MusicItemClickListener *)self, (AdapterView *)(a0), (View *)(a1), (int32_t)(a2), (int64_t)(a3)); return;
+    case Screen_anon3_CLSID: Screen_anon3_onItemClick((Screen_anon3 *)self, (AdapterView *)(a0), (View *)(a1), (int32_t)(a2), (int64_t)(a3)); return;
+    case OnlineSearch_anon4_CLSID: OnlineSearch_anon4_onItemClick((OnlineSearch_anon4 *)self, (AdapterView *)(a0), (View *)(a1), (int32_t)(a2), (int64_t)(a3)); return;
+    default: break;
+    }
+}
 bool j2c_virt_onKey_3(void *self, DialogInterface * a0, int32_t a1, KeyEvent * a2) {
     switch (self ? *(const int32_t *)self : 0) {
     case ExtraModes_anon1_CLSID: return (bool)(ExtraModes_anon1_onKey((ExtraModes_anon1 *)self, (DialogInterface *)(a0), (int32_t)(a1), (KeyEvent *)(a2)));
@@ -2245,7 +2254,7 @@ void j2c_tramp_MediaPlayer_Listener_onPrepared_1(MediaPlayer * c0, void *user) {
 void j2c_tramp_MediaPlayer_Listener_onSeekComplete_1(MediaPlayer * c0, void *user) { j2c_virt_onSeekComplete_1(user, (MediaPlayer *)(c0)); }
 void j2c_tramp_OnClickCb_onClick_1(View * c0, void *user) { j2c_virt_onClick_1(user, (View *)(c0)); }
 bool j2c_tramp_OnDialogKeyCb_onKey_3(Dialog * c0, int c1, const KeyEvent * c2, void *user) { return (bool)(j2c_virt_onKey_3(user, (DialogInterface *)(c0), (int32_t)(c1), (KeyEvent *)(c2))); }
-void j2c_tramp_OnItemClickCb_onItemClick_3(View * c0, View * c1, int c2, void *user) { j2c_virt_onItemClick_3(user); }
+void j2c_tramp_OnItemClickCb_onItemClick_3(View * c0, View * c1, int c2, void *user) { j2c_virt_onItemClick_4(user, (AdapterView *)(c0), (View *)(c1), (int32_t)(c2), (int64_t)(c2)); }
 void j2c_tramp_OnSeekBarChangeCb_onProgressChanged_3(View * c0, int c1, bool c2, void *user) { j2c_virt_onProgressChanged_3(user, (SeekBar *)(c0), (int32_t)(c1), (bool)(c2)); }
 bool j2c_tramp_OnViewKeyCb_onKey_3(View * c0, int c1, const KeyEvent * c2, void *user) { return (bool)(j2c_virt_onKey_3(user, (DialogInterface *)(c0), (int32_t)(c1), (KeyEvent *)(c2))); }
 bool j2c_tramp_OnViewTouchCb_onTouch_2(View * c0, const MotionEvent * c1, void *user) { return (bool)(j2c_virt_onTouch_2(user, (View *)(c0), (MotionEvent *)(c1))); }

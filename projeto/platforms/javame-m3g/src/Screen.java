@@ -19,7 +19,12 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
 
   // --- dois jogadores: o motor chama conectar() e espera gw.iBluetoothOK virar 1 (ligado) ou -1 (desistiu) ---
   static void conectar() { self.gw.iBluetoothOK = 0; new Link(self.app, self).abrir(); }
-  public void ligado(Link l) { BluetoothManajer.getInstance().ligar(l); keys = 0; Display.getDisplay(app).setCurrent(this); gw.iBluetoothOK = 1; }
+  public void ligado(Link l) {
+    TCBManajer.bitsComuns = -1;
+    int meus = 0;
+    for (int i = 0; i < 32; i++) if (tm.CheckCharctorFiles(gw, i)) meus |= 1 << i;
+    BluetoothManajer.getInstance().ligar(l, meus);
+    keys = 0; Display.getDisplay(app).setCurrent(this); gw.iBluetoothOK = 1; }
   public void desistiu() { keys = 0; Display.getDisplay(app).setCurrent(this); gw.iBluetoothOK = -1; }
 
   void open() { if (!run) { run = true; new Thread(this).start(); } }

@@ -857,7 +857,7 @@ void j2c_virt_onError_1(void *self, const char * a0);
 bool j2c_virt_onError_3(void *self, MediaPlayer * a0, int32_t a1, int32_t a2);
 void j2c_virt_onHit_0(void *self);
 void j2c_virt_onIPSelected_1(void *self, InetAddress * a0);
-int64_t j2c_virt_onItemClick_3();              /* sem implementacao traduzida: devolve 0 */
+void j2c_virt_onItemClick_4(void *self, AdapterView * a0, View * a1, int32_t a2, int64_t a3);
 bool j2c_virt_onKey_3(void *self, DialogInterface * a0, int32_t a1, KeyEvent * a2);
 void j2c_virt_onLeft_0(void *self);
 void j2c_virt_onLoaded_2(void *self, File * a0, Bitmap * a1);

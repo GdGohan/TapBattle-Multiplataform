@@ -2301,7 +2301,8 @@ def ext_call(c, code, codes, is_static, cls=None, meth=None, types=None):
                 if ptype in CALLBACK_SIG and is_obj:
                     m, k = callback_method_for(ptype, meth, jt)
                     TRAMP_REQ[(ptype, m, k)] = True
-                    VIRT_REQ[(m, k)] = True
+                    # onItemClick(parent, view, position, id) do Java tem 4 parametros; o callback C so entrega 3
+                    VIRT_REQ[(m, 4 if (m, k) == ('onItemClick', 3) else k)] = True
                     obj = args[j]
                     args[j] = f'({ptype})j2c_tramp_{ptype}_{c_ident(m)}_{k}'
                     nxt = c['params'][j + 1] if j + 1 < len(c['params']) else ''
@@ -3292,6 +3293,10 @@ def gen_dispatch():
                 break
             args.append(_cast(dpt[i], ctypes_[i], f'c{i}') if i < len(ctypes_) else f'({dpt[i]})0')
         call = f'j2c_virt_{c_ident(m)}_{k}({", ".join(args)})'
+        if (m, k) == ('onItemClick', 3):                 # (parent, view, position, id = position)
+            drt, dpt = sigs.get((m, 4), ('void', None))
+            args = ['user'] + ([_cast(dpt[i], ctypes_[min(i, 2)], f'c{min(i, 2)}') for i in range(4)] if dpt else [])
+            call = f'j2c_virt_{c_ident(m)}_4({", ".join(args)})'
         hdr.append(f'{ret} {name}({", ".join(cparams)});')
         if ret == 'void':
             src.append(f'{ret} {name}({", ".join(cparams)}) {{ {call}; }}')

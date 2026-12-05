@@ -5216,7 +5216,6 @@ public class TCBManajer {
          Graphics2D.getInstance().drawMode(var1.gl, 0);
          // uma vez por quadro, por cima dos objetos (antes: depois de cada objeto)
          if (NewsData.draw) NewsData.drawBanner(var1);
-         if ((Utility.useM || bPause) && Utility.whiteBall != null && Utility.whiteBall.use) Utility.whiteBall.drawWhiteBall(var1.gl, var1);
 
          NewMenu.endObjects();
          try {
@@ -5224,6 +5223,7 @@ public class TCBManajer {
          } catch (Exception e) {
             if (Utility.DebugMode2()) Utility.showToast(ExceptionReturn(e), true);
          }
+         if ((Utility.useM || bPause) && Utility.whiteBall != null && Utility.whiteBall.use) Utility.whiteBall.drawWhiteBall(var1.gl, var1);
 
          if (iFade != 0) {
             Graphics2D.getInstance().setColor(var1.gl, iFadeR, iFadeG, iFadeB, iFade);

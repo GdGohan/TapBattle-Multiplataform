@@ -530,12 +530,13 @@ void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
         if (NewsData_draw) {
             PROF_BEGIN(PROF_NEWS); NewsData_drawBanner(var1); PROF_END(PROF_NEWS);
         }
-        if ((((Utility_useM || TCBManajer_bPause) && (Utility_whiteBall != NULL)) && Utility_whiteBall->use)) {
-            PROF_BEGIN(PROF_WB); WhiteBallController_drawWhiteBall(Utility_whiteBall, var1->gl, var1); PROF_END(PROF_WB);
-        }
         NewMenu_endObjects();
         /* J2C_REVIEW: try/catch aproximado */
         PROF_BEGIN(PROF_NMDRAW); NewMenu_draw(var1); PROF_END(PROF_NMDRAW);
+        /* o cursor vem depois do NewMenu: antes ele passava por baixo dos botoes */
+        if ((((Utility_useM || TCBManajer_bPause) && (Utility_whiteBall != NULL)) && Utility_whiteBall->use)) {
+            PROF_BEGIN(PROF_WB); WhiteBallController_drawWhiteBall(Utility_whiteBall, var1->gl, var1); PROF_END(PROF_WB);
+        }
         if (!TCBManajer_bPause && Utility_battleCursor() && (Utility_whiteBall != NULL)) {   /* sem toque e sem os botoes na tela (choque de poderes): cursor por cima de tudo */
             WhiteBallController_drawWhiteBall(Utility_whiteBall, var1->gl, var1);
         }

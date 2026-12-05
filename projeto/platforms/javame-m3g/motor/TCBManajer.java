@@ -2018,7 +2018,12 @@ public final class TCBManajer {
       return var4;
    }
 
+   static int bitsComuns = -1;
+
    boolean CheckCharctorFiles(GlobalWork globalWork, int i) {
+        if (i < 32 && i >= 0 && (bitsComuns & 1 << i) == 0) {   // dois jogadores: so os lutadores que os dois JARs tem
+            return false;
+        }
         if (i < 0) {
             return false;
         }

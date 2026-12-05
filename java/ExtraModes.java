@@ -343,7 +343,23 @@ public class ExtraModes {
             col.addView(iv, ip);
             menuPicture = null;
         }
-        for (TextView b : buttons) col.addView(b, lp(ctx, 320, 12));
+        if (buttons.size() <= 5) {
+            for (TextView b : buttons) col.addView(b, lp(ctx, 320, 12));
+        } else {                          // muitas opcoes (camera, VR, arena): duas colunas para caber sem rolar
+            LinearLayout row = null;
+            for (int i = 0; i < buttons.size(); i++) {
+                if (i % 2 == 0) {
+                    row = new LinearLayout(ctx);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    row.setGravity(Gravity.CENTER_HORIZONTAL);
+                    col.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT));
+                }
+                LinearLayout.LayoutParams bp = lp(ctx, 205, 10);
+                bp.leftMargin = bp.rightMargin = dp(ctx, 5);
+                row.addView(buttons.get(i), bp);
+            }
+        }
         sv.addView(col, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT);

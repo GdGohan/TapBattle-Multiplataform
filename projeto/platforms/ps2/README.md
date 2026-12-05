@@ -26,13 +26,13 @@ primeira pasta que o tiver (cada tentativa aparece no log como `[root] ...`):
 
 Se nada for achado, cai em `mass:/TapBattle`.
 
-### Dentro de uma ISO (cdrom0:)
+### Imagem de disco (cdrom0:)
 
-Coloque `tapbattle.elf` (ou o nome que o `SYSTEM.CNF` apontar) e a pasta `assets/` na raiz da ISO, ou tudo dentro de `TapBattle/`.
-A leitura é só de leitura, então `config/` e saves não gravam ali: use `mass:`/`mc0:` para isso.
-**Não validado:** o ISO9660 nível 1 usa nomes em maiúsculas com `;1`. O jogo testa `ASSETS/GAMEDATA.PAC;1` para detectar a pasta, mas
-os demais arquivos são abertos com os nomes em minúsculas que o código usa; se o leitor de CD do ps2sdk for sensível a maiúsculas,
-gere a ISO com nomes longos (Joliet/UDF) ou renomeie para maiúsculas e avise para tratarmos isso no código.
+Com `assets_zip_url`, o job `ps2-iso` gera `TapBattle-PS2.iso` (artefatos `TCB-PS2-ISO-*`): `TCB.ELF`, `SYSTEM.CNF` e os dados lowmem na raiz.
+O ELF à parte continua no artefato `TCB-PS2-*`. No disco, `src/ps2_cd.c` converte os nomes para o formato do CD (maiúsculas e `;1`).
+O disco é só de leitura: configurações e save não são gravados.
+**Não validado:** nenhuma ISO foi gerada nem testada. Dois riscos: o jogo lista algumas pastas (seleção, personagens extras), o que o leitor de CD
+do sistema pode não aceitar; e a memória (abaixo).
 
 ## Memória
 

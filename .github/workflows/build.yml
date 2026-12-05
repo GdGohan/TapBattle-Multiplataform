@@ -783,6 +783,37 @@ jobs:
           name: TCB-PS2-${{ matrix.gl }}
           path: build-ps2/*.elf
 
+  # Imagens de disco (ELF + dados lowmem), para emulador. So com assets_zip_url; o ELF a parte continua no artefato do console.
+  ps2-iso:
+    needs: [ps2, assets-convert]
+    if: ${{ !cancelled() && github.event.inputs.assets_zip_url != '' }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-PS2-${{ matrix.gl }}
+          path: /tmp/elf
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-lowmem
+          path: /tmp/disc
+      - name: Montar a ISO
+        run: |
+          sudo apt-get update && sudo apt-get install -y genisoimage
+          cp "$(find /tmp/elf -name '*.elf' | head -1)" /tmp/disc/TCB.ELF
+          printf '%s\r\n' 'BOOT2 = cdrom0:\TCB.ELF;1' 'VER = 1.00' 'VMODE = NTSC' > /tmp/disc/SYSTEM.CNF
+          genisoimage -iso-level 2 -V TAPBATTLE -sysid PLAYSTATION -o TapBattle-PS2.iso /tmp/disc
+          ls -la TapBattle-PS2.iso
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-PS2-ISO-${{ matrix.gl }}
+          path: TapBattle-PS2.iso
+
   dreamcast:
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -811,6 +842,39 @@ jobs:
         with:
           name: TCB-Dreamcast-${{ matrix.gl }}
           path: projeto/platforms/dreamcast/*.elf
+
+  dreamcast-cdi:
+    needs: [dreamcast, assets-convert]
+    if: ${{ !cancelled() && github.event.inputs.assets_zip_url != '' }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-Dreamcast-${{ matrix.gl }}
+          path: /tmp/elf
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-lowmem
+          path: /tmp/disc
+      - name: mkdcdisc
+        run: |
+          sudo apt-get update && sudo apt-get install -y meson ninja-build build-essential pkg-config libisofs-dev libpng-dev
+          git clone --depth 1 https://gitlab.com/simulant/mkdcdisc /tmp/mkdcdisc
+          meson setup /tmp/mkdcdisc/builddir /tmp/mkdcdisc
+          meson compile -C /tmp/mkdcdisc/builddir
+      - name: Montar a imagem CDI
+        run: |
+          /tmp/mkdcdisc/builddir/mkdcdisc -e "$(find /tmp/elf -name '*.elf' | head -1)" -D /tmp/disc -n "Tap Battle" -o TapBattle-DC.cdi
+          ls -la TapBattle-DC.cdi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Dreamcast-CDI-${{ matrix.gl }}
+          path: TapBattle-DC.cdi
 
   # JavaME (MIDP 2.0 / CLDC 1.1): celulares antigos com Java e J2ME Loader no Android.
   # Duas versoes: a reduzida (platforms/javame) e o jogo original em M3G (platforms/javame-m3g).

@@ -403,9 +403,32 @@ View * ExtraModes_menuLayout(Context * ctx, const char * title, J2CList * button
         (ExtraModes_menuPicture = NULL);
         }
     }
-    for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(buttons); j2c_iNone++) {
-        TextView * b = (TextView *)J2CList_get(buttons, j2c_iNone);
-        ViewGroup_addView(col, b, ExtraModes_lp(ctx, 320, 12));
+    if ((J2CList_size(buttons) <= 5)) {
+        {
+        for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(buttons); j2c_iNone++) {
+            TextView * b = (TextView *)J2CList_get(buttons, j2c_iNone);
+            ViewGroup_addView(col, b, ExtraModes_lp(ctx, 320, 12));
+        }
+        }
+    } else {
+        {
+        LinearLayout * row = NULL;
+        for (int32_t i = 0; (i < J2CList_size(buttons)); (i++)) {
+            {
+            if (((i % 2) == 0)) {
+                {
+                (row = LinearLayout_new(ctx));
+                LinearLayout_setOrientation(row, 0);
+                LinearLayout_setGravity(row, Gravity_CENTER_HORIZONTAL);
+                ViewGroup_addView(col, row, LayoutParams_newA(-1, -2));
+                }
+            }
+            LayoutParams * bp = ExtraModes_lp(ctx, 205, 10);
+            (bp->ml = (bp->mr = ExtraModes_dp(ctx, 5)));
+            ViewGroup_addView(row, ((TextView *)(J2CList_get(buttons, i))), bp);
+            }
+        }
+        }
     }
     ViewGroup_addView(sv, col, LayoutParams_newA(-1, -2));
     LayoutParams * fp = LayoutParams_newA(-1, -1);

@@ -36,6 +36,8 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
   /* dois jogadores: os dois aparelhos rodam a mesma luta e trocam so os botoes (a luta e deterministica) */
   private static final int ATRASO = 3;                                  // quadros entre apertar e valer, para esconder a rede
   private Rede net;
+  private int outros;                                                   /* quantos lutadores o outro tem (-1 = ainda nao disse) */
+  private int[] comuns;                                                 /* os que os dois JARs tem: so eles entram na luta em rede */
   private Link pronto;
   private volatile boolean desistiu;
   private int local, ra;                                                // 0: P1 (quem criou a sala); ra: semente do desenho
@@ -126,8 +128,10 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
       Link l = pronto; pronto = null;
       net = new Rede(l); local = l.servidor ? 0 : 1; mode = NET;
       app.mostrar(this);
-      net.enviar('T', count);
-      round = 0; go(PICK);
+      net.enviar('T', count);                                           // troca as listas de lutadores
+      for (int i = 0; i < count; i++) net.enviar('I', ids[i]);
+      outros = -1; comuns = null;
+      round = 0; go(WAIT);
     }
     if (desistiu) { desistiu = false; app.mostrar(this); go(MENU); }
     if (net != null && net.caiu()) { soltar(); if (st != END) { aviso = "A conexao caiu"; go(END); } }
@@ -136,11 +140,34 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
   /** Depois de escolher: espera o outro mandar o lutador dele. */
   private void esperar() {
     hits = 0;
-    if (net.disponivel() < 4) return;
-    int t = net.ler(), n = net.ler(), c = net.ler(), v = net.ler();
-    if (t != 'T' || c != 'C' || n != count || v >= count) { soltar(); aviso = "Versoes diferentes do jogo"; go(END); return; }
+    if (comuns == null) { listas(); return; }
+    if (net.disponivel() < 2) return;
+    int t = net.ler(), v = local(net.ler());
+    if (t != 'C' || v < 0) { diferentes(); return; }
     who[1 - local] = v; stageNo = 0; go(VS);
   }
+
+  /** Recebe a lista do outro e fica com os lutadores que os dois tem (a versao mais leve manda). */
+  private void listas() {
+    if (outros < 0) {
+      if (net.disponivel() < 2) return;
+      if (net.ler() != 'T') { diferentes(); return; }
+      outros = net.ler();
+    }
+    if (net.disponivel() < 2 * outros) return;
+    int[] t = new int[count];
+    int n = 0;
+    for (int i = 0; i < outros; i++) { net.ler(); int c = local(net.ler()); if (c >= 0 && n < count) t[n++] = c; }
+    if (n == 0) { diferentes(); return; }
+    comuns = new int[n]; System.arraycopy(t, 0, comuns, 0, n);
+    go(PICK);
+  }
+
+  private void diferentes() { soltar(); aviso = "Versoes diferentes do jogo"; go(END); }
+  private int local(int id) { for (int i = 0; i < count; i++) if (ids[i] == id) return i; return -1; }
+  private boolean emRede() { return mode == NET && comuns != null; }
+  private int quantos() { return emRede() ? comuns.length : count; }         /* itens da tela de escolha */
+  private int lutador(int i) { return emRede() ? comuns[i] : i; }
 
   private void update() throws Exception {
     tick++;
@@ -148,7 +175,7 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
     if (st == WAIT) { if ((hits & ESC) != 0) { soltar(); go(MENU); } else esperar(); return; }
     if (st == FIGHT) { battle(); return; }
     if (st == VS) { if (tick == 2) { load(0, who[0]); load(1, who[1]); } if (tick > 30) begin(false); return; }
-    int b = hits, n = st == MENU ? MENUS.length : st == PICK ? count : st == PAUSE ? 2 : 1, col = st == PICK ? cols() : 1;
+    int b = hits, n = st == MENU ? MENUS.length : st == PICK ? quantos() : st == PAUSE ? 2 : 1, col = st == PICK ? cols() : 1;
     hits = 0;
     if (b == 0) return;
     if ((b & Fight.UP) != 0) sel = (sel + n - col % n) % n;
@@ -167,7 +194,7 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
       else if (ok) { on = false; app.quit(); }
     } else if (st == PICK) {
       if (esc) { if (round == 1) round = 0; else { soltar(); go(MENU); } }
-      else if (ok && mode == NET) { who[local] = sel; net.enviar('C', sel); go(WAIT); }
+      else if (ok && mode == NET) { who[local] = lutador(sel); net.enviar('C', ids[who[local]]); go(WAIT); }
       else if (ok) {
         who[round] = sel;
         if (round == 0 && mode == 1) round = 1; else { stageNo = 0; if (mode != 1) rival(); go(VS); }
@@ -262,7 +289,7 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
   protected void pointerPressed(int x, int y) {
     int m = Fight.ATK;
     if (st == MENU || st == PAUSE) { int n = st == MENU ? MENUS.length : 2, i = (y - listY(n)) / row(); if (y < listY(n) || i >= n) return; sel = i; }
-    else if (st == PICK) { int i = (y - f.getHeight() - 4) / cell() * cols() + x / cell(); if (i < 0 || i >= count || x / cell() >= cols()) return; if (sel != i) { sel = i; return; } }
+    else if (st == PICK) { int i = (y - f.getHeight() - 4) / cell() * cols() + x / cell(); if (i < 0 || i >= quantos() || x / cell() >= cols()) return; if (sel != i) { sel = i; return; } }
     else if (st == FIGHT) {
       if (y > H * 4 / 5) { int c = x * 4 / W; m = c == 0 ? Fight.DOWN : c == 1 ? Fight.CHARGE : c == 2 ? Fight.KI : Fight.ULT; }
       else m = y < H / 6 ? ESC : y < H / 3 ? Fight.UP : x < W / 4 ? Fight.LEFT : x > W * 3 / 4 ? Fight.RIGHT : Fight.ATK;
@@ -274,7 +301,7 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
 
   /* ---------------------------------------------------------------- desenho */
   private int cols() { return W > H ? 7 : 4; }
-  private int cell() { return Math.min(W / cols(), (H - 2 * row()) / ((count + cols() - 1) / cols())); }
+  private int cell() { return Math.min(W / cols(), (H - 2 * row()) / ((quantos() + cols() - 1) / cols())); }
   private int row() { return f.getHeight() + 5; }
   private int listY(int n) { return st == MENU ? H - n * row() - 4 : (H - n * row()) / 2; }
 
@@ -350,15 +377,16 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
   private void pick(Graphics g) {
     text(g, round == 0 ? mode == NET ? local == 0 ? "Voce e o jogador 1" : "Voce e o jogador 2" : "Escolha o lutador" : "Escolha o rival", W / 2, 2, 0xFFFFFF, TC);
     int c = cols(), s = cell(), top = f.getHeight() + 4, x0 = (W - c * s) / 2;
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; i < quantos(); i++) {
       int x = x0 + i % c * s, y = top + i / c * s;
       g.setColor(i == sel ? 0xD85A00 : 0x0B3E66); g.fillRect(x + 1, y + 1, s - 2, s - 2);
       g.setClip(x + 1, y + 1, s - 2, s - 2);
-      piece(g, faces, faceR, i, x + (s - faceR[i * 6 + 2]) / 2, y + (s - faceR[i * 6 + 3]) / 2, false);
+      int q = lutador(i);
+      piece(g, faces, faceR, q, x + (s - faceR[q * 6 + 2]) / 2, y + (s - faceR[q * 6 + 3]) / 2, false);
       g.setClip(0, 0, W, H);
       g.setColor(i == sel ? 0xFFE34D : 0x59C7F0); g.drawRect(x + 1, y + 1, s - 3, s - 3);
     }
-    text(g, name(sel), W / 2, Math.min(H - f.getHeight() - 2, top + (count + c - 1) / c * s + 4), 0xFFD000, TC);
+    text(g, name(lutador(sel)), W / 2, Math.min(H - f.getHeight() - 2, top + (quantos() + c - 1) / c * s + 4), 0xFFD000, TC);
   }
 
   private int acaso(int n) { ra = ra * 1103515245 + 12345; return ((ra >>> 16) & 32767) % n; }
