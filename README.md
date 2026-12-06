@@ -158,3 +158,7 @@ Testes: `projeto/Tools/test_j2c_regressions.py` (tradutor, precisa de `javalang`
 - `projeto/DOCUMENTATION/HISTORICO.md` — todas as rodadas, em ordem.
 - `projeto/CHANGES_rodada11.md` — changelog da rodada 11 com caminhos de arquivo (pasta da raiz do projeto).
 - `projeto/DOCUMENTATION/CHANGES_rodada*.md` — changelogs de cada rodada na documentação.
+
+## Wii (experimental)
+
+Port novo, ainda não executado: veja [`projeto/platforms/wii/README.md`](projeto/platforms/wii/README.md).

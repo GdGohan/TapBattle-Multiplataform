@@ -26,7 +26,6 @@ typedef struct ConnectionManajer {
 
 extern ConnectionManajer * ConnectionManajer_instance;
 extern int8_t * ConnectionManajer_peerData;
-extern int32_t ConnectionManajer_HS;
 
 void ConnectionManajer___init(ConnectionManajer *self);
 ConnectionManajer *ConnectionManajer_new(void);

@@ -396,3 +396,27 @@ Estado 901/902 (carregar sincronia, tecla 16640)  →  SYNCHRO_ADD até Synchro 
 | Troca P1↔P2 | `Swap.CpuPlayer/initS/Init`, `LIFE_DEC` (~30692) |
 | Loop do jogo | `AndroidGLRender.onDrawFrame` (~103) |
 
+
+
+## Carregador de mods
+
+Um mod é uma pasta em `Mods/<nome>/`, ao lado de `Config/`, com o **mesmo formato da pasta de dados do jogo** (`Config/`, `Dump/`, `*.pac`, `Back/`, `Music/`...), como o TFTB.
+Nos ports em C a pasta de dados é a própria `assets/`, então fica em `assets/Mods/<nome>/`.
+**Modelo pronto:** `files/Mods/ExemploMod/` (com `mod.ini`, `mod_icon.png` e `LEIA-ME.txt`). Os assets (`*.pac`, `Config/`, `Store/`, `Audios/`) ficam dentro da pasta do mod, e a fonte em `font/` (só os ports em C usam; o APK Java não precisa).
+
+- **Sem a pasta `Mods/` nada muda.** Com pelo menos um mod, a tela "Escolha o mod" aparece antes do jogo carregar, com o fundo do PSP (`Config/ModLoader/bg.jpg`). A escolha fica salva em `Config/ModLoader.sav`.
+- **Arquivos opcionais dentro do mod:**
+  - `mod.ini` com `Name=`, `Author=`, `Description=` e `Icon=` (caminho do ícone dentro do mod);
+  - `mod_icon.png`, ou `MODICON.PNG`, ou `Config/PSP/MODICON.PNG`. Sem ícone vale `Config/ModLoader/mod_icon.png`.
+- **O que vem de onde:** um arquivo que o mod não tem vem do jogo base, **menos `Config/`**: o mod tem as próprias opções e saves (Zeni, personagens liberados...), criados do zero se faltarem. Listas de pastas (os `.pac` de personagens) leem só a pasta do mod.
+- **Ainda não existe:** mod em `.zip` e o carregador no JavaME (o JAR não troca de dados em tempo de execução).
+- Código: `java/ModLoader.java` (tela e redirecionamento em `AndroidData.getFile`), `src/mod_boot.c` (boot dos ports em C). No Android a tela abre no `AndroidData`, antes da Activity do jogo.
+
+## Luta em rede: dados iguais nos dois aparelhos
+
+Ao conectar (Bluetooth ou Wi-Fi), `java/NetSync.java` faz um handshake `TCB2`. Ele **não conversa com versões anteriores** (`TCB1`): os dois aparelhos precisam ter esta versão.
+
+- **Personagens e cartas:** cada lado manda uma impressão digital de cada `.pac`, calculada só sobre os blocos de lógica (`bin`, `cnv`, `dac`, `act`): **texturas, sprites e sons não contam**. Assim um mod pode ter a versão high e a low memory (texturas reduzidas) e os dois se entendem. Só valem os personagens idênticos na lógica. Ter a mesma quantidade de personagens não basta.
+- **Referência:** é o aparelho com **menos memória** (`Runtime.maxMemory`; nos consoles, a RAM livre do jogo). Empate: quem criou a sala.
+- **Opções de simulação:** `Config/BackDestruction.dac`, `StageLimit.dac`, `CharTransformation.dac` e `SwapChar.dac`. O aparelho que não é a referência passa a ler a cópia da referência enquanto durar a conexão (pasta `cache/netsync/`) e volta aos próprios arquivos ao desconectar. Arquivos maiores que 16 KB não são enviados.
+- Limite: o que o jogo lê só uma vez no boot (e não por luta) continua vindo do arquivo de cada aparelho.

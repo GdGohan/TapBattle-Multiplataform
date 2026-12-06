@@ -1,10 +1,10 @@
 /* j2c v4: ConnectionManajer */
 #include "j2c_all.h"
+static void cm_worker(void *p);
 
 ConnectionManajer * ConnectionManajer_instance;
 static void cm_worker(void *p) { ConnectionManajer_run((ConnectionManajer *)p); }
 int8_t * ConnectionManajer_peerData;
-int32_t ConnectionManajer_HS;
 void ConnectionManajer___init(ConnectionManajer *self) {
     if (!self) return;
 }
@@ -37,6 +37,7 @@ ConnectionManajer *ConnectionManajer_new(void) {
 
 /* parcial: 1 TODO */
 void ConnectionManajer_clearInstance(void) {
+    NetSync_clear();
     if ((ConnectionManajer_instance != NULL)) {
         {
         (ConnectionManajer_instance->bCanceled = true);
@@ -112,6 +113,7 @@ void ConnectionManajer_clearData(ConnectionManajer *self) {
 
 /* parcial: 1 TODO */
 void ConnectionManajer_dispose(ConnectionManajer *self) {
+    NetSync_clear();
     (self->bCanceled = true);
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     J2C_TODO("metodo desconhecido", "join");
@@ -201,46 +203,8 @@ void ConnectionManajer_trocarListas(ConnectionManajer *self) {
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             GlobalWork * gw = Utility_GetGlobalWork();
-            int8_t * volatile meu = J2C_NEWARR(int8_t, ConnectionManajer_HS);
-            (meu[0] = 'T');
-            (meu[1] = 'C');
-            (meu[2] = 'B');
-            (meu[3] = '1');
-            for (int32_t i = 0; (i < 256); (i++)) {
-                {
-                if (((Utility_checkFile(gw->context, J2C_concat(J2C_concat("char", Utility_InttoString(2, i)), ".pac")) && Utility_checkFile(gw->context, J2C_concat(J2C_concat("chardemo", Utility_InttoString(2, i)), ".pac"))) && Utility_checkFile(gw->context, J2C_concat(J2C_concat("charf00", Utility_InttoString(2, i)), ".pac")))) {
-                    (meu[(4 + (i / 8))] |= (1 << (i & 7)));
-                }
-                }
-            }
-            for (int32_t i = 0; (i < 1000); (i++)) {
-                {
-                if (Utility_checkFile(gw->context, J2C_concat(J2C_concat("card", Utility_InttoString(3, i)), ".pac"))) {
-                    (meu[(36 + (i / 8))] |= (1 << (i & 7)));
-                }
-                }
-            }
-            OutputStream_writeArray(self->out, meu);
-            int8_t * volatile outro = J2C_NEWARR(int8_t, ConnectionManajer_HS);
-            int32_t volatile n = 0;
-            while ((n < ConnectionManajer_HS)) {
-                {
-                int32_t k = InputStream_readBuf(self->in, outro, n, (ConnectionManajer_HS - n));
-                if ((k < 0)) {
-                    J2C_ex_pop(&j2c_tf1);
-                    return;
-                }
-                (n += k);
-                }
-            }
-            if (((((outro[0] != 'T') || (outro[1] != 'C')) || (outro[2] != 'B')) || (outro[3] != '1'))) {
-                J2C_ex_pop(&j2c_tf1);
-                return;
-            }
-            for (int32_t i = 4; (i < ConnectionManajer_HS); (i++)) {
-                (outro[i] &= meu[i]);
-            }
-            (ConnectionManajer_peerData = outro);
+            File * cache = ((Utility_activ != NULL) ? Context_getCacheDir(Utility_activ) : NULL);
+            (ConnectionManajer_peerData = NetSync_handshake(gw->context, self->in, self->out, self->bServer, cache));
             J2C_ex_pop(&j2c_tf1);
         } else {
             void *j2c_te1 = j2c_tf1.exc;
@@ -275,6 +239,7 @@ void ConnectionManajer_setSocket(ConnectionManajer *self, BluetoothSocket * blue
     ConnectionManajer_trocarListas(self);
 }
 
+static void cm_worker(void *p);   /* definida mais abaixo (Tools/patch_psp_network.py); o override pode vir antes */
 void ConnectionManajer_setSocket2(ConnectionManajer *self, Socket * socket, bool isServer) {
     (self->btSocket2 = socket);
     (self->bServer = isServer);
@@ -371,6 +336,7 @@ void ConnectionManajer_run(ConnectionManajer *self) {
         }
     }
     (self->bConnect = false);
+    NetSync_clear();
 }
 
 /* completo: 0 TODO */
@@ -431,6 +397,5 @@ void ConnectionManajer_logError(ConnectionManajer *self, Exception * e) {
 
 void ConnectionManajer__clinit(void) {
     ConnectionManajer_instance = NULL;
-    ConnectionManajer_HS = ((4 + 32) + 128);
 }
 

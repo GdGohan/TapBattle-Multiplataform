@@ -15,7 +15,8 @@
 #include "AlphaDecoder.h"
 #include "AndroidData.h"
 #include "AndroidData_anon1.h"
-#include "AndroidData_anon1_anon1.h"
+#include "AndroidData_anon2.h"
+#include "AndroidData_anon2_anon1.h"
 #include "AndroidGLModel.h"
 #include "AndroidGLModelWithTransform.h"
 #include "AndroidGLRender.h"
@@ -246,6 +247,11 @@
 #include "MenuStage.h"
 #include "MenuStage_anon1.h"
 #include "Mod.h"
+#include "ModEntry.h"
+#include "ModLoader.h"
+#include "ModLoader_anon1.h"
+#include "ModLoader_anon2.h"
+#include "ModLoader_anon3.h"
 #include "MoveData.h"
 #include "MoveData_2.h"
 #include "MptInstance.h"
@@ -256,6 +262,7 @@
 #include "MusicPlayerActivity_anon1.h"
 #include "NavAdapter.h"
 #include "NetFile.h"
+#include "NetSync.h"
 #include "NetworkClientThread.h"
 #include "NetworkServerThread.h"
 #include "NewMenu.h"
@@ -685,7 +692,9 @@ static inline void j2c_clinit_all(void) {
     MenuKit__clinit();
     MenuSkin__clinit();
     MenuStage__clinit();
+    ModLoader__clinit();
     MusicMenu__clinit();
+    NetSync__clinit();
     NewMenu__clinit();
     NewsData__clinit();
     OnlineLobbyClient__clinit();

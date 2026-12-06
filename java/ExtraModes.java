@@ -400,8 +400,9 @@ public class ExtraModes {
 
     static String anchorText() {
         int m = Stereo.anchorMode();
-        if (m == 1) return tr("Arena no mundo: média", "World arena: medium");
-        if (m == 2) return tr("Arena no mundo: grande", "World arena: large");
+        if (m == 1) return tr("Arena no mundo: distante", "World arena: far");
+        if (m == 2) return tr("Arena no mundo: média", "World arena: medium");
+        if (m == 3) return tr("Arena no mundo: grande", "World arena: large");
         return tr("Arena no mundo: desligada", "World arena: off");
     }
 

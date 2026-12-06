@@ -861,7 +861,7 @@ bool GameData_InitSub(GameData *self, GlobalWork * globalWork, const char * str,
     }
     {
         J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
+        static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             int8_t * bytes = GameData_readPacBytes(self, str);
@@ -892,9 +892,10 @@ bool GameData_InitSub(GameData *self, GlobalWork * globalWork, const char * str,
             J2C_ex_pop(&j2c_tf1);
         } else {
             void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
+            if (J2C_ex_is(j2c_te1, J2C_EX_Throwable)) {
                 void * e = j2c_te1;
                 (void)e;
+                LogUtil_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("InitSub ", str), "/"), sub), ": "), J2C_ex_toString(e)));
                 return false;
             }
         }
@@ -1052,7 +1053,7 @@ bool GameData_InitFromFolder(GameData *self, GlobalWork * globalWork, File * fol
     GameData_Dispose(self, globalWork);
     {
         J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
+        static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             File * * files = File_listFiles(folder);
@@ -1145,6 +1146,9 @@ bool GameData_InitFromFolder(GameData *self, GlobalWork * globalWork, File * fol
                         {
                         (self->sound[(self->iSoundCount++)] = data);
                         }
+                    } else if (GameData_isDumpTextFile(name)) {
+                        {
+                        }
                     } else if ((Str_eq(GameData_detectOBJorMTL(data), "OBJ") && (GameData_obj != NULL))) {
                         {
                         bool volatile exists = false;
@@ -1183,9 +1187,7 @@ bool GameData_InitFromFolder(GameData *self, GlobalWork * globalWork, File * fol
                             {
                             J2CList_add(GameData_mtl, (void *)(data));
                             if ((J2CList_size(GameData_obj) != J2CList_size(GameData_mtl))) {
-                                bool j2c_return_4 = true;
-                                J2C_ex_pop(&j2c_tf1);
-                                return j2c_return_4;
+                                continue;
                             }
                             for (int32_t v = 0; (v < J2CList_size(GameData_obj)); (v++)) {
                                 {
@@ -1206,20 +1208,20 @@ bool GameData_InitFromFolder(GameData *self, GlobalWork * globalWork, File * fol
                 } else if (Str_endsWith(name, ".spr")) {
                     {
                     {
-                        J2CExFrame j2c_tf5;
-                        static const int32_t j2c_tc5[] = { J2C_EX_Exception };
-                        J2C_ex_push(&j2c_tf5, j2c_tc5, 1);
-                        if (setjmp(j2c_tf5.jb) == 0) {
+                        J2CExFrame j2c_tf4;
+                        static const int32_t j2c_tc4[] = { J2C_EX_Exception };
+                        J2C_ex_push(&j2c_tf4, j2c_tc4, 1);
+                        if (setjmp(j2c_tf4.jb) == 0) {
                             (self->sprite = SpriteData_new());
                             (self->sprite->id = self->id);
                             SpriteData_Init__3(self->sprite, globalWork, f);
-                            J2C_ex_pop(&j2c_tf5);
+                            J2C_ex_pop(&j2c_tf4);
                         } else {
-                            void *j2c_te5 = j2c_tf5.exc;
-                            if (J2C_ex_is(j2c_te5, J2C_EX_Exception)) {
-                                void * e = j2c_te5;
+                            void *j2c_te4 = j2c_tf4.exc;
+                            if (J2C_ex_is(j2c_te4, J2C_EX_Exception)) {
+                                void * e = j2c_te4;
                                 (void)e;
-                                Toast_show(Toast_makeText(Utility_activ, J2C_ex_getMessage(e), 1));
+                                Utility_showToast__1(Str_valueOfObj((const void *)(J2C_ex_getMessage(e))));
                             }
                         }
                     }
@@ -1230,15 +1232,21 @@ bool GameData_InitFromFolder(GameData *self, GlobalWork * globalWork, File * fol
             J2C_ex_pop(&j2c_tf1);
         } else {
             void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
+            if (J2C_ex_is(j2c_te1, J2C_EX_Throwable)) {
                 void * e = j2c_te1;
                 (void)e;
+                LogUtil_log(J2C_concat(J2C_concat(J2C_concat("InitFromFolder ", ((const char *)(folder))), ": "), J2C_ex_toString(e)));
                 J2C_ex_printStackTrace(e);
                 return false;
             }
         }
     }
     return true;
+}
+
+/* completo: 0 TODO */
+bool GameData_isDumpTextFile(const char * lowerName) {
+    return (((((Str_endsWith(lowerName, ".txt") || Str_endsWith(lowerName, ".gdt")) || Str_endsWith(lowerName, ".db")) || Str_endsWith(lowerName, ".json")) || Str_endsWith(lowerName, ".dumpfmt")) || Str_startsWith(lowerName, "."));
 }
 
 /* completo: 0 TODO */

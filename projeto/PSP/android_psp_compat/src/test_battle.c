@@ -108,6 +108,11 @@ static void lan_test(int frame, const char *mode) {
     static int bf; bf++; g_pad = (bf / 60 + (*mode == 's')) % 3 == 0 ? AP_PAD_RIGHT : bf % 20 < 4 ? AP_PAD_SQUARE : 0;
     if (TCBManajer_iTimer != err) { err = TCBManajer_iTimer; fprintf(stderr, "[LUTA] t=%d vida=%d,%d x=%d,%d\n", TCBManajer_iTimer, TCBManajer_Life[0], TCBManajer_Life[1], TCBManajer_PlayerXPos[0] >> 16, TCBManajer_PlayerXPos[1] >> 16); }
   }
+  if (getenv("TCB_FPDBG")) { static int fd; extern int32_t NetSync_fingerprint(File *); extern int32_t NetSync_logicFingerprint(File *, int64_t); if (!fd && frame > 300) { fd = 1; char pth[600]; snprintf(pth, sizeof pth, "%s/assets/char01.pac", getenv("TCB_ROOT")); File *ff = File_new(pth);
+    fprintf(stderr, "[FP] %s len=%lld fp=%d logic=%d\n", pth, (long long)File_length(ff), NetSync_fingerprint(ff), NetSync_logicFingerprint(ff, File_length(ff))); } }
+  { static int shown; extern int8_t *ConnectionManajer_peerData; extern bool NetSync_iAmReference; extern int32_t NetSync_weakestMemMB;
+    if (!shown && ConnectionManajer_peerData) { shown = 1; const uint8_t *p = (const uint8_t *)ConnectionManajer_peerData; int n = 0; for (int i = 0; i < 256; i++) n += (p[4 + i / 8] >> (i & 7)) & 1;
+      fprintf(stderr, "[NET f=%d] em comum: %d lutadores; char00=%d char01=%d char02=%d; referencia=%s; menor memoria=%d MB\n", frame, n, p[4] & 1, (p[4] >> 1) & 1, (p[4] >> 2) & 1, NetSync_iAmReference ? "eu" : "o outro", (int)NetSync_weakestMemMB); } }
   if (md != last) { fprintf(stderr, "[LAN f=%d] md=%d iBluetoothOK=%d iBTErrMess=%d\n", frame, md, gw ? gw->iBluetoothOK : -9, TCBManajer_iBTErrMess); last = md; }
   if (md == 792 && !err) { err = 1; fprintf(stderr, "[LAN] ERRO: tela de erro (iBTErrMess=%d)\n", TCBManajer_iBTErrMess); }
 }

@@ -60,7 +60,7 @@ float gles_stereo_depth_for_prio(int prio) {
   return 0.f;
 }
 bool gles_stereo_active(void) { return g_mode != GLES_STEREO_OFF || g_wrapped; }
-void gles_stereo_set_view(float zoom, float ox, float oy) { g_zoom = zoom > 1.f ? zoom : 1.f; g_ox = ox; g_oy = oy; }
+void gles_stereo_set_view(float zoom, float ox, float oy) { g_zoom = zoom < 0.3f ? 0.3f : zoom; g_ox = ox; g_oy = oy; }
 void gles_stereo_set_world(bool on) { g_world = on; }
 bool gles_stereo_world(void) { return g_world; }
 int gles_stereo_mode(void) { return g_want; }
@@ -176,7 +176,7 @@ static void w_end(void) {
 }
 
 void gles_stereo_sync(int w, int h) {
-  const bool want = g_want == GLES_STEREO_VR || g_want == GLES_STEREO_SBS || (g_want == GLES_STEREO_OFF && g_zoom > 1.f);
+  const bool want = g_want == GLES_STEREO_VR || g_want == GLES_STEREO_SBS || (g_want == GLES_STEREO_OFF && g_zoom != 1.f);
   if (g_want == g_mode && want == g_wrapped) return;
   if (g_wrapped) {                                                              /* volta ao backend real */
     for (int i = 0; i < g_nkill; i++) R->tex_destroy(g_kill[i]);

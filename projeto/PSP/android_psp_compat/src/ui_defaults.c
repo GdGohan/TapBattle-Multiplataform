@@ -16,12 +16,12 @@ void tcb_ui_defaults(const char *files) { (void)files; }
 #else
 #include "ui_defaults_data.h"
 void tcb_ui_defaults(const char *files) {
-  static const char *const DIRS[] = { "Config", "Config/MusicRoom", "Store" };
+  static const char *const DIRS[] = { "Config", "Config/MusicRoom", "Config/ModLoader", "Store" };
   char p[640]; int made = 0;
   for (unsigned i = 0; i < sizeof FILES / sizeof *FILES; i++) {
     snprintf(p, sizeof p, "%s/%s", files, FILES[i].path);
     FILE *f = fopen(p, "rb"); if (f) { fclose(f); continue; }
-    if (!made++) for (int d = 0; d < 3; d++) { char q[640]; snprintf(q, sizeof q, "%s/%s", files, DIRS[d]); MKDIR(q); }
+    if (!made++) for (int d = 0; d < 4; d++) { char q[640]; snprintf(q, sizeof q, "%s/%s", files, DIRS[d]); MKDIR(q); }
     if (!(f = fopen(p, "wb"))) return;                /* midia so de leitura */
     bool ok = fwrite(FILES[i].data, 1, FILES[i].size, f) == FILES[i].size;
     if (fclose(f) != 0 || !ok) { remove(p); return; }

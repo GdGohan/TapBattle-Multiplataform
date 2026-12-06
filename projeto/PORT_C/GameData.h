@@ -73,6 +73,7 @@ int8_t * GameData_xorDecrypt(GameData *self, int8_t * bArr, int8_t * bArr2);
 void GameData_xorInPlace(int8_t * data, int8_t * key);
 bool GameData_startsWith(int8_t * data, int8_t * prefix);
 bool GameData_InitFromFolder(GameData *self, GlobalWork * globalWork, File * folder, int32_t i);
+bool GameData_isDumpTextFile(const char * lowerName);
 bool GameData_InitFromZip__0(GameData *self, GlobalWork * globalWork, int8_t * zip, int32_t i, const char * str);
 bool GameData_InitFromZip__1(GameData *self, GlobalWork * globalWork, int8_t * zip, int32_t i, const char * str, const char * sub);
 bool GameData_contains(GameData *self, J2CList * list, int8_t * data);

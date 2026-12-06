@@ -8,6 +8,7 @@
 #include "j2c_all.h"
 #include "ap_prof.h"
 #include "game_boot.h"
+#include "mod_boot.h"
 #include "gles_soft.h"
 extern void TCB_video_frame(void);
 
@@ -15,6 +16,8 @@ static GlobalWork *g_gw;
 static AndroidGLView *g_view;
 static touhouflowerstap *g_activity;
 static InputDispatcher g_in;
+static Context *g_ctx;
+static int g_stage;   /* 1 = tela de mods aberta (jogo ainda nao carregado); 0 = jogo rodando */
 /* Com ES 1.1 (TCB_GLES1) o jogo recebe o proprio GL10 (activeGL(raw)); o Java checa "gl == null" e desiste de criar texturas/desenhar. */
 static int32_t g_gl10_token[4];   /* __cls = 0: J2C_isinst/j2c_virt leem o 1o int32 e tratam como "nenhuma classe" */
 #define HOST_GL10 ((GL10 *)&g_gl10_token)
@@ -22,14 +25,16 @@ static int32_t g_gl10_token[4];   /* __cls = 0: J2C_isinst/j2c_virt leem o 1o in
 static void on_key(const KeyEvent *e, void *user) {
   (void)user; if (!g_activity || !e) return;
   if (UiOverlay_key(e)) return;                              /* dialogo/toast aberto: a UI do Android fica com a tecla */
+  if (g_stage) return;
   if (e->action == KeyEvent_ACTION_DOWN) touhouflowerstap_onKeyDown(g_activity, e->keyCode, (KeyEvent *)e);
   else if (e->action == KeyEvent_ACTION_UP) touhouflowerstap_onKeyUp(g_activity, e->keyCode, (KeyEvent *)e);
 }
-static void on_touch(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_touch(e, (float)GS_H / GS_BASE_H)) return; if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e); }
-static void on_motion(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_active() && !UiRoot_keysPass(UiOverlay_root())) return; if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e); }
+static void on_touch(const MotionEvent *e, void *user) { (void)user; if (UiOverlay_touch(e, (float)GS_H / GS_BASE_H)) return; if (!g_stage && g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e); }
+static void on_motion(const MotionEvent *e, void *user) { (void)user; if (g_stage) return; if (UiOverlay_active() && !UiRoot_keysPass(UiOverlay_root())) return; if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e); }
 
 #define ARR(v, n) do { if ((v) == NULL) (v) = J2C_NEWARR(int32_t, (n)); } while (0)
 
+static bool boot_stage2(void);
 bool TCB_boot(const char *root) {
   J2C_str_set_main_thread();
   gles_soft_set_scale(gles_soft_scale_default());     /* PC: 960x544; consoles/celular: 480x272 */
@@ -39,11 +44,23 @@ bool TCB_boot(const char *root) {
   Display_configure(GS_W, GS_H, (float)GS_H / GS_BASE_H);        /* density = escala: os dp da UI do Android acompanham o render */
   if (!GLES_init(GS_W, GS_H)) { Log_e("boot", "GLES_init falhou"); return false; }
   Context *ctx = Context_new(root, "com.gdgohan.tapbattle");
+  g_ctx = ctx;
   g_activity = touhouflowerstap_new();
   g_gw = GlobalWork_new(); g_gw->context = ctx;
   g_view = AndroidGLView_new(ctx);
   Utility_activ = ctx; AndroidData_assets = true; AndroidData_Android14 = true;
   Utility_SetGlobalWork(g_gw);
+  Input_init(&g_in, GS_W, GS_H);
+  g_in.onKey = on_key; g_in.onTouch = on_touch; g_in.onGenericMotion = on_motion;
+  g_in.cursorSpeed *= (float)GS_H / GS_BASE_H;                /* cursor do controle em pixels da tela */
+  /* Carregador de mods: com Mods/<nome>/ a tela aparece antes de o jogo ler qualquer dado; o resto do boot espera a escolha. */
+  if (!tcb_mod_begin(ctx)) { g_stage = 1; return true; }
+  return boot_stage2();
+}
+
+/* Segunda etapa do boot: o jogo em si (depois da escolha do mod, se havia). */
+static bool boot_stage2(void) {
+  Context *ctx = g_ctx;
   if (Utility_bo == NULL) Utility_bo = ByteArrayOutputStream_new();
   if (Utility_arr == NULL) Utility_arr = J2C_NEWARR(int8_t, 1024);
   if (Utility_gamepad == NULL) Utility_gamepad = GamepadInput_new();
@@ -60,9 +77,6 @@ bool TCB_boot(const char *root) {
   if (!TCBManajer_Init((TCBManajer *)g_view->glRenderer->tm, g_gw)) { Log_e("boot", "TCBManajer_Init falhou (gamedata.pac/text00.pac)"); return false; }
   AndroidGLView_setGlobalWork(g_view, g_gw);
   g_activity->gw = g_gw; g_activity->context = ctx; g_activity->mGLSurfaceView = g_view;
-  Input_init(&g_in, GS_W, GS_H);
-  g_in.onKey = on_key; g_in.onTouch = on_touch; g_in.onGenericMotion = on_motion;
-  g_in.cursorSpeed *= (float)GS_H / GS_BASE_H;                /* cursor do controle em pixels da tela */
   AndroidGLRender_onSurfaceCreated(g_view->glRenderer, HOST_GL10, NULL);
   AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, GS_W, GS_H);
   return true;
@@ -87,11 +101,13 @@ static void resize_common(void) {
   GLES_init(GS_W, GS_H);                                        /* so reajusta viewport/scissor do backend */
   g_in.screenW = (float)GS_W; g_in.screenH = (float)GS_H; g_in.cx = g_in.screenW / 2; g_in.cy = g_in.screenH / 2;
   g_in.cursorSpeed = 6.f * (float)GS_H / GS_BASE_H;
+  if (g_stage) return;                                          /* tela de mods: o jogo ainda nao existe (boot_stage2 usa o tamanho atual) */
   AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, GS_W, GS_H);
 }
 
 /* Mouse sem botao apertado: leva o cursor do controle junto, para o Z (botao A) tocar onde o mouse aponta. Fica invisivel ate o teclado ser usado. */
 void TCB_pointer(float x, float y) {
+  if (g_stage) return;
   static float px = -99.f, py = -99.f; WhiteBallController *b = Utility_whiteBall;
   if (!b || (fabsf(x - px) < 3.f && fabsf(y - py) < 3.f)) return;      /* tremida do mouse nao tira o cursor das setas do lugar */
   px = x; py = y; b->x = (int32_t)x; b->y = (int32_t)y; b->placed = true; b->use = false;
@@ -104,6 +120,13 @@ void TCB_touch(int action, float x, float y) {
 
 extern void tcb_test_frame(int frame);
 void TCB_frame(bool hasTouch) {
+  if (g_stage) {                                  /* tela de mods: so UI; com a escolha feita o jogo carrega e o proximo quadro e o jogo */
+    if (tcb_mod_frame(&g_in, GS_W, GS_H)) {
+      g_stage = 0;
+      if (!boot_stage2()) { Log_e("boot", "boot depois da tela de mods falhou"); exit(1); }
+    }
+    return;
+  }
   { static int fr; tcb_test_frame(fr++); }
   /* Sem toque real (controle): toque emulado so ate o jogo criar o cursor dele (como no PSP). */
   /* Teclado/controle viram toque ate o jogo criar o cursor dele (Utility_whiteBall: titulo e telas iniciais), tambem no PC com mouse

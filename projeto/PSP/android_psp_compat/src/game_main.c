@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "mod_boot.h"
 #include "android_psp.h"
 #include "j2c_all.h"
 #include "ap_prof.h"
@@ -20,11 +21,13 @@ static AndroidGLView *g_view;
 static int32_t g_gl10_token[4];
 #define HOST_GL10 ((GL10 *)&g_gl10_token)
 static touhouflowerstap *g_activity;
+static bool g_modMenu;   /* tela de mods aberta: o jogo ainda nao carregou, so a UI recebe entrada */
 
 static void on_key(const KeyEvent *e, void *user) {
     (void)user;
     if (!g_activity || !e) return;
     if (UiOverlay_key(e)) return;                       /* dialogo/toast da UI do Android aberto */
+    if (g_modMenu) return;
     if (e->action == KeyEvent_ACTION_DOWN)
         touhouflowerstap_onKeyDown(g_activity, e->keyCode, (KeyEvent *)e);
     else if (e->action == KeyEvent_ACTION_UP)
@@ -34,13 +37,14 @@ static void on_key(const KeyEvent *e, void *user) {
 static void on_touch(const MotionEvent *e, void *user) {
     (void)user;
     if (UiOverlay_touch(e, 1.f)) return;
-    if (g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e);
+    if (!g_modMenu && g_view && e) AndroidGLView_onTouchEvent(g_view, (MotionEvent *)e);
 }
 
 /* Analogico/direcional como joystick Android (SOURCE_JOYSTICK): alimenta o GamepadInput do jogo,
  * que move o cursor dos menus (WhiteBallController). */
 static void on_motion(const MotionEvent *e, void *user) {
     (void)user;
+    if (g_modMenu) return;
     if (UiOverlay_active() && !UiRoot_keysPass(UiOverlay_root())) return;    /* a UI do Android esta em primeiro plano */
     if (g_activity && e) touhouflowerstap_onGenericMotionEvent(g_activity, (MotionEvent *)e);
 }
@@ -138,6 +142,14 @@ int main(int argc, char **argv) {
     if (TCBManajer_TouchesYPosGame == NULL) TCBManajer_TouchesYPosGame = J2C_NEWARR(int32_t, 5);
     if (TCBManajer__screenoffect_frame == NULL) TCBManajer__screenoffect_frame = J2C_NEWARR(int32_t, 6);
     if (TCBManajer__screeneffect == NULL) TCBManajer__screeneffect = J2C_NEWARR(int32_t, 6);
+    /* Carregador de mods (java/ModLoader.java): so aparece se existir Mods/<nome>/; roda antes de o jogo ler qualquer dado. */
+    if (!tcb_mod_begin(ctx)) {
+        InputDispatcher mi; Input_init(&mi, 480, 272);
+        mi.onKey = on_key; mi.onTouch = on_touch; mi.onGenericMotion = on_motion;
+        g_modMenu = true;
+        while (!tcb_mod_frame(&mi, 480, 272)) { }
+        g_modMenu = false;
+    }
     /* Parte essencial de touhouflowerstap.onCreate (ConfigData, arrays por personagem). */
     touhouflowerstap_pspCreate(g_activity);
     if (TCBManajer_CreatedAct == NULL) TCBManajer_CreatedAct = J2C_NEWARR(int32_t, 31);

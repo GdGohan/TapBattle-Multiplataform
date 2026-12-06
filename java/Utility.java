@@ -2265,16 +2265,16 @@ public class Utility {
     public static void freeArray(Object array) {
     }
 
+    /** Le o stream inteiro e o fecha. Buffers locais: o Dump chama isto de varias threads ao mesmo tempo. */
     public static final byte[] getBytes(InputStream inputStream) throws IOException {
-        bo.reset();
-        while (true) {
-            int read = inputStream.read(arr);
-            ac = read;
-            if (read == -1) {
-                inputStream.close();
-                return bo.toByteArray();
-            }
-            bo.write(arr, 0, ac);
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream(5120);
+            byte[] buf = new byte[8192];
+            int read;
+            while ((read = inputStream.read(buf)) != -1) out.write(buf, 0, read);
+            return out.toByteArray();
+        } finally {
+            inputStream.close();
         }
     }
 

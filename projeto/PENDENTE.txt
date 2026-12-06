@@ -45,3 +45,39 @@ FALTA
 - TournamentBracketView_icon: abrir InputStream (fallback de assets) ainda e J2C_TODO.
 - 79 overrides ainda contem J2C_TODO.
 - Plataformas: Wii/GC, Xbox, PS3; checagem do 3DS GPU no CI; limites de memoria nos outros ports.
+
+2026-12-06 - MODO DUMP NO ANDROID (crash) - correcoes feitas, falta confirmar no aparelho
+------------------------------------------------------------------------------------
+Dados de teste: TFTB.zip do release v1 (131 packs em Dump/, 55 ja com .dumpfmt, 76 no formato antigo).
+- Rodando na JVM do PC (DumpMigrator + PacBuilder, com stubs de Android) os 131 packs migram e compilam sem excecao.
+  Logo o crash esta no carregamento (GameData.InitFromFolder) ou em memoria/threads do Android. Falta o logcat para ter certeza.
+- Corrigido em java/GameData.java: InitFromFolder tratava QUALQUER arquivo de texto da pasta (.txt, .gdt, .db) como modelo OBJ/MTL
+  (basta conter "f " ou "v "), enchendo a lista estatica obj e abortando o carregamento com "return true" no meio.
+  Agora .txt/.gdt/.db/.json/.dumpfmt sao ignorados e a divergencia obj/mtl so pula o arquivo.
+- Toast.makeText fora da thread principal (dentro de catch) derrubava o app: agora Utility.showToast.
+- OutOfMemoryError/StackOverflowError passavam pelos catch (Exception): GameData.Init/InitSub/InitFromFolder e Compiler agora pegam Throwable e logam.
+- PacBuilder: buffer de leitura de 2MB por arquivo -> 64KB (heap do Android).
+- Utility.getBytes usava buffer estatico compartilhado entre threads -> buffers locais.
+- Nao feito de proposito: pular o rebuild quando o binario e mais novo que o .txt (copiar .txt preservando a data deixaria binario velho).
+- Divergencias de round-trip da migracao (ex.: 002.dac.txt dos cards, 9965 -> 9969 bytes) sao avisos, nao crash; vale olhar depois.
+
+PEDIDOS DO USUARIO (2026-12-06) - ESTADO
+- Mod loader: FEITO em Android + ports em C (java/ModLoader.java, src/mod_boot.c, files/Config/ModLoader/{bg.jpg,mod_icon.png}).
+  Testado no PC (tcb_sdl): tela com fundo do PSP e icones, escolha por clique, o jogo carrega usando Mods/<nome>/.
+  Falta: PSP (src/game_main.c) e Android (AndroidData.launchGame) nao compilados aqui; teclas/controle na tela; mod em .zip; JavaME (o JAR nao troca de dados).
+- Multiplayer com dados iguais: FEITO (java/NetSync.java, protocolo TCB2, impressao digital por .pac, referencia = aparelho mais fraco ou quem criou a sala,
+  opcoes de simulacao copiadas para cache/netsync). Testado no PC com duas instancias (TCB_LAN=s|c): char adulterado sai da lista, dados iguais entram.
+  Falta: luta completa em rede apos a mudanca (o harness TCB_LAN para na selecao md=1014, tambem com dados iguais; nao foi comparado com o codigo antigo);
+  testar Bluetooth/Wi-Fi em aparelhos; JavaME tem rede propria (rede-jme), nao foi tocado.
+- Arena no mundo com personagens a distancia + objetos do cenario: NAO INICIADO, precisa de decisao de projeto (ver resposta ao usuario).
+- Wii: o job `wii` esta em .github/workflows/build.yml mas nao aparece nas execucoes do CI (alteracao local ainda nao enviada); sem devkitPro completo aqui.
+- NDS e GBA a partir da versao M3G (platforms/javame-m3g): NAO INICIADO; devkitARM/libnds/libgba nao estao instalados aqui e nao ha emulador.
+  Decisoes do usuario (2026-12-06): NDS com texturas reduzidas a 128x128 + sistema de tiles; GBA parecido, baseado no M3G e nao no JavaME comum;
+  se nao couber, cair para o JavaME basico (platforms/javame/src/Fight.java), mas a meta e o arcade atual com a jogabilidade toda portada.
+  Plano: (1) NDS: motor do M3G (TCBManajer etc.) via j2c + backend de desenho 2D/tiles em libnds (OAM/BG); (2) GBA: mesma logica de luta em loop reduzido (256 KB de RAM), tiles de 4/8 bpp.
+  Precisa: instalar devkitARM e um emulador (melonDS, mGBA) ou CI com container devkitpro/devkitarm.
+- Pasta de exemplo de mod: files/Mods/ExemploMod (feito).
+- Arena distante: modo "far" (55%) em tcb_camera.c/gles_stereo.c e menu Java; compila no PC, sem teste em aparelho. Objetos do cenario: nao feito, sem camera vale a colisao normal.
+- Impressao digital do multiplayer ignora texturas/sons (mod high x low memory): testado na LAN do PC.
+- git commit/push: NAO feito (bloqueado pelo modo automatico); tudo continua na arvore de trabalho.
+- APK Java refletir as funcoes dos ports em C: por ultimo, a pedido.

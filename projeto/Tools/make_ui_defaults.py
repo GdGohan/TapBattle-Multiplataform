@@ -12,7 +12,7 @@ OUT = os.path.join(ROOT, 'projeto', 'PSP', 'android_psp_compat', 'src', 'ui_defa
 
 def main():
     blobs, rows = [], []
-    for pat in ('Config/MusicRoom/*.jpg', 'Store/ui_*.png', 'Store/window9_*.png', 'Store/ic[BF]g.png'):
+    for pat in ('Config/MusicRoom/*.jpg', 'Config/ModLoader/*', 'Store/ui_*.png', 'Store/window9_*.png', 'Store/ic[BF]g.png'):
         for f in sorted(glob.glob(os.path.join(ROOT, 'files', pat))):
             data = open(f, 'rb').read()
             if f.endswith('.jpg'):

@@ -52,7 +52,7 @@ Na coluna **Onde**:
 | Texturas de vídeo | MP4 e WebM (com transparência) como textura | Android, PC, macOS, iOS e iOS 3, sem teste no jogo |
 | Modelos 3D | OBJ dentro dos personagens e cenários | Android |
 | Câmera no cenário | A imagem da câmera vira o fundo da luta | Ports |
-| Arena no mundo | A luta fica maior que a tela e você a acompanha girando o aparelho ou a cabeça | Android, iOS e OpenXR, sem teste em aparelho |
+| Arena no mundo | A luta fica distante (lutadores longe, arena pequena no mundo), média ou grande, e você a acompanha girando o aparelho ou a cabeça | Android, iOS e OpenXR, sem teste em aparelho |
 | VR e 3D | Óculos de celular, TV 3D, OpenXR e a tela do 3DS | Ports |
 
 ## Menus, loja e som
@@ -61,6 +61,7 @@ Na coluna **Onde**:
 |---|---|---|
 | Zeni e loja | Desbloqueia personagens e cartas, com bônus diário | Todos |
 | Loja online | Baixa personagens novos | Android, PC e iOS |
+| Carregador de mods | Tela antes do jogo com os mods da pasta `Mods/`, cada um com nome, autor e ícone (fundo e ícone padrão do PSP) | Android e ports, sem teste em aparelho |
 | Seleção de personagens | Posição dos ícones editável, com [editor visual](files/Config/select/editor_layout_selecao.html) | Todos |
 | Sala de música | Toca as trilhas do jogo | Todos |
 | Música da luta | Escolha com prévia antes da batalha | Todos |
@@ -73,12 +74,14 @@ Na coluna **Onde**:
 |---|---|---|
 | Controle e teclado | Jogam a luta, os menus e os minijogos | Todos |
 | Luta em rede local | Dois aparelhos na mesma rede | Todos, menos o navegador |
+| Dados iguais na rede | Só valem os personagens e cartas idênticos nos dois aparelhos (compara o conteúdo, não só o nome). O aparelho mais fraco é a referência (empate: quem criou a sala) e o outro usa as opções de simulação dele (parede, limite do cenário, transformação, troca de lado) durante a conexão | Android e ports em C, menos JavaME (rede própria); os dois aparelhos precisam ter esta versão |
 | Dois jogadores no JavaME | Bluetooth ou Wi-Fi, nas duas versões | JavaME, sem teste em celular |
 | Lobby online | Lista de jogadores e convites | Android |
 
 ## Para quem faz mods
 
 - As opções ficam em arquivos de texto na pasta `Config`. Não é preciso recompilar. A lista está em [`files/info/README.md`](files/info/README.md).
+- Modelo pronto em `files/Mods/ExemploMod/`. Cada mod é uma pasta em `Mods/<nome>/` com o mesmo formato da pasta de dados (veja [`files/info/README.md`](files/info/README.md#carregador-de-mods)).
 - Os personagens podem ser lidos de `.pac`, de uma pasta ou de um ZIP.
 - O app Android abre e remonta os arquivos do jogo (`.pac`, `.dac`, `.spr`, `.cnv`) e tem menu de depuração.
 - O mesmo código roda em 15 plataformas, e há duas versões para celulares com JavaME: a original de 2013 em M3G e uma reduzida. Veja a tabela no [`README.md`](README.md#plataformas).

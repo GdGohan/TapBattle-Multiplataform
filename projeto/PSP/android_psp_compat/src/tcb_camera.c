@@ -98,7 +98,7 @@ static CamPic *take(void) {                             /* quadro novo, ou NULL 
 /* ---------- opcoes ---------- */
 static int g_cam, g_vr, g_anchor; static bool g_loaded, g_sbs, g_dirty, g_gyro;
 static float g_yaw, g_pitch;
-static const char *const ANCHOR_N[] = { "off", "medium", "large" };
+static const char *const ANCHOR_N[] = { "off", "far", "medium", "large" };
 static const char *const CAM_N[] = { "off", "back", "front" };
 static const char *const VR_N[] = { "off", "phone", "sbs", "openxr" };
 
@@ -111,7 +111,7 @@ static int name_index(const char *const *v, int n, const char *s) { for (int i =
 static void set_key(const char *k, const char *v) {
   int i;
   if (!strcmp(k, "Camera") && (i = name_index(CAM_N, 3, v)) >= 0) g_cam = i;
-  else if (!strcmp(k, "Anchor") && (i = name_index(ANCHOR_N, 3, v)) >= 0) g_anchor = i;
+  else if (!strcmp(k, "Anchor") && (i = name_index(ANCHOR_N, 4, v)) >= 0) g_anchor = i;
   else if (!strcmp(k, "VR") && (i = name_index(VR_N, 4, v)) >= 0) g_vr = i;
   else if (!strcmp(k, "VRDepth")) gles_stereo_set_strength((float)atof(v));
 }
@@ -179,14 +179,14 @@ static bool g_open, g_failed, g_drawn, g_cover; static int g_idle = 1000;
 #define FOCAL 0.785f                                /* radianos -> fracao da largura (lente de ~65 graus) */
 void tcb_anchor_allow(bool a) { g_gyro = a; }
 int tcb_anchor_mode(void) { load(); return g_sbs && (g_gyro || tcb_xr_available()) ? g_anchor : -1; }
-void tcb_anchor_next(void) { load(); g_anchor = (g_anchor + 1) % 3; g_yaw = g_pitch = 0.f; changed_anchor(); }
-float tcb_anchor_zoom(void) { return tcb_anchor_mode() > 0 ? (g_anchor == 2 ? 2.2f : 1.6f) : 1.f; }
+void tcb_anchor_next(void) { load(); g_anchor = (g_anchor + 1) % 4; g_yaw = g_pitch = 0.f; changed_anchor(); }
+float tcb_anchor_zoom(void) { return tcb_anchor_mode() > 0 ? (g_anchor == 1 ? 0.55f : g_anchor == 2 ? 1.6f : 2.2f) : 1.f;   /* far: lutadores longe, a arena fica pequena no mundo */ }
 bool tcb_anchor_world(int prio) { return g_anchor > 0 && g_idle <= 2 && prio >= 0 && prio < 299; }
 void tcb_anchor_rotate(float yaw, float pitch) {
   float z = tcb_anchor_zoom();
-  if (z <= 1.f || g_idle > 2) { g_yaw = g_pitch = 0.f; }        /* fora da luta: a proxima comeca centralizada */
+  if (z == 1.f || g_idle > 2) { g_yaw = g_pitch = 0.f; }        /* fora da luta: a proxima comeca centralizada */
   else {
-    float lim = (z - 1.f) * 0.5f / FOCAL;                       /* ate as bordas da arena, sem se perder */
+    float lim = (z < 1.f ? (1.f + z) : (z - 1.f)) * 0.5f / FOCAL;                       /* ate as bordas da arena, sem se perder */
     g_yaw += yaw; g_pitch += pitch;
     if (g_yaw > lim) g_yaw = lim; else if (g_yaw < -lim) g_yaw = -lim;
     if (g_pitch > lim) g_pitch = lim; else if (g_pitch < -lim) g_pitch = -lim;

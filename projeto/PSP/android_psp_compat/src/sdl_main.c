@@ -9,6 +9,9 @@
  * Teclas: setas = direcional, Z = X, X = O, A = quadrado, S = triangulo, Enter = START, Backspace = SELECT,
  * Q/W = L/R, Esc = sair. */
 #ifdef AP_SDL
+#ifdef __wii__
+#include <fat.h>
+#endif
 #if defined(TCB_DC) && !defined(TCB_DEFAULT_ROOT)
 #define TCB_DEFAULT_ROOT "/cd"          /* Dreamcast: definido aqui (aspas escapadas no Makefile viram lixo no kos-cc) */
 #endif
@@ -660,6 +663,9 @@ int main(int argc, char **argv) {
     if (!lf) lf = freopen("fs:/vol/external01/tapbattle_log.txt", "w", stderr);   /* a pasta do app pode nao existir (ex.: .wuhb em outra pasta) */
     if (lf) setvbuf(stderr, NULL, _IOLBF, 0); }
   fprintf(stderr, "[wiiu] main\n");
+#endif
+#ifdef __wii__
+  if (fatInitDefault()) { if (freopen("sd:/apps/TapBattle/log.txt", "w", stderr)) setvbuf(stderr, NULL, _IOLBF, 0); }   /* sem console: log no cartao */
 #endif
 #ifdef __vita__
   SDL_SetHint(SDL_HINT_RENDER_DRIVER, "VITA gxm");   /* nome exato do driver: com outro o SDL abre o vitaGL antes, que cria um 2o contexto GXM e derruba o jogo */

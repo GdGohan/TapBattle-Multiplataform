@@ -1,3 +1,4 @@
+static void cm_worker(void *p);   /* definida mais abaixo (Tools/patch_psp_network.py); o override pode vir antes */
 void ConnectionManajer_setSocket2(ConnectionManajer *self, Socket * socket, bool isServer) {
     (self->btSocket2 = socket);
     (self->bServer = isServer);

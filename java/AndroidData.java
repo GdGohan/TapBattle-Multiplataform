@@ -48,13 +48,19 @@ public class AndroidData extends Activity {
     public static boolean sucesso = false;
     public static boolean assets = false;
     
-    public static File getFile(Context ctx, String filename) {
+    /** Arquivo do jogo base, ignorando o mod ativo. */
+    public static File getBaseFile(Context ctx, String filename) {
         if (Android14) {
             return new File(ctx.getExternalFilesDir(null), filename);
         } else {
             File dir = new File(Environment.getExternalStorageDirectory(), "Documents/TFTB");
             return new File(dir, filename);
         }
+    }
+
+    /** Arquivo da pasta de dados: do mod ativo (ModLoader) se houver, senao do jogo base. */
+    public static File getFile(Context ctx, String filename) {
+        return NetSync.overlayFile(filename, ModLoader.redirect(filename, getBaseFile(ctx, filename)));
     }
 
     @Override
@@ -153,8 +159,20 @@ public class AndroidData extends Activity {
 
     moverDiretorio(origem, destino);
 
-    Intent i = new Intent();
-    i.setClass(getApplicationContext(), touhouflowerstap$1.class);
+    launchGame();
+}
+
+/** Abre o jogo, depois da tela de mods (so aparece se existir Mods/<nome>/). */
+private void launchGame() {
+    ModLoader.show(this, new Runnable() {
+        public void run() {
+            openGame();
+        }
+    });
+}
+
+private void openGame() {
+    Intent i = new Intent(getApplicationContext(), touhouflowerstap$1.class);
     startActivity(i);
 }
 
@@ -284,8 +302,7 @@ public void moverArquivoSAF(Uri origemUri, File destino) {
 
 private void startActivity() {
 if (sucesso) {
-Intent i = new Intent(getApplicationContext(), touhouflowerstap$1.class);
-                        startActivity(i);
+launchGame();
                         } else {
                         startActivity();
                         }

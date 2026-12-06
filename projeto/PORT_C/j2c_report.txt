@@ -1,19 +1,19 @@
-classes: 630  traduzidas: 630  metodos: 3260
-completos: 2567  revisar: 0  parciais: 693
+classes: 637  traduzidas: 637  metodos: 3300
+completos: 2601  revisar: 0  parciais: 699
 
 TODOs por motivo:
-     757  metodo de objeto sem tipo
-     750  nome desconhecido
-     526  campo de objeto sem tipo
-     428  metodo desconhecido
-     401  metodo de objeto externo
-     206  API externa sem esse metodo
-     159  new de classe externa
+     762  metodo de objeto sem tipo
+     752  nome desconhecido
+     529  campo de objeto sem tipo
+     427  metodo desconhecido
+     400  metodo de objeto externo
+     208  API externa sem esse metodo
+     158  new de classe externa
      132  metodo inexistente
       67  super sem base traduzida
-      57  API externa sem stub
+      58  API externa sem stub
       53  campo inexistente
-      50  campo externo estatico
+      51  campo externo estatico
       38  String.append
       33  campo estatico inexistente
       24  close de recurso sem stub
@@ -51,7 +51,7 @@ Por classe (parciais):
   WifiSearch: 62 TODO
   MainActivity: 60 TODO
   FileAccessHelper: 56 TODO
-  AndroidData: 55 TODO
+  AndroidData: 52 TODO
   NewMenu: 48 TODO
   DumpMigrator: 44 TODO
   SoundEffect: 43 TODO
@@ -94,6 +94,7 @@ Por classe (parciais):
   hdatChar: 13 TODO
   BluetoothConnect: 13 TODO
   Listview1Adapter: 13 TODO
+  ModLoader: 12 TODO
   NinePatchLoader: 12 TODO
   PacBuilder: 12 TODO
   BluetoothsearchActivity: 12 TODO
@@ -201,6 +202,7 @@ Por classe (parciais):
   EqView: 2 TODO
   MenuSkin: 2 TODO
   MusicItemClickListener: 2 TODO
+  NetSync: 2 TODO
   NetworkClientThread: 2 TODO
   touhouflowerstap$2: 2 TODO
   hdatBack: 2 TODO
@@ -208,7 +210,7 @@ Por classe (parciais):
   ConnectThread: 2 TODO
   ConnectedThread: 2 TODO
   ErrorReporter: 2 TODO
-  AndroidData_anon1: 2 TODO
+  AndroidData_anon2: 2 TODO
   CharStore_anon5: 2 TODO
   SpotlightView_anon1: 2 TODO
   LoadingOverlay_anon2: 2 TODO

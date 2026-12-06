@@ -2,7 +2,7 @@
 
 ## Arena no mundo
 
-Em **Modos de Jogo**, "Arena no mundo": desligada, média ou grande (`Anchor=off|medium|large`; no PC, `F8`).
+Em **Modos de Jogo**, "Arena no mundo": desligada, distante, média ou grande (`Anchor=off|far|medium|large`; no PC, `F8`). **Distante** deixa os lutadores longe da câmera (arena a 55% do tamanho, com o cenário real em volta); média e grande aproximam. Sem câmera vale a colisão normal; detectar objetos do cenário não foi feito (precisa de profundidade).
 O cenário, os lutadores e os efeitos ficam maiores que a tela, e você escolhe a parte que vê **girando o aparelho** (giroscópio). O placar e os
 botões continuam presos na tela. A vista começa centralizada em cada luta e vai só até as bordas da arena. Combina com a câmera no cenário.
 

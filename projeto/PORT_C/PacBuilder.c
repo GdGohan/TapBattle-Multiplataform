@@ -362,6 +362,6 @@ int32_t PacBuilder_descobrirAnoCount(int8_t * bytes) {
 
 void PacBuilder__clinit(void) {
     PacBuilder_isApp = false;
-    PacBuilder_IO_BUFFER = ((2 * 1024) * 1024);
+    PacBuilder_IO_BUFFER = (64 * 1024);
 }
 

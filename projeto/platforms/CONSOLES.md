@@ -13,10 +13,10 @@ A versão M3G é Java, e nenhum destes aparelhos roda Java. Como base, há dois 
 | Wii | 24 + 64 MB | port em C com OpenGL 1.x sobre o GX (OpenGX) | médio; o melhor próximo passo |
 | GameCube | 24 MB + 16 MB de áudio | o mesmo do Wii, com `TCB_LOWMEM` | pouco depois do Wii; memória apertada |
 | Xbox (original) | 64 MB | port em C com SDL (nxdk) | médio; precisa de um backend de vídeo |
-| Nintendo DS | 4 MB | núcleo reduzido, sprites em 3D | alto; o jogo completo não cabe |
+| Nintendo DS | 4 MB | motor do M3G com texturas de 128x128 em tiles (plano) | alto; o jogo completo não cabe |
 | PS1 | 2 MB + 1 MB de vídeo | núcleo reduzido (PSn00bSDK) | alto; texturas de até 256 e leitura do CD durante o jogo |
 | Nintendo 64 | 4 ou 8 MB | núcleo reduzido (libdragon) | alto; só 4 KB de memória de textura, os lutadores têm de ser cortados em faixas |
-| GBA | 288 KB + 96 KB de vídeo | núcleo reduzido | alto; 2 lutadores em 16 ou 256 cores, arte reduzida |
+| GBA | 288 KB + 96 KB de vídeo | lógica do M3G em loop reduzido, tiles (plano) | alto; 2 lutadores em 16 ou 256 cores, arte reduzida |
 | Super Nintendo | 128 KB + 64 KB de vídeo | reescrita em C ou assembly (PVSnesLib) | muito alto; processador de 3,58 MHz, arte refeita |
 | Mega Drive | 64 KB + 64 KB de vídeo | reescrita em C (SGDK) | muito alto; 64 cores na tela, arte refeita |
 | Meta Quest 3 (app próprio) | 8 GB | port Android com OpenXR: tela no ambiente e passthrough | médio; o `xr_openxr.c` de hoje é só para Windows |
@@ -27,16 +27,22 @@ A versão M3G é Java, e nenhum destes aparelhos roda Java. Como base, há dois 
 2. **Wii**: leva o jogo completo, com pouca coisa nova.
 3. **Nintendo DS ou GBA**: primeiro reescrever o núcleo reduzido em C, que depois serve de base para PS1, N64, SNES e Mega Drive.
 
-## Pendente: multiplayer entre plataformas
+## Multiplayer entre plataformas
 
-Pedido: qualquer versão com o motor de 2013 (Android, PC, PSP, M3G...) jogar com qualquer outra, usando sempre os dados da mais fraca. **Não está feito.**
+**Android, PC e PSP:** ao conectar, os dois trocam a lista de lutadores e cartas que têm, e a partida em rede só oferece o que existe nos dois
+(`ConnectionManajer.trocarListas`). Cada aparelho continua usando os próprios gráficos e sons. Os dois precisam desta versão ou mais nova.
 
-- Android, PC e PSP saem do mesmo código e usam TCP, porta 5000, pacotes de 90 bytes. Entre aparelhos diferentes isso não foi testado, e não há troca
-  de lista de dados: personagens ou cartas que só um lado tem quebram a partida.
-- A versão M3G usa o motor de 2013 sem as mudanças posteriores, a porta 5190 e só os pacotes originais. Para jogar com as outras é preciso: mesma porta
-  e mesma saudação, comparar pacote por pacote, trocar a lista de dados comuns e desligar em rede o que muda a luta (paredes, equipe, combos novos).
+- Testado: dois jogos no mesmo PC, com um lutador a menos de um lado, conectam, passam pela escolha e lutam com os mesmos números nos dois.
+- Não conferido: se o lutador que falta some mesmo da tela de escolha; aparelhos diferentes de verdade (PSP x Android); cenários, paletas e personagens
+  convertidos que só um lado tem; mecânicas novas (paredes, equipe, combos) em rede.
+
+**M3G:** ainda não joga com as outras. Falta usar a mesma porta e saudação, comparar pacote por pacote e desligar em rede o que o motor de 2013 não tem.
 
 ## Pendente: dados leves no Dreamcast e no PS2
 
 A versão M3G gasta cerca de 3 MB no jogo e 4 MB em texturas (metade do tamanho, 256 cores). Levar esses dados reduzidos ao port em C é o caminho para o
 Dreamcast (16 MB) rodar; hoje ele não tem memória suficiente.
+
+## Wii: iniciado
+
+`wii/` compila o port em C com SDL2 (job `wii` no CI). Ainda não executado.

@@ -69,7 +69,7 @@ bool Compiler_startCompile__1(Compiler *self, GlobalWork * gw, TCBManajer * tm, 
     Utility_getFolder(Compiler_sufix);
     {
         J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
+        static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             int32_t * idList = tm->IDList;
@@ -109,9 +109,10 @@ bool Compiler_startCompile__1(Compiler *self, GlobalWork * gw, TCBManajer * tm, 
             J2C_ex_pop(&j2c_tf1);
         } else {
             void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
+            if (J2C_ex_is(j2c_te1, J2C_EX_Throwable)) {
                 void * e = j2c_te1;
                 (void)e;
+                LogUtil_log(J2C_concat("Compiler: ", J2C_ex_toString(e)));
                 J2C_ex_printStackTrace(e);
             }
         }
@@ -127,7 +128,7 @@ bool Compiler_startCompileSub(Compiler *self, GlobalWork * gw, TCBManajer * tm, 
     Utility_getFolder(Compiler_sufix);
     {
         J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
+        static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             const char * pacName = j2c_virt_GetResName2_3((void *)(tm), gw, tm->IDList[slot], TCBManajer_LoadData[slot]);
@@ -199,9 +200,10 @@ bool Compiler_startCompileSub(Compiler *self, GlobalWork * gw, TCBManajer * tm, 
             J2C_ex_pop(&j2c_tf1);
         } else {
             void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
+            if (J2C_ex_is(j2c_te1, J2C_EX_Throwable)) {
                 void * e = j2c_te1;
                 (void)e;
+                LogUtil_log(J2C_concat("Compiler: ", J2C_ex_toString(e)));
                 J2C_ex_printStackTrace(e);
             }
         }
@@ -217,7 +219,7 @@ GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pa
     Utility_getFolder(Compiler_sufix);
     {
         J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
+        static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             File * projectFolder = File_new2(J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
@@ -240,9 +242,10 @@ GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pa
             J2C_ex_pop(&j2c_tf1);
         } else {
             void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
+            if (J2C_ex_is(j2c_te1, J2C_EX_Throwable)) {
                 void * e = j2c_te1;
                 (void)e;
+                LogUtil_log(J2C_concat("Compiler.loadSpecial: ", J2C_ex_toString(e)));
                 J2C_ex_printStackTrace(e);
                 return NULL;
             }

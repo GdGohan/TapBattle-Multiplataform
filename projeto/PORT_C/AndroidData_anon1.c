@@ -14,10 +14,8 @@ AndroidData_anon1 *AndroidData_anon1_new(AndroidData *j2c_outer) {
     return self;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void AndroidData_anon1_run(AndroidData_anon1 *self) {
-    AndroidData_moverPastaSAF(self->j2c_outer, self->j2c_outer->uriPermitida, ((!AndroidData_Android14) ? J2C_TODO("metodo desconhecido", "getCacheDir") : J2C_TODO("metodo desconhecido", "getExternalFilesDir")));
-    (AndroidData_sucesso = true);
-    Handler_post(Handler_new(Looper_getMainLooper()), (Runnable)AndroidData_anon1_anon1_run, AndroidData_anon1_anon1_new(self));
+    AndroidData_openGame(self->j2c_outer);
 }
 

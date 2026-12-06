@@ -76,7 +76,9 @@ if 'worker;' not in t:t=t.replace('} ConnectionManajer;','    Thread *worker;\n}
 _wr(p, t)
 
 p=OUT/'ConnectionManajer.c'; t=_rd(p)
-if 'static void cm_worker' not in t:
+if 'static void cm_worker(void *p);' not in t:      # o override de setSocket2 pode vir antes da definicao
+    t=t.replace('#include "j2c_all.h"\n', '#include "j2c_all.h"\nstatic void cm_worker(void *p);\n', 1)
+if 'static void cm_worker(void *p) {' not in t:
     t=t.replace('ConnectionManajer * ConnectionManajer_instance;','ConnectionManajer * ConnectionManajer_instance;\nstatic void cm_worker(void *p) { ConnectionManajer_run((ConnectionManajer *)p); }')
 if 'self->worker = NULL;' not in t:
     t=t.replace('self->btSocket2 = NULL;','self->btSocket2 = NULL;\n    self->worker = NULL;',1)

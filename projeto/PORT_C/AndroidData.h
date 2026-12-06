@@ -22,6 +22,7 @@ extern bool AndroidData_assets;
 
 void AndroidData___init(AndroidData *self);
 AndroidData *AndroidData_new(void);
+File * AndroidData_getBaseFile(Context * ctx, const char * filename);
 File * AndroidData_getFile(Context * ctx, const char * filename);
 void AndroidData_onCreate(AndroidData *self, Bundle * savedInstanceState);
 bool AndroidData_isAndroidTV(Context * context);
@@ -29,6 +30,8 @@ void AndroidData_verificarArquivos(AndroidData *self);
 void AndroidData_solicitarPermissaoSAF(AndroidData *self);
 void AndroidData_onActivityResult(AndroidData *self, int32_t requestCode, int32_t resultCode, Intent * data);
 void AndroidData_moverArquivosDireto(AndroidData *self);
+void AndroidData_launchGame(AndroidData *self);
+void AndroidData_openGame(AndroidData *self);
 void AndroidData_moverDiretorio(AndroidData *self, File * origem, File * destino);
 void AndroidData_moverArquivo(AndroidData *self, File * origem, File * destino);
 bool AndroidData_isDirectoryNotEmpty(AndroidData *self, Uri * uri, ContentResolver * contentResolver);

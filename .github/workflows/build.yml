@@ -619,6 +619,30 @@ jobs:
           name: TCB-iOS3-unsigned
           path: build-ios3/TapBattle-ios3-unsigned.ipa
 
+  wii:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: devkitpro/devkitppc:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed wii-dev wii-sdl2
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/wii -B build-wii -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Wii.cmake
+          cmake --build build-wii -j"$(nproc)"
+          mkdir -p out/apps/TapBattle
+          cp build-wii/*.dol out/apps/TapBattle/boot.dol
+          cp projeto/platforms/wii/meta.xml out/apps/TapBattle/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Wii
+          path: out/
+
   wiiu:
     runs-on: ubuntu-latest
     continue-on-error: true

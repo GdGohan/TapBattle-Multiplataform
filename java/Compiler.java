@@ -100,7 +100,8 @@ public class Compiler extends GameData {
                 chrGameData[slot] = result;
                 return true;
             }*/
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            LogUtil.log("Compiler: " + e);
             e.printStackTrace();
         }
         return false;
@@ -149,7 +150,8 @@ public class Compiler extends GameData {
                 return okS;
             }
             LogUtil.log("startCompileSub: " + sub + " (.zip ou pasta) não encontrado em " + projectFolder);
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            LogUtil.log("Compiler: " + e);
             e.printStackTrace();
         }
         return false;
@@ -174,7 +176,8 @@ public class Compiler extends GameData {
         return this;
         //return this.loadFromProjectFolder(gw, pacName, cnvType, loadFilter);
         
-      } catch (Exception e) {
+      } catch (Throwable e) {
+        LogUtil.log("Compiler.loadSpecial: " + e);
         e.printStackTrace();
         return null;
       }

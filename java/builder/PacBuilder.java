@@ -27,7 +27,9 @@ public final class PacBuilder {
         void onItemBuilt(String packName, String fileName, int index, int total);
     }
 
-    private static final int IO_BUFFER = 2 * 1024 * 1024; // 2MB
+    // Buffer de leitura. Era 2MB alocados a CADA arquivo lido (centenas por personagem no modo Dump):
+    // no Android isso estourava a heap (OutOfMemoryError) e derrubava o app. Agora 64KB.
+    private static final int IO_BUFFER = 64 * 1024;
 
     private PacBuilder() {}
 

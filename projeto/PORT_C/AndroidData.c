@@ -26,7 +26,7 @@ AndroidData *AndroidData_new(void) {
 }
 
 /* completo: 0 TODO */
-File * AndroidData_getFile(Context * ctx, const char * filename) {
+File * AndroidData_getBaseFile(Context * ctx, const char * filename) {
     if (AndroidData_Android14) {
         {
         return File_new2(Context_getExternalFilesDirWithType(ctx, NULL), filename);
@@ -37,6 +37,11 @@ File * AndroidData_getFile(Context * ctx, const char * filename) {
         return File_new2(dir, filename);
         }
     }
+}
+
+/* completo: 0 TODO */
+File * AndroidData_getFile(Context * ctx, const char * filename) {
+    return NetSync_overlayFile(filename, ModLoader_redirect(filename, AndroidData_getBaseFile(ctx, filename)));
 }
 
 void AndroidData_onCreate(AndroidData *self, Bundle * savedInstanceState) {
@@ -153,7 +158,7 @@ void AndroidData_onActivityResult(AndroidData *self, int32_t requestCode, int32_
     }
 }
 
-/* parcial: 5 TODO */
+/* parcial: 2 TODO */
 void AndroidData_moverArquivosDireto(AndroidData *self) {
     File * origem = File_new2(Environment_getExternalStorageDirectory(), AndroidData_ORIGEM);
     File * destino = ((!AndroidData_Android14) ? J2C_TODO("metodo desconhecido", "getCacheDir") : J2C_TODO("metodo desconhecido", "getExternalFilesDir"));
@@ -163,8 +168,17 @@ void AndroidData_moverArquivosDireto(AndroidData *self) {
         }
     }
     AndroidData_moverDiretorio(self, origem, destino);
+    AndroidData_launchGame(self);
+}
+
+/* completo: 0 TODO */
+void AndroidData_launchGame(AndroidData *self) {
+    ModLoader_show(self, AndroidData_anon1_new(self));
+}
+
+/* parcial: 2 TODO */
+void AndroidData_openGame(AndroidData *self) {
     Intent * i = J2C_TODO("new de classe externa", "Intent");
-    J2C_TODO("metodo de objeto externo", "Intent.setClass");
     AndroidData_startActivity(self);
 }
 
@@ -257,7 +271,7 @@ void AndroidData_moverArquivosSAF(AndroidData *self) {
         return;
         }
     }
-    Thread * thread = Thread_new((Task)j2c_tramp_Task_run_0, (void *)(AndroidData_anon1_new(self)));
+    Thread * thread = Thread_new((Task)j2c_tramp_Task_run_0, (void *)(AndroidData_anon2_new(self)));
     Thread_start(thread);
 }
 
@@ -312,12 +326,11 @@ void AndroidData_moverArquivoSAF(AndroidData *self, Uri * origemUri, File * dest
     J2C_TODO("try/catch não traduzido", "Throwable");
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 void AndroidData_startActivity(AndroidData *self) {
     if (AndroidData_sucesso) {
         {
-        Intent * i = J2C_TODO("new de classe externa", "Intent");
-        AndroidData_startActivity(self);
+        AndroidData_launchGame(self);
         }
     } else {
         {

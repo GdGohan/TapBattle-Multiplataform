@@ -224,7 +224,7 @@ public class GameData {
                 return true;
             } catch (Exception e) {
                 e.printStackTrace();
-                Toast.makeText(Utility.activ, e.getMessage(), Toast.LENGTH_SHORT).show();
+                Utility.showToast(String.valueOf(e.getMessage()));
                 return false;
             }
         }
@@ -284,7 +284,7 @@ public class GameData {
 
             } catch (Exception e) {
                 e.printStackTrace();
-                Toast.makeText(Utility.activ, e.getMessage(), Toast.LENGTH_SHORT).show();
+                Utility.showToast(String.valueOf(e.getMessage()));
                 return false;
             }
         }
@@ -705,7 +705,8 @@ public class GameData {
             }
             if (isZip(bytes)) return InitFromZip(globalWork, bytes, i, str);
             else return Init(globalWork, bytes, i, i2);
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            LogUtil.log("Init " + str + ": " + e);
             return false;
         }
     }
@@ -735,7 +736,8 @@ public class GameData {
             byte[] nested = findNestedZip(bytes, sub);
             if (nested != null) return InitFromZip(globalWork, nested, i, str, null); // zip tem prioridade sobre a pasta
             return InitFromZip(globalWork, bytes, i, str, sub);
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            LogUtil.log("InitSub " + str + "/" + sub + ": " + e);
             return false;
         }
     }
@@ -899,6 +901,9 @@ public class GameData {
                 else if(name.endsWith(".wav")) {
                     this.sound[this.iSoundCount++] = data;
                 }
+                else if (isDumpTextFile(name)) {
+                    // .txt/.gdt/.db do Dump: sao so o texto-fonte; nunca viram modelo 3D nem entram na lista estatica obj
+                }
                 else if (detectOBJorMTL(data).equals("OBJ") && obj != null) {
                     boolean exists = false;
                     for (byte[] item : obj) {
@@ -921,7 +926,7 @@ public class GameData {
                     }
                     if (!exists) {
                         mtl.add(data);
-                        if (obj.size() != mtl.size()) return true;
+                        if (obj.size() != mtl.size()) continue;
                         for (int v = 0; v < obj.size(); v++) {
                             if (obj.get(v) != null && mtl.get(v) != null) {
                                 AndroidGLModel.AndroidGLModelWithTransform model = Utility.createModel(
@@ -942,17 +947,24 @@ public class GameData {
                     this.sprite.id = id;
                     this.sprite.Init(globalWork, f);
                 } catch (Exception e) {
-                    Toast.makeText(Utility.activ, e.getMessage(), Toast.LENGTH_LONG).show();
+                    Utility.showToast(String.valueOf(e.getMessage()));
                 }
             }
         }
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            LogUtil.log("InitFromFolder " + folder + ": " + e);
             e.printStackTrace();
             return false;
         }
 
         return true;
+    }
+
+    /** Arquivos que o modo Dump deixa na pasta ao lado dos binarios: texto-fonte, nunca dados do jogo. */
+    static boolean isDumpTextFile(String lowerName) {
+        return lowerName.endsWith(".txt") || lowerName.endsWith(".gdt") || lowerName.endsWith(".db")
+            || lowerName.endsWith(".json") || lowerName.endsWith(".dumpfmt") || lowerName.startsWith(".");
     }
 
     public boolean InitFromZip(GlobalWork globalWork, byte[] zip, int i, String str) {

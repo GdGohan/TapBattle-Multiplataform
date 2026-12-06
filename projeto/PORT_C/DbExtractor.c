@@ -25,18 +25,25 @@ void DbExtractor_process(const char * pacName, const char * index, int8_t * src,
 
 /* parcial: 5 TODO */
 void DbExtractor_extractDb(int8_t * data, File * baseOut) {
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     {
-        ByteArrayInputStream * bais = J2C_TODO("new de classe externa", "ByteArrayInputStream");
-        POIFSFileSystem * fs = J2C_TODO("new de classe externa", "POIFSFileSystem");
-        DirectoryNode * root = J2C_TODO("metodo de objeto externo", "POIFSFileSystem.getRoot");
-        File * rootDir = File_new(J2C_concat(File_getAbsolutePath(baseOut), "_streams"));
-        if ((!File_exists(rootDir))) {
-            File_mkdirs(rootDir);
+        J2CExFrame j2c_tf1;
+        static const int32_t j2c_tc1[] = {  };
+        J2C_ex_push(&j2c_tf1, j2c_tc1, 0);
+        if (setjmp(j2c_tf1.jb) == 0) {
+            ByteArrayInputStream * bais = J2C_TODO("new de classe externa", "ByteArrayInputStream");
+            POIFSFileSystem * fs = J2C_TODO("new de classe externa", "POIFSFileSystem");
+            DirectoryNode * root = J2C_TODO("metodo de objeto externo", "POIFSFileSystem.getRoot");
+            File * rootDir = File_new(J2C_concat(File_getAbsolutePath(baseOut), "_streams"));
+            if ((!File_exists(rootDir))) {
+                File_mkdirs(rootDir);
+            }
+            DbExtractor_dumpDirectory(root, rootDir);
+            J2C_TODO("close de recurso sem stub", "POIFSFileSystem");
+            J2C_TODO("close de recurso sem stub", "ByteArrayInputStream");
+            J2C_ex_pop(&j2c_tf1);
+        } else {
+            void *j2c_te1 = j2c_tf1.exc;
         }
-        DbExtractor_dumpDirectory(root, rootDir);
-        J2C_TODO("close de recurso sem stub", "POIFSFileSystem");
-        J2C_TODO("close de recurso sem stub", "ByteArrayInputStream");
     }
 }
 
@@ -67,13 +74,20 @@ void DbExtractor_dumpDirectory(DirectoryNode * dir, File * outDir) {
 
 /* parcial: 4 TODO */
 void DbExtractor_extractDocument(DocumentNode * doc, File * outFile) {
-    int8_t * data;
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
+    int8_t * volatile data;
     {
-        DocumentInputStream * dis = J2C_TODO("new de classe externa", "DocumentInputStream");
-        (data = J2C_NEWARR(int8_t, J2C_TODO("metodo de objeto externo", "DocumentNode.getSize")));
-        J2C_TODO("metodo de objeto externo", "DocumentInputStream.readFully");
-        J2C_TODO("close de recurso sem stub", "DocumentInputStream");
+        J2CExFrame j2c_tf1;
+        static const int32_t j2c_tc1[] = {  };
+        J2C_ex_push(&j2c_tf1, j2c_tc1, 0);
+        if (setjmp(j2c_tf1.jb) == 0) {
+            DocumentInputStream * dis = J2C_TODO("new de classe externa", "DocumentInputStream");
+            (data = J2C_NEWARR(int8_t, J2C_TODO("metodo de objeto externo", "DocumentNode.getSize")));
+            J2C_TODO("metodo de objeto externo", "DocumentInputStream.readFully");
+            J2C_TODO("close de recurso sem stub", "DocumentInputStream");
+            J2C_ex_pop(&j2c_tf1);
+        } else {
+            void *j2c_te1 = j2c_tf1.exc;
+        }
     }
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     {

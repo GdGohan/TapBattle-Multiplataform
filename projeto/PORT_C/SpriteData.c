@@ -184,7 +184,7 @@ bool SpriteData_Init__3(SpriteData *self, GlobalWork * globalWork, File * folder
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                Toast_show(Toast_makeText(Utility_activ, J2C_ex_getMessage(e), 0));
+                Utility_showToast__1(Str_valueOfObj((const void *)(J2C_ex_getMessage(e))));
                 return false;
             }
         }
@@ -270,7 +270,7 @@ bool SpriteData_InitZip(SpriteData *self, GlobalWork * globalWork, ByteArrayInpu
                 void * e = j2c_te1;
                 (void)e;
                 J2C_ex_printStackTrace(e);
-                Toast_show(Toast_makeText(Utility_activ, J2C_ex_getMessage(e), 0));
+                Utility_showToast__1(Str_valueOfObj((const void *)(J2C_ex_getMessage(e))));
                 return false;
             }
         }
