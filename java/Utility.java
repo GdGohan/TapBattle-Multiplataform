@@ -2326,8 +2326,24 @@ public class Utility {
         }
     }
 
+    /** Dados essenciais (gamedata.pac, text00.pac, mk.bin...) que o mod ativo traz na propria pasta de dados; null = usa os do jogo base. */
+    static File modDataFile(String str) {
+        File d = ModLoader.dir;
+        if (d == null || str == null || str.equals("save.bin")) return null;   // save.bin ja vive na pasta do mod (AndroidData.getFile)
+        File f = new File(d, str);
+        return f.isFile() ? f : null;
+    }
+
     public static byte[] readDataFile(Context context, String str) {
         Log.e("Era 3", str);
+        File modFile = modDataFile(str);
+        if (modFile != null) {
+            try {
+                return getBytes(new FileInputStream(modFile));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
         boolean z = false;
         File dataF = context.getFilesDir();
         File GameF = AndroidData.getFile(context, "");
@@ -2380,7 +2396,8 @@ public class Utility {
         byte[] bArr = (byte[]) null;
         try {
             bArr = new byte[i2];
-            InputStream open = context.getAssets().open(str);
+            File modFile = modDataFile(str);
+            InputStream open = modFile != null ? new FileInputStream(modFile) : context.getAssets().open(str);
             open.skip(i);
             open.read(bArr, 0, i2);
             open.close();

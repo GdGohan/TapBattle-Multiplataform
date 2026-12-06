@@ -15,7 +15,7 @@ botões continuam presos na tela. A vista começa centralizada em cada luta e va
 
 ## Câmera e VR
 
-As duas opções ficam em **Modos de Jogo** e são gravadas em `files/Config/CameraVR.ini`. Vêm desligadas.
+As duas opções ficam em **Modos de Jogo** e são gravadas em `Config/CameraVR.ini` (na pasta de dados). Vêm desligadas.
 No PC: `F6` troca a câmera e `F7` troca o modo VR.
 
 ```ini

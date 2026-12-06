@@ -7,7 +7,7 @@ Cria SAIDA/highmem (PC, celular, Switch, Wii U: sprites ampliados, PNG) e SAIDA/
 paleta). A logica, os danos e os efeitos vem de um personagem do jogo (char00): o codigo de estados do MUGEN (.cns/.cmd) nao e executado.
 
 --game     pasta com assets/char00.pac (padrao: a raiz do repositorio)
---poses    troca a animacao de um golpe: linhas "ANO = acao do .air", ex.: "51 = 3000". Lista dos ANO em files/info/MUGEN.md
+--poses    troca a animacao de um golpe: linhas "ANO = acao do .air", ex.: "51 = 3000". Lista dos ANO em base/assets/info/MUGEN.md
 --install  copia a versao highmem para PASTA_DO_JOGO/files e registra o personagem na loja
 """
 import argparse, io, os, re, shutil, sys, tempfile

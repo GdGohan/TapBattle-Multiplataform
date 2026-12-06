@@ -62,7 +62,7 @@ Dados de teste: TFTB.zip do release v1 (131 packs em Dump/, 55 ja com .dumpfmt, 
 - Divergencias de round-trip da migracao (ex.: 002.dac.txt dos cards, 9965 -> 9969 bytes) sao avisos, nao crash; vale olhar depois.
 
 PEDIDOS DO USUARIO (2026-12-06) - ESTADO
-- Mod loader: FEITO em Android + ports em C (java/ModLoader.java, src/mod_boot.c, files/Config/ModLoader/{bg.jpg,mod_icon.png}).
+- Mod loader: FEITO em Android + ports em C (java/ModLoader.java, src/mod_boot.c, base/assets/Config/ModLoader/{bg.jpg,mod_icon.png}).
   Testado no PC (tcb_sdl): tela com fundo do PSP e icones, escolha por clique, o jogo carrega usando Mods/<nome>/.
   Falta: PSP (src/game_main.c) e Android (AndroidData.launchGame) nao compilados aqui; teclas/controle na tela; mod em .zip; JavaME (o JAR nao troca de dados).
 - Multiplayer com dados iguais: FEITO (java/NetSync.java, protocolo TCB2, impressao digital por .pac, referencia = aparelho mais fraco ou quem criou a sala,
@@ -76,8 +76,12 @@ PEDIDOS DO USUARIO (2026-12-06) - ESTADO
   se nao couber, cair para o JavaME basico (platforms/javame/src/Fight.java), mas a meta e o arcade atual com a jogabilidade toda portada.
   Plano: (1) NDS: motor do M3G (TCBManajer etc.) via j2c + backend de desenho 2D/tiles em libnds (OAM/BG); (2) GBA: mesma logica de luta em loop reduzido (256 KB de RAM), tiles de 4/8 bpp.
   Precisa: instalar devkitARM e um emulador (melonDS, mGBA) ou CI com container devkitpro/devkitarm.
-- Pasta de exemplo de mod: files/Mods/ExemploMod (feito).
+- Pasta de exemplo de mod: base/ (mod.ini, mod_icon.png, assets/ = antiga files/); mod = Mods/<nome>/{mod.ini,mod_icon.png,assets/}; CI copia base para Mods/base (feito).
 - Arena distante: modo "far" (55%) em tcb_camera.c/gles_stereo.c e menu Java; compila no PC, sem teste em aparelho. Objetos do cenario: nao feito, sem camera vale a colisao normal.
 - Impressao digital do multiplayer ignora texturas/sons (mod high x low memory): testado na LAN do PC.
 - git commit/push: NAO feito (bloqueado pelo modo automatico); tudo continua na arvore de trabalho.
 - APK Java refletir as funcoes dos ports em C: por ultimo, a pedido.
+- devkitARM/libnds/libgba INSTALADOS em D:\devkitPro (pacman do msys2 do devkitPro: nds-dev gba-dev). Compilar pelo PowerShell com
+  TMP/TEMP numa pasta gravavel (senao "Cannot create temporary file in C:\WINDOWS"), PATH com D:\devkitPro\devkitARM\bin;tools\bin;msys2\usr\bin e
+  `make DEVKITPRO=/d/devkitPro DEVKITARM=/d/devkitPro/devkitARM`. hello_world do libnds gerou .nds. Falta emulador (melonDS/mGBA) para testar.
+- Dados essenciais por mod (gamedata.pac, text00.pac, mk.bin, save.bin): Utility.modDataFile; o jogo base ainda precisa de gamedata.pac para iniciar.

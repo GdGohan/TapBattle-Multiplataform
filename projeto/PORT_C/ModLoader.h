@@ -18,6 +18,7 @@ void ModLoader___init(ModLoader *self);
 ModLoader *ModLoader_new(void);
 File * ModLoader_redirect(const char * filename, File * base);
 int32_t ModLoader_scan(Context * ctx);
+File * ModLoader_dataDir(File * folder);
 ModEntry * ModLoader_readMod(Context * ctx, File * folder);
 const char * ModLoader_savedChoice(Context * ctx);
 void ModLoader_saveChoice(Context * ctx, const char * id);

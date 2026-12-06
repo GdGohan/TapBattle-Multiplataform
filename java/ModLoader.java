@@ -23,8 +23,9 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 /**
- * Carregador de mods. Um mod e uma pasta em {@code Mods/<nome>/} com o mesmo formato da pasta de dados do jogo
- * (Config/, Dump/, *.pac, Back/, Music/...), como o TFTB. Opcionais dentro da pasta:
+ * Carregador de mods. Um mod e uma pasta em {@code Mods/<nome>/}. Os dados ficam em {@code Mods/<nome>/assets/}, com o mesmo
+ * formato da pasta de dados do jogo (Config/, Dump/, *.pac, Back/, Music/...); os arquivos de identificacao ficam na raiz do mod.
+ * Sem a subpasta assets/, a propria pasta do mod e a pasta de dados (formato antigo, como o TFTB). Opcionais na raiz do mod:
  * <ul>
  *   <li>{@code mod.ini}: {@code Name=}, {@code Author=}, {@code Description=}, {@code Icon=} (caminho do icone dentro do mod);</li>
  *   <li>{@code mod_icon.png} (ou {@code MODICON.PNG}, {@code Config/PSP/MODICON.PNG}): icone mostrado na lista.
@@ -108,6 +109,12 @@ public final class ModLoader {
         return count;
     }
 
+    /** Pasta de dados de um mod: a subpasta assets/ se existir, senao a propria pasta. */
+    static File dataDir(File folder) {
+        File a = new File(folder, "assets");
+        return a.isDirectory() ? a : folder;
+    }
+
     static ModEntry readMod(Context ctx, File folder) {
         ModEntry m = new ModEntry();
         m.id = folder.getName();
@@ -142,6 +149,7 @@ public final class ModLoader {
         for (String t : tries) {
             if (t == null || t.length() == 0) continue;
             File f = new File(folder, t);
+            if (!f.isFile()) f = new File(dataDir(folder), t);
             if (f.isFile()) {
                 m.icon = f;
                 break;
@@ -191,7 +199,7 @@ public final class ModLoader {
         if (id != null && id.length() > 0) {
             File f = new File(AndroidData.getBaseFile(ctx, "Mods"), id);
             if (f.isDirectory()) {
-                d = f;
+                d = dataDir(f);
                 act = id;
             }
         }

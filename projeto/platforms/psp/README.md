@@ -15,4 +15,4 @@ X toca nos menus e ataca, bola é o ki, L toca no ícone do personagem. O cursor
 Câmera e VR: Go!Cam. Ver `../CAMERA_VR.md`.
 
 ## Mods
-Com `Mods/<nome>/` ao lado de `Config/` (no PSP: `assets/Mods/`), o jogo mostra a tela de mods antes de carregar (fundo `Config/ModLoader/bg.jpg`, ícone `mod_icon.png`). As setas e o botão de confirmar funcionam como nos diálogos do jogo. Formato do mod: [`files/info/README.md`](../../../files/info/README.md#carregador-de-mods).
+Com `Mods/<nome>/` ao lado de `Config/` (no PSP: `assets/Mods/`), o jogo mostra a tela de mods antes de carregar (fundo `Config/ModLoader/bg.jpg`, ícone `mod_icon.png`). As setas e o botão de confirmar funcionam como nos diálogos do jogo. Formato do mod: [`base/assets/info/README.md`](../../../base/assets/info/README.md#carregador-de-mods).

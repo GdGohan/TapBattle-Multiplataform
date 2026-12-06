@@ -5,7 +5,7 @@ Rodadas em ordem do mais novo para o mais antigo. Substitui os `CHANGES_v007..v0
 ---
 ## Rodada 7 — I/O de arquivos (save.bin zerado) e limpeza
 
-Reproduzido no PC (`Makefile.game_host`): `files/save.bin` ficava com **0 bytes** (padrão do asset: 12.906).
+Reproduzido no PC (`Makefile.game_host`): `base/assets/save.bin` ficava com **0 bytes** (padrão do asset: 12.906).
 
 Causas e correções:
 1. `OutputStream_write` escolhe socket ou arquivo por `s->fd >= 0`, mas `FileOutputStream_new/newPath/newAppend` usavam `calloc` (fd = 0): toda gravação ia para `send()` no descritor 0 e o arquivo ficava vazio. Agora `out.fd = -1` (`PORT_C/include/jdk_shim.h`).
@@ -424,15 +424,15 @@ ausentes marcados como indisponíveis e botão de posicionar botões removido da
 
 ## Telas originais da loja e da sala de música; botão A nos minijogos da luta (2026-12-04)
 
-- `PortMenu`/`OnlineStore` refazem as telas do Android (`smap_main.xml`, `musicroom.xml`, `OnlineStoreActivity`). As imagens vêm de `files/Store/ui_*.png` e
-  `files/Config/MusicRoom/*.jpg`; sem elas o fundo é uma cor lisa.
+- `PortMenu`/`OnlineStore` refazem as telas do Android (`smap_main.xml`, `musicroom.xml`, `OnlineStoreActivity`). As imagens vêm de `base/assets/Store/ui_*.png` e
+  `base/assets/Config/MusicRoom/*.jpg`; sem elas o fundo é uma cor lisa.
 - Com o gamepad fora da tela (`iMarkVisible == 1`), o botão A toca onde está o cursor. Na disputa de poder (tarefa 669) e nos painéis em sequência (671), cada apertada
   de A, B, X ou Y vale um toque (`Utility.panelTap`). Testado no PC com `TCB_CLASH`/`TCB_TAPS`.
 
 ## Personagens de MUGEN com os combos próprios (2026-12-04)
 
 - `Tools/mugen_convert.py` cria o personagem em highmem e lowmem. `mugen_read.py` lê os arquivos do MUGEN, `mugen_moves.py` converte golpes e combos, `tcb_char.py` lê e grava
-  os `.pac` do jogo. Uso e limites: `files/info/MUGEN.md`.
+  os `.pac` do jogo. Uso e limites: `base/assets/info/MUGEN.md`.
 - Testado no PC com dois personagens SFF v1. O SFF v2 (RLE8, RLE5, LZ5 e PNG) só foi testado com arquivos gerados. Nos consoles ainda não foi testado.
 - `ComboEngine`: novas chaves `near` (distância máxima) e `flash=0` (cancela sem clarão); as linhas 9 a 12 da tabela de golpes agora entram pelo estado do supremo (923).
 - Teste: `TCB_SEQ="z,,z"` aperta sequências de botões na luta, `TCB_KI=300` enche a barra.

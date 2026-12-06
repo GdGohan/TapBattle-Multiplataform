@@ -164,6 +164,7 @@ int32_t Utility_getPackSize(int8_t * bArr, int32_t i, int32_t i2);
 int8_t * Utility_http2data(const char * str);
 const char * Utility_loadSharedPreferences(Context * context, const char * str, const char * str2);
 int8_t * Utility_getFileBytes(const char * str);
+File * Utility_modDataFile(const char * str);
 int8_t * Utility_readDataFile__0(Context * context, const char * str);
 int8_t * Utility_readDataFile__1(Context * context, const char * str, int32_t i, int32_t i2);
 bool Utility_copyFile(File * origem, File * destino);

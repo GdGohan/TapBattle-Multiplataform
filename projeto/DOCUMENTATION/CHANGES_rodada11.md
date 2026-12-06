@@ -125,7 +125,7 @@ Maiores grupos restantes: try/catch (856), métodos de objeto sem tipo (544), m�
   16 concatenações. Achado real: `Utility.copyAsset` (recursivo) gravava `Config/select/elements/back_base2.png/elements.ini`.
 * Agora: arena por quadro na thread principal (liberada em `J2C_str_frame_end()`), heap nas outras threads, tamanho
   exato; o tradutor envolve com `J2C_strkeep` toda String guardada em campo/static/array/coleção.
-* Verificado: `files/Config/select/*.ini` agora são copiados nos lugares certos.
+* Verificado: `base/assets/Config/select/*.ini` agora são copiados nos lugares certos.
 
 ### Classes anônimas, lambdas e despacho virtual
 * 327 classes geradas (`Outer_anonN`, `Outer_lambdaN`); locais capturados viram campos; `this` externo em `j2c_outer`

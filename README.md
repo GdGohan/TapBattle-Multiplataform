@@ -8,11 +8,11 @@ e o resultado fica em `projeto/PORT_C/`. A camada que substitui o Android (GL, �
 
 - `java/` — fontes Java do jogo (entrada do tradutor).
 - `paquete_psp/` — pacote do XMB (ícones, `font.ttf`).
-- `files/` — arquivos de dados de referência.
+- `base/` — mod de conteúdo base/exemplo: `mod.ini`, `mod_icon.png` e `assets/` com os arquivos de dados de referência (antiga pasta `files/`).
 - `projeto/PORT_C/` — C gerado pelo tradutor + `include/jdk_shim.h` (shim do JDK).
 - `projeto/PSP/android_psp_compat/` — camada Android → plataforma (GU, áudio, rede, UI) + `test/`.
 - `projeto/platforms/` — um diretório por plataforma, com o `README.md` de build de cada uma.
-- `projeto/Tools/mugen_convert.py` — converte personagens de MUGEN (veja `files/info/MUGEN.md`).
+- `projeto/Tools/mugen_convert.py` — converte personagens de MUGEN (veja `base/assets/info/MUGEN.md`).
 - `projeto/Tools/` — tradutor (`j2c.py`, `regen_port.py`), overrides, testes e scripts de build.
 - `projeto/DOCUMENTATION/` — documentação técnica. `HISTORICO.md` registra todas as rodadas.
 - `NOVIDADES.md` — tudo o que esta versão tem a mais que o jogo de 2013.

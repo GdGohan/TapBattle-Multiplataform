@@ -3990,6 +3990,16 @@ int8_t * Utility_getFileBytes(const char * str) {
     }
 }
 
+/* completo: 0 TODO */
+File * Utility_modDataFile(const char * str) {
+    File * d = ModLoader_dir;
+    if ((((d == NULL) || (str == NULL)) || Str_eq(str, "save.bin"))) {
+        return NULL;
+    }
+    File * f = File_new2(d, str);
+    return (File_isFile(f) ? f : NULL);
+}
+
 int8_t * Utility_readDataFile__0(Context * context, const char * str) {
     Log_e("Era 3", str);
     bool z = false;
@@ -4035,7 +4045,8 @@ int8_t * Utility_readDataFile__1(Context * context, const char * str, int32_t i,
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             (bArr = J2C_NEWARR(int8_t, i2));
-            InputStream * open = AssetManager_openIS(Context_getAssets(context), str);
+            File * modFile = Utility_modDataFile(str);
+            InputStream * open = ((modFile != NULL) ? FileInputStream_new(modFile) : AssetManager_openIS(Context_getAssets(context), str));
             InputStream_skip(open, i);
             InputStream_readBuf(open, bArr, 0, i2);
             InputStream_close(open);

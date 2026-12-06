@@ -466,9 +466,12 @@ const char * ExtraModes_cameraText(void) {
 const char * ExtraModes_anchorText(void) {
     int32_t m = Stereo_anchorMode();
     if ((m == 1)) {
-        return ExtraModes_tr("Arena no mundo: média", "World arena: medium");
+        return ExtraModes_tr("Arena no mundo: distante", "World arena: far");
     }
     if ((m == 2)) {
+        return ExtraModes_tr("Arena no mundo: média", "World arena: medium");
+    }
+    if ((m == 3)) {
         return ExtraModes_tr("Arena no mundo: grande", "World arena: large");
     }
     return ExtraModes_tr("Arena no mundo: desligada", "World arena: off");

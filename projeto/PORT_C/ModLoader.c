@@ -89,6 +89,12 @@ int32_t ModLoader_scan(Context * ctx) {
 }
 
 /* completo: 0 TODO */
+File * ModLoader_dataDir(File * folder) {
+    File * a = File_new2(folder, "assets");
+    return (File_isDirectory(a) ? a : folder);
+}
+
+/* completo: 0 TODO */
 ModEntry * ModLoader_readMod(Context * ctx, File * folder) {
     ModEntry * m = ModEntry_new();
     (m->id = J2C_strkeep(File_getName(folder)));
@@ -147,6 +153,9 @@ ModEntry * ModLoader_readMod(Context * ctx, File * folder) {
             continue;
         }
         File * f = File_new2(folder, t);
+        if ((!File_isFile(f))) {
+            (f = File_new2(ModLoader_dataDir(folder), t));
+        }
         if (File_isFile(f)) {
             {
             (m->icon = f);
@@ -247,7 +256,7 @@ void ModLoader_activate(Context * ctx, const char * id) {
         File * f = File_new2(AndroidData_getBaseFile(ctx, "Mods"), id);
         if (File_isDirectory(f)) {
             {
-            (d = f);
+            (d = ModLoader_dataDir(f));
             (act = id);
             }
         }

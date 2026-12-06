@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """make_ui_defaults.py - gera src/ui_defaults_data.h: imagens da sala de musica e da loja que o jogo cria em files/ quando faltam.
 
-Rode depois de trocar uma imagem de files/Config/MusicRoom ou files/Store (ui_*, window9_*, icBg, icFg).
+Rode depois de trocar uma imagem de base/assets/Config/MusicRoom ou base/assets/Store (ui_*, window9_*, icBg, icFg).
 """
 import glob, io, os
 from PIL import Image
@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, 'projeto', 'PSP', 'android_psp_compat', 'src', 'ui_defa
 def main():
     blobs, rows = [], []
     for pat in ('Config/MusicRoom/*.jpg', 'Config/ModLoader/*', 'Store/ui_*.png', 'Store/window9_*.png', 'Store/ic[BF]g.png'):
-        for f in sorted(glob.glob(os.path.join(ROOT, 'files', pat))):
+        for f in sorted(glob.glob(os.path.join(ROOT, 'base', 'assets', pat))):
             data = open(f, 'rb').read()
             if f.endswith('.jpg'):
                 im = Image.open(io.BytesIO(data)).convert('RGB')
@@ -23,7 +23,7 @@ def main():
                 data = b.getvalue()
             if data not in blobs:
                 blobs.append(data)
-            rows.append((os.path.relpath(f, os.path.join(ROOT, 'files')).replace(os.sep, '/'), blobs.index(data)))
+            rows.append((os.path.relpath(f, os.path.join(ROOT, 'base', 'assets')).replace(os.sep, '/'), blobs.index(data)))
     with open(OUT, 'w', encoding='ascii', newline='\n') as o:
         o.write('/* gerado por Tools/make_ui_defaults.py */\n')
         for i, d in enumerate(blobs):

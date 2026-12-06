@@ -396,7 +396,7 @@ def attack_rows(old, chosen, ano, bullets):
 
 def combos(moves, ano, name, where, alias):
     """Texto do Config/combos/charNN.ini. ano: golpe -> animacao; where: golpe -> linha da tabela; alias: golpe -> todas as animacoes dele."""
-    out = ['; Golpes e combos de %s, convertidos do MUGEN por mugen_convert.py. Formato: files/info/MUGEN.md' % name,
+    out = ['; Golpes e combos de %s, convertidos do MUGEN por mugen_convert.py. Formato: base/assets/info/MUGEN.md' % name,
            '; A = ataque; B1, B2 = botoes extras. O comentario mostra o comando original.', '[Config]', 'window=14', '']
     taken = set()
 

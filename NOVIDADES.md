@@ -36,7 +36,7 @@ Na coluna **Onde**:
 | Paletas | Cores alternativas, escolhidas antes da luta | Todos |
 | Troca de lado | Um golpe pode trocar os personagens dos dois jogadores | Todos, sem teste |
 | Personagens novos | Basta copiar os arquivos para a pasta do jogo | Todos |
-| Personagens de MUGEN | Conversor em desenvolvimento ([como usar](files/info/MUGEN.md)) | Ports |
+| Personagens de MUGEN | Conversor em desenvolvimento ([como usar](base/assets/info/MUGEN.md)) | Ports |
 
 ## Cenários e efeitos
 
@@ -62,7 +62,7 @@ Na coluna **Onde**:
 | Zeni e loja | Desbloqueia personagens e cartas, com bônus diário | Todos |
 | Loja online | Baixa personagens novos | Android, PC e iOS |
 | Carregador de mods | Tela antes do jogo com os mods da pasta `Mods/`, cada um com nome, autor e ícone (fundo e ícone padrão do PSP) | Android e ports, sem teste em aparelho |
-| Seleção de personagens | Posição dos ícones editável, com [editor visual](files/Config/select/editor_layout_selecao.html) | Todos |
+| Seleção de personagens | Posição dos ícones editável, com [editor visual](base/assets/Config/select/editor_layout_selecao.html) | Todos |
 | Sala de música | Toca as trilhas do jogo | Todos |
 | Música da luta | Escolha com prévia antes da batalha | Todos |
 | Banner de notícias | Imagem no menu, baixada da internet | Todos (consoles mostram um arquivo local) |
@@ -80,8 +80,8 @@ Na coluna **Onde**:
 
 ## Para quem faz mods
 
-- As opções ficam em arquivos de texto na pasta `Config`. Não é preciso recompilar. A lista está em [`files/info/README.md`](files/info/README.md).
-- Modelo pronto em `files/Mods/ExemploMod/`. Cada mod é uma pasta em `Mods/<nome>/` com o mesmo formato da pasta de dados (veja [`files/info/README.md`](files/info/README.md#carregador-de-mods)).
+- As opções ficam em arquivos de texto na pasta `Config`. Não é preciso recompilar. A lista está em [`base/assets/info/README.md`](base/assets/info/README.md).
+- Modelo pronto: a pasta `base/` (mod de conteúdo base/exemplo). Cada mod é uma pasta em `Mods/<nome>/`, com `mod.ini` e `mod_icon.png` na raiz e os dados em `assets/`, no mesmo formato da pasta de dados (veja [`base/assets/info/README.md`](base/assets/info/README.md#carregador-de-mods)).
 - Os personagens podem ser lidos de `.pac`, de uma pasta ou de um ZIP.
 - O app Android abre e remonta os arquivos do jogo (`.pac`, `.dac`, `.spr`, `.cnv`) e tem menu de depuração.
 - O mesmo código roda em 15 plataformas, e há duas versões para celulares com JavaME: a original de 2013 em M3G e uma reduzida. Veja a tabela no [`README.md`](README.md#plataformas).
