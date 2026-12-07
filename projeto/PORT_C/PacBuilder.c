@@ -235,7 +235,7 @@ int8_t * PacBuilder_buildDacBinary__2(File * dumpFile, ErrorReporter * reporter,
     return PacBuilder_buildDacBinary__3(PacBuilder_readFast(dumpFile), reporter, File_getName(dumpFile), packName);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int8_t * PacBuilder_buildDacBinary__3(int8_t * dump, ErrorReporter * reporter, const char * fileName, const char * packName) {
     int32_t anoCount = PacBuilder_descobrirAnoCount(dump);
     if ((anoCount <= 0)) {
@@ -243,7 +243,7 @@ int8_t * PacBuilder_buildDacBinary__3(int8_t * dump, ErrorReporter * reporter, c
         if (!J2C_throw((void *)(J2C_ex_new(J2C_EX_Exception, (const char *)(J2C_concat("DAC sem $ANO_: ", fileName)))))) return (int8_t *)0;   /* ninguem captura: sai como o Java (sem o crash) */
         }
     }
-    ByteArrayInputStream * in = J2C_TODO("new de classe externa", "ByteArrayInputStream");
+    ByteArrayInputStream * in = ByteArrayInputStream_new(dump);
     {
         J2CExFrame j2c_tf1;
         volatile int j2c_tr1 = 0;
@@ -345,13 +345,14 @@ int8_t * PacBuilder_readFast(File * f) {
     }
 }
 
+/* completo: 0 TODO */
 int32_t PacBuilder_descobrirAnoCount(int8_t * bytes) {
-    const char * s = Str_fromBytes(bytes);
-    Matcher * m = J2C_TODO("metodo de objeto sem tipo", "matcher");
+    const char * s = J2C_strFromBytesCS(bytes, 0, 0x7FFFFFFF, "UTF-8");
+    Matcher * m = Pattern_matcher(Pattern_compile("\\$ANO_\\s*(\\d+)"), s);
     int32_t max = (-1);
     while (Matcher_find(m)) {
         {
-        int32_t v = ((int32_t)(strtol((const char *)(Matcher_group(m, 1)), NULL, (int)(10))));
+        int32_t v = ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))));
         if ((v > max)) {
             (max = v);
         }

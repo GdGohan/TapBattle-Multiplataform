@@ -131,6 +131,26 @@ static inline bool File_isDirectory(const File *f) { struct stat st; return f &&
 static inline int64_t File_length(const File *f) { struct stat st; return (f && stat(f->path, &st) == 0) ? (int64_t)st.st_size : 0; }
 static inline int64_t File_lastModified(const File *f) { struct stat st; return (f && stat(f->path, &st) == 0) ? (int64_t)st.st_mtime * 1000 : 0; }
 static inline bool File_delete(const File *f) { return f && remove(f->path) == 0; }
+/* File.createTempFile(prefix, suffix): cria um arquivo vazio e unico na pasta de cache do app (Context_getCacheDir);
+ * sem cache, usa a pasta atual. Sem mkstemp (PSP/3DS/Dreamcast): contador + tempo, com fopen("wbx"-like via stat). */
+extern Context *Utility_activ;
+static inline File *File_createTempFileIn(const char *prefix, const char *suffix, const char *dir) {
+    static uint32_t seq = 0;
+    char path[512];
+    if (!dir) dir = Utility_activ ? Context_getCacheDir(Utility_activ) : NULL;
+    for (int tries = 0; tries < 1000; tries++) {
+        uint32_t id = (uint32_t)time(NULL) * 2654435761u + (++seq) * 40503u;
+        snprintf(path, sizeof path, "%s%s%s%u%s", (dir && *dir) ? dir : "", (dir && *dir) ? "/" : "", prefix ? prefix : "tmp", (unsigned)id, suffix ? suffix : ".tmp");
+        struct stat st;
+        if (stat(path, &st) == 0) continue;
+        FILE *fp = fopen(path, "wb");
+        if (!fp) return NULL;
+        fclose(fp);
+        return File_new(path);
+    }
+    return NULL;
+}
+static inline File *File_createTempFile(const char *prefix, const char *suffix) { return File_createTempFileIn(prefix, suffix, NULL); }
 static inline bool File_mkdirs(const File *f) {
     if (!f) return false;
     char b[512]; snprintf(b, sizeof b, "%s", f->path);
@@ -224,10 +244,17 @@ static inline FileInputStream *FileInputStream_newPath(const char *p) {
     s->in = *in; free(in);
     return s;
 }
-static inline int32_t InputStream_read(InputStream *s) { if (!s) return -1; if (s->fd >= 0) { uint8_t c; return (int32_t)((J2C_NET_RECV(s->fd, &c, 1, 0) == 1) ? c : -1); } return s->fp ? fgetc(s->fp) : -1; }
+static inline int32_t InputStream_read(InputStream *s) { if (!s) return -1; if (s->mem) return (s->pos < s->len) ? (int32_t)s->mem[s->pos++] : -1; if (s->fd >= 0) { uint8_t c; return (int32_t)((J2C_NET_RECV(s->fd, &c, 1, 0) == 1) ? c : -1); } return s->fp ? fgetc(s->fp) : -1; }
 static inline int32_t InputStream_readBuf(InputStream *s, uint8_t *buf, int32_t off, int32_t n) {
     if (!s || !buf) return -1;
     if (n <= 0) return 0;
+    if (s->mem) {   /* ByteArrayInputStream / entrada de zip: copia da memoria */
+        int32_t left = s->len - s->pos;
+        if (left <= 0) return -1;
+        if (n > left) n = left;
+        memcpy(buf + off, s->mem + s->pos, (size_t)n); s->pos += n;
+        return n;
+    }
     /* Java: read() devolve -1 fim de dados. fread/recv devolvem 0 -> converter (senao laco infinito). */
     if (s->fd >= 0) { ssize_t r = J2C_NET_RECV(s->fd, buf + off, (size_t)n, 0); return r > 0 ? (int32_t)r : -1; }
     if (!s->fp) return -1;
@@ -246,6 +273,7 @@ extern int j2c_net_select(int, fd_set *, fd_set *, fd_set *, struct timeval *) _
 #define select j2c_net_select
 #endif
 static inline int32_t InputStream_available(InputStream *s) {
+    if (s && s->mem) return s->len - s->pos;
     if (!s || s->fd < 0) return 0;
 #ifdef __PSP__
     return j2c_psp_net_avail(s->fd);
@@ -267,11 +295,11 @@ static inline InputStream *ContentResolver_openInputStreamJava(const void *resol
     if (!fp) return NULL;
     InputStream *stream = (InputStream *)calloc(1, sizeof(InputStream));
     if (!stream) { fclose(fp); return NULL; }
-    stream->fp = fp;
+    stream->fp = fp; stream->fd = -1;
     return stream;
 }
 static inline void FileInputStream_close(FileInputStream *s) { if (s) InputStream_close(&s->in); }
-static inline void InputStream_skip(InputStream *s, int64_t n) { if (s && s->fp) fseek(s->fp, (long)n, SEEK_CUR); }
+static inline void InputStream_skip(InputStream *s, int64_t n) { if (s && s->mem) { int64_t k = s->pos + n; s->pos = (int32_t)(k < 0 ? 0 : (k > s->len ? s->len : k)); } else if (s && s->fp) fseek(s->fp, (long)n, SEEK_CUR); }
 
 static inline FileOutputStream *FileOutputStream_new(const File *f) {
     FileOutputStream *s = (FileOutputStream *)calloc(1, sizeof(FileOutputStream));
@@ -320,6 +348,256 @@ static inline uint8_t *ByteArrayOutputStream_toByteArray(ByteArrayOutputStream *
 static inline int32_t ByteArrayOutputStream_size(const ByteArrayOutputStream *b) { return b ? b->n : 0; }
 static inline void ByteArrayOutputStream_reset(ByteArrayOutputStream *b) { if (b) b->n = 0; }
 static inline void ByteArrayOutputStream_close(ByteArrayOutputStream *b) { (void)b; }
+
+/* ByteArrayInputStream: leitura em memoria. O campo `in` e o primeiro membro, entao o ponteiro serve como
+ * InputStream* (InputStream_read/readBuf/skip tratam `mem`). fd = -1 e obrigatorio (0 seria um socket). */
+typedef struct ByteArrayInputStream { InputStream in; } ByteArrayInputStream;
+static inline ByteArrayInputStream *ByteArrayInputStream_new(const uint8_t *bytes) {
+    ByteArrayInputStream *s = (ByteArrayInputStream *)calloc(1, sizeof(ByteArrayInputStream));
+    if (!s) return NULL;
+    s->in.fd = -1; s->in.mem = (uint8_t *)bytes; s->in.len = bytes ? (int32_t)J2C_ALEN(bytes) : 0;
+    return s;
+}
+static inline void ByteArrayInputStream_close(ByteArrayInputStream *s) { (void)s; }
+
+/* ---- inflate (RFC 1951), no estilo do puff.c: sem dependencia de zlib (PSP, 3DS, Dreamcast...) ---- */
+typedef struct J2CInf { const uint8_t *src; size_t len, pos; uint32_t bitbuf; int bitcnt; uint8_t *out; size_t olen, ocap; int err; } J2CInf;
+typedef struct J2CHuff { uint16_t count[16]; uint16_t symbol[288]; } J2CHuff;
+static inline int j2c_inf_bits(J2CInf *s, int need) {
+    uint32_t val = s->bitbuf;
+    while (s->bitcnt < need) {
+        if (s->pos >= s->len) { s->err = 1; return 0; }
+        val |= (uint32_t)s->src[s->pos++] << s->bitcnt;
+        s->bitcnt += 8;
+    }
+    s->bitbuf = val >> need; s->bitcnt -= need;
+    return (int)(val & ((1u << need) - 1));
+}
+static inline int j2c_inf_put(J2CInf *s, uint8_t b) {
+    if (s->olen >= s->ocap) {
+        size_t nc = s->ocap ? s->ocap * 2 : 4096;
+        uint8_t *nb = (uint8_t *)realloc(s->out, nc);
+        if (!nb) return 0;
+        s->out = nb; s->ocap = nc;
+    }
+    s->out[s->olen++] = b;
+    return 1;
+}
+static inline int j2c_inf_decode(J2CInf *s, const J2CHuff *h) {
+    int code = 0, first = 0, index = 0;
+    for (int len = 1; len <= 15; len++) {
+        code |= j2c_inf_bits(s, 1);
+        if (s->err) return -1;
+        int count = h->count[len];
+        if (code - count < first) return h->symbol[index + (code - first)];
+        index += count; first += count; first <<= 1; code <<= 1;
+    }
+    return -1;
+}
+static inline int j2c_inf_construct(J2CHuff *h, const uint16_t *length, int n) {
+    int symbol, len, left; uint16_t offs[16];
+    for (len = 0; len <= 15; len++) h->count[len] = 0;
+    for (symbol = 0; symbol < n; symbol++) h->count[length[symbol]]++;
+    if (h->count[0] == n) return 0;
+    left = 1;
+    for (len = 1; len <= 15; len++) { left <<= 1; left -= h->count[len]; if (left < 0) return left; }
+    offs[1] = 0;
+    for (len = 1; len < 15; len++) offs[len + 1] = (uint16_t)(offs[len] + h->count[len]);
+    for (symbol = 0; symbol < n; symbol++) if (length[symbol] != 0) h->symbol[offs[length[symbol]]++] = (uint16_t)symbol;
+    return left;
+}
+static inline int j2c_inf_codes(J2CInf *s, const J2CHuff *lc, const J2CHuff *dc) {
+    static const uint16_t lens[29] = {3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258};
+    static const uint16_t lext[29] = {0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0};
+    static const uint16_t dists[30] = {1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577};
+    static const uint16_t dext[30] = {0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13};
+    for (;;) {
+        int sym = j2c_inf_decode(s, lc);
+        if (sym < 0) return -1;
+        if (sym < 256) { if (!j2c_inf_put(s, (uint8_t)sym)) return -1; }
+        else if (sym == 256) return 0;
+        else {
+            sym -= 257; if (sym >= 29) return -1;
+            int len = lens[sym] + j2c_inf_bits(s, lext[sym]); if (s->err) return -1;
+            int ds = j2c_inf_decode(s, dc); if (ds < 0 || ds >= 30) return -1;
+            size_t dist = (size_t)dists[ds] + (size_t)j2c_inf_bits(s, dext[ds]); if (s->err) return -1;
+            if (dist > s->olen) return -1;
+            while (len--) { if (!j2c_inf_put(s, s->out[s->olen - dist])) return -1; }
+        }
+    }
+}
+/* Descomprime um fluxo deflate cru. 0 = ok; *out e malloc (o chamador libera); *consumed = bytes de entrada usados. */
+static inline int j2c_inflate(const uint8_t *src, size_t srclen, uint8_t **out, size_t *outlen, size_t *consumed) {
+    J2CInf s; memset(&s, 0, sizeof s); s.src = src; s.len = srclen;
+    int last, rc = 0;
+    do {
+        last = j2c_inf_bits(&s, 1);
+        int type = j2c_inf_bits(&s, 2);
+        if (s.err) { rc = -1; break; }
+        if (type == 0) {
+            s.bitbuf = 0; s.bitcnt = 0;
+            if (s.pos + 4 > s.len) { rc = -1; break; }
+            uint32_t n = (uint32_t)(s.src[s.pos] | (s.src[s.pos + 1] << 8)), nn = (uint32_t)(s.src[s.pos + 2] | (s.src[s.pos + 3] << 8));
+            if (n != (~nn & 0xFFFFu)) { rc = -1; break; }
+            s.pos += 4;
+            if (s.pos + n > s.len) { rc = -1; break; }
+            while (n--) if (!j2c_inf_put(&s, s.src[s.pos++])) { rc = -1; break; }
+            if (rc) break;
+        } else if (type == 1 || type == 2) {
+            J2CHuff lc, dc; uint16_t lengths[320]; int sym;
+            if (type == 1) {
+                for (sym = 0; sym < 144; sym++) lengths[sym] = 8;
+                for (; sym < 256; sym++) lengths[sym] = 9;
+                for (; sym < 280; sym++) lengths[sym] = 7;
+                for (; sym < 288; sym++) lengths[sym] = 8;
+                j2c_inf_construct(&lc, lengths, 288);
+                for (sym = 0; sym < 30; sym++) lengths[sym] = 5;
+                j2c_inf_construct(&dc, lengths, 30);
+            } else {
+                static const uint8_t order[19] = {16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
+                int nlen = j2c_inf_bits(&s, 5) + 257, ndist = j2c_inf_bits(&s, 5) + 1, ncode = j2c_inf_bits(&s, 4) + 4, idx, err;
+                if (s.err || nlen > 286 || ndist > 30) { rc = -1; break; }
+                for (idx = 0; idx < ncode; idx++) lengths[order[idx]] = (uint16_t)j2c_inf_bits(&s, 3);
+                for (; idx < 19; idx++) lengths[order[idx]] = 0;
+                if (s.err || j2c_inf_construct(&lc, lengths, 19) != 0) { rc = -1; break; }
+                idx = 0;
+                while (idx < nlen + ndist) {
+                    sym = j2c_inf_decode(&s, &lc);
+                    if (sym < 0) { rc = -1; break; }
+                    if (sym < 16) lengths[idx++] = (uint16_t)sym;
+                    else {
+                        int len = 0, rep;
+                        if (sym == 16) { if (idx == 0) { rc = -1; break; } len = lengths[idx - 1]; rep = 3 + j2c_inf_bits(&s, 2); }
+                        else if (sym == 17) rep = 3 + j2c_inf_bits(&s, 3);
+                        else rep = 11 + j2c_inf_bits(&s, 7);
+                        if (s.err || idx + rep > nlen + ndist) { rc = -1; break; }
+                        while (rep--) lengths[idx++] = (uint16_t)len;
+                    }
+                }
+                if (rc || lengths[256] == 0) { rc = -1; break; }
+                err = j2c_inf_construct(&lc, lengths, nlen);
+                if (err < 0 || (err > 0 && nlen - lc.count[0] != 1)) { rc = -1; break; }
+                err = j2c_inf_construct(&dc, lengths + nlen, ndist);
+                if (err < 0 || (err > 0 && ndist - dc.count[0] != 1)) { rc = -1; break; }
+            }
+            if (j2c_inf_codes(&s, &lc, &dc) != 0) { rc = -1; break; }
+        } else { rc = -1; break; }
+    } while (!last);
+    if (rc) { free(s.out); *out = NULL; *outlen = 0; if (consumed) *consumed = 0; return -1; }
+    *out = s.out; *outlen = s.olen; if (consumed) *consumed = s.pos;
+    if (!s.out) { *out = (uint8_t *)malloc(1); }   /* fluxo vazio: buffer valido */
+    return 0;
+}
+
+/* InputStream.readAllBytes() (Java 9+): le o fluxo ate o fim para um byte[] J2C. */
+static inline int8_t *InputStream_readAllBytes(InputStream *s) {
+    ByteArrayOutputStream *o = ByteArrayOutputStream_new();
+    int8_t *buf = J2C_NEWARR(int8_t, 8192);
+    int32_t r;
+    while (s && (r = InputStream_readArray(s, buf)) > 0) ByteArrayOutputStream_write(o, buf, 0, r);
+    return ByteArrayOutputStream_toByteArray(o);
+}
+
+/* InflaterInputStream: fluxo zlib (cabecalho de 2 bytes + deflate + adler32) lido da origem inteira e descomprimido
+ * para memoria; `in` e o primeiro membro, entao serve como InputStream*. Dados invalidos -> fluxo vazio. */
+typedef struct InflaterInputStream { InputStream in; uint8_t *buf; } InflaterInputStream;
+static inline InflaterInputStream *InflaterInputStream_new(InputStream *is) {
+    InflaterInputStream *z = (InflaterInputStream *)calloc(1, sizeof(InflaterInputStream));
+    if (!z) return NULL;
+    z->in.fd = -1;
+    const uint8_t *src = NULL; size_t n = 0; uint8_t *own = NULL;
+    if (is && is->mem) { src = is->mem + is->pos; n = (size_t)(is->len - is->pos); }
+    else if (is && is->fp) {
+        size_t cap = 65536; own = (uint8_t *)malloc(cap);
+        while (own) {
+            size_t r = fread(own + n, 1, cap - n, is->fp); n += r;
+            if (n < cap) break;
+            cap *= 2; { uint8_t *nb = (uint8_t *)realloc(own, cap); if (!nb) { free(own); own = NULL; break; } own = nb; }
+        }
+        src = own;
+    }
+    if (src && n >= 2 && (src[0] & 0x0F) == 8 && !(src[1] & 0x20)) {   /* CM=deflate, sem dicionario */
+        uint8_t *out = NULL; size_t olen = 0;
+        if (j2c_inflate(src + 2, n - 2, &out, &olen, NULL) == 0) { z->buf = out; z->in.mem = out; z->in.len = (int32_t)olen; }
+    }
+    free(own);
+    return z;
+}
+static inline void InflaterInputStream_close(InflaterInputStream *z) { if (z) { free(z->buf); z->buf = NULL; z->in.mem = NULL; z->in.len = 0; z->in.pos = 0; } }
+
+/* ZipInputStream/ZipEntry: le um zip inteiro que esta em memoria (ByteArrayInputStream) ou em arquivo.
+ * Cada getNextEntry descomprime a entrada para memoria; o fluxo `in` passa a servir os bytes dela.
+ * Suporta stored (0) e deflate (8), com ou sem data descriptor (bit 3), como o ZipInputStream do Java. */
+typedef struct ZipEntry { char *name; int32_t size; bool dir; } ZipEntry;
+typedef struct ZipInputStream { InputStream in; uint8_t *src; int32_t srclen, zpos; bool ownsSrc; uint8_t *cur; } ZipInputStream;
+static inline const char *ZipEntry_getName(const ZipEntry *e) { return e ? e->name : NULL; }
+static inline bool ZipEntry_isDirectory(const ZipEntry *e) { return e && e->dir; }
+static inline int64_t ZipEntry_getSize(const ZipEntry *e) { return e ? e->size : -1; }
+static inline ZipInputStream *ZipInputStream_new(InputStream *is) {
+    ZipInputStream *z = (ZipInputStream *)calloc(1, sizeof(ZipInputStream));
+    if (!z) return NULL;
+    z->in.fd = -1;
+    if (is && is->mem) { z->src = is->mem + is->pos; z->srclen = is->len - is->pos; }
+    else if (is && is->fp) {
+        size_t cap = 65536, n = 0; uint8_t *b = (uint8_t *)malloc(cap);
+        while (b) {
+            size_t r = fread(b + n, 1, cap - n, is->fp);
+            n += r;
+            if (n < cap) break;
+            cap *= 2; { uint8_t *nb = (uint8_t *)realloc(b, cap); if (!nb) { free(b); b = NULL; break; } b = nb; }
+        }
+        if (b) { z->src = b; z->srclen = (int32_t)n; z->ownsSrc = true; }
+    }
+    return z;
+}
+static inline void ZipInputStream_closeEntry(ZipInputStream *z) {
+    if (!z) return;
+    free(z->cur); z->cur = NULL; z->in.mem = NULL; z->in.len = 0; z->in.pos = 0;
+}
+static inline void ZipInputStream_close(ZipInputStream *z) {
+    if (!z) return;
+    ZipInputStream_closeEntry(z);
+    if (z->ownsSrc) free(z->src);
+    z->src = NULL; z->srclen = 0; z->ownsSrc = false;
+}
+#define J2C_ZLE16(p) ((uint32_t)(p)[0] | ((uint32_t)(p)[1] << 8))
+#define J2C_ZLE32(p) (J2C_ZLE16(p) | (J2C_ZLE16((p) + 2) << 16))
+static inline ZipEntry *ZipInputStream_getNextEntry(ZipInputStream *z) {
+    if (!z || !z->src) return NULL;
+    ZipInputStream_closeEntry(z);
+    if (z->zpos < 0 || z->zpos + 30 > z->srclen) return NULL;
+    const uint8_t *p = z->src + z->zpos;
+    if (J2C_ZLE32(p) != 0x04034b50u) return NULL;                    /* diretorio central / fim: acabaram as entradas */
+    uint32_t flags = J2C_ZLE16(p + 6), method = J2C_ZLE16(p + 8), csize = J2C_ZLE32(p + 18), nlen = J2C_ZLE16(p + 26), xlen = J2C_ZLE16(p + 28);
+    size_t hdr = 30 + (size_t)nlen + xlen, start = (size_t)z->zpos + hdr;
+    if (start > (size_t)z->srclen) return NULL;
+    size_t avail = (size_t)z->srclen - start, used = 0, blen = 0;
+    const uint8_t *data = z->src + start;
+    uint8_t *buf = NULL;
+    if (method == 0) {
+        if ((flags & 8) || csize > avail) return NULL;
+        buf = (uint8_t *)malloc((size_t)csize + 1);
+        if (!buf) return NULL;
+        memcpy(buf, data, csize); blen = used = csize;
+    } else if (method == 8) {
+        if (j2c_inflate(data, avail, &buf, &blen, &used) != 0) return NULL;
+        if (!(flags & 8) && csize > 0 && csize <= avail) used = csize;   /* tamanho declarado manda quando existe */
+    } else return NULL;
+    size_t next = start + used;
+    if (flags & 8) {                                                     /* data descriptor: [assinatura] crc csize usize */
+        if (next + 4 <= (size_t)z->srclen && J2C_ZLE32(z->src + next) == 0x08074b50u) next += 4;
+        next += 12;
+        if (next > (size_t)z->srclen) next = (size_t)z->srclen;
+    }
+    z->zpos = (int32_t)next;
+    ZipEntry *e = (ZipEntry *)calloc(1, sizeof(ZipEntry));
+    char *nm = (char *)malloc((size_t)nlen + 1);
+    if (!e || !nm) { free(e); free(nm); free(buf); return NULL; }
+    memcpy(nm, p + 30, nlen); nm[nlen] = 0;
+    e->name = nm; e->size = (int32_t)blen; e->dir = (nlen > 0 && nm[nlen - 1] == '/');
+    z->cur = buf; z->in.mem = buf; z->in.len = (int32_t)blen; z->in.pos = 0;
+    return e;
+}
 
 /* ============================ leitores/escritores ============================ */
 typedef struct BufferedReader { FILE *fp; void *owned_source; } BufferedReader;
@@ -383,15 +661,36 @@ static inline bool Handler_sendMessageJ(Handler *h, Message *m) { return m ? Han
 }
 static inline void FileReader_close(FileReader *r) { if (r && r->fp) { fclose(r->fp); r->fp = NULL; } }
 
-/* DataInputStream */
-typedef struct DataInputStream { FILE *fp; } DataInputStream;
-static inline DataInputStream *DataInputStream_new(InputStream *s) { DataInputStream *d = (DataInputStream *)calloc(1, sizeof(DataInputStream)); d->fp = s ? s->fp : NULL; return d; }
-static inline int32_t DataInputStream_readInt(DataInputStream *d) { uint32_t v = 0; if (d && d->fp) { uint8_t b[4]; if (fread(b, 1, 4, d->fp) == 4) v = ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16) | ((uint32_t)b[2] << 8) | b[3]; } return (int32_t)v; }
-static inline int32_t DataInputStream_readShort(DataInputStream *d) { uint16_t v = 0; if (d && d->fp) { uint8_t b[2]; if (fread(b, 1, 2, d->fp) == 2) v = (uint16_t)((b[0] << 8) | b[1]); } return v; }
-static inline int32_t DataInputStream_readByte(DataInputStream *d) { return (d && d->fp) ? fgetc(d->fp) : -1; }
-static inline void DataInputStream_readFully(DataInputStream *d, uint8_t *b, int32_t off, int32_t n) { if (d && d->fp) fread(b + off, 1, (size_t)n, d->fp); }
-static inline void DataInputStream_readFullyAll(DataInputStream *d, uint8_t *b) { if (d && d->fp && b) fread(b, 1, J2C_ALEN(b), d->fp); }
-static inline void DataInputStream_close(DataInputStream *d) { if (d && d->fp) { fclose(d->fp); d->fp = NULL; } }
+/* DataInputStream: le de um FILE* ou de um InputStream em memoria (ByteArrayInputStream, entrada de zip, Inflater). */
+typedef struct DataInputStream { FILE *fp; InputStream *is; } DataInputStream;
+static inline DataInputStream *DataInputStream_new(InputStream *s) { DataInputStream *d = (DataInputStream *)calloc(1, sizeof(DataInputStream)); if (!d) return NULL; d->is = s; d->fp = s ? s->fp : NULL; return d; }
+static inline size_t j2c_dis_read(DataInputStream *d, uint8_t *b, size_t n) {
+    if (!d || !n) return 0;
+    if (d->is && d->is->mem) {
+        int32_t left = d->is->len - d->is->pos; if (left <= 0) return 0;
+        if ((size_t)left < n) n = (size_t)left;
+        memcpy(b, d->is->mem + d->is->pos, n); d->is->pos += (int32_t)n; return n;
+    }
+    return d->fp ? fread(b, 1, n, d->fp) : 0;
+}
+static inline int32_t DataInputStream_readInt(DataInputStream *d) { uint32_t v = 0; uint8_t b[4]; if (j2c_dis_read(d, b, 4) == 4) v = ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16) | ((uint32_t)b[2] << 8) | b[3]; return (int32_t)v; }
+static inline int32_t DataInputStream_readShort(DataInputStream *d) { uint16_t v = 0; uint8_t b[2]; if (j2c_dis_read(d, b, 2) == 2) v = (uint16_t)((b[0] << 8) | b[1]); return v; }
+static inline int32_t DataInputStream_readByte(DataInputStream *d) { uint8_t b; return j2c_dis_read(d, &b, 1) == 1 ? b : -1; }
+static inline void DataInputStream_readFully(DataInputStream *d, uint8_t *b, int32_t off, int32_t n) { if (b && n > 0) j2c_dis_read(d, b + off, (size_t)n); }
+static inline void DataInputStream_readFullyAll(DataInputStream *d, uint8_t *b) { if (b) j2c_dis_read(d, b, J2C_ALEN(b)); }
+static inline int32_t DataInputStream_skipBytes(DataInputStream *d, int32_t n) {
+    if (!d || n <= 0) return 0;
+    if (d->is && d->is->mem) { int32_t left = d->is->len - d->is->pos; if (n > left) n = left; d->is->pos += n; return n; }
+    if (d->fp && fseek(d->fp, n, SEEK_CUR) == 0) return n;
+    return 0;
+}
+static inline int32_t DataInputStream_available(DataInputStream *d) {
+    if (!d) return 0;
+    if (d->is && d->is->mem) return d->is->len - d->is->pos;
+    if (d->fp) { long c = ftell(d->fp); if (c < 0) return 0; if (fseek(d->fp, 0, SEEK_END) != 0) return 0; long e = ftell(d->fp); fseek(d->fp, c, SEEK_SET); return (int32_t)(e - c); }
+    return 0;
+}
+static inline void DataInputStream_close(DataInputStream *d) { if (d && d->fp && !(d->is && d->is->mem)) { fclose(d->fp); } if (d) d->fp = NULL; }
 
 /* RandomAccessFile */
 typedef struct RandomAccessFile { FILE *fp; } RandomAccessFile;

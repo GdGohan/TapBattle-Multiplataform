@@ -439,7 +439,7 @@ done:
     }
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 int32_t SoundEffect_loadAudioTrack(SoundEffect *self, Context * ctx, int8_t * bArr) {
     {
         J2CExFrame j2c_tf1;
@@ -488,7 +488,7 @@ int32_t SoundEffect_loadAudioTrack(SoundEffect *self, Context * ctx, int8_t * bA
                     }
                 } else {
                     {
-                    File * temp = J2C_TODO("API externa sem stub", "File.createTempFile");
+                    File * temp = File_createTempFileIn("snd_", ".tmp", Context_getCacheDir(ctx));
                     FileOutputStream * fos = FileOutputStream_new(temp);
                     OutputStream_writeArray(((OutputStream *)(fos)), bArr);
                     FileOutputStream_close(fos);

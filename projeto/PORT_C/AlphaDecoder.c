@@ -423,7 +423,7 @@ void AlphaDecoder_runCache(AlphaDecoder *self) {
                     (lo = J2C_minI(lo, m));
                     (hi = J2C_maxI(hi, m));
                     if ((n <= 150)) {
-                        J2C_TODO("String.append");
+                        J2CSB_appendI(J2CSB_appendC(sbm, ' '), m);
                     }
                     }
                 }

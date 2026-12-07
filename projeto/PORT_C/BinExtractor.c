@@ -203,7 +203,7 @@ void BinExtractor_writeVerifiedBlock(BufferedWriter * w, int8_t * data, int32_t 
                 }
             }
         }
-        if (J2C_TODO("Arrays.equals")) {
+        if (J2C_arrEquals(rebuilt, data, sizeof(*(rebuilt)))) {
             {
             BufferedWriter_write(w, formatted);
             return;
@@ -312,9 +312,9 @@ const char * BinExtractor_quoteText(int8_t * chunk) {
     J2CSB * sb = J2CSB_append(J2CSB_new(), "\"");
     for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(chunk); j2c_iNone++) {
         int8_t b = chunk[j2c_iNone];
-        J2C_TODO("String.append");
+        J2CSB_append(J2CSB_append(sb, "\\x"), BinExtractor_HEX_TABLE[(b & 0xFF)]);
     }
-    return J2CSB_appendC(sb, '"');
+    return J2CSB_str(J2CSB_appendC(sb, '"'));
 }
 
 /* parcial: 2 TODO */
@@ -338,7 +338,7 @@ const char * BinExtractor_decodeExact(int8_t * chunk, Charset * cs) {
         if (setjmp(j2c_tf1.jb) == 0) {
             CharsetDecoder * dec = J2C_TODO("metodo de objeto sem tipo", "onUnmappableCharacter");
             const char * s = J2C_TODO("metodo de objeto sem tipo", "toString");
-            const char * j2c_return_2 = (J2C_TODO("Arrays.equals") ? s : NULL);
+            const char * j2c_return_2 = (J2C_arrEquals(Str_getBytes(s), chunk, sizeof(*(Str_getBytes(s)))) ? s : NULL);
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_2;
             J2C_ex_pop(&j2c_tf1);
@@ -368,7 +368,7 @@ const char * BinExtractor_escapeText(const char * s) {
         } else if ((c == '\r')) {
             J2CSB_append(sb, "\\r");
         } else if (((c < 0x20) || (c == 0x7F))) {
-            J2C_TODO("String.append");
+            J2CSB_append(J2CSB_append(sb, "\\x"), BinExtractor_HEX_TABLE[c]);
         } else {
             J2CSB_appendC(sb, c);
         }

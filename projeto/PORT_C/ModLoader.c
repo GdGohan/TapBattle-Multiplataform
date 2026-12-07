@@ -43,7 +43,7 @@ File * ModLoader_redirect(const char * filename, File * base) {
     return base;
 }
 
-/* parcial: 4 TODO */
+/* completo: 0 TODO */
 int32_t ModLoader_scan(Context * ctx) {
     J2CList * list = J2CList_new();
     ModEntry * baseMod = ModEntry_new();
@@ -61,7 +61,7 @@ int32_t ModLoader_scan(Context * ctx) {
             File * * kids = File_listFiles(AndroidData_getBaseFile(ctx, "Mods"));
             if ((kids != NULL)) {
                 {
-                J2C_TODO("metodo de objeto sem tipo", "sort");
+                J2C_sortPtrs((void **)(kids), (int32_t)J2C_ALEN(kids), (J2CCmpFn)ModLoader_anon1_compare, (void *)ModLoader_anon1_new(), J2C_K_STR);
                 for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(kids); j2c_iNone++) {
                     File * k = kids[j2c_iNone];
                     {

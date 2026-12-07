@@ -85,7 +85,7 @@ const char * BinBuilder_readText(const char * path) {
         const char * line = NULL;
         while (((line = BufferedReader_readLine(br)) != NULL)) {
             {
-            J2C_TODO("String.append");
+            J2CSB_append(J2CSB_append(sb, line), "\n");
             }
         }
         BufferedReader_close(br);

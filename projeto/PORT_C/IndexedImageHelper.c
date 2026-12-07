@@ -80,6 +80,7 @@ Bitmap * IndexedImageHelper_applyShadow(Bitmap * src) {
     return out;
 }
 
+/* completo: 0 TODO */
 PngIndexData * IndexedImageHelper_parsePngIndexed(int8_t * data) {
     if ((J2C_ALEN(data) < 24)) {
         return NULL;
@@ -90,8 +91,8 @@ PngIndexData * IndexedImageHelper_parsePngIndexed(int8_t * data) {
             return NULL;
         }
     }
-    DataInputStream * dis = DataInputStream_new(J2C_TODO("new de classe externa", "ByteArrayInputStream"));
-    J2C_TODO("API externa sem esse metodo", "DataInputStream.skipBytes");
+    DataInputStream * dis = DataInputStream_new(ByteArrayInputStream_new(data));
+    DataInputStream_skipBytes(dis, 8);
     int32_t width = 0;
     int32_t height = 0;
     int32_t bitDepth = 0;
@@ -99,12 +100,12 @@ PngIndexData * IndexedImageHelper_parsePngIndexed(int8_t * data) {
     int32_t * palette = NULL;
     int8_t * trns = NULL;
     J2CList * idat = J2CList_new();
-    while ((J2C_TODO("API externa sem esse metodo", "DataInputStream.available") > 0)) {
+    while ((DataInputStream_available(dis) > 0)) {
         {
         int32_t len = DataInputStream_readInt(dis);
         int8_t * type = J2C_NEWARR(int8_t, 4);
         DataInputStream_readFullyAll(dis, type);
-        const char * t = Str_fromBytes(type);
+        const char * t = J2C_strFromBytesCS(type, 0, 0x7FFFFFFF, "ASCII");
         int8_t * chunk = J2C_NEWARR(int8_t, len);
         DataInputStream_readFullyAll(dis, chunk);
         DataInputStream_readInt(dis);
@@ -163,15 +164,22 @@ PngIndexData * IndexedImageHelper_parsePngIndexed(int8_t * data) {
         int8_t * c = (int8_t *)J2CList_get(idat, j2c_iNone);
         ByteArrayOutputStream_writeArray(baos, c);
     }
-    int8_t * raw;
-    /* J2C_REVIEW: try/catch aproximado */
+    int8_t * volatile raw;
     {
-        InflaterInputStream * inf = J2C_TODO("new de classe externa", "InflaterInputStream");
-        (raw = J2C_TODO("metodo de objeto externo", "InflaterInputStream.readAllBytes"));
-        J2C_TODO("close de recurso sem stub", "InflaterInputStream");
+        J2CExFrame j2c_tf1;
+        static const int32_t j2c_tc1[] = {  };
+        J2C_ex_push(&j2c_tf1, j2c_tc1, 0);
+        if (setjmp(j2c_tf1.jb) == 0) {
+            InflaterInputStream * inf = InflaterInputStream_new(ByteArrayInputStream_new(ByteArrayOutputStream_toByteArray(baos)));
+            (raw = InputStream_readAllBytes(((InputStream *)(inf))));
+            InflaterInputStream_close(inf);
+            J2C_ex_pop(&j2c_tf1);
+        } else {
+            void *j2c_te1 = j2c_tf1.exc;
+        }
     }
     if (((((bitDepth != 1) && (bitDepth != 2)) && (bitDepth != 4)) && (bitDepth != 8))) {
-        /* throw J2C_TODO("new de classe externa", "IOException") */
+        if (!J2C_throw((void *)(J2C_ex_new(J2C_EX_IOException, (const char *)(J2C_concat("Unsupported bitDepth ", Str_valueOfI((int32_t)(bitDepth)))))))) return (PngIndexData *)0;   /* ninguem captura: sai como o Java (sem o crash) */
     }
     int32_t stride = (((width * bitDepth) + 7) / 8);
     int32_t * indices = J2C_NEWARR(int32_t, (width * height));
@@ -183,7 +191,7 @@ PngIndexData * IndexedImageHelper_parsePngIndexed(int8_t * data) {
     for (int32_t y = 0; (y < height); (y++)) {
         {
         int32_t filter = (raw[(srcPos++)] & 0xFF);
-        J2C_arrfill;
+        ({ __typeof__(curr) j2c_fa = (curr); __typeof__(*j2c_fa) j2c_fv = (((int8_t)(0))); if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (0), (J2C_ALEN(j2c_fa)), &j2c_fv); });
         J2C_arraycopy(raw, srcPos, curr, 0, stride, sizeof(*(curr)));
         (srcPos += stride);
         switch (filter) {
@@ -215,17 +223,16 @@ PngIndexData * IndexedImageHelper_parsePngIndexed(int8_t * data) {
                 int32_t b = (prev[i] & 0xFF);
                 int32_t c = ((i >= bpp) ? (prev[(i - bpp)] & 0xFF) : 0);
                 int32_t p = ((a + b) - c);
-                int32_t pa = fabs((p - a));
-                int32_t pb = fabs((p - b));
-                int32_t pc = fabs((p - c));
+                int32_t pa = J2C_absI((p - a));
+                int32_t pb = J2C_absI((p - b));
+                int32_t pc = J2C_absI((p - c));
                 int32_t pr = (((pa <= pb) && (pa <= pc)) ? a : ((pb <= pc) ? b : c));
                 (curr[i] = ((int8_t)(((curr[i] + pr) & 0xFF))));
                 }
             }
             break;
         default:
-            break;
-            /* throw J2C_TODO("new de classe externa", "IOException") */
+            if (!J2C_throw((void *)(J2C_ex_new(J2C_EX_IOException, (const char *)(J2C_concat("Unsupported filter ", Str_valueOfI((int32_t)(filter)))))))) return (PngIndexData *)0;   /* ninguem captura: sai como o Java (sem o crash) */
         }
         int32_t bitPos = 0;
         for (int32_t x = 0; (x < width); (x++)) {

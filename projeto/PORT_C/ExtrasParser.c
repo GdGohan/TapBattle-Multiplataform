@@ -17,10 +17,10 @@ ExtrasParser *ExtrasParser_new(void) {
     return self;
 }
 
-/* parcial: 3 TODO */
+/* parcial: 1 TODO */
 J2CList * ExtrasParser_getFunctionsFor(MptInstance * mpt) {
     J2CList * list = ((J2CList *)(J2CMap_get(ExtrasParser__pending, ((const void *)(mpt)))));
-    return ((list != NULL) ? list : J2C_TODO("metodo de objeto sem tipo", "Collections"));
+    return ((list != NULL) ? list : J2C_TODO("metodo desconhecido", "Collections"));
 }
 
 /* completo: 0 TODO */
@@ -53,7 +53,7 @@ void ExtrasParser_handleLine(const char * t, MptInstance * currentMpt) {
         (ExtrasParser__braceDepth = 0);
         }
     }
-    J2C_TODO("String.append");
+    J2CSB_appendC(J2CSB_append(ExtrasParser__accumulating, t), ' ');
     for (int32_t i = 0; (i < Str_len(t)); (i++)) {
         {
         uint16_t c = Str_charAt(t, i);

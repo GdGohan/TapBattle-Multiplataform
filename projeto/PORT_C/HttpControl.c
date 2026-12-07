@@ -41,7 +41,7 @@ HttpEntity * HttpControl_connect(HttpUriRequest * httpUriRequest) {
     return NULL;
 }
 
-/* parcial: 17 TODO */
+/* parcial: 1 TODO */
 int8_t * HttpControl_connectGetBinary(const char * str) {
     FileInputStream * volatile fileInputStream;
     FileOutputStream * volatile fileOutputStream;
@@ -59,7 +59,7 @@ int8_t * HttpControl_connectGetBinary(const char * str) {
                 {
                 /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
                 /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-                FileOutputStream * fileOutputStream3 = FileOutputStream_newAppend(File_new(J2C_concat(Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "getFilesDir"))), "/tmptmptmp.data")), false);
+                FileOutputStream * fileOutputStream3 = FileOutputStream_newAppend(File_new(J2C_concat(Context_getFilesDir(Utility_GetGlobalWork()->context), "/tmptmptmp.data")), false);
                 {
                     J2CExFrame j2c_tf2;
                     static const int32_t j2c_tc2[] = { J2C_EX_Exception, J2C_EX_Throwable };
@@ -69,7 +69,7 @@ int8_t * HttpControl_connectGetBinary(const char * str) {
                         FileOutputStream_close(fileOutputStream3);
                         J2C_UNUSED(0);
                         Thread_sleep(5LL);
-                        File * file = File_new(J2C_concat(Str_valueOfI((int32_t)(J2C_TODO("metodo de objeto sem tipo", "getFilesDir"))), "/tmptmptmp.data"));
+                        File * file = File_new(J2C_concat(Context_getFilesDir(Utility_GetGlobalWork()->context), "/tmptmptmp.data"));
                         if (File_exists(file)) {
                             {
                             (bArr = J2C_NEWARR(int8_t, ((int32_t)(File_length(file)))));

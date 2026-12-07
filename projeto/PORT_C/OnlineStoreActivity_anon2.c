@@ -57,7 +57,7 @@ void OnlineStoreActivity_anon2_run(OnlineStoreActivity_anon2 *self) {
             const char * volatile line = NULL;
             while (((line = BufferedReader_readLine(reader)) != NULL)) {
                 {
-                J2C_TODO("String.append");
+                J2CSB_append(J2CSB_append(sb, line), "\n");
                 }
             }
             (self->j2c_outer->iniContent = J2C_strkeep(J2CSB_str(sb)));

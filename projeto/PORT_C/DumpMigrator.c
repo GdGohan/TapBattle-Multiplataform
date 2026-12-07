@@ -94,7 +94,7 @@ Result * DumpMigrator_migrateIfNeeded(File * packFolder, const char * pacName) {
             }
             if (((r->converted > 0) || (r->failed > 0))) {
                 {
-                DumpMigrator_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("[DumpMigrator] ", pac), ": "), ((const char *)(r))), "  (backup: "), File_getAbsolutePath(backupRoot)), ")"));
+                DumpMigrator_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("[DumpMigrator] ", pac), ": "), Result_toString(r)), "  (backup: "), File_getAbsolutePath(backupRoot)), ")"));
                 DumpMigrator_writeReport(backupRoot, pac, r);
                 }
             }
@@ -171,7 +171,7 @@ void DumpMigrator_migrateDir(File * dir, File * packRoot, const char * pac, File
     }
 }
 
-/* parcial: 28 TODO */
+/* completo: 0 TODO */
 void DumpMigrator_migrateText(File * f, File * dir, File * packRoot, const char * pac, const char * folderPack, File * backupRoot, Result * r) {
     const char * name = File_getName(f);
     const char * lower = Str_toLower(name);
@@ -185,13 +185,13 @@ void DumpMigrator_migrateText(File * f, File * dir, File * packRoot, const char 
         {
         if (Str_eq("gamedata", folderPack)) {
             {
-            (legacyBin = J2C_TODO("metodo de objeto sem tipo", "build"));
+            (legacyBin = BinBuilder_2_build__1(text));
             (segKind = 0);
             (cnvType = 3);
             }
         } else if (Str_eq("text00", folderPack)) {
             {
-            (legacyBin = J2C_TODO("metodo de objeto sem tipo", "build"));
+            (legacyBin = Text00Builder_2_build__1(text));
             (segKind = 1);
             (cnvType = 3);
             }
@@ -210,7 +210,7 @@ void DumpMigrator_migrateText(File * f, File * dir, File * packRoot, const char 
         }
     } else if (Str_endsWith(lower, ".bin.txt")) {
         {
-        (legacyBin = J2C_TODO("metodo de objeto sem tipo", "build"));
+        (legacyBin = BinBuilder_2_build__1(text));
         (segKind = 0);
         if ((Str_eq("gamedata", Str_toLower(pac)) || Str_eq("text00", Str_toLower(pac)))) {
             (cnvType = 3);
@@ -218,7 +218,7 @@ void DumpMigrator_migrateText(File * f, File * dir, File * packRoot, const char 
         }
     } else {
         {
-        (legacyBin = J2C_TODO("metodo de objeto sem tipo", "build"));
+        (legacyBin = CnvBuilder_2_build__1(DumpMigrator_folderPackForCnv(folderPack, pac), text));
         (segKind = 3);
         }
     }
@@ -313,10 +313,10 @@ const char * DumpMigrator_folderPackForCnv(const char * folderPack, const char *
     return folderPack;
 }
 
-/* parcial: 7 TODO */
+/* completo: 0 TODO */
 int8_t * DumpMigrator_buildLegacyDac(const char * text) {
     int8_t * bytes = Str_getBytes(text);
-    Matcher * m = J2C_TODO("metodo de objeto sem tipo", "matcher");
+    Matcher * m = Pattern_matcher(Pattern_compile("\\$ANO_\\s*(\\d+)"), text);
     int32_t max = (-1);
     while (Matcher_find(m)) {
         (max = J2C_maxI(max, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))))));
@@ -325,7 +325,7 @@ int8_t * DumpMigrator_buildLegacyDac(const char * text) {
     if ((anoCount <= 0)) {
         if (!J2C_throw((void *)(J2C_ex_new(J2C_EX_Exception, (const char *)("DAC sem $ANO_"))))) return (int8_t *)0;   /* ninguem captura: sai como o Java (sem o crash) */
     }
-    return DacRebuilder_build(DacParser_parse(DacParser_new__0(J2C_TODO("new de classe externa", "ByteArrayInputStream"), anoCount)));
+    return DacRebuilder_build(DacParser_2_parse(DacParser_2_new(ByteArrayInputStream_new(bytes), anoCount)));
 }
 
 /* completo: 0 TODO */
@@ -333,7 +333,7 @@ bool DumpMigrator_looksLikeNewDac(const char * t) {
     return ((Str_contains(t, "$SYNC{") || Str_contains(t, "$MPTS:{ }")) || Str_contains(t, "$SYNC {"));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 const char * DumpMigrator_verify(int32_t segKind, const char * folderPack, const char * fileName, int8_t * newText, int8_t * legacyBin) {
     {
         J2CExFrame j2c_tf1;
@@ -341,7 +341,7 @@ const char * DumpMigrator_verify(int32_t segKind, const char * folderPack, const
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             int8_t * volatile rebuilt;
-            File * tmp = J2C_TODO("API externa sem stub", "File.createTempFile");
+            File * tmp = File_createTempFile("mig", ".txt");
             {
                 J2CExFrame j2c_tf2;
                 volatile int j2c_tr2 = 0;
@@ -374,7 +374,7 @@ const char * DumpMigrator_verify(int32_t segKind, const char * folderPack, const
                     File_delete(tmp);
                 }
             }
-            if ((!J2C_TODO("Arrays.equals"))) {
+            if ((!J2C_arrEquals(rebuilt, legacyBin, sizeof(*(rebuilt))))) {
                 {
                 const char * j2c_return_3 = J2C_concat(J2C_concat(J2C_concat(J2C_concat("o binário compilado pelo formato novo DIFERE do antigo (", Str_valueOfI((int32_t)(J2C_ALEN(legacyBin)))), " → "), Str_valueOfI((int32_t)(J2C_ALEN(rebuilt)))), " bytes). Confira este arquivo; o original está no backup");
                 J2C_ex_pop(&j2c_tf1);
@@ -396,7 +396,7 @@ const char * DumpMigrator_verify(int32_t segKind, const char * folderPack, const
     }
 }
 
-/* parcial: 7 TODO */
+/* completo: 0 TODO */
 void DumpMigrator_migrateSpr(File * sprDir, File * packRoot, File * backupRoot, Result * r) {
     File * * files = File_listFiles(sprDir);
     if ((files == NULL)) {
@@ -436,7 +436,7 @@ void DumpMigrator_migrateSpr(File * sprDir, File * packRoot, File * backupRoot, 
                     DumpMigrator_writeAll(File_new2(tmp, Str_format("%03d.png", (int64_t)(i))), DumpMigrator_readAll(((File *)(J2CList_get(pngs, i)))));
                     }
                 }
-                int8_t * legacyBin = J2C_TODO("metodo de objeto sem tipo", "buildBinFromText");
+                int8_t * legacyBin = SprBuilder_2_buildBinFromText__0(bin);
                 int8_t * newText = SprExtractor_sprBinExtractor(legacyBin, tmp);
                 DumpMigrator_backupFile(bin, packRoot, backupRoot);
                 DumpMigrator_writeAll(bin, newText);
@@ -500,7 +500,7 @@ void DumpMigrator_markSkipped(Result * r, const char * name, const char * why) {
     J2CList_add(r->messages, (void *)(J2C_strkeep(J2C_concat(J2C_concat(J2C_concat(name, ": ignorado ("), why), ")"))));
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void DumpMigrator_writeReport(File * backupRoot, const char * pac, Result * r) {
     {
         J2CExFrame j2c_tf1;
@@ -509,11 +509,11 @@ void DumpMigrator_writeReport(File * backupRoot, const char * pac, Result * r) {
         if (setjmp(j2c_tf1.jb) == 0) {
             File_mkdirs(backupRoot);
             J2CSB * sb = J2CSB_new();
-            J2C_TODO("metodo de objeto externo", "int.append");
-            J2C_TODO("String.append");
+            J2CSB_append(J2CSB_append(J2CSB_append(sb, "Migração do dump '"), pac), "' para o formato novo\n");
+            J2CSB_append(J2CSB_append(sb, Result_toString(r)), "\n\n");
             for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(r->messages); j2c_iNone++) {
                 const char * m = (const char *)J2CList_get(r->messages, j2c_iNone);
-                J2C_TODO("String.append");
+                J2CSB_appendC(J2CSB_append(sb, m), '\n');
             }
             DumpMigrator_writeAll(File_new2(backupRoot, "_relatorio_migracao.txt"), Str_getBytes(J2CSB_str(sb)));
             J2C_ex_pop(&j2c_tf1);

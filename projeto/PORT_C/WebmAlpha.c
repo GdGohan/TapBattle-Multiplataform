@@ -55,7 +55,7 @@ WebmAlpha * WebmAlpha_scan(int8_t * d, int32_t off, int32_t len) {
     return WebmAlpha_scanImpl(d, off, (off + len));
 }
 
-/* parcial: 17 TODO */
+/* parcial: 5 TODO */
 WebmAlpha * WebmAlpha_scanImpl(int8_t * d, int32_t pos, int32_t end) {
     int64_t scaleNs = 1000000LL;
     int64_t clusterTc = 0;
@@ -224,9 +224,9 @@ WebmAlpha * WebmAlpha_scanImpl(int8_t * d, int32_t pos, int32_t end) {
                 {
                 if ((n == J2C_ALEN(pts))) {
                     {
-                    (pts = J2C_TODO("metodo de objeto sem tipo", "copyOf"));
-                    (offs = J2C_TODO("metodo de objeto sem tipo", "copyOf"));
-                    (lens = J2C_TODO("metodo de objeto sem tipo", "copyOf"));
+                    (pts = J2C_arrcopyOf(pts, (n * 2), sizeof(*(pts))));
+                    (offs = J2C_arrcopyOf(offs, (n * 2), sizeof(*(offs))));
+                    (lens = J2C_arrcopyOf(lens, (n * 2), sizeof(*(lens))));
                     }
                 }
                 (pts[n] = blockPts);

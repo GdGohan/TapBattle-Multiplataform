@@ -243,7 +243,7 @@ void FormCache_loadOne(GlobalWork * gw, TCBManajer * t, int32_t slot, Form * for
     if (((gd != NULL) && (GameData_getData(gd, 0) != NULL))) {
         J2CMap_putK(FormCache_map, ((const void *)((void *)(J2C_strkeep(k)))), (void *)((void *)(gd)), J2C_K_STR);
     } else {
-        LogUtil_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat("FormCache: falhou ao carregar forma ", ((const char *)(form))), " (slot "), Str_valueOfI((int32_t)(slot))), ")"));
+        LogUtil_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat("FormCache: falhou ao carregar forma ", Form_toString(form)), " (slot "), Str_valueOfI((int32_t)(slot))), ")"));
     }
 }
 
@@ -263,7 +263,7 @@ void FormCache_load(GlobalWork * gw, TCBManajer * t, int32_t slot, int32_t base)
         if (((gd != NULL) && (GameData_getData(gd, 0) != NULL))) {
             J2CMap_putK(FormCache_map, ((const void *)((void *)(J2C_strkeep(k)))), (void *)((void *)(gd)), J2C_K_STR);
         } else {
-            LogUtil_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat("FormCache: falhou ao carregar forma ", ((const char *)(form))), " (slot "), Str_valueOfI((int32_t)(slot))), ")"));
+            LogUtil_log(J2C_concat(J2C_concat(J2C_concat(J2C_concat("FormCache: falhou ao carregar forma ", Form_toString(form)), " (slot "), Str_valueOfI((int32_t)(slot))), ")"));
         }
         }
     }

@@ -191,7 +191,7 @@ bool SpriteData_Init__3(SpriteData *self, GlobalWork * globalWork, File * folder
     }
 }
 
-/* parcial: 10 TODO */
+/* completo: 0 TODO */
 bool SpriteData_InitZip(SpriteData *self, GlobalWork * globalWork, ByteArrayInputStream * sprZip) {
     {
         J2CExFrame j2c_tf1;
@@ -204,28 +204,28 @@ bool SpriteData_InitZip(SpriteData *self, GlobalWork * globalWork, ByteArrayInpu
                 static const int32_t j2c_tc2[] = {  };
                 J2C_ex_push(&j2c_tf2, j2c_tc2, 0);
                 if (setjmp(j2c_tf2.jb) == 0) {
-                    ZipInputStream * zis = J2C_TODO("new de classe externa", "ZipInputStream");
+                    ZipInputStream * zis = ZipInputStream_new(sprZip);
                     J2CList * entries = J2CList_new();
                     J2CMap * entryData = J2CMap_new();
                     ZipEntry * volatile e;
-                    while (((e = J2C_TODO("metodo de objeto externo", "ZipInputStream.getNextEntry")) != NULL)) {
+                    while (((e = ZipInputStream_getNextEntry(zis)) != NULL)) {
                         {
-                        if (J2C_TODO("metodo de objeto externo", "ZipEntry.isDirectory")) {
+                        if (ZipEntry_isDirectory(e)) {
                             continue;
                         }
                         int8_t * data = BuildBinary_readAllBytes(zis);
                         J2CList_add(entries, (void *)(e));
-                        J2CMap_putK(entryData, ((const void *)((void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName")))), (void *)((void *)(data)), J2C_K_STR);
+                        J2CMap_putK(entryData, ((const void *)((void *)(J2C_strkeep(ZipEntry_getName(e))))), (void *)((void *)(data)), J2C_K_STR);
                         }
                     }
                     J2CList_sortCmp(entries, (J2CCmpFn)SpriteData_anon2_compare, (void *)SpriteData_anon2_new(self), J2C_K_PTR);
                     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(entries); j2c_iNone++) {
                         ZipEntry * entry = (ZipEntry *)J2CList_get(entries, j2c_iNone);
                         {
-                        if (J2C_TODO("metodo de objeto externo", "ZipEntry.isDirectory")) {
+                        if (ZipEntry_isDirectory(entry)) {
                             continue;
                         }
-                        const char * name = J2C_TODO("metodo de objeto sem tipo", "toLowerCase");
+                        const char * name = Str_toLower(ZipEntry_getName(entry));
                         int8_t * fileBytes = BuildBinary_readAllBytes(zis);
                         if (FormatDetector_isTexture__1(fileBytes)) {
                             {
@@ -233,7 +233,7 @@ bool SpriteData_InitZip(SpriteData *self, GlobalWork * globalWork, ByteArrayInpu
                             if ((!AndroidGLTexture_loadTexture__3(texture, globalWork->gl, fileBytes, 0, J2C_ALEN(fileBytes), true, self->id))) {
                                 {
                                 bool j2c_return_3 = false;
-                                J2C_TODO("close de recurso sem stub", "ZipInputStream");
+                                ZipInputStream_close(zis);
                                 J2C_ex_pop(&j2c_tf2);
                                 J2C_ex_pop(&j2c_tf1);
                                 return j2c_return_3;
@@ -243,7 +243,7 @@ bool SpriteData_InitZip(SpriteData *self, GlobalWork * globalWork, ByteArrayInpu
                             }
                         } else if (Str_endsWith(name, ".bin.txt")) {
                             {
-                            ByteArrayInputStream * ba = J2C_TODO("new de classe externa", "ByteArrayInputStream");
+                            ByteArrayInputStream * ba = ByteArrayInputStream_new(fileBytes);
                             int8_t * data = SprBuilder_buildBinFromText__0(ba);
                             (self->pData[0] = J2C_arrcopyOf(data, J2C_ALEN(data), sizeof(*(data))));
                             }
@@ -254,7 +254,7 @@ bool SpriteData_InitZip(SpriteData *self, GlobalWork * globalWork, ByteArrayInpu
                         }
                         }
                     }
-                    J2C_TODO("close de recurso sem stub", "ZipInputStream");
+                    ZipInputStream_close(zis);
                     J2C_ex_pop(&j2c_tf2);
                 } else {
                     void *j2c_te2 = j2c_tf2.exc;
@@ -282,7 +282,7 @@ bool SpriteData_contains(SpriteData *self, J2CList * list, int8_t * data) {
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(list); j2c_iNone++) {
         int8_t * b = (int8_t *)J2CList_get(list, j2c_iNone);
         {
-        if (J2C_TODO("Arrays.equals")) {
+        if (J2C_arrEquals(b, data, sizeof(*(b)))) {
             return true;
         }
         }

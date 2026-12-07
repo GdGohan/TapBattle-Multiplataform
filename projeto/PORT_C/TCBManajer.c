@@ -41100,13 +41100,13 @@ bool TCBManajer_SwitchCharacter__1(TCBManajer *self, GlobalWork * gw, int32_t sl
     return TCBManajer_SetLoad2__1(self, gw, (slot + 24), newCharType, sub, z);
 }
 
-/* parcial: 1 TODO */
+/* completo: 0 TODO */
 void TCBManajer_checkGLError(TCBManajer *self, GlobalWork * gw, const char * label) {
     int32_t error;
     J2CSB * errors = J2CSB_new();
     while (((error = glGetError()) != 0)) {
         {
-        J2C_TODO("metodo de objeto externo", "int.append");
+        J2CSB_append(J2CSB_append(J2CSB_append(errors, "0x"), Str_hexI(error)), " ");
         Log_e("GL_ERROR", J2C_concat(J2C_concat(label, ": glError 0x"), Str_hexI(error)));
         }
     }
@@ -42139,7 +42139,7 @@ void TCBManajer_badObject(TCBManajer *self, ObjReq * o, const char * why) {
         if ((d3 != NULL)) {
             {
             for (int32_t k = 0; (((k < 8) && ((o->apt + k) < J2C_ALEN(d3))) && ((o->apt + k) >= 0)); (k++)) {
-                J2C_TODO("String.append");
+                J2CSB_appendC(J2CSB_appendI(sb, (d3[(o->apt + k)] & 255)), ',');
             }
             }
         }

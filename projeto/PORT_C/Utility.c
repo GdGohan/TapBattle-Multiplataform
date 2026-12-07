@@ -408,9 +408,9 @@ J2CList * Utility_cachedLines(const char * rel) {
     return out;
 }
 
-/* parcial: 6 TODO */
+/* completo: 0 TODO */
 const char * Utility_dacField(const char * line, const char * key) {
-    Matcher * m = J2C_TODO("metodo de objeto sem tipo", "matcher");
+    Matcher * m = Pattern_matcher(Pattern_compile(J2C_concat(J2C_concat("(?<![A-Za-z])", key), ":[ \\t]*((?!\\w+:)\\S*)")), line);
     return (Matcher_find(m) ? Matcher_group(m, 1) : NULL);
 }
 
@@ -3738,13 +3738,13 @@ AndroidGLModelWithTransform * Utility_createModel__0(const char * objPath, const
     return model;
 }
 
-/* parcial: 2 TODO */
+/* completo: 0 TODO */
 AndroidGLModelWithTransform * Utility_createModel__1(int8_t * objData, int8_t * mtlData, float x, float y, float z, float rotX, float rotY, float rotZ, float scale) {
     AndroidGLModelWithTransform * model = NULL;
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     {
-        InputStream * objStream = J2C_TODO("new de classe externa", "ByteArrayInputStream");
-        InputStream * mtlStream = J2C_TODO("new de classe externa", "ByteArrayInputStream");
+        InputStream * objStream = ByteArrayInputStream_new(objData);
+        InputStream * mtlStream = ByteArrayInputStream_new(mtlData);
         J2CMap * textures = MTLParser_loadMTL(Utility_activ, mtlStream);
         (model = AndroidGLModelWithTransform_new__1(objStream, textures));
         AndroidGLModelWithTransform_setPosition(model, x, y, z);

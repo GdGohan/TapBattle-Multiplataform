@@ -485,7 +485,7 @@ void CharT_saveLogToFile(const char * message, bool z, Context * context) {
     BufferedWriter_close(writer);
 }
 
-/* parcial: 28 TODO */
+/* parcial: 18 TODO */
 void CharT_logAllIntValues(TCBManajer * tcbmanajer2, Context * context) {
     J2CSB * logMessage = J2CSB_new();
     int32_t * fields = 0;
@@ -501,27 +501,27 @@ void CharT_logAllIntValues(TCBManajer * tcbmanajer2, Context * context) {
                 if (J2C_TODO("metodo de objeto sem tipo", "equals")) {
                     {
                     int32_t value = J2C_TODO("metodo inexistente", "Field.getInt");
-                    J2C_TODO("metodo de objeto sem tipo", "append");
+                    J2CSB_append(J2CSB_appendI(J2CSB_append(J2CSB_append(logMessage, J2C_TODO("metodo inexistente", "Field.getName")), ": "), value), "\n");
                     }
                 } else if (J2C_TODO("metodo de objeto sem tipo", "equals")) {
                     {
                     int32_t * array = ((int32_t *)(j2c_virt_get_1((void *)(field), tcbmanajer2)));
-                    J2C_TODO("metodo de objeto sem tipo", "append");
+                    J2CSB_append(J2CSB_append(J2CSB_append(J2CSB_append(logMessage, J2C_TODO("metodo inexistente", "Field.getName")), ": "), J2C_TODO("Arrays.toString")), "\n");
                     }
                 } else if (J2C_TODO("metodo de objeto sem tipo", "equals")) {
                     {
                     int32_t * * array = ((int32_t * *)(j2c_virt_get_1((void *)(field), tcbmanajer2)));
-                    J2C_TODO("metodo de objeto sem tipo", "append");
+                    J2CSB_append(J2CSB_append(J2CSB_append(J2CSB_append(logMessage, J2C_TODO("metodo inexistente", "Field.getName")), ": "), J2C_TODO("Arrays.deepToString")), "\n");
                     }
                 } else if (J2C_TODO("metodo de objeto sem tipo", "equals")) {
                     {
                     int8_t * array = ((int8_t *)(j2c_virt_get_1((void *)(field), tcbmanajer2)));
-                    J2C_TODO("metodo de objeto sem tipo", "append");
+                    J2CSB_append(J2CSB_append(J2CSB_append(J2CSB_append(logMessage, J2C_TODO("metodo inexistente", "Field.getName")), ": "), J2C_TODO("Arrays.toString")), "\n");
                     }
                 } else if (J2C_TODO("metodo de objeto sem tipo", "equals")) {
                     {
                     int8_t * * array = ((int8_t * *)(j2c_virt_get_1((void *)(field), tcbmanajer2)));
-                    J2C_TODO("metodo de objeto sem tipo", "append");
+                    J2CSB_append(J2CSB_append(J2CSB_append(J2CSB_append(logMessage, J2C_TODO("metodo inexistente", "Field.getName")), ": "), J2C_TODO("Arrays.deepToString")), "\n");
                     }
                 }
                 J2C_ex_pop(&j2c_tf1);
@@ -530,7 +530,7 @@ void CharT_logAllIntValues(TCBManajer * tcbmanajer2, Context * context) {
                 if (J2C_ex_is(j2c_te1, J2C_EX_IllegalAccessException)) {
                     void * e = j2c_te1;
                     (void)e;
-                    J2C_TODO("String.append");
+                    J2CSB_append(J2CSB_append(logMessage, J2C_TODO("metodo inexistente", "Field.getName")), ": [Acesso Negado]\n");
                 }
             }
         }

@@ -60,7 +60,7 @@ void Perf_add(int32_t tag, int64_t t0) {
     (Perf_cnt[tag]++);
 }
 
-/* parcial: 6 TODO */
+/* completo: 0 TODO */
 void Perf_frame(void) {
     if ((((Perf_frames++) % 120) == 0)) {
         (Perf_enabled = Utility_DebugProfile());
@@ -81,15 +81,15 @@ void Perf_frame(void) {
         int64_t ms = ((now - Perf_lastRun) / 1000000LL);
         if (((ms > 50) && (Perf_logged < 150))) {
             {
-            J2CSB * sb = J2C_TODO("String.append");
+            J2CSB * sb = J2CSB_append(J2CSB_appendI(J2CSB_append(J2CSB_new(), "Perf: quadro="), ms), "ms");
             for (int32_t i = 0; (i < J2C_ALEN(Perf_NAMES)); (i++)) {
                 {
-                J2C_TODO("metodo de objeto sem tipo", "append");
+                J2CSB_appendI(J2CSB_append(J2CSB_appendI(J2CSB_appendC(J2CSB_append(J2CSB_appendC(sb, ' '), Perf_NAMES[i]), '='), (Perf_acc[i] / 1000000LL)), "ms/"), Perf_cnt[i]);
                 }
             }
-            J2C_TODO("metodo de objeto sem tipo", "append");
+            J2CSB_appendI(J2CSB_appendC(J2CSB_appendI(J2CSB_append(sb, " char="), TCBManajer_LoadData[3]), '/'), TCBManajer_LoadData[4]);
             /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-            J2C_TODO("String.append");
+            J2CSB_appendI(J2CSB_append(sb, " objsVivos="), TCBManajer_liveObjects(GlobalWork_getTCBM(Utility_GetGlobalWork())));
             LogUtil_logDebug(J2CSB_str(sb), "logDebug");
             (Perf_logged++);
             }

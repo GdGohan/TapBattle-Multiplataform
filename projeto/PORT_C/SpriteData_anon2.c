@@ -14,8 +14,8 @@ SpriteData_anon2 *SpriteData_anon2_new(SpriteData *j2c_outer) {
     return self;
 }
 
-/* parcial: 3 TODO */
+/* completo: 0 TODO */
 int32_t SpriteData_anon2_compare(SpriteData_anon2 *self, ZipEntry * a, ZipEntry * b) {
-    return J2C_TODO("metodo de objeto sem tipo", "compareToIgnoreCase");
+    return J2C_cmpStrIC(ZipEntry_getName(a), ZipEntry_getName(b));
 }
 

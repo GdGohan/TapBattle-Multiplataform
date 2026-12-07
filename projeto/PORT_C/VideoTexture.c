@@ -731,7 +731,7 @@ void VideoTexture_draw(VideoTexture *self) {
     J2C_TODO("metodo de objeto sem tipo", "glViewport");
 }
 
-/* parcial: 4 TODO */
+/* completo: 0 TODO */
 int64_t VideoTexture_alphaTarget(VideoTexture *self, AlphaDecoder * a, int64_t posUs) {
     int64_t target = J2C_maxL(0LL, self->colorOrd);
     int32_t cnt = AlphaDecoder_frameCount(a);
@@ -761,7 +761,7 @@ int64_t VideoTexture_alphaTarget(VideoTexture *self, AlphaDecoder * a, int64_t p
             {
             (self->ordDn = 0);
             int32_t * c = J2C_arrcopyOf(self->ordDiffs, (int32_t)J2C_ALEN(self->ordDiffs), sizeof(*(self->ordDiffs)));
-            J2C_TODO("metodo de objeto sem tipo", "sort");
+            J2C_sortPrim(c, 'i');
             int32_t med = c[(J2C_ALEN(c) / 2)];
             if ((J2C_absI(med) >= 2)) {
                 {

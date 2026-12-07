@@ -120,7 +120,7 @@ bool PrivGameData_Init__1(PrivGameData *self, GlobalWork * var1, const char * va
             (var8 = J2CSB_new());
             (var5 = var6);
             /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-            if ((!a_readFile(var7, j2c_virt_toString_0((void *)(J2C_TODO("String.append")))))) {
+            if ((!a_readFile(var7, J2CSB_str(J2CSB_append(J2CSB_append(var8, var2), ".pac"))))) {
                 {
                 return var5;
                 }

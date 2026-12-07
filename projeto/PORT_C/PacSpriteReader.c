@@ -274,11 +274,11 @@ void PacSpriteReader_parseTable(int8_t * src, PacData * d) {
     }
 }
 
-/* parcial: 13 TODO */
+/* completo: 0 TODO */
 void PacSpriteReader_parseZip(int8_t * zip, PacData * d) {
     J2CList * names = J2CList_new();
     J2CMap * data = J2CMap_new();
-    ZipInputStream * zis = J2C_TODO("new de classe externa", "ZipInputStream");
+    ZipInputStream * zis = ZipInputStream_new(ByteArrayInputStream_new(zip));
     {
         J2CExFrame j2c_tf1;
         volatile int j2c_tr1 = 0;
@@ -286,32 +286,32 @@ void PacSpriteReader_parseZip(int8_t * zip, PacData * d) {
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             ZipEntry * volatile en;
-            while (((en = J2C_TODO("metodo de objeto externo", "ZipInputStream.getNextEntry")) != NULL)) {
+            while (((en = ZipInputStream_getNextEntry(zis)) != NULL)) {
                 {
-                if (J2C_TODO("metodo de objeto externo", "ZipEntry.isDirectory")) {
+                if (ZipEntry_isDirectory(en)) {
                     continue;
                 }
                 ByteArrayOutputStream * bo = ByteArrayOutputStream_new();
                 int8_t * buf = J2C_NEWARR(int8_t, 8192);
                 int32_t volatile n;
-                while (((n = J2C_TODO("metodo de objeto externo", "ZipInputStream.read")) > 0)) {
+                while (((n = InputStream_readArray(((InputStream *)(zis)), buf)) > 0)) {
                     ByteArrayOutputStream_write(bo, buf, 0, n);
                 }
-                J2CList_add(names, (void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName")));
-                J2CMap_putK(data, ((const void *)((void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName")))), (void *)((void *)(ByteArrayOutputStream_toByteArray(bo))), J2C_K_STR);
+                J2CList_add(names, (void *)(J2C_strkeep(ZipEntry_getName(en))));
+                J2CMap_putK(data, ((const void *)((void *)(J2C_strkeep(ZipEntry_getName(en))))), (void *)((void *)(ByteArrayOutputStream_toByteArray(bo))), J2C_K_STR);
                 }
             }
             J2C_ex_pop(&j2c_tf1);
         } else {
             void *j2c_te1 = j2c_tf1.exc;
             {
-                j2c_virt_close_0((void *)(zis));
+                ZipInputStream_close(zis);
                 j2c_tr1 = 1;
                 J2C_throw(j2c_te1);
             }
         }
         if (!j2c_tr1) {
-            j2c_virt_close_0((void *)(zis));
+            ZipInputStream_close(zis);
         }
     }
     J2CList_sortCmp(names, (J2CCmpFn)PacSpriteReader_anon1_compare, (void *)PacSpriteReader_anon1_new(), J2C_K_STR);
@@ -330,7 +330,7 @@ void PacSpriteReader_parseZip(int8_t * zip, PacData * d) {
         int8_t * b = ((int8_t *)(J2CMap_get(data, ((const void *)(en)))));
         if (Str_endsWith(name, ".dac.txt")) {
             {
-            (d->dac = J2C_TODO("metodo de objeto sem tipo", "buildDacBinary"));
+            (d->dac = PacBuilder_buildDacBinary__0(b));
             }
         } else if ((((Str_endsWith(name, ".cnv.txt") || Str_endsWith(name, ".bin.txt")) || Str_endsWith(name, ".act")) || Str_endsWith(name, ".bin"))) {
             {
