@@ -345,6 +345,18 @@ jobs:
           mkdir -p /tmp/out
           python3 projeto/Tools/tcb_convert_assets.py /tmp/in/assets /tmp/out/assets --profile ${{ matrix.profile }} $OPQ --jobs "$(nproc)" | tee /tmp/convert.log
           [ -f /tmp/in/font.ttf ] && cp /tmp/in/font.ttf /tmp/out/font.ttf || true
+          # No perfil PSP, converte vídeos do asset base e de assets/Mods/**
+          # no mesmo fluxo de otimização. O batch preserva o caminho relativo
+          # e seus PMF/OGG/máscaras entram no pacote final do perfil.
+          if [ "${{ matrix.profile }}" = "psp" ]; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+            rm -rf /tmp/psp-video && mkdir -p /tmp/psp-video/assets
+            python3 projeto/Tools/video_converter.py psp-batch /tmp/out/assets /tmp/psp-video/assets \
+              --template "$GITHUB_WORKSPACE/projeto/Tools/pmftools/tools/template.pmf" \
+              --report /tmp/psp-video-report.json
+            (cd /tmp/psp-video/assets && find . -type f \( -name '*.pmf' -o -name '*.ogg' -o -name '*.mask' \) -exec cp --parents {} /tmp/out/assets/ \;)
+            cp /tmp/psp-video-report.json /tmp/out/psp-video-report.json
+          fi
           du -sh /tmp/in/assets /tmp/out/assets
           # Mods (inclusive o base) ja foram convertidos junto: a conversao percorre assets/Mods/**. Resumo e pacote so dos mods.
           if [ -d /tmp/out/assets/Mods ]; then
@@ -992,13 +1004,15 @@ jobs:
         if: ${{ needs.assets.result == 'success' }}
         run: |
           FONT=""; [ -f /tmp/in/font.ttf ] && FONT="--font /tmp/in/font.ttf"
-          python3 projeto/platforms/javame/montar.py /tmp/in/assets $FONT --saida build-javame --gcc "$(command -v gcc)"
+          MOD=""; CAND="$(find /tmp/in/assets/Mods -mindepth 1 -maxdepth 2 -type f -name gamedata.pac -printf '%h\n' 2>/dev/null | head -1)"; [ -n "$CAND" ] && MOD="--mod-assets $CAND"
+          python3 projeto/platforms/javame/montar.py /tmp/in/assets $FONT $MOD --saida build-javame --gcc "$(command -v gcc)"
           ls -la build-javame/*.jar build-javame/*.jad
 
       - name: Montar a versao M3G (jogo original, MIDP 2.0 + JSR-184)
         if: ${{ needs.assets.result == 'success' }}
         run: |
-          python3 projeto/platforms/javame-m3g/montar.py /tmp/in/assets --cartas --saida build-javame-m3g --gcc "$(command -v gcc)"
+          MOD=""; CAND="$(find /tmp/in/assets/Mods -mindepth 1 -maxdepth 2 -type f -name gamedata.pac -printf '%h\n' 2>/dev/null | head -1)"; [ -n "$CAND" ] && MOD="--mod-assets $CAND"
+          python3 projeto/platforms/javame-m3g/montar.py /tmp/in/assets --cartas $MOD --saida build-javame-m3g --gcc "$(command -v gcc)"
           ls -la build-javame-m3g/*.jar build-javame-m3g/*.jad
 
       - uses: actions/upload-artifact@v4

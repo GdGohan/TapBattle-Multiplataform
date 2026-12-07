@@ -38499,6 +38499,15 @@ bool TCBManajer_InitGameData(TCBManajer *self, GlobalWork * var1) {
         {
         Compiler * compGD = Compiler_new();
         (self->pGameData = Compiler_loadSpecial(compGD, var1, "gamedata", 3, 0));
+        if ((self->pGameData == NULL)) {
+            LogUtil_log("InitGameData: dump de gamedata falhou; usando PAC original");
+            (self->pGameData = PrivGameData_newGameDataInstance());
+            int8_t * gdRaw = j2c_virt_GetResData2_3((void *)(self), var1, 14, 0);
+            j2c_virt_Init_4_GlobalWork_byteArr_int_int((void *)(self->pGameData), var1, gdRaw, 3, 0);
+            if ((!self->pGameData->keepsSource)) {
+                Utility_freeArray(gdRaw);
+            }
+        }
         }
     } else {
         {
@@ -38520,6 +38529,15 @@ bool TCBManajer_InitGameData(TCBManajer *self, GlobalWork * var1) {
         {
         Compiler * compText = Compiler_new();
         (self->pTextData = Compiler_loadSpecial(compText, var1, "text00", 3, 0));
+        if ((self->pTextData == NULL)) {
+            LogUtil_log("InitGameData: dump de text00 falhou; usando PAC original");
+            (self->pTextData = PrivGameData_newGameDataInstance());
+            int8_t * txRaw = j2c_virt_GetResData2_3((void *)(self), var1, 15, 0);
+            j2c_virt_Init_4_GlobalWork_byteArr_int_int((void *)(self->pTextData), var1, txRaw, 3, 0);
+            if ((!self->pTextData->keepsSource)) {
+                Utility_freeArray(txRaw);
+            }
+        }
         }
     } else {
         {
@@ -44461,4 +44479,3 @@ void TCBManajer__clinit(void) {
     TCBManajer_GP_KEYS = J2C_ARRLIT(int32_t, 7, (-1), KeyEvent_KEYCODE_BUTTON_A, KeyEvent_KEYCODE_BUTTON_B, KeyEvent_KEYCODE_BUTTON_X, KeyEvent_KEYCODE_BUTTON_Y, KeyEvent_KEYCODE_BUTTON_R1, KeyEvent_KEYCODE_BUTTON_R2);
     TCBManajer_teamHudRevive = J2C_NEWARR(bool, 2);   /* modo equipe: barra de vida volta com o reserva (TCBManajer.java) */
 }
-

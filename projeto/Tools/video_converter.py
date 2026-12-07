@@ -14,6 +14,7 @@ Uso:
   video_converter.py probe ENTRADA [--report saida.json] [--max-w 480] [--max-h 272]
   video_converter.py alpha ARQUIVO.webm [--samples 8] [--scale 0.25]   # o alpha varia ou e uma mascara fixa?
   video_converter.py extract-audio ENTRADA SAIDA.ogg [--rate 44100] [--quality 4]   # audio do video -> OGG Vorbis (decodificador do mixer)
+  video_converter.py psp-batch ASSETS_IN ASSETS_OUT --template Tools/pmftools/tools/template.pmf
   video_converter.py selftest
 ENTRADA = arquivo ou pasta (recursivo; arquivos de qualquer extensao sao testados pela assinatura).
 Codigo de saida: 0 ok; 1 houve arquivos com falha de leitura; 2 uso/ferramenta ausente.
@@ -272,6 +273,9 @@ if __name__ == "__main__":
         sys.exit(cmd_alpha(sys.argv[2:]))
     if len(sys.argv) >= 2 and sys.argv[1] == "extract-audio":
         sys.exit(cmd_extract_audio(sys.argv[2:]))
+    if len(sys.argv) >= 2 and sys.argv[1] == "psp-batch":
+        from psp_video_batch import main as psp_batch_main
+        sys.exit(psp_batch_main(sys.argv[2:]))
     if len(sys.argv) >= 2 and sys.argv[1] == "selftest":
         sys.exit(cmd_selftest())
     print(__doc__); sys.exit(2)
