@@ -1,4 +1,3 @@
-
 # Build e testes do port Tap Battle (Java -> C -> PSP).
 #
 # psp   : compila EBOOT.PBP com o PSPSDK oficial e publica artefatos.
@@ -16,6 +15,10 @@ on:
     inputs:
       assets_zip_url:
         description: "Link direto para um .zip com a pasta assets (e opcionalmente font.ttf). Gera os pacotes de assets por plataforma (conversor PTXC) e o HTML5 com dados"
+        required: false
+        default: ""
+      mods_zip_url:
+        description: "Opcional (precisa de assets_zip_url): link direto para um .zip com mods (Mods/<id>/..., ou <id>/... na raiz; um mod solto na raiz tambem vale). Entram em assets/Mods/ e passam pelo mesmo conversor/perfil dos assets (psp, lowmem, web)"
         required: false
         default: ""
 
@@ -247,12 +250,15 @@ jobs:
   #   TCB-assets-psp     PSP, Vita, 3DS            (copie assets/ e font.ttf para ms0:/PSP/GAME/TCB/ no PSP)
   #   TCB-assets-lowmem  PS2, Dreamcast            (inclui fundos opacos em 256 cores)
   #   TCB-assets-web     HTML5 (o job html5 empacota este)
+  # Mods: assets/Mods/<id>/ (o base do repositorio, uma pasta Mods/ do zip e/ou o zip do input mods_zip_url) entram antes da conversao,
+  # entao saem em cada TCB-assets-<perfil> ja convertidos com o mesmo perfil; TCB-mods-<perfil> traz so a pasta Mods/.
   # ------------------------------------------------------------------------------------------------------------------
   assets:
     if: ${{ github.event.inputs.assets_zip_url != '' }}
     runs-on: ubuntu-latest
     env:
       ASSETS_ZIP_URL: ${{ github.event.inputs.assets_zip_url }}
+      MODS_ZIP_URL: ${{ github.event.inputs.mods_zip_url }}
     steps:
       - uses: actions/checkout@v4          # font.ttf do repositorio e o reserva quando o zip nao traz a fonte
 
@@ -269,6 +275,10 @@ jobs:
           FT="$(find /tmp/raw -iname font.ttf | head -1)"
           mkdir -p /tmp/g
           [ -n "$FT" ] && cp "$FT" /tmp/g/font.ttf
+          # pasta Mods/ do proprio zip que fica FORA da pasta de dados (ao lado de assets/ ou na raiz): guarda antes do mv; se ja esta dentro dela, vai junto
+          MD="$(find /tmp/raw -type d -iname Mods | head -1)"
+          case "$MD" in "$GD"/*) MD="" ;; esac
+          [ -n "$MD" ] && cp -r "$MD" /tmp/mods_in_zip
           mv "$GD" /tmp/g/assets
           if [ ! -f /tmp/g/font.ttf ]; then
             echo "::warning::font.ttf nao veio no zip; usando a do repositorio"
@@ -277,6 +287,32 @@ jobs:
           rm -f /tmp/g/assets/font.ttf
           # mod de conteudo base/exemplo (repositorio: base/ = mod.ini + mod_icon.png + assets/): vira Mods/base/ e aparece no carregador de mods
           rm -rf /tmp/g/assets/Mods/base && mkdir -p /tmp/g/assets/Mods && cp -r "$GITHUB_WORKSPACE/base" /tmp/g/assets/Mods/base
+          # Mods extras: cada subpasta vira assets/Mods/<id>/ (o runtime le assets/Mods). Entram ANTES da conversao, entao o job
+          # assets-convert aplica a eles o mesmo perfil dos assets (texturas dos .pac recortadas/paletizadas, --opaque e --spr no lowmem).
+          add_mods() {   # $1 = pasta cujas subpastas sao mods
+            for m in "$1"/*/; do
+              [ -d "$m" ] || continue
+              id="$(basename "$m")"
+              if [ "$id" = base ]; then echo "::warning::mod 'base' ignorado (o do repositorio e o oficial)"; continue; fi
+              rm -rf "/tmp/g/assets/Mods/$id" && cp -r "$m" "/tmp/g/assets/Mods/$id" && echo "mod: $id"
+            done
+          }
+          [ -d /tmp/mods_in_zip ] && add_mods /tmp/mods_in_zip
+          if [ -n "$MODS_ZIP_URL" ]; then
+            echo "::add-mask::$MODS_ZIP_URL"
+            curl -fL --retry 3 -o /tmp/mods.zip "$MODS_ZIP_URL"
+            mkdir -p /tmp/mraw && unzip -q /tmp/mods.zip -d /tmp/mraw
+            MM="$(find /tmp/mraw -type d -iname Mods | head -1)"
+            if [ -n "$MM" ]; then
+              add_mods "$MM"                                         # zip com Mods/<id>/...
+            elif [ -f /tmp/mraw/mod.ini ] || [ -d /tmp/mraw/assets ]; then
+              id="$(basename "${MODS_ZIP_URL%%\?*}" .zip)"; id="${id:-mod}"   # mod solto na raiz do zip: o nome vem do arquivo
+              rm -rf "/tmp/g/assets/Mods/$id" && cp -r /tmp/mraw "/tmp/g/assets/Mods/$id" && echo "mod: $id"
+            else
+              add_mods /tmp/mraw                                     # zip com <id>/... na raiz
+            fi
+          fi
+          ls /tmp/g/assets/Mods
           test -f /tmp/g/assets/gamedata.pac && test -f /tmp/g/font.ttf
           du -sh /tmp/g/assets /tmp/g/font.ttf
       - uses: actions/upload-artifact@v4
@@ -310,11 +346,22 @@ jobs:
           python3 projeto/Tools/tcb_convert_assets.py /tmp/in/assets /tmp/out/assets --profile ${{ matrix.profile }} $OPQ --jobs "$(nproc)" | tee /tmp/convert.log
           [ -f /tmp/in/font.ttf ] && cp /tmp/in/font.ttf /tmp/out/font.ttf || true
           du -sh /tmp/in/assets /tmp/out/assets
+          # Mods (inclusive o base) ja foram convertidos junto: a conversao percorre assets/Mods/**. Resumo e pacote so dos mods.
+          if [ -d /tmp/out/assets/Mods ]; then
+            for m in /tmp/out/assets/Mods/*/; do echo "mod $(basename "$m"): $(du -sh "$m" | cut -f1) (original $(du -sh "/tmp/in/assets/Mods/$(basename "$m")" | cut -f1))"; done
+            mkdir -p /tmp/mods-out && cp -r /tmp/out/assets/Mods /tmp/mods-out/Mods
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-assets-${{ matrix.profile }}
           path: /tmp/out
           if-no-files-found: error
+      - name: Pacote so dos mods (${{ matrix.profile }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: TCB-mods-${{ matrix.profile }}
+          path: /tmp/mods-out
+          if-no-files-found: ignore
 
   html5:
     needs: assets-convert
