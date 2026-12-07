@@ -18,6 +18,8 @@ Para celulares sem M3G, use a versão reduzida em `../javame`.
 
     python projeto/platforms/javame-m3g/montar.py caminho/assets --jdk "D:/Program Files/Java/jdk-18.0.2.1"
 
+O montador aceita `--mod-assets caminho/para/assets-do-mod`. Assim ele gera variantes independentes `*-base.jar`/`*-mod.jar` (e os respectivos `.jad`); o JAR base nunca referencia recursos do mod.
+
 O resultado fica em `build-javame-m3g` (fora do Git, porque leva dados do jogo). O ícone (`icon.png`, 48x48) é o mesmo da versão reduzida: o logo sobre o primeiro cenário.
 
 No GitHub, o job `javame` sempre compila e verifica o código. O JAR só sai quando o workflow recebe `assets_zip_url` (artefato `TCB-JavaME-M3G`), e já vem com `--cartas`.

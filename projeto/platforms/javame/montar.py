@@ -138,6 +138,7 @@ def main():
     ap.add_argument('--gcc', default=next(iter(glob.glob(os.path.join(ROOT, 'toolchain/w64devkit/bin/gcc.exe'))), shutil.which('gcc')))
     ap.add_argument('--font', default='')
     ap.add_argument('--so-codigo', action='store_true', help='usa os recursos ja gerados')
+    ap.add_argument('--mod-assets', default='', help='pasta de assets do mod; gera também os JARs -mod')
     o = ap.parse_args()
     javac = os.path.join(o.jdk, 'bin', 'javac') if o.jdk else 'javac'
     font = o.font or next((f for f in (os.path.join(o.assets, 'font.ttf'), os.path.join(o.assets, '..', 'font.ttf')) if os.path.exists(f)), '')
@@ -152,24 +153,27 @@ def main():
     compile('-cp', pc, '-d', app, *glob.glob(os.path.join(HERE, 'src', '*.java')), *glob.glob(os.path.join(HERE, '..', 'rede-jme', '*.java')))
     import recursos
     chars = [int(c) for c in o.chars.split(',')]
+    variants = [('base', o.assets)]
+    if o.mod_assets and os.path.isdir(o.mod_assets): variants.append(('mod', o.mod_assets))
     for w in map(int, o.telas.split(',')):
-        res = os.path.join(o.saida, 'res%d' % w)
-        if not o.so_codigo:
-            shutil.rmtree(res, ignore_errors=True)
-            recursos.generate(o.assets, res, w, chars, font, o.gcc)
-        jar = os.path.join(o.saida, 'TapBattle-%d.jar' % w)
-        man = 'MIDlet-Name: Tap Battle\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: Tap Battle, /icon.png, Tcb\n' \
-              'MicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n' + PERMISSOES
-        with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-            z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n' + man, zipfile.ZIP_DEFLATED)
-            for f in sorted(glob.glob(os.path.join(app, '*.class'))):
-                with open(f, 'rb') as h:
-                    z.writestr(os.path.basename(f), cldc(h.read()), zipfile.ZIP_DEFLATED)
-            for f in sorted(os.listdir(res)):
-                z.write(os.path.join(res, f), f)
-        with open(jar[:-1] + 'd', 'w', newline='\n') as f:
-            f.write(man + 'MIDlet-Jar-URL: %s\nMIDlet-Jar-Size: %d\n' % (os.path.basename(jar), os.path.getsize(jar)))
-        print(jar, os.path.getsize(jar) // 1024, 'KB')
+        for label, asset_root in variants:
+            res = os.path.join(o.saida, 'res%d-%s' % (w, label))
+            if not o.so_codigo:
+                shutil.rmtree(res, ignore_errors=True)
+                mod_font = font if label == 'base' else ''
+                recursos.generate(asset_root, res, w, chars, mod_font, o.gcc)
+            jar = os.path.join(o.saida, 'TapBattle-%d-%s.jar' % (w, label))
+            midname = 'Tap Battle' + (' Mod' if label == 'mod' else '')
+            man = 'MIDlet-Name: %s\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: %s, /icon.png, Tcb\n' % (midname, midname) + 'MicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n' + PERMISSOES
+            with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+                z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n' + man, zipfile.ZIP_DEFLATED)
+                for f in sorted(glob.glob(os.path.join(app, '*.class'))):
+                    with open(f, 'rb') as h: z.writestr(os.path.basename(f), cldc(h.read()), zipfile.ZIP_DEFLATED)
+                for root, _, files in os.walk(res):
+                    for f in sorted(files): z.write(os.path.join(root, f), os.path.relpath(os.path.join(root, f), res).replace('\\','/'))
+            with open(jar[:-1] + 'd', 'w', newline='\n') as f:
+                f.write(man + 'MIDlet-Jar-URL: %s\nMIDlet-Jar-Size: %d\n' % (os.path.basename(jar), os.path.getsize(jar)))
+            print(jar, os.path.getsize(jar) // 1024, 'KB')
 
 
 if __name__ == '__main__':

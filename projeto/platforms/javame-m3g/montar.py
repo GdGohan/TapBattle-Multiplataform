@@ -45,6 +45,7 @@ def main():
     ap.add_argument('--jdk', default=os.environ.get('JAVA_HOME', ''))
     ap.add_argument('--gcc', default=next(iter(glob.glob(os.path.join(ROOT, 'toolchain/w64devkit/bin/gcc.exe'))), shutil.which('gcc')))
     ap.add_argument('--so-codigo', action='store_true')
+    ap.add_argument('--mod-assets', default='', help='pasta de assets do mod; gera também o JAR -mod')
     o = ap.parse_args()
     javac = os.path.join(o.jdk, 'bin', 'javac') if o.jdk else 'javac'
     pc, app, res = (os.path.join(o.saida, x) for x in ('pc', 'app', 'res'))
@@ -57,40 +58,43 @@ def main():
     g = lambda *x: glob.glob(os.path.join(HERE, *x))
     compile('-d', pc, *g('..', 'javame', 'pc', '*.java'), *g('..', 'rede-jme', 'pc', '*.java'), *g('pc', '*.java'))
     compile('-cp', pc, '-d', app, *g('motor', '*.java'), *g('src', '*.java'), *g('..', 'rede-jme', '*.java'))
-    if not o.so_codigo:
+    variants = [('base', o.assets)]
+    if o.mod_assets and os.path.isdir(o.mod_assets): variants.append(('mod', o.mod_assets))
+    for label, asset_root in variants:
+      res = os.path.join(o.saida, 'res-' + label)
+      if not o.so_codigo:
         shutil.rmtree(res, ignore_errors=True)
         import dados
         chars = set(map(int, o.chars.split(',')))
         names = []
-        for f in sorted(os.listdir(o.assets)):
+        for f in sorted(os.listdir(asset_root)):
             m = re.fullmatch(r'([a-z_]+)(\d*)\.(pac|bin|png)', f)
             if not m or m[3] == 'png' and f != 'loading.png' or m[3] == 'bin' and m[1] not in ('save', 'text', 'info', 'update', 'send'):
                 continue
             if m[1] in ('char', 'chardemo') and int(m[2]) not in chars or m[1] == 'charf' and int(m[2][:2]) not in chars or m[1] == 'card' and not o.cartas:
                 continue
             names.append(f)
-        d = dados.Data(o.assets, res, o.escala)
+        d = dados.Data(asset_root, res, o.escala)
         d.run(names)
         d.icon()
-        if o.gcc:
-            d.sounds(o.gcc)
-    jar, bad = os.path.join(o.saida, 'TapBattle-M3G.jar'), []
-    man = 'MIDlet-Name: Tap Battle M3G\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: Tap Battle, /icon.png, Jogo\nMicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n' + base.PERMISSOES
-    with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n' + man)
-        for f in sorted(glob.glob(os.path.join(app, '*.class'))):
-            with open(f, 'rb') as h:
-                c = base.cldc(h.read())
-            bad += check(os.path.basename(f), c)
-            z.writestr(os.path.basename(f), c, zipfile.ZIP_DEFLATED)
-        for r, _, fs in os.walk(res):
-            for f in sorted(fs):
-                z.write(os.path.join(r, f), os.path.relpath(os.path.join(r, f), res).replace('\\', '/'))
-    with open(jar[:-1] + 'd', 'w', newline='\n') as f:
-        f.write(man + 'MIDlet-Jar-URL: %s\nMIDlet-Jar-Size: %d\n' % (os.path.basename(jar), os.path.getsize(jar)))
-    print(jar, os.path.getsize(jar) // 1024, 'KB')
-    if bad:
-        sys.exit('Funcoes que o CLDC nao tem:\n' + '\n'.join(bad))
+        if o.gcc: d.sounds(o.gcc)
+      jar, bad = os.path.join(o.saida, 'TapBattle-M3G-%s.jar' % label), []
+      man = 'MIDlet-Name: Tap Battle M3G\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: Tap Battle, /icon.png, Jogo\nMicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n' + base.PERMISSOES
+      with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+          z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n' + man)
+          for f in sorted(glob.glob(os.path.join(app, '*.class'))):
+              with open(f, 'rb') as h:
+                  c = base.cldc(h.read())
+              bad += check(os.path.basename(f), c)
+              z.writestr(os.path.basename(f), c, zipfile.ZIP_DEFLATED)
+          for r, _, fs in os.walk(res):
+              for f in sorted(fs):
+                  z.write(os.path.join(r, f), os.path.relpath(os.path.join(r, f), res).replace('\\', '/'))
+      with open(jar[:-1] + 'd', 'w', newline='\n') as f:
+          f.write(man + 'MIDlet-Jar-URL: %s\nMIDlet-Jar-Size: %d\n' % (os.path.basename(jar), os.path.getsize(jar)))
+      print(jar, os.path.getsize(jar) // 1024, 'KB')
+      if bad:
+          sys.exit('Funcoes que o CLDC nao tem:\n' + '\n'.join(bad))
 
 
 if __name__ == '__main__':

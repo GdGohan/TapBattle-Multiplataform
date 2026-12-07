@@ -13,6 +13,8 @@ Precisa de Python com Pillow, um JDK (8 a 25) e a pasta `assets` do jogo. O JAR 
 
     python projeto/platforms/javame/montar.py caminho/assets --jdk "D:/Program Files/Java/jdk-18.0.2.1"
 
+O montador aceita `--mod-assets caminho/para/assets-do-mod`. Assim ele gera variantes independentes `*-base.jar`/`*-mod.jar` (e os respectivos `.jad`); o JAR base nunca referencia recursos do mod.
+
 O resultado fica em `build-javame`:
 
 | Arquivo | Tela do celular | Tamanho |
