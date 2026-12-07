@@ -231,11 +231,28 @@ GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pa
             } else {
                 {
                 DumpMigrator_migrateIfNeeded(projectFolder, pacName);
-                Compiler_cleanProjectFolder(self, J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
-                PacBuilder_build__0(File_getAbsolutePath(projectFolder));
                 }
             }
-            GameData_InitFromFolder(self, gw, projectFolder, cnvType);
+
+            /*
+             * A pasta pode ter acabado de ser extraida ou ja existir.
+             * Em ambos os casos, os arquivos textuais do Dump precisam ser
+             * compilados antes de GameData_InitFromFolder() tentar carrega-los.
+             * Antes, a compilacao acontecia somente no ramo em que a pasta ja
+             * existia, fazendo a primeira inicializacao ignorar os .txt.
+             */
+            if ((!File_isDirectory(projectFolder))) {
+                LogUtil_log(J2C_concat("Compiler.loadSpecial: pasta Dump nao encontrada: ", File_getAbsolutePath(projectFolder)));
+                J2C_ex_pop(&j2c_tf1);
+                return NULL;
+            }
+            Compiler_cleanProjectFolder(self, J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
+            PacBuilder_build__0(File_getAbsolutePath(projectFolder));
+            if ((!GameData_InitFromFolder(self, gw, projectFolder, cnvType))) {
+                LogUtil_log(J2C_concat("Compiler.loadSpecial: falha ao carregar Dump de ", pacName));
+                J2C_ex_pop(&j2c_tf1);
+                return NULL;
+            }
             GameData * j2c_return_2 = self;
             J2C_ex_pop(&j2c_tf1);
             return j2c_return_2;

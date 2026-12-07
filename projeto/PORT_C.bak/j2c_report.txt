@@ -1,0 +1,283 @@
+classes: 640  traduzidas: 640  metodos: 3316
+completos: 2615  revisar: 0  parciais: 701
+
+TODOs por motivo:
+     762  metodo de objeto sem tipo
+     752  nome desconhecido
+     529  campo de objeto sem tipo
+     427  metodo desconhecido
+     400  metodo de objeto externo
+     210  API externa sem esse metodo
+     158  new de classe externa
+     132  metodo inexistente
+      67  super sem base traduzida
+      58  API externa sem stub
+      53  campo inexistente
+      51  campo externo estatico
+      38  String.append
+      33  campo estatico inexistente
+      24  close de recurso sem stub
+      15  campo de objeto externo
+      14  campo desconhecido
+      13  metodo estatico desconhecido
+       8  System.println
+       7  Arrays.equals
+       6  builder Android externo
+       4  Arrays.asList
+       3  Arrays.toString
+       3  this(...)
+       2  Map.entrySet
+       2  Iterator.remove
+       2  Arrays.hashCode
+       2  Arrays.deepToString
+       2  Math.hypot
+       2  Math.toDegrees
+       1  String.getPath
+       1  HashMap.entrySet
+       1  LinkedHashMap.entrySet
+       1  StringBuilder.delete
+       1  instancia externa indisponivel
+
+Por classe (parciais):
+  VideoTexture: 547 TODO
+  GL20: 338 TODO
+  Graphics2D: 175 TODO
+  smap: 101 TODO
+  BluetoothSearch: 84 TODO
+  CharStore: 80 TODO
+  AlphaDecoder: 69 TODO
+  touhouflowerstap: 69 TODO
+  TCBManajer: 67 TODO
+  WifiSearch: 62 TODO
+  MainActivity: 60 TODO
+  FileAccessHelper: 56 TODO
+  AndroidData: 52 TODO
+  NewMenu: 48 TODO
+  DumpMigrator: 44 TODO
+  SoundEffect: 43 TODO
+  offscreen: 42 TODO
+  ForegroundService: 38 TODO
+  OnlineSearch: 38 TODO
+  CharT: 35 TODO
+  ImageDecoder: 35 TODO
+  SketchwareUtil: 34 TODO
+  HttpControl: 34 TODO
+  touhouflowerstap$1: 33 TODO
+  ExtraModes: 31 TODO
+  Utility: 30 TODO
+  NewsData: 29 TODO
+  DatExtractor: 28 TODO
+  MainActivity_anon6_anon1: 27 TODO
+  OnlineStoreActivity: 25 TODO
+  GameData: 23 TODO
+  SagaCarouselView: 23 TODO
+  Video_anon1_anon1: 23 TODO
+  Video_anon2_anon1: 23 TODO
+  Video_anon6_anon1: 23 TODO
+  XMLBattleAnimationEngine: 21 TODO
+  BinExtractor: 20 TODO
+  touhouflowerstap$1_anon1: 20 TODO
+  OutlineText: 18 TODO
+  ConnectionActivity: 17 TODO
+  WebmAlpha: 17 TODO
+  PacSpriteReader: 17 TODO
+  ActExtractor: 17 TODO
+  DbExtractor: 17 TODO
+  IndexedImageHelper: 16 TODO
+  MenuKit: 16 TODO
+  SprExtractor: 16 TODO
+  AndroidGLView: 14 TODO
+  Screen: 14 TODO
+  StoryMode: 14 TODO
+  ComboEngine: 13 TODO
+  LoadingOverlay: 13 TODO
+  hdatChar: 13 TODO
+  BluetoothConnect: 13 TODO
+  Listview1Adapter: 13 TODO
+  ModLoader: 12 TODO
+  NinePatchLoader: 12 TODO
+  PacBuilder: 12 TODO
+  BluetoothsearchActivity: 12 TODO
+  PacExtractor: 12 TODO
+  AndroidGLModel: 11 TODO
+  Compiler: 11 TODO
+  ConnectionManajer: 11 TODO
+  TCBMan_2: 11 TODO
+  DacExtractor: 11 TODO
+  GdtExtractor: 11 TODO
+  SpriteData: 10 TODO
+  OnlineLobbyClient: 10 TODO
+  BluetoothSearch_anon1: 10 TODO
+  Video_anon1_anon1_anon1: 10 TODO
+  Video_anon2_anon1_anon1: 10 TODO
+  Video_anon6_anon1_anon1: 10 TODO
+  XMLBattleAnimationEngine_anon10: 10 TODO
+  AndroidGLTexture: 9 TODO
+  Picker: 9 TODO
+  Carousel: 9 TODO
+  MusicPlayerActivity: 9 TODO
+  ShadowBlob: 9 TODO
+  hdatGD: 9 TODO
+  MainActivity_anon5: 9 TODO
+  Perf: 8 TODO
+  StageLimit: 8 TODO
+  ThreePartDrawable: 8 TODO
+  smap_anon2: 8 TODO
+  smap_anon3: 8 TODO
+  smap_anon4: 8 TODO
+  smap_anon5: 8 TODO
+  smap_anon6: 8 TODO
+  smap_anon7: 8 TODO
+  smap_anon8: 8 TODO
+  smap_anon9: 8 TODO
+  smap_anon10: 8 TODO
+  smap_anon11: 8 TODO
+  smap_anon13: 8 TODO
+  smap_anon14: 8 TODO
+  smap_anon15: 8 TODO
+  smap_anon16: 8 TODO
+  smap_anon17: 8 TODO
+  smap_anon18: 8 TODO
+  BluetoothClientThread: 7 TODO
+  FxView: 7 TODO
+  NetworkServerThread: 7 TODO
+  OnlineManajer: 6 TODO
+  Printer: 6 TODO
+  BluetoothSearch_anon2: 6 TODO
+  AndroidGLRender: 5 TODO
+  BluetoothServerThread: 5 TODO
+  ItemdataAdapter: 5 TODO
+  StringTexture: 5 TODO
+  HdatTabela: 5 TODO
+  SprBuilder: 5 TODO
+  SoundEffect_anon2_anon1: 5 TODO
+  GamepadInput: 4 TODO
+  Slant: 4 TODO
+  PreBattle: 4 TODO
+  LogBuilder: 4 TODO
+  VideoLog: 4 TODO
+  BuildBinary: 4 TODO
+  BluetoothController: 4 TODO
+  ConnectionActivity_anon1: 4 TODO
+  ConnectionActivity_anon2: 4 TODO
+  LoadingOverlay_anon1_anon1: 4 TODO
+  OnlineSearch_anon6: 4 TODO
+  smap_anon2_anon1_anon1: 4 TODO
+  smap_anon3_anon1_anon1: 4 TODO
+  smap_anon4_anon1_anon1: 4 TODO
+  smap_anon5_anon1_anon1: 4 TODO
+  smap_anon6_anon1_anon1: 4 TODO
+  smap_anon7_anon1_anon1: 4 TODO
+  smap_anon8_anon1_anon1: 4 TODO
+  smap_anon9_anon1_anon1: 4 TODO
+  smap_anon10_anon1_anon1: 4 TODO
+  smap_anon11_anon1_anon1: 4 TODO
+  smap_anon13_anon1_anon1: 4 TODO
+  smap_anon14_anon1_anon1: 4 TODO
+  smap_anon15_anon1_anon1: 4 TODO
+  smap_anon16_anon1_anon1: 4 TODO
+  smap_anon17_anon1_anon1: 4 TODO
+  smap_anon18_anon1_anon1: 4 TODO
+  DebugMenu: 3 TODO
+  LogUtil: 3 TODO
+  Slice: 3 TODO
+  TournamentBracketView: 3 TODO
+  ExtrasParser: 3 TODO
+  CnvBuilder: 3 TODO
+  CnvExtractor: 3 TODO
+  SpriteData_anon2: 3 TODO
+  GameData_anon2: 3 TODO
+  OnlineSearch_anon1: 3 TODO
+  OnlineStoreActivity_anon2: 3 TODO
+  OnlineStoreActivity_anon5: 3 TODO
+  MainActivity_anon1: 3 TODO
+  MainActivity_anon3: 3 TODO
+  BitmapTextRenderer: 2 TODO
+  CompilerSpriteData: 2 TODO
+  Config: 2 TODO
+  Gate: 2 TODO
+  ImageLoader: 2 TODO
+  Backdrop: 2 TODO
+  Overlay: 2 TODO
+  EqView: 2 TODO
+  MenuSkin: 2 TODO
+  MusicItemClickListener: 2 TODO
+  NetSync: 2 TODO
+  OnScreenKeyboard: 2 TODO
+  NetworkClientThread: 2 TODO
+  touhouflowerstap$2: 2 TODO
+  hdatBack: 2 TODO
+  BinBuilder: 2 TODO
+  ConnectThread: 2 TODO
+  ConnectedThread: 2 TODO
+  ErrorReporter: 2 TODO
+  AndroidData_anon2: 2 TODO
+  CharStore_anon5: 2 TODO
+  SpotlightView_anon1: 2 TODO
+  LoadingOverlay_anon2: 2 TODO
+  MenuKit_anon8: 2 TODO
+  FxView_anon1: 2 TODO
+  EqView_anon1: 2 TODO
+  OnlineStoreActivity_anon2_anon1: 2 TODO
+  OnlineStoreActivity_anon8: 2 TODO
+  OnlineStoreActivity_anon10: 2 TODO
+  WifiSearch_anon5_anon1: 2 TODO
+  WifiSearch_anon10: 2 TODO
+  smap_anon1: 2 TODO
+  touhouflowerstap$1_anon2: 2 TODO
+  BluetoothController_anon1: 2 TODO
+  BackDestruction: 1 TODO
+  Chevron: 1 TODO
+  TrackAdapter: 1 TODO
+  PortMenu: 1 TODO
+  Swap: 1 TODO
+  Video: 1 TODO
+  a: 1 TODO
+  BinBuilder_2: 1 TODO
+  CnvBuilder_2: 1 TODO
+  DacWriterCore_2: 1 TODO
+  Text00Builder_2: 1 TODO
+  CompileError: 1 TODO
+  AndroidGLView_anon1: 1 TODO
+  CharStore_anon6: 1 TODO
+  Picker_anon5: 1 TODO
+  Overlay_anon2: 1 TODO
+  Carousel_anon8: 1 TODO
+  Screen_anon8: 1 TODO
+  Screen_anon10: 1 TODO
+  Screen_anon11: 1 TODO
+  OnlineLobbyClient_anon1: 1 TODO
+  OnlineLobbyClient_anon5: 1 TODO
+  OnlineSearch_anon2: 1 TODO
+  OnlineSearch_anon9: 1 TODO
+  OnlineSearch_anon10: 1 TODO
+  OnlineSearch_anon10_anon1: 1 TODO
+  OnlineSearch_anon11: 1 TODO
+  OnlineStoreActivity_anon1: 1 TODO
+  OnlineStoreActivity_anon6_anon1: 1 TODO
+  OnlineStoreActivity_anon7: 1 TODO
+  OnlineStoreActivity_anon11_anon1: 1 TODO
+  SoundEffect_anon4_anon1: 1 TODO
+  XMLBattleAnimationEngine_anon9: 1 TODO
+  smap_anon2_anon1: 1 TODO
+  smap_anon3_anon1: 1 TODO
+  smap_anon4_anon1: 1 TODO
+  smap_anon5_anon1: 1 TODO
+  smap_anon6_anon1: 1 TODO
+  smap_anon7_anon1: 1 TODO
+  smap_anon8_anon1: 1 TODO
+  smap_anon9_anon1: 1 TODO
+  smap_anon10_anon1: 1 TODO
+  smap_anon11_anon1: 1 TODO
+  smap_anon13_anon1: 1 TODO
+  smap_anon14_anon1: 1 TODO
+  smap_anon15_anon1: 1 TODO
+  smap_anon16_anon1: 1 TODO
+  smap_anon17_anon1: 1 TODO
+  smap_anon18_anon1: 1 TODO
+  touhouflowerstap$1_anon1_anon1: 1 TODO
+  SagaCarouselView_anon2: 1 TODO
+  SagaCarouselView_anon3: 1 TODO
+  StoryMode_anon1_anon1: 1 TODO
+  MainActivity_anon4: 1 TODO
+  MainActivity_anon6: 1 TODO
