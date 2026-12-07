@@ -34,7 +34,7 @@ File * ModLoader_redirect(const char * filename, File * base) {
         return base;
     }
     if ((Str_len(n) == 0)) {
-        return d;
+        return File_new(File_getPath(d));
     }
     File * m = File_new2(d, n);
     if ((((File_exists(m) || Str_eq(n, "Config")) || Str_startsWith(n, "Config/")) || (!File_exists(base)))) {
@@ -271,6 +271,20 @@ void ModLoader_activate(Context * ctx, const char * id) {
         }
     }
     LogUtil_log(J2C_concat("ModLoader: ", ((d == NULL) ? "jogo base" : J2C_concat("mod ", act))));
+    if ((d != NULL)) {
+        {
+        const char * * need = J2C_ARRLIT(const char *, 6, "gamedata.pac", "text00.pac", "mk.bin", "save.bin", "char00.pac", "back00.pac");
+        const char * sb = J2C_concat(J2C_concat("ModLoader dados em ", File_getAbsolutePath(d)), ":");
+        for (int32_t i = 0; (i < J2C_ALEN(need)); (i++)) {
+            {
+            File * nf = File_new2(d, need[i]);
+            File * bf = AndroidData_getBaseFile(ctx, need[i]);
+            (sb = J2C_concat(J2C_concat(J2C_concat(J2C_concat(sb, " "), need[i]), "="), (File_isFile(nf) ? "mod" : (File_isFile(bf) ? "base" : "AUSENTE"))));
+            }
+        }
+        LogUtil_log(sb);
+        }
+    }
 }
 
 /* completo: 0 TODO */

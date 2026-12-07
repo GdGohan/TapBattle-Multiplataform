@@ -5,21 +5,20 @@ void WifiSearch_anon10___init(WifiSearch_anon10 *self) {
     if (!self) return;
 }
 
-WifiSearch_anon10 *WifiSearch_anon10_new(WifiSearch *j2c_outer, EditText * j2c_cap_input, EditText * j2c_cap_inputNumero) {
+WifiSearch_anon10 *WifiSearch_anon10_new(WifiSearch *j2c_outer, OnScreenKeyboard * j2c_cap_kb) {
     WifiSearch_anon10 *self = (WifiSearch_anon10 *)J2C_OBJECT_CALLOC(1, sizeof(WifiSearch_anon10));
     if (!self) return NULL;
     self->__cls = WifiSearch_anon10_CLSID;
     self->j2c_outer = j2c_outer;
-    self->input = j2c_cap_input;
-    self->inputNumero = j2c_cap_inputNumero;
+    self->kb = j2c_cap_kb;
     WifiSearch_anon10___init(self);
     return self;
 }
 
 /* parcial: 2 TODO */
 void WifiSearch_anon10_onClick(WifiSearch_anon10 *self, DialogInterface * dialog, int32_t which) {
-    const char * text = TextView_getText(self->input);
-    const char * port = TextView_getText(self->inputNumero);
+    const char * text = OnScreenKeyboard_getText(self->kb, 0);
+    const char * port = OnScreenKeyboard_getText(self->kb, 1);
     const char * ip = (((text == NULL) || Str_isEmpty(text)) ? WifiSearch_ServerOnline : Str_trim(text));
     (WifiSearch_portInt = ((((port == NULL) || Str_isEmpty(port)) || (!Str_matches(port, "\\d+"))) ? WifiSearch_portInt : ((int32_t)(J2C_parseIntRadix((const char *)(port), (int32_t)(10))))));
     if (((ip == NULL) || Str_isEmpty(ip))) {

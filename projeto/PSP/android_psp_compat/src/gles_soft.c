@@ -11,8 +11,16 @@
 
 /* ---------------- backend de software ---------------- */
 /* Framebuffer ABGR como no GU. Tamanho em tempo de execucao (gles_soft_set_scale): 480x272 x escala. */
+#if defined(TCB_NDS)
+/* NDS/DSi: renderiza direto em 256x144 (16:9, cabe na tela de 256x192 com barras): ~5x menos pixels e 375 KB a menos de RAM. */
+#define NDS_W 256
+#define NDS_H 144
+int gs_w = NDS_W, gs_h = NDS_H;
+static uint32_t gs_fb_static[NDS_W * NDS_H];
+#else
 int gs_w = GS_BASE_W, gs_h = GS_BASE_H;
 static uint32_t gs_fb_static[GS_BASE_W * GS_BASE_H];
+#endif
 uint32_t *gs_fb = gs_fb_static;
 #define FW gs_w
 #define FH gs_h
@@ -269,6 +277,9 @@ int gles_soft_scale_default(void) {
 #endif
 }
 void gles_soft_set_scale(int s) {
+#if defined(TCB_NDS)
+  (void)s; return;                                   /* tamanho fixo 256x144 */
+#endif
   if (s < 1) s = 1; if (s > 4) s = 4;
   int w = GS_BASE_W * s, h = GS_BASE_H * s;
   if (w == gs_w && h == gs_h) return;
@@ -278,6 +289,9 @@ void gles_soft_set_scale(int s) {
   gs_fb = nb; gs_w = w; gs_h = h; scx0 = 0; scy0 = 0; scx1 = w; scy1 = h;
 }
 void gles_soft_set_size(int w, int h) {
+#if defined(TCB_NDS)
+  (void)w; (void)h; return;
+#endif
   if (w < GS_BASE_W) w = GS_BASE_W; if (h < GS_BASE_H) h = GS_BASE_H; if (w > 4096) w = 4096; if (h > 4096) h = 4096;
   if (w == gs_w && h == gs_h) return;
   uint32_t *nb = (w == GS_BASE_W && h == GS_BASE_H) ? gs_fb_static : (uint32_t *)calloc((size_t)w * h, sizeof(uint32_t));

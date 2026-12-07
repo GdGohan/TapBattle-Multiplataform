@@ -332,7 +332,7 @@ public class touhouflowerstap extends Activity {
         int count = 0;
         File dir = AndroidData.getFile(context, "");
         if (dir != null && dir.isDirectory()) {
-            File[] files = dir.listFiles();
+            File[] files = Utility.listDataFiles(context);
             if (files != null) {
                 for (File file : files) {
                     if (file.getName().contains("chardemo")) {
@@ -363,7 +363,7 @@ public class touhouflowerstap extends Activity {
         int count = 0;
         File dir = AndroidData.getFile(context, "");
         if (dir != null && dir.isDirectory()) {
-            File[] files = dir.listFiles();
+            File[] files = Utility.listDataFiles(context);
             if (files != null) {
                 for (File file : files) {
                     if (file.getName().contains("card") && !file.getName().contains("card_")) {

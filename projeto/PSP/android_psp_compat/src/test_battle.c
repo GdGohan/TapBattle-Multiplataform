@@ -258,6 +258,12 @@ void tcb_test_frame(int frame) {
     }
     return;
   }
+  if (getenv("TCB_KBTEST") && frame == 150) {     /* teclado proprio (OnScreenKeyboard): abre o dialogo do IP para ver o desenho */
+    const char **h = J2C_NEWARR(const char *, 2); h[0] = "192.168.0.1"; h[1] = "25565"; bool *nm = J2C_NEWARR(bool, 2); nm[1] = true;
+    OnScreenKeyboard *kb = OnScreenKeyboard_new(Utility_activ, h, NULL, nm);
+    AlertDialogBuilder *bd = AlertDialogBuilder_new(NULL); AlertDialogBuilder_setTitle(bd, "Enter Server IP"); AlertDialogBuilder_setView(bd, OnScreenKeyboard_view(kb));
+    AlertDialogBuilder_setPositiveButton(bd, "OK", NULL, NULL); AlertDialogBuilder_setNegativeButton(bd, "Cancel", NULL, NULL); AlertDialogBuilder_show(bd);
+  }
   { const char *lan = getenv("TCB_LAN"); if (lan) { lan_test(frame, lan); return; } }
   { const char *tm = getenv("TCB_TEAM"); if (tm) { team_test(frame, atoi(tm)); return; } }
   const char *ab = getenv("TCB_AUTOBATTLE"); if (!ab) return;

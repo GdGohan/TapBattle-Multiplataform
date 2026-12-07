@@ -20,7 +20,12 @@
 #define STB_VORBIS_HEADER_ONLY
 #include "stb_vorbis.c"
 
+#if defined(TCB_NDS)
+#define OUT_RATE 16000                 /* DS: mixagem em software no ARM9 + mmStream do ARM7 */
+#define MIDI_RATE 16000
+#else
 #define OUT_RATE 44100
+#endif
 #define MAX_VOICES 32
 #define BLK 512
 #define SRING 16384                     /* quadros pre-decodificados por stream (~370 ms, 64 KB) */
@@ -144,8 +149,10 @@ static Decoder *mp3_open(Sec src) {
   m->d.read = mp3_read; m->d.seek = mp3_seek; m->d.close = mp3_close; return &m->d;
 }
 /* Abre pelo magic number. Em falha NAO libera a fonte (o chamador decide). */
+#include "midi_dec.h"
 static Decoder *dec_open(Sec src) {
   uint8_t m[4] = {0}; Sec s = src; s.pos = 0; sec_read(m, 4, &s);
+  if (!memcmp(m, "MThd", 4)) return midi_open(src);
   if (!memcmp(m, "RIFF", 4)) return wav_open(src);
   if (!memcmp(m, "OggS", 4)) return ogg_open(src);
   return mp3_open(src);
@@ -346,8 +353,19 @@ static bool attach(MediaPlayer *mp, FILE *fp, long off, long len, bool own) {
   return true;
 }
 static Voice *V(const MediaPlayer *mp) { return (mp && mp->voice && mp->voice->gen == mp->gen && mp->voice->kind == VK_STREAM && !mp->voice->closing) ? mp->voice : NULL; }
+#if defined(TCB_NDS)
+/* NDS: a musica toca a versao MIDI (bgm_NN.mid ao lado do bgm_NN.ogg): o ogg decodificado nao cabe nem na RAM nem na CPU do DS. */
+static bool nds_mid_path(const char *p, char *out, size_t n) {
+  size_t l = p ? strlen(p) : 0; if (l < 5 || l + 1 > n || strcmp(p + l - 4, ".ogg")) return false;
+  memcpy(out, p, l - 4); memcpy(out + l - 4, ".mid", 5);
+  FILE *f = fopen(out, "rb"); if (!f) return false; fclose(f); return true;
+}
+#endif
 bool MediaPlayer_setDataSource(MediaPlayer *mp, const char *path) {
   if (!mp) return false;
+#if defined(TCB_NDS)
+  { char mid[600]; if (nds_mid_path(path, mid, sizeof mid)) path = mid; }
+#endif
   MediaPlayer_reset(mp); FILE *fp = fopen(path, "rb"); if (!fp) { Log_ef("MediaPlayer", "nao abriu %s", path); mp->errored = true; return false; }
   fseek(fp, 0, SEEK_END); long len = ftell(fp); return attach(mp, fp, 0, len, true);
 }
@@ -356,6 +374,9 @@ bool MediaPlayer_setDataSourceFd(MediaPlayer *mp, const AssetFileDescriptor *fd)
   MediaPlayer_reset(mp); if (!fd || !fd->fp) return false;
   long len = fd->length;
   if (len < 0) { long cur = ftell(fd->fp); fseek(fd->fp, 0, SEEK_END); len = ftell(fd->fp) - fd->startOffset; fseek(fd->fp, cur, SEEK_SET); }
+#if defined(TCB_NDS)
+  { char mid[600]; if (fd->path[0] && nds_mid_path(fd->path, mid, sizeof mid)) { FILE *mf = fopen(mid, "rb"); if (mf) { fseek(mf, 0, SEEK_END); long ml = ftell(mf); return attach(mp, mf, 0, ml, true); } } }
+#endif
   /* O FILE e do chamador (fecha logo apos o prepare): copiamos para a RAM; se nao couber, reabrimos pelo caminho. */
   if (len <= AP_AUDIO_RAM_MAX) return attach(mp, fd->fp, fd->startOffset, len, false);
   if (fd->path[0]) { FILE *own = fopen(fd->path, "rb"); if (own) return attach(mp, own, fd->startOffset, len, true); }
@@ -430,6 +451,11 @@ size_t ap_pcm_bytes;                            /* estatistica: PCM dos SoundPoo
 SoundPool *SoundPool_new(int maxStreams) { SoundPool *s = calloc(1, sizeof *s); if (s) s->maxStreams = maxStreams > 0 ? maxStreams : 8; return s; }
 static int sp_load(SoundPool *sp, FILE *fp, long off, long len, bool own) {
   if (sp->n >= SP_MAX_SOUNDS) { if (own) fclose(fp); return 0; }
+#if defined(TCB_NDS)
+  /* NDS/DSi: ainda sem saida de audio e o heap util e ~13 MB: os efeitos (~4 MB de PCM) nao sao decodificados; o id existe e toca "silencio". */
+  (void)off; (void)len; if (own) fclose(fp);
+  { Pcm *p = &sp->snd[sp->n]; p->data = NULL; p->frames = 0; p->rate = 22050; p->mono = 1; return ++sp->n; }
+#endif
   Sec src = src_make(fp, off, len, own);
   Decoder *d = dec_open(src); if (!d) { sec_close(&src); Log_e("SoundPool", "formato nao suportado"); return 0; }
   int64_t cap = d->total > 0 ? d->total : OUT_RATE * 5; if (cap > SP_MAX_FRAMES) cap = SP_MAX_FRAMES;

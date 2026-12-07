@@ -272,6 +272,9 @@
 #include "ObjReq.h"
 #include "OggFileFilter.h"
 #include "OkAdapter2.h"
+#include "OnScreenKeyboard.h"
+#include "OnScreenKeyboard_anon1.h"
+#include "OnScreenKeyboard_anon2.h"
 #include "OnlineChar.h"
 #include "OnlineLobbyClient.h"
 #include "OnlineLobbyClient_anon1.h"
@@ -697,6 +700,7 @@ static inline void j2c_clinit_all(void) {
     NetSync__clinit();
     NewMenu__clinit();
     NewsData__clinit();
+    OnScreenKeyboard__clinit();
     OnlineLobbyClient__clinit();
     OnlineManajer__clinit();
     OnlineStore__clinit();

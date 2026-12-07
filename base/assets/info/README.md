@@ -400,10 +400,10 @@ Estado 901/902 (carregar sincronia, tecla 16640)  →  SYNCHRO_ADD até Synchro 
 
 ## Carregador de mods
 
-Um mod é uma pasta em `Mods/<nome>/`. Na **raiz do mod** ficam os arquivos de identificação (`mod.ini`, `mod_icon.png`) e em **`assets/`** ficam os dados, com o **mesmo formato da pasta de dados do jogo** (`Config/`, `Dump/`, `*.pac`, `Back/`, `Music/`, `Store/`, `font/`...), como o TFTB. Sem a subpasta `assets/`, a própria pasta do mod vale como dados (formato antigo).
+Um mod é uma pasta em `Mods/<nome>/`. Na **raiz do mod** ficam os arquivos de identificação (`mod.ini`, `mod_icon.png`) e em **`assets/`** ficam os dados, com o **mesmo formato da pasta de dados do jogo** (`Config/`, `Dump/`, `*.pac`, `Back/`, `Music/`, `Store/`...), como o TFTB. Sem a subpasta `assets/`, a própria pasta do mod vale como dados (formato antigo).
 Nos ports em C a pasta de dados do jogo é a própria `assets/`, então o mod fica em `assets/Mods/<nome>/assets/`.
 Os dados essenciais (`gamedata.pac`, `text00.pac`, `mk.bin`, `save.bin`) também podem vir da pasta `assets/` do mod; o que faltar vem do jogo base. O jogo base ainda precisa ter `gamedata.pac` para iniciar.
-**Mod de conteúdo base/exemplo:** a pasta `base/` do repositório (`base/mod.ini`, `base/mod_icon.png`, `base/LEIA-ME.txt` e `base/assets/` com os arquivos de referência). Copie-a para `Mods/base/` e use de modelo. A fonte fica em `assets/font/` (só os ports em C usam; o APK Java não precisa).
+**Mod de conteúdo base/exemplo:** a pasta `base/` do repositório (`base/mod.ini`, `base/mod_icon.png`, `base/LEIA-ME.txt` e `base/assets/` com os arquivos de referência). Copie-a para `Mods/base/` e use de modelo. A fonte do mod é o `font.ttf` (ou `.ttc`/`.otf`) na raiz do mod, ao lado de `assets/` (ou dentro de `assets/`); só os ports em C usam, o APK Java não precisa. Sem ela vale a fonte do jogo.
 
 - **Sem a pasta `Mods/` nada muda.** Com pelo menos um mod, a tela "Escolha o mod" aparece antes do jogo carregar, com o fundo do PSP (`Config/ModLoader/bg.jpg`). A escolha fica salva em `Config/ModLoader.sav`.
 - **Arquivos opcionais na raiz do mod (ou em `assets/`):**

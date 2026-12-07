@@ -45,6 +45,9 @@ size_t ap_bmp_bytes;                                   /* estatistica: pixels de
 Bitmap *Bitmap_createBitmap(int w, int h, BitmapConfig cfg) {
   if (w <= 0 || h <= 0) { Log_e("Bitmap", "createBitmap: tamanho invalido"); return NULL; }
   Bitmap *b = calloc(1, sizeof *b); if (!b) return NULL;
+#ifdef TCB_NDS
+  if ((size_t)w * h >= 65536) Log_wf("Bitmap", "grande: %dx%d (%d KB) lr=%08x", w, h, (int)((size_t)w * h * 4 >> 10), (unsigned)__builtin_return_address(0));
+#endif
   b->pixels = calloc((size_t)w * h, 4);
   if (!b->pixels) { free(b); Log_e("Bitmap", "sem memoria"); return NULL; }
   b->width = w; b->height = h; b->config = cfg; ap_bmp_bytes += (size_t)w * h * 4; return b;
@@ -162,6 +165,17 @@ Bitmap *BitmapFactory_decodeByteArray(const uint8_t *data, int off, int len, Bit
   }
   int ss = (o && o->inSampleSize > 1) ? o->inSampleSize : 1;
   int ow = (w + ss - 1) / ss, oh = (h + ss - 1) / ss;
+#if defined(TCB_INPLACE_BITMAP)      /* experimental: no NDS fez as texturas do demo_08 falharem ("memoria?"); desligado */
+  if (ss == 1) {        /* sem reducao: converte RGBA -> ARGB no proprio buffer e o adota (evita ~1 MB transitorio por textura 512x512) */
+    Bitmap *ab = calloc(1, sizeof *ab);
+    if (ab) {
+      uint32_t *pp = (uint32_t *)px; size_t cnt = (size_t)w * h;
+      for (size_t k = 0; k < cnt; k++) { const stbi_uc *s = (const stbi_uc *)&pp[k]; pp[k] = Color_argb(s[3], s[0], s[1], s[2]); }
+      ab->pixels = pp; ab->width = w; ab->height = h; ab->config = o ? o->inPreferredConfig : Bitmap_Config_ARGB_8888; ap_bmp_bytes += cnt * 4;
+      return ab;
+    }
+  }
+#endif
   Bitmap *b = Bitmap_createBitmap(ow, oh, o ? o->inPreferredConfig : Bitmap_Config_ARGB_8888);
   if (b) {
     for (int y = 0; y < oh; y++) for (int x = 0; x < ow; x++) {

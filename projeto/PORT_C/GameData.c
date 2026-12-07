@@ -203,6 +203,20 @@ int GameData_initStream(GameData *self, GlobalWork * globalWork, FILE * fp, int3
     for (int32_t e = 0; e < count && rc == 1; e++) {
         const uint8_t * t = tab + e * 16;
         uint32_t off = t[0] | (t[1] << 8) | (t[2] << 16) | ((uint32_t)t[3] << 24), sz = t[4] | (t[5] << 8) | (t[6] << 16) | ((uint32_t)t[7] << 24);
+        if (t[8] == 's' && t[9] == 'p' && t[10] == 'r' && (i2 & 32) == 0) {
+            /* sprite: le a secao direto no array que o SpriteData recebe (o caminho do mini-pac copiava de novo: pico 2x o tamanho,
+             * o que estourava o heap do DSi com a secao de ~2 MB do demo_08). */
+            int8_t * sec = J2C_NEWARR(int8_t, (int32_t)sz);
+            if (!sec) { rc = 0; break; }
+            fseek(fp, base + (long)off, SEEK_SET);
+            if (sz > 0 && fread(sec, 1, sz, fp) != sz) { J2C_arrfree(sec); rc = 0; break; }
+            if (self->sprite != NULL) { SpriteData_Dispose(self->sprite, globalWork); self->sprite = NULL; }
+            self->sprite = SpriteData_new();
+            self->sprite->id = self->id;
+            SpriteData_Init__1(self->sprite, globalWork, sec);
+            if (!self->sprite->keepsSource) J2C_arrfree(sec);
+            continue;
+        }
         int8_t * mini = J2C_NEWARR(int8_t, 18 + (int32_t)sz);
         if (!mini) { rc = 0; break; }
         mini[0] = 1; mini[1] = 0;                                                    /* count = 1 */

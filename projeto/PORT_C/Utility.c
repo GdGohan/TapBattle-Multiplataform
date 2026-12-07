@@ -1847,12 +1847,55 @@ FileInputStream * Utility_getFileIn__1(File * file) {
 }
 
 /* completo: 0 TODO */
+File * * Utility_listDataFiles(Context * context) {
+    File * dir = AndroidData_getFile(context, "");
+    File * * own = ((dir == NULL) ? NULL : File_listFiles(dir));
+    if ((ModLoader_dir == NULL)) {
+        return own;
+    }
+    File * * base = File_listFiles(AndroidData_getBaseFile(context, ""));
+    if ((base == NULL)) {
+        return own;
+    }
+    if ((own == NULL)) {
+        return base;
+    }
+    J2CList * all = J2CList_new();
+    for (int32_t i = 0; (i < J2C_ALEN(own)); (i++)) {
+        J2CList_add(all, (void *)(own[i]));
+    }
+    for (int32_t i = 0; (i < J2C_ALEN(base)); (i++)) {
+        {
+        bool dup = false;
+        for (int32_t j = 0; (j < J2C_ALEN(own)); (j++)) {
+            {
+            if (Str_eq(File_getName(own[j]), File_getName(base[i]))) {
+                {
+                (dup = true);
+                break;
+                }
+            }
+            }
+        }
+        if ((!dup)) {
+            J2CList_add(all, (void *)(base[i]));
+        }
+        }
+    }
+    File * * out = J2C_NEWARR(File *, J2CList_size(all));
+    for (int32_t i = 0; (i < J2C_ALEN(out)); (i++)) {
+        (out[i] = ((File *)(J2CList_get(all, i))));
+    }
+    return out;
+}
+
+/* completo: 0 TODO */
 int32_t Utility_checkCountFiles(const char * str, int32_t i) {
     int32_t count = 0;
     File * dir = AndroidData_getFile(Utility_activ, "");
     if (((dir != NULL) && File_isDirectory(dir))) {
         {
-        File * * files = File_listFiles(dir);
+        File * * files = Utility_listDataFiles(Utility_activ);
         if ((files != NULL)) {
             {
             for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
@@ -1877,7 +1920,7 @@ int32_t Utility_firstSE(int32_t i) {
     File * dir = AndroidData_getFile(Utility_activ, "");
     if (((dir != NULL) && File_isDirectory(dir))) {
         {
-        File * * files = File_listFiles(dir);
+        File * * files = Utility_listDataFiles(Utility_activ);
         if ((files != NULL)) {
             {
             for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
@@ -1920,7 +1963,7 @@ int32_t Utility_countSE(int32_t i) {
     File * dir = AndroidData_getFile(Utility_activ, "");
     if (((dir != NULL) && File_isDirectory(dir))) {
         {
-        File * * files = File_listFiles(dir);
+        File * * files = Utility_listDataFiles(Utility_activ);
         if ((files != NULL)) {
             {
             for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
@@ -1946,7 +1989,7 @@ int32_t Utility_InitSENumber(void) {
     File * dir = AndroidData_getFile(Utility_activ, "");
     if (((dir != NULL) && File_isDirectory(dir))) {
         {
-        File * * files = File_listFiles(dir);
+        File * * files = Utility_listDataFiles(Utility_activ);
         if ((files != NULL)) {
             {
             for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
@@ -4002,6 +4045,15 @@ File * Utility_modDataFile(const char * str) {
 
 int8_t * Utility_readDataFile__0(Context * context, const char * str) {
     Log_e("Era 3", str);
+    /* Mod ativo: dados essenciais (gamedata.pac, text00.pac, mk.bin...) vindos da pasta de dados do mod (java: Utility.modDataFile). */
+    {
+        File * modFile = Utility_modDataFile(str);
+        if (modFile != NULL) {
+            int8_t * modRes = Utility_getBytes(FileInputStream_new(modFile));
+            free(modFile);
+            if (modRes != NULL) return modRes;
+        }
+    }
     bool z = false;
     File * dataF = File_new(Context_getFilesDir(context));
     File * GameF = AndroidData_getFile(context, "");
@@ -4223,7 +4275,7 @@ int32_t Utility_checkBgm(void) {
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     Context * context = Utility_activ;
     File * baseDir = AndroidData_getFile(context, "");
-    File * * files = File_listFiles(baseDir);
+    File * * files = Utility_listDataFiles(context);
     int32_t count = 0;
     if ((files != NULL)) {
         {

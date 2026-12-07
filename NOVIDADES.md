@@ -61,6 +61,7 @@ Na coluna **Onde**:
 |---|---|---|
 | Zeni e loja | Desbloqueia personagens e cartas, com bônus diário | Todos |
 | Loja online | Baixa personagens novos | Android, PC e iOS |
+| Teclado próprio na tela | O IP e a porta do multiplayer manual usam um teclado do próprio jogo (toque, mouse, direcional + confirmar), igual em todos os ports e no Android | Todos, testado só no PC |
 | Carregador de mods | Tela antes do jogo com os mods da pasta `Mods/`, cada um com nome, autor e ícone (fundo e ícone padrão do PSP) | Android e ports, sem teste em aparelho |
 | Seleção de personagens | Posição dos ícones editável, com [editor visual](base/assets/Config/select/editor_layout_selecao.html) | Todos |
 | Sala de música | Toca as trilhas do jogo | Todos |

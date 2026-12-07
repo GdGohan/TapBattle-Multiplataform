@@ -19,6 +19,7 @@ void ap_prof_md(int md, uint64_t us);     /* acumula o tempo gasto no estado md 
 #else
 static inline uint64_t ap_prof_now_us(void) { return 0; }
 static inline void ap_prof_md(int md, uint64_t us) { (void)md; (void)us; }
+static int ap_prof_ntex;                  /* gles_core.c conta texturas; sem profiler e so um contador local */
 #define PROF_BEGIN(i) ((void)0)
 #define PROF_END(i) ((void)0)
 static inline void ap_prof_frame(void) {}

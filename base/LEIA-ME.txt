@@ -13,12 +13,12 @@ ESTRUTURA
     mod.ini          Name=, Author=, Description=, Icon=  (opcional; sem ele vale o nome da pasta)
     mod_icon.png     icone da lista (ou MODICON.PNG); sem icone usa o padrao
     LEIA-ME.txt      este arquivo (opcional)
+    font.ttf         fonte do mod (so nos ports em C; o APK Java nao usa). Tambem vale assets/font.ttf. Sem ela vale a fonte do jogo.
     assets/          OS DADOS DO MOD, no formato da pasta de dados do jogo:
       charNN.pac, cardNN.pac, Back*.pac, ...   personagens, cenarios, cartas
       Config/        StoryMode.ini, Modes.ini, select/*.ini, *.dac ... (so o que mudar)
       Store/         icones e textos (CharDescription.txt, CharValues.txt, ...)
       Audios/, Music/  sons e musicas
-      font/          fonte do jogo (font0.png, font1.png): so nos ports em C; o APK Java nao usa
   Dados essenciais tambem valem por mod: assets/gamedata.pac, assets/text00.pac, assets/mk.bin e assets/save.bin (o save e sempre da pasta do mod).
   O que o mod nao tiver, o jogo busca nos dados originais (exceto Config/, que e so do mod).
   Sem a pasta assets/, a propria pasta do mod vale como dados (formato antigo).

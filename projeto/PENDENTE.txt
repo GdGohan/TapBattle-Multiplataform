@@ -71,7 +71,7 @@ PEDIDOS DO USUARIO (2026-12-06) - ESTADO
   testar Bluetooth/Wi-Fi em aparelhos; JavaME tem rede propria (rede-jme), nao foi tocado.
 - Arena no mundo com personagens a distancia + objetos do cenario: NAO INICIADO, precisa de decisao de projeto (ver resposta ao usuario).
 - Wii: o job `wii` esta em .github/workflows/build.yml mas nao aparece nas execucoes do CI (alteracao local ainda nao enviada); sem devkitPro completo aqui.
-- NDS e GBA a partir da versao M3G (platforms/javame-m3g): NAO INICIADO; devkitARM/libnds/libgba nao estao instalados aqui e nao ha emulador.
+- NDS: ver nota "NDS (2026-12-06)" no fim (compila e linka). GBA a partir da versao M3G (platforms/javame-m3g): NAO INICIADO; devkitARM/libnds/libgba nao estao instalados aqui e nao ha emulador.
   Decisoes do usuario (2026-12-06): NDS com texturas reduzidas a 128x128 + sistema de tiles; GBA parecido, baseado no M3G e nao no JavaME comum;
   se nao couber, cair para o JavaME basico (platforms/javame/src/Fight.java), mas a meta e o arcade atual com a jogabilidade toda portada.
   Plano: (1) NDS: motor do M3G (TCBManajer etc.) via j2c + backend de desenho 2D/tiles em libnds (OAM/BG); (2) GBA: mesma logica de luta em loop reduzido (256 KB de RAM), tiles de 4/8 bpp.
@@ -85,3 +85,58 @@ PEDIDOS DO USUARIO (2026-12-06) - ESTADO
   TMP/TEMP numa pasta gravavel (senao "Cannot create temporary file in C:\WINDOWS"), PATH com D:\devkitPro\devkitARM\bin;tools\bin;msys2\usr\bin e
   `make DEVKITPRO=/d/devkitPro DEVKITARM=/d/devkitPro/devkitARM`. hello_world do libnds gerou .nds. Falta emulador (melonDS/mGBA) para testar.
 - Dados essenciais por mod (gamedata.pac, text00.pac, mk.bin, save.bin): Utility.modDataFile; o jogo base ainda precisa de gamedata.pac para iniciar.
+- Emuladores em C:\Users\Ronaldo\Documents\port\: melonDS\melonDS.exe (NDS), mGBA\mGBA.exe (GBA); sem Dolphin (Wii).
+- Teclado proprio (java/OnScreenKeyboard.java) no IP/porta do multiplayer (WifiSearch): feito, visto no PC a 480x272; falta testar no Android e no PSP. DebugMenu ainda usa EditText.
+- Bug corrigido: ModLoader.redirect devolvia o File estatico do mod e o C libera o que recebe (caminho virava lixo, "V/mk.bin", pacs/mk.bin nao detectados).
+  Utility_readDataFile__0 (override em C) agora tambem le gamedata/text00/mk.bin do mod. TCB_MOD=<pasta> escolhe o mod sem a tela (testes). font.ttf do mod: raiz do mod ou assets/.
+- Imagens da sala de musica (Config/MusicRoom/bgm_NN.jpg) ainda sao de outro mod (Touhou). Mapa tabela 161 -> BGM obtido (TCB_DUMP161=1);
+  batalha usa bgm 3,4,5,14,15,6,7 em rodizio (linhas 28-34). Falta gerar as imagens por cenario: Tools/make_musicroom.py rodando o jogo com TCB_AUTOBATTLE/TCB_STAGE/TCB_SHOT_AT.
+  Os back00..03.pac locais sao iguais entre si, entao so com os dados completos o resultado muda de cenario para cenario.
+- Imagem de disco por plataforma (como ps2-iso/dreamcast-cdi): NDS/GBA terao a ROM com os dados embutidos; ainda nao ha jobs novos.
+- NDS (medido 2026-12-06, devkitARM, arm946e-s, Thumb -Os, TCB_LOWMEM): PORT_C inteiro = 876 KB de codigo + 39 KB bss (so a traducao, sem a camada
+  android_psp_compat, libc e libnds; estimativa total ~1,3 MB). O heap do jogo no PC passa de 5,7 MB mesmo no modo leve, e os .pac sao grandes
+  (char00.pac 4,7 MB, select0 3 MB, common 1,3 MB, effect 1,5 MB, back 1,3 MB, demo 2 MB). DS original (4 MB de RAM) NAO comporta o motor traduzido inteiro;
+  DSi (16 MB, libnds modo DSi, melonDS emula) comportaria, com texturas em 8 bits e streaming do cartao. GBA (256 KB + 32 KB IWRAM) so com nucleo reduzido reescrito.
+
+- NDS (2026-12-06): platforms/nds/ criado (Makefile devkitARM + nds_main.c + nds_glue.c). Compila e LINKA: motor inteiro traduzido + compat com rasterizador por
+  software, tela de cima 256x192 RGB555 (reducao do 480x272), toque na tela de baixo, teclas mapeadas. tapbattle.elf: 1,2 MB de codigo + 1,5 MB de bss => so cabe em DSi (16 MB).
+  Dados: `make DATA=<pasta com assets/ e font.ttf>` embute na ROM (NitroFS, root "nitro:"); sem DATA usa fat:/TapBattle. ROM com assets completos = ~91 MB.
+  NAO TESTADO: o melonDS daqui nao tem BIOS/firmware/NAND do DSi (necessarios p/ modo DSi). Pendentes: boot real, texturas 8 bpp 128/256 + streaming (hoje as texturas
+  ficam em RAM como no PC), audio (ARM7), rede (dswifi), jobs de CI para a ROM. Build: PowerShell, TMP gravavel, PATH com devkitARM/bin e tools/bin, make DEVKITPRO=/d/devkitPro DEVKITARM=/d/devkitPro/devkitARM.
+  NDS - teste no melonDS 1.1 (2026-12-06, DSi: ConsoleType=1 no melonDS.toml; ROM com `ndstool -g TTBA 01 TAPBATTLE -u 00030004 -z 80040000 -a 00000138 -p 0`):
+  * Boot em modo DSi OK (isDSiMode=1, heap livre ~15 MB, AndroidPSP_init e TCB_boot executam e logam na tela de baixo).
+  * nitroFSInit TRAVA no melonDS em modo DSi (funciona em modo DS: exemplo oficial nitrofs OK). Por isso nds_main.c tenta FAT primeiro e so usa NitroFS fora do DSi.
+  * fatInitDefault() devolve 0 no DSi tanto com [DSi.SD] FolderSync quanto com [DLDI] FolderSync (pasta com TapBattle/assets + font.ttf): sem dados -> "GLES_init falhou".
+    Proximos passos: descobrir por que o SD/DLDI nao monta (flags do cabecalho DSi? ARM7 do calico?), testar com imagem FAT real (dsisd.bin) em vez de FolderSync,
+    ou ler a ROM direto (ntrcard) com um leitor proprio; depois investigar GLES_init.
+  * Scripts de teste ficam no scratchpad da sessao (run_small.ps1); nao versionados.
+  NDS - com imagem FAT16 real (2026-12-06): `python Tools/make_fat_image.py <pasta com TapBattle/assets + font.ttf> sd.bin 200` + melonDS.toml: ConsoleType=1,
+  [DSi.SD] Enable=true ImagePath=<sd.bin> ImageSize=204800 FolderSync=false => fatInitDefault()=1, cartao montado como "sd:" (NAO "fat:"); raiz = sd:/TapBattle.
+  nds_main.c agora define g_gl_backend = gles_backend_soft() (faltava: era o "GLES_init falhou"). RESULTADO: o jogo roda no DSi/melonDS: fonte carregada, logo
+  Bandai Namco animado (fade) na tela de cima via rasterizador por software. Velocidade ~17-19 de 60 quadros no melonDS (precisa otimizar: render 480x272 -> 256x192).
+  Problemas vistos depois do logo: (1) OOM ao alocar ~2 MB (BitmapFactory outofmem) com so ~1,5 MB vivo - confirmar o tamanho real do heap em jogo (nds_probe_heap no quadro 300);
+  (2) "[E/write] save.bin" e "[E/Era] gamedata.pac/text00.pac" no log (escrita no SD / leitura dos pacs).
+  Pendente tb: audio, texturas 8 bpp, toque/teclas nao validados, NitroFS no DSi (trava), CI. Para NDS no CI usar a imagem FAT (make_fat_image.py) em vez de NitroFS.
+  NDS - memoria (2026-12-06): heap real do DSi = 0x229d9xx..0x2ff0000 (~13,3 MB; o resto e codigo+bss). Com o jogo parado no logo ja ha ~7,5 MB em uso.
+  No PC, apos "common" o heap sobe 62,6 -> 75 MB so com demo_08 (~12 MB em RGBA32), mais ~1 MB card_preview, ~1,3 MB font00: NAO CABE em RGBA32.
+  As linhas "[E/Era N]" e "[E/write ls]" do log sao so rastreio (Log.e), nao erros; DebugMode.sav ausente e esperado.
+  Experimento: TCBManajer_SetLoad (override) pula demo_08 com -DTCB_NDS => sem OOM, mas o jogo trava depois (provavel SoundLoad/outro slot; ver log em sd:/TapBattle/log.txt,
+  que no NDS e gravado no cartao; ler com python procurando "[I/Typeface]" dentro do sd.bin). Proximo passo real: bitmaps/texturas indexadas de 8 bpp no gles_soft e no
+  Bitmap (4x menos memoria) + descartar pacs grandes apos upload; sem isso o motor inteiro nao roda no DSi.
+  NDS - memoria, rodada 2 (2026-12-06): medido com --wrap=malloc (nds_glue.c) + heap usado por etapa (HP() em game_boot.c). Onde ia o heap (~13,3 MB uteis):
+  * SoundPool decodificava ~4 MB de PCM (sp_load em media.c): no NDS (sem audio ainda) agora so registra o id com 0 quadros. (-2 MB apos init)
+  * font.ttf lida inteira = 1,7 MB (Stream_readAll). Sem ela o jogo trava (texto sem Typeface) => mantida; -DTCB_NDS_NOFONT desliga. Pendente: ler glifos sob demanda.
+  * StringTexture: 2 bitmaps RGBA 512x512 (1 MB cada) criados no boot. Pendente: reduzir/8 bpp.
+  * TCB_TEXCACHE_KB=1536 e AP_PROF_OFF no Makefile do NDS (o profiler usava clock_gettime, inutil no calico). Relogio ap_plat_ticks_ms/sleep via tickGetCount/vblank.
+  * Conversao RGBA->ARGB "no lugar" em BitmapFactory (TCB_INPLACE_BITMAP) fez todas as texturas do demo_08 falharem; deixada desligada.
+  Resultado: boot com ~4,2 MB (sem font) / ~6 MB (com font); todos os slots carregam (common, demo_08, card_preview, font00; heap ~9,4 MB) e o logo Bandai Namco aparece,
+  mas ainda ha 1 OOM de 2 MB (leitura inteira do pac do demo_08 em byte[]) e depois o jogo reinicia a carga (slot 0 common de novo) - causa nao investigada.
+  Renderizacao por software tambem pesa (~17-19 de 60 quadros no melonDS): pendente medir/otimizar (reduzir para 256x192 direto, em vez de 480x272 + reducao).
+
+NDS/DSi - atualizacao (render 256x144 + audio MIDI)
+- gles_soft.c (TCB_NDS): framebuffer fixo 256x144 (gles_soft_set_size/scale ignorados); nds_present copia 1:1 centralizado (offset 24 linhas); toque mapeado com (y-24)*272/144.
+- Musica no NDS: PSP/android_psp_compat/src/midi_dec.h (decodificador MIDI SMF + sintetizador inteiro, 12 vozes) ligado em media.c (dec_open "MThd"); com TCB_NDS, MediaPlayer troca bgm_NN.ogg por bgm_NN.mid se existir (copiar build-javame-m3g/res/bgm_*.mid para assets/). OUT_RATE/MIDI_RATE = 16000 no NDS. Testado no PC (render ok: 12-30 s, sem silencio); NAO validado ainda dentro do melonDS.
+- Audio NDS: nds_glue.c nds_audio_init/update (soundInit do calico, canal 0 PCM16 mono em anel de 4096, preenchido pelo ARM9 a cada quadro, max 3 blocos). Compilar com NDS_EXTRA=-DNDS_NOAUDIO para desligar. A 1a tentativa travou o quadro; com NOAUDIO o comportamento no melonDS foi igual -> o travamento NAO e do audio.
+- Problema aberto: OOM de 2.095.139 B (pac demo_08 lido inteiro) com ~3,6 MB livres = fragmentacao; depois disso o jogo volta a carregar 'common' em loop. Proximo passo: ler o pac em streaming (fseek/fread por entrada) no NDS, ou reservar o buffer grande antes das texturas; reduzir StringTexture 512x512 e font.ttf residente (1,7 MB).
+- nds_main.c: contador de quadros/heap na linha 0 da tela de baixo (a cada 16 quadros).
+- NDS (teste extra): TCB_TEXCACHE_KB=512 nao mudou nada (mesmos numeros: OOM 2095139, livre 3646040) -> o cache de texturas nao e a causa. Residentes grandes no log: font 1717 KB, 2x bitmap 1024 KB (StringTexture 512x512, UVs dependem do tamanho), 361/166 KB. initStream do pac ja e em fluxo; a entrada unica de ~2 MB (demo_08) e que nao acha bloco contiguo. Opcoes: reservar um buffer de ~2,2 MB no boot e usa-lo no initStream; trocar font.ttf por uma fonte menor; StringTexture 256x256 ajustando UVs.

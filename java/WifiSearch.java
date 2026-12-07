@@ -467,21 +467,19 @@ public void scanNetworkDevices() {
         loadingD();
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Enter Server IP");
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        final EditText input = new EditText(this);
-        input.setHint(ServerOnline);
-        final EditText inputNumero = new EditText(this);
-        inputNumero.setHint(String.valueOf(portInt));
-        inputNumero.setInputType(InputType.TYPE_CLASS_NUMBER);
-        layout.addView(input);
-        layout.addView(inputNumero);
-        builder.setView(layout);
+        // teclado proprio (OnScreenKeyboard): o do sistema some ao fechar e nao volta, e no PSP nao abria
+        String[] kbHints = new String[2];
+        kbHints[0] = ServerOnline == null ? "IP / host" : ServerOnline;
+        kbHints[1] = String.valueOf(portInt);
+        boolean[] kbNum = new boolean[2];
+        kbNum[1] = true;
+        final OnScreenKeyboard kb = new OnScreenKeyboard(this, kbHints, null, kbNum);
+        builder.setView(kb.view());
         builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
-                String text = input.getText().toString();
-                String port = inputNumero.getText().toString();
+                String text = kb.getText(0);
+                String port = kb.getText(1);
                 final String ip = text == null || text.isEmpty() ? ServerOnline : text.trim();
                 portInt = port == null || port.isEmpty() || !port.matches("\\d+") ? portInt : Integer.parseInt(port);
                 if (ip == null || ip.isEmpty()) {
@@ -568,13 +566,15 @@ public void scanNetworkDevices() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Enter Device IP");
 
-        final EditText input = new EditText(this);
-        builder.setView(input);
+        String[] kbHints = new String[1];
+        kbHints[0] = "IP";
+        final OnScreenKeyboard kb = new OnScreenKeyboard(this, kbHints, null, null);
+        builder.setView(kb.view());
 
         builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
-                String ip = input.getText().toString();
+                String ip = kb.getText(0);
                 connectToDevice(ip);
             }
         });

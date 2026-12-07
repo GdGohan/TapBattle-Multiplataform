@@ -34,15 +34,21 @@ static void on_motion(const MotionEvent *e, void *user) { (void)user; if (g_stag
 
 #define ARR(v, n) do { if ((v) == NULL) (v) = J2C_NEWARR(int32_t, (n)); } while (0)
 
+#ifdef TCB_NDS
+#define HP(w) Log_wf("heap", "%s: %d KB", w, (int)(ap_plat_heap_used() >> 10))   /* NDS: onde vai o heap do boot (log em sd:/TapBattle/log.txt) */
+#else
+#define HP(w) ((void)0)
+#endif
 static bool boot_stage2(void);
 bool TCB_boot(const char *root) {
   J2C_str_set_main_thread();
   gles_soft_set_scale(gles_soft_scale_default());     /* PC: 960x544; consoles/celular: 480x272 */
   ap_net_init();                           /* sockets do SDK (Windows/3DS/Switch/Vita/Wii U/DC); no PSP e a platform_net_psp.c */
   Typeface_loadDefaultFrom(root);          /* font.ttf (japones) na pasta do jogo */
-  j2c_clinit_all();
+  HP("antes clinit"); j2c_clinit_all(); HP("apos clinit");
   Display_configure(GS_W, GS_H, (float)GS_H / GS_BASE_H);        /* density = escala: os dp da UI do Android acompanham o render */
   if (!GLES_init(GS_W, GS_H)) { Log_e("boot", "GLES_init falhou"); return false; }
+  HP("apos GLES_init");
   Context *ctx = Context_new(root, "com.gdgohan.tapbattle");
   g_ctx = ctx;
   g_activity = touhouflowerstap_new();
@@ -72,13 +78,22 @@ static bool boot_stage2(void) {
   ARR(TCBManajer_TapType, 5); ARR(TCBManajer_TouchesStatus, 5); ARR(TCBManajer_TouchesXPos, 5); ARR(TCBManajer_TouchesYPos, 5);
   ARR(TCBManajer_TouchesXPosGame, 5); ARR(TCBManajer_TouchesYPosGame, 5);
   ARR(TCBManajer__screenoffect_frame, 6); ARR(TCBManajer__screeneffect, 6);
-  touhouflowerstap_pspCreate(g_activity);
+  HP("antes pspCreate"); touhouflowerstap_pspCreate(g_activity); HP("apos pspCreate");
   ARR(TCBManajer_CreatedAct, 31); ARR(TCBManajer_LoadFilter, 31); ARR(TCBManajer_iReqSEBuf, 5);
   if (!TCBManajer_Init((TCBManajer *)g_view->glRenderer->tm, g_gw)) { Log_e("boot", "TCBManajer_Init falhou (gamedata.pac/text00.pac)"); return false; }
+  if (getenv("TCB_DUMP161")) {     /* diagnostico: tabela 161 do gamedata (posicao -> numero do BGM + 1, e se repete) */
+    TCBManajer *tm = (TCBManajer *)g_view->glRenderer->tm; GameData *gd = tm->pGameData;
+    for (int r = 0; r < 70; r++) { int32_t o = gd->piGameDataPos[161] + gd->piGameDataXSize[161] * r; fprintf(stderr, "[T161] %d: bgm=%d loop=%d\n", r, (int)gd->piGameData[o] - 1, (int)gd->piGameData[o + 1]); }
+  }
+  HP("apos TCBManajer_Init");
+#ifdef TCB_MEMTRACE
+  { extern void J2C_mem_trace_top(int); J2C_mem_trace_top(12); }
+#endif
   AndroidGLView_setGlobalWork(g_view, g_gw);
   g_activity->gw = g_gw; g_activity->context = ctx; g_activity->mGLSurfaceView = g_view;
   AndroidGLRender_onSurfaceCreated(g_view->glRenderer, HOST_GL10, NULL);
   AndroidGLRender_onSurfaceChanged(g_view->glRenderer, HOST_GL10, GS_W, GS_H);
+  HP("fim boot_stage2");
   return true;
 }
 

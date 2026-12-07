@@ -34,6 +34,9 @@ Typeface *Typeface_createFromFile(const char *path) {
  * <dir>/font.ttf|.ttc|.otf (ou <dir>/assets/...) para DEFAULT, DEFAULT_BOLD e MONOSPACE.
  * Chamar ANTES de criar Typefaces derivadas (Typeface_create copia a familia). */
 bool Typeface_loadDefaultFrom(const char *dir) {
+#ifdef TCB_NDS_NOFONT
+  (void)dir; Log_wf("Typeface", "NDS: font.ttf (1,7 MB lidos de uma vez) nao carregada; texto fora do latim sai como ?"); return false;   /* heap util do DSi ~13 MB */
+#endif
   static const char *names[] = { "font.ttf", "font.ttc", "font.otf", "assets/font.ttf", "assets/font.ttc", "assets/font.otf" };
   char p[600];
   for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++) {

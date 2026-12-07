@@ -240,6 +240,11 @@ static inline int32_t InputStream_readArray(InputStream *s, uint8_t *buf) {
     return InputStream_readBuf(s, buf, 0, n);
 }
 static inline int32_t InputStream_readAll(InputStream *s, uint8_t *buf) { return InputStream_readBuf(s, buf, 0, 1 << 24); }
+#if defined(HW_RVL) || defined(__wii__)
+/* Wii (libogc): o newlib nao tem select(); a pilha de rede e net_select(). Rotulo de simbolo: independe do cabecalho e do tamanho de s32. */
+extern int j2c_net_select(int, fd_set *, fd_set *, fd_set *, struct timeval *) __asm__("net_select");
+#define select j2c_net_select
+#endif
 static inline int32_t InputStream_available(InputStream *s) {
     if (!s || s->fd < 0) return 0;
 #ifdef __PSP__

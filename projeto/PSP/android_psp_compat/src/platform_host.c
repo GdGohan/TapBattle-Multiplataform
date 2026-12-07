@@ -25,16 +25,27 @@ void ap_plat_log(int level, const char *tag, const char *msg) {
   if (!g_logInit) {
     g_logInit = 1;
 #if !defined(__EMSCRIPTEN__)
+    #if defined(TCB_NDS)
+    const char *lf = "sd:/TapBattle/log.txt";            /* DSi: o cartao e a unica saida de texto completa (a tela do console corta as linhas) */
+#else
     const char *lf = getenv("TCB_LOGFILE"); if (!lf) lf = "log.txt";
+#endif
     if (lf[0] != '-') { g_logf = fopen(lf, "w"); if (g_logf) atexit(tcb_log_close); }
 #endif
   }
   if (g_logf) {
     fprintf(g_logf, "[%c/%s] %s\n", level == LOG_ERROR ? 'E' : level == LOG_WARN ? 'W' : 'I', tag, msg);
+#if defined(TCB_NDS)
+    fflush(g_logf);                                   /* DS: sem console de depuracao; o log no cartao e a unica pista de onde parou */
+#else
     if (level != LOG_INFO || (++g_logN & 31) == 0) fflush(g_logf);
+#endif
   }
   fprintf(stderr, "[%c/%s] %s\n", level == LOG_ERROR ? 'E' : level == LOG_WARN ? 'W' : 'I', tag, msg);
 }
+#if defined(TCB_NDS)
+void ap_plat_log_flush(void) { if (g_logf) fflush(g_logf); }   /* habilita o log do J2C-MEM (weak no j2c_memory.c) */
+#endif
 /* PC: mouse = toque. HOST_NO_TOUCH=1 simula o PSP (cursor do controle sempre visivel). PS2 e Dreamcast nao tem toque nem mouse. */
 #if defined(TCB_PS2) || defined(AP_DC)
 bool ap_plat_has_touch(void) { return false; }
@@ -44,13 +55,21 @@ bool ap_plat_has_touch(void) { const char *e = getenv("HOST_NO_TOUCH"); return !
 #if defined(AP_DC)
 /* KOS: evita clock_gettime/nanosleep (prototipos com struct timespec incompativel entre newlib e KOS). */
 int64_t ap_plat_ticks_ms(void) { return (int64_t)timer_ms_gettime64(); }
+#elif defined(TCB_NDS)
+extern unsigned nds_ms_now(void);                       /* nds_glue.c: tickGetCount() do calico, estendido para 64 bits */
+int64_t ap_plat_ticks_ms(void) { static uint64_t acc; static unsigned last; unsigned n = nds_ms_now(); acc += (unsigned)(n - last); last = n; return (int64_t)acc; }
 #else
 int64_t ap_plat_ticks_ms(void) {
   struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
   return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 #endif
+#if defined(TCB_NDS)
+extern char *fake_heap_end;                              /* calico: fim do heap (DSi ~0x2FF0000) */
+int64_t ap_plat_free_memory(void) { extern int64_t ap_plat_heap_used(void); extern char *fake_heap_start; return (int64_t)(fake_heap_end - fake_heap_start) - ap_plat_heap_used(); }
+#else
 int64_t ap_plat_free_memory(void) { return 64ll << 20; }
+#endif
 #if defined(__GLIBC__)
 #include <malloc.h>
 int64_t ap_plat_heap_used(void) { return (int64_t)mallinfo().uordblks; }
@@ -65,12 +84,18 @@ int64_t ap_plat_heap_used(void) {
   PROCESS_MEMORY_COUNTERS_EX pm; pm.cb = sizeof pm;
   return GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS *)&pm, sizeof pm) ? (int64_t)pm.PrivateUsage : -1;
 }
+#elif defined(TCB_NDS)
+#include <malloc.h>
+int64_t ap_plat_heap_used(void) { struct mallinfo mi = mallinfo(); return (int64_t)mi.uordblks; }   /* newlib */
 #else
 int64_t ap_plat_heap_used(void) { return -1; }   /* macOS/consoles: sem mallinfo portavel */
 #endif
 void ap_plat_exit(void) { exit(0); }
 #if defined(AP_DC)
 void ap_plat_sleep_ms(int ms) { thd_sleep(ms > 0 ? ms : 1); }
+#elif defined(TCB_NDS)
+extern void nds_sleep_ms(int ms);
+void ap_plat_sleep_ms(int ms) { nds_sleep_ms(ms); }
 #else
 void ap_plat_sleep_ms(int ms) { struct timespec t = { ms / 1000, (long)(ms % 1000) * 1000000L }, rest; nanosleep(&t, &rest); }   /* Wii U (wut): com NULL no 2o argumento o nanosleep grava no endereco 0 */
 #endif

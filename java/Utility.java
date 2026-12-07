@@ -1184,11 +1184,39 @@ public class Utility {
         }
     }
     
+    /**
+     * Arquivos da pasta de dados. Com um mod ativo junta os da pasta do mod com os do jogo base (o que o mod nao tem vem do base,
+     * como em AndroidData.getFile), sem repetir nomes. Sem mod e o mesmo que listFiles().
+     */
+    public static File[] listDataFiles(Context context) {
+        File dir = AndroidData.getFile(context, "");
+        File[] own = dir == null ? null : dir.listFiles();
+        if (ModLoader.dir == null) return own;
+        File[] base = AndroidData.getBaseFile(context, "").listFiles();
+        if (base == null) return own;
+        if (own == null) return base;
+        java.util.ArrayList<File> all = new java.util.ArrayList<File>();
+        for (int i = 0; i < own.length; i++) all.add(own[i]);
+        for (int i = 0; i < base.length; i++) {
+            boolean dup = false;
+            for (int j = 0; j < own.length; j++) {
+                if (own[j].getName().equals(base[i].getName())) {
+                    dup = true;
+                    break;
+                }
+            }
+            if (!dup) all.add(base[i]);
+        }
+        File[] out = new File[all.size()];
+        for (int i = 0; i < out.length; i++) out[i] = all.get(i);
+        return out;
+    }
+
     public static int checkCountFiles(String str, int i) {
         int count = 0;
         File dir = AndroidData.getFile(activ, "");
         if (dir != null && dir.isDirectory()) {
-            File[] files = dir.listFiles();
+            File[] files = listDataFiles(activ);
             if (files != null) {
                 for (File file : files) {
                     if (file.getName().startsWith(str) && file.getName().length() == i) {
@@ -1203,7 +1231,7 @@ public class Utility {
     public static int firstSE(int i) {
         File dir = AndroidData.getFile(activ, "");
         if (dir != null && dir.isDirectory()) {
-            File[] files = dir.listFiles();
+            File[] files = listDataFiles(activ);
             if (files != null) {
                 for (File file : files) {
                     if (file.getName().startsWith("se_") && file.getName().split("se_")[1].split("\\.")[0].length() == i) {
@@ -1223,7 +1251,7 @@ public class Utility {
         int count = 0;
         File dir = AndroidData.getFile(activ, "");
         if (dir != null && dir.isDirectory()) {
-            File[] files = dir.listFiles();
+            File[] files = listDataFiles(activ);
             if (files != null) {
                 for (File file : files) {
                     if (file.getName().startsWith("se_") && file.getName().split("se_")[1].split("\\.")[0].length() > 3) {
@@ -1239,7 +1267,7 @@ public class Utility {
         int min = Integer.MAX_VALUE;
         File dir = AndroidData.getFile(activ, "");
         if (dir != null && dir.isDirectory()) {
-            File[] files = dir.listFiles();
+            File[] files = listDataFiles(activ);
             if (files != null) {
                 for (File file : files) {
                     String name = file.getName();
@@ -2570,7 +2598,7 @@ public class Utility {
     try {
         Context context = activ;
         File baseDir = AndroidData.getFile(context, "");
-        File[] files = baseDir.listFiles();
+        File[] files = listDataFiles(context);
         int count = 0;
         if (files != null) {
             for (int i = 0; i < files.length; i++) {

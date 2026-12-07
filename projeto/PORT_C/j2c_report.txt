@@ -1,5 +1,5 @@
-classes: 637  traduzidas: 637  metodos: 3302
-completos: 2603  revisar: 0  parciais: 699
+classes: 640  traduzidas: 640  metodos: 3316
+completos: 2615  revisar: 0  parciais: 701
 
 TODOs por motivo:
      762  metodo de objeto sem tipo
@@ -7,7 +7,7 @@ TODOs por motivo:
      529  campo de objeto sem tipo
      427  metodo desconhecido
      400  metodo de objeto externo
-     208  API externa sem esse metodo
+     210  API externa sem esse metodo
      158  new de classe externa
      132  metodo inexistente
       67  super sem base traduzida
@@ -203,6 +203,7 @@ Por classe (parciais):
   MenuSkin: 2 TODO
   MusicItemClickListener: 2 TODO
   NetSync: 2 TODO
+  OnScreenKeyboard: 2 TODO
   NetworkClientThread: 2 TODO
   touhouflowerstap$2: 2 TODO
   hdatBack: 2 TODO

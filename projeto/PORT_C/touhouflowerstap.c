@@ -429,7 +429,7 @@ int32_t touhouflowerstap_countCardFiles(Context * context) {
     File * dir = AndroidData_getFile(context, "");
     if (((dir != NULL) && File_isDirectory(dir))) {
         {
-        File * * files = File_listFiles(dir);
+        File * * files = Utility_listDataFiles(context);
         if ((files != NULL)) {
             {
             for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {

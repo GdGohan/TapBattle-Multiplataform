@@ -70,7 +70,7 @@ public final class ModLoader {
         String n = filename.replace("\\", "/");
         while (n.startsWith("/")) n = n.substring(1);
         if (n.equals("Mods") || n.startsWith("Mods/")) return base;
-        if (n.length() == 0) return d;
+        if (n.length() == 0) return new File(d.getPath());   // copia: os chamadores (ports em C) liberam o File que recebem, e "dir" e estatico
         File m = new File(d, n);
         if (m.exists() || n.equals("Config") || n.startsWith("Config/") || !base.exists()) return m;
         return base;
@@ -210,6 +210,17 @@ public final class ModLoader {
             new File(d, "Config").mkdirs();
         }
         LogUtil.log("ModLoader: " + (d == null ? "jogo base" : "mod " + act));
+        if (d != null) {
+            // diagnostico: o que o mod traz na pasta de dados (o resto vem do jogo base)
+            String[] need = {"gamedata.pac", "text00.pac", "mk.bin", "save.bin", "char00.pac", "back00.pac"};
+            String sb = "ModLoader dados em " + d.getAbsolutePath() + ":";
+            for (int i = 0; i < need.length; i++) {
+                File nf = new File(d, need[i]);
+                File bf = AndroidData.getBaseFile(ctx, need[i]);
+                sb = sb + " " + need[i] + "=" + (nf.isFile() ? "mod" : (bf.isFile() ? "base" : "AUSENTE"));
+            }
+            LogUtil.log(sb.toString());
+        }
     }
 
     // ------------------------------------------------------------------ tela

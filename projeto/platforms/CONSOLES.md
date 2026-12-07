@@ -13,7 +13,7 @@ A versão M3G é Java, e nenhum destes aparelhos roda Java. Como base, há dois 
 | Wii | 24 + 64 MB | port em C com OpenGL 1.x sobre o GX (OpenGX) | médio; o melhor próximo passo |
 | GameCube | 24 MB + 16 MB de áudio | o mesmo do Wii, com `TCB_LOWMEM` | pouco depois do Wii; memória apertada |
 | Xbox (original) | 64 MB | port em C com SDL (nxdk) | médio; precisa de um backend de vídeo |
-| Nintendo DS | 4 MB | motor do M3G com texturas de 128x128 em tiles (plano) | alto; o jogo completo não cabe |
+| Nintendo DS / DSi | 4 MB (DS) / 16 MB (DSi) | motor inteiro em modo DSi (`platforms/nds`, compila e linka; boot não testado: faltam BIOS/NAND do DSi no melonDS); texturas 8 bpp 128/256 pendentes | alto; DS original não comporta |
 | PS1 | 2 MB + 1 MB de vídeo | núcleo reduzido (PSn00bSDK) | alto; texturas de até 256 e leitura do CD durante o jogo |
 | Nintendo 64 | 4 ou 8 MB | núcleo reduzido (libdragon) | alto; só 4 KB de memória de textura, os lutadores têm de ser cortados em faixas |
 | GBA | 288 KB + 96 KB de vídeo | lógica do M3G em loop reduzido, tiles (plano) | alto; 2 lutadores em 16 ou 256 cores, arte reduzida |

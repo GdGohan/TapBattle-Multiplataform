@@ -1,5 +1,14 @@
 int8_t * Utility_readDataFile__0(Context * context, const char * str) {
     Log_e("Era 3", str);
+    /* Mod ativo: dados essenciais (gamedata.pac, text00.pac, mk.bin...) vindos da pasta de dados do mod (java: Utility.modDataFile). */
+    {
+        File * modFile = Utility_modDataFile(str);
+        if (modFile != NULL) {
+            int8_t * modRes = Utility_getBytes(FileInputStream_new(modFile));
+            free(modFile);
+            if (modRes != NULL) return modRes;
+        }
+    }
     bool z = false;
     File * dataF = File_new(Context_getFilesDir(context));
     File * GameF = AndroidData_getFile(context, "");

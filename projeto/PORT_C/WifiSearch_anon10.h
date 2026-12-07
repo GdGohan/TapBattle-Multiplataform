@@ -5,12 +5,11 @@
 typedef struct WifiSearch_anon10 {
     int32_t __cls;
     WifiSearch *j2c_outer;
-    EditText * input;
-    EditText * inputNumero;
+    OnScreenKeyboard * kb;
 } WifiSearch_anon10;
 
 
 void WifiSearch_anon10___init(WifiSearch_anon10 *self);
-WifiSearch_anon10 *WifiSearch_anon10_new(WifiSearch *j2c_outer, EditText * j2c_cap_input, EditText * j2c_cap_inputNumero);
+WifiSearch_anon10 *WifiSearch_anon10_new(WifiSearch *j2c_outer, OnScreenKeyboard * j2c_cap_kb);
 void WifiSearch_anon10_onClick(WifiSearch_anon10 *self, DialogInterface * dialog, int32_t which);
 #endif

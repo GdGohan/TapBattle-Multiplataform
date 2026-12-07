@@ -11,7 +11,8 @@ PC (Windows/Linux/macOS) NAO precisa: tem CPU/RAM de sobra e o PNG original e se
 converta) para copiar os assets sem mexer.
 
 O que converte: entradas "png" de cada .pac que sejam PNG comum (nao APNG), <= 512x512, com transparencia (>=10% dos pixels)
-e area recortada >= o minimo do perfil (psp/web: 128x128; lowmem: 32x32). Com --opaque tambem converte imagens opacas grandes
+e area recortada >= o minimo do perfil (psp/web: 128x128; lowmem: 32x32). Com --spr (padrao no lowmem) tambem as
+texturas dentro das secoes spr (sprites de demos/cartas). Com --opaque tambem converte imagens opacas grandes
 (fundos), com a perda de 4 bits por canal que o PSP ja tem. O resto (gif, apng, jpg, mp4, cnv/dac/spr/bin, pacs zip/criptografados)
 passa intacto. Rodar de novo sobre a saida e idempotente (PTXC e deixado como esta).
 
@@ -218,15 +219,9 @@ def build_pac(ents):
     return bytes(head + body)
 
 
-def convert_pac(args):
-    src, dst, min_pixels, opaque, verify = args
-    d = open(src, 'rb').read()
-    ents = pac_entries(d)
-    stats = [0, 0, len(d), len(d)]       # convertidas, mantidas, bytes antes, depois
-    if ents is None:
-        shutil.copyfile(src, dst)
-        return src, stats, []
-    out, changed, errs = [], False, []
+def convert_entries(src, ents, min_pixels, opaque, verify, spr, stats, errs):
+    """Converte as entradas png de uma lista (pac ou secao spr). Devolve (nova lista, mudou?)."""
+    out, changed = [], False
     for tag, data in ents:
         if tag[:3] == b'png' and data[:4] == b'\x89PNG':
             e = encode_png(data, min_pixels, opaque)
@@ -236,7 +231,30 @@ def convert_pac(args):
                 out.append((tag, e)); changed = True; stats[0] += 1
                 continue
             stats[1] += 1
+        elif spr and tag[:3] == b'spr':
+            # secao de sprite (mesma tabela do .pac): as texturas dela (ate 512x512 RGBA) sao o maior pico de RAM no NDS/DSi.
+            # O runtime aceita PTXC aqui porque a etiqueta continua "png" (GameData_isTextureEntry -> loadTexture__3).
+            inner = pac_entries(data)
+            if inner is not None:
+                sub, ch = convert_entries(src, inner, min_pixels, opaque, verify, False, stats, errs)
+                if ch:
+                    out.append((tag, build_pac(sub))); changed = True
+                    continue
         out.append((tag, data))
+    return out, changed
+
+
+def convert_pac(args):
+    src, dst, min_pixels, opaque, verify = args[:5]
+    spr = args[5] if len(args) > 5 else False
+    d = open(src, 'rb').read()
+    ents = pac_entries(d)
+    stats = [0, 0, len(d), len(d)]       # convertidas, mantidas, bytes antes, depois
+    if ents is None:
+        shutil.copyfile(src, dst)
+        return src, stats, []
+    errs = []
+    out, changed = convert_entries(src, ents, min_pixels, opaque, verify, spr, stats, errs)
     if not changed:
         shutil.copyfile(src, dst)
         return src, stats, errs
@@ -269,6 +287,7 @@ def main():
     ap.add_argument('--keep', action='append', default=[], metavar='GLOB', help='.pac (nome) que NAO deve ser convertido (ex.: char*.pac para manter paletas por PNG)')
     ap.add_argument('--opaque', action='store_true', help='converte tambem imagens opacas grandes (fundos)')
     ap.add_argument('--verify', action='store_true', help='confere cada textura convertida contra o PNG original')
+    ap.add_argument('--spr', action='store_true', help='converte tambem as texturas dentro das secoes spr (padrao no perfil lowmem)')
     a = ap.parse_args()
     src, dst = os.path.abspath(a.src), os.path.abspath(a.dst)
     if src == dst:
@@ -281,7 +300,7 @@ def main():
         for f in files:
             s, t = os.path.join(root, f), os.path.join(dst, rel, f)
             if minpx is not None and f.lower().endswith('.pac') and not any(fnmatch.fnmatch(f, g) for g in a.keep):
-                jobs.append((s, t, minpx, a.opaque, a.verify))
+                jobs.append((s, t, minpx, a.opaque, a.verify, a.spr or a.profile == 'lowmem'))
             else:
                 copies.append((s, t))
     for s, t in copies:

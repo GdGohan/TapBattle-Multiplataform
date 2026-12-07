@@ -100,6 +100,7 @@ bool Utility_compareBinaryMD5(int8_t * data1, int8_t * data2);
 bool Utility_fileExists(const char * str);
 FileInputStream * Utility_getFileIn__0(const char * str);
 FileInputStream * Utility_getFileIn__1(File * file);
+File * * Utility_listDataFiles(Context * context);
 int32_t Utility_checkCountFiles(const char * str, int32_t i);
 int32_t Utility_firstSE(int32_t i);
 int32_t Utility_countSE(int32_t i);
