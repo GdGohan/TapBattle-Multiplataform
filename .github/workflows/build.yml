@@ -101,7 +101,7 @@ jobs:
         working-directory: projeto/PSP/android_psp_compat
         run: make -f Makefile.game_host SAN= -j"$(nproc)"
 
-      - name: Regressão: extração DAC grava .dac.txt
+      - name: "Regressão: extração DAC grava .dac.txt"
         working-directory: projeto/PSP/android_psp_compat
         run: HOST_TEST_DAC_DUMP=1 ./tcb_host
 
