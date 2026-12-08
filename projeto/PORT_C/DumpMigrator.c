@@ -171,7 +171,7 @@ void DumpMigrator_migrateDir(File * dir, File * packRoot, const char * pac, File
     }
 }
 
-/* completo: 0 TODO */
+/* parcial: 28 TODO */
 void DumpMigrator_migrateText(File * f, File * dir, File * packRoot, const char * pac, const char * folderPack, File * backupRoot, Result * r) {
     const char * name = File_getName(f);
     const char * lower = Str_toLower(name);
@@ -313,6 +313,7 @@ const char * DumpMigrator_folderPackForCnv(const char * folderPack, const char *
     return folderPack;
 }
 
+/* parcial: 6 TODO */
 int8_t * DumpMigrator_buildLegacyDac(const char * text) {
     int32_t max = -1;
     if (text != NULL) {
@@ -408,7 +409,7 @@ const char * DumpMigrator_verify(int32_t segKind, const char * folderPack, const
     }
 }
 
-/* completo: 0 TODO */
+/* parcial: 7 TODO */
 void DumpMigrator_migrateSpr(File * sprDir, File * packRoot, File * backupRoot, Result * r) {
     File * * files = File_listFiles(sprDir);
     if ((files == NULL)) {

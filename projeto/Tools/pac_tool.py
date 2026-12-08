@@ -26,7 +26,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-DEFAULT_JAR = os.path.join(ROOT, 'projeto', 'Tools', 'pac_tool', 'build', 'PacTool.jar')
+# Relativo a este arquivo (Tools/): vale no layout git (repo > projeto/) e no ZIP.
+DEFAULT_JAR = os.path.join(HERE, 'pac_tool', 'build', 'PacTool.jar')
 
 TEXT_SOURCES = ('.bin.txt', '.cnv.txt', '.dac.txt')
 BIN_TYPES = {
@@ -73,11 +74,26 @@ def build(pack_dir, out_pac, jar):
     run(jar, 'build', pack_dir, out_pac)
 
 
+def is_textual_bin(path):
+    """True se o .bin é texto-fonte BIN_CNV_ (mesmo critério do PacBuilder.isTextualBin)."""
+    try:
+        with open(path, 'rb') as src:
+            head = src.read(64)
+    except OSError:
+        return False
+    p = 3 if head.startswith(b'\xef\xbb\xbf') else 0
+    while p < len(head) and head[p:p + 1] in (b' ', b'\t', b'\r', b'\n'):
+        p += 1
+    return head[p:p + 8] == b'BIN_CNV_'
+
+
 def build_all(dump_dir, out_dir, jar):
     """Compila cada subpasta de Dump (gamedata, char00, ...) para out_dir/<nome>.pac."""
     # PacBuilder compila texto quando o arquivo termina em .bin.txt. Alguns
-    # mods distribuem o mesmo BIN_CNV_ textual como *.bin; normalize uma cópia
-    # para não alterar a árvore de origem.
+    # mods distribuem o mesmo BIN_CNV_ textual como *.bin. Regra (igual ao Java):
+    #  - .bin textual sem .bin.txt ao lado: vira .bin.txt (é a fonte);
+    #  - .bin textual com .bin.txt: o .bin.txt é a fonte e o .bin textual é descartado.
+    # Tudo acontece numa cópia; a árvore de origem não muda.
     with tempfile.TemporaryDirectory(prefix='tcb-pac-normalize-') as work:
         normalized = os.path.join(work, 'Dump')
         shutil.copytree(dump_dir, normalized)
@@ -86,12 +102,13 @@ def build_all(dump_dir, out_dir, jar):
                 if not name.lower().endswith('.bin'):
                     continue
                 path = os.path.join(root, name)
-                with open(path, 'rb') as src:
-                    is_text = src.read(32).lstrip().startswith(b'BIN_CNV_')
-                if is_text:
-                    target = path + '.txt'
-                    if os.path.exists(target):
-                        raise PacToolError('Dump contém .bin textual e .bin.txt simultâneos: ' + path)
+                if not is_textual_bin(path):
+                    continue
+                target = path + '.txt'
+                if os.path.exists(target) or any(
+                        n.lower() == (name + '.txt').lower() for n in files):
+                    os.remove(path)
+                else:
                     os.replace(path, target)
         run(jar, 'buildall', normalized, out_dir)
 
@@ -129,9 +146,8 @@ def has_text_sources(folder):
             # O Dump pode manter o nome binário apesar de conter texto-fonte.
             if low.endswith('.bin'):
                 try:
-                    with open(os.path.join(root, f), 'rb') as src:
-                        if src.read(32).lstrip().startswith(b'BIN_CNV_'):
-                            return True
+                    if is_textual_bin(os.path.join(root, f)):
+                        return True
                 except OSError:
                     pass
     return False
@@ -159,6 +175,8 @@ def pack_folder(folder, is_spr=False):
         if low.endswith(TEXT_SOURCES):
             raise PacToolError('fonte textual do PacBuilder: ' + full)
         typ = (SPR_TYPES if is_spr else BIN_TYPES).get(ext)
+        if typ == b'bin\0' and is_textual_bin(full):
+            raise PacToolError('BIN textual sem compilação (rode o PacTool antes): ' + full)
         if typ:
             with open(full, 'rb') as f:
                 entries.append((typ, f.read()))

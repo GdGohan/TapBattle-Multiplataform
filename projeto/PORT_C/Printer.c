@@ -1,7 +1,7 @@
 /* j2c v4: Printer */
 #include "j2c_all.h"
 
-static void Printer_appendFormat(Printer * self, const char * fmt);
+static void Printer_appendFormat(Printer * self, const char * fmt) ;
 
 static void Printer_appendFormat(Printer * self, const char * fmt) {
     if (self == NULL || self->buf == NULL || fmt == NULL) return;
@@ -34,7 +34,6 @@ static void Printer_appendFormat(Printer * self, const char * fmt) {
     }
 }
 
-
 void Printer___init(Printer * self, OutputStream * os) {
     if (self == NULL) return;
     self->out = (PrintStream *)(void *)os;
@@ -61,6 +60,7 @@ void Printer_indent(Printer *self, int32_t delta) {
     }
 }
 
+/* parcial: 2 TODO */
 void Printer_println__0(Printer * self) {
     if (self == NULL) return;
     OutputStream * out = (OutputStream *)(void *)self->out;
@@ -86,11 +86,13 @@ bool Printer_hasPendingLine(Printer *self) {
     return (J2CSB_len(self->buf) > 0);
 }
 
+/* parcial: 2 TODO */
 Printer * Printer_writef(Printer * self, const char * fmt) {
     Printer_appendFormat(self, fmt);
     return self;
 }
 
+/* parcial: 2 TODO */
 void Printer_writelnf(Printer * self, const char * fmt) {
     Printer_appendFormat(self, fmt);
     Printer_println__0(self);

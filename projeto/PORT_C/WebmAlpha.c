@@ -55,7 +55,7 @@ WebmAlpha * WebmAlpha_scan(int8_t * d, int32_t off, int32_t len) {
     return WebmAlpha_scanImpl(d, off, (off + len));
 }
 
-/* parcial: 5 TODO */
+/* parcial: 17 TODO */
 WebmAlpha * WebmAlpha_scanImpl(int8_t * d, int32_t pos, int32_t end) {
     int64_t scaleNs = 1000000LL;
     int64_t clusterTc = 0;

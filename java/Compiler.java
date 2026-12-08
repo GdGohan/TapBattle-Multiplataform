@@ -4,6 +4,7 @@ import java.io.*;
 import java.util.*;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import com.zue.gd.util.DumpCompleteness;
 import com.gdgohan.tapbattle.apk.*;
 
 public class Compiler extends GameData {
@@ -45,15 +46,6 @@ public class Compiler extends GameData {
     }
 
     /** Pasta existente mas vazia pode ser sobra de uma extração interrompida. */
-    private boolean hasDumpFiles(File folder) {
-        File[] children = folder.listFiles();
-        if (children == null) return false;
-        for (File child : children) {
-            if (child.isFile() && !child.getName().equalsIgnoreCase(DumpMigrator.MARKER)) return true;
-            if (child.isDirectory() && hasDumpFiles(child)) return true;
-        }
-        return false;
-    }
 
     /** Fallback de segurança: manter o jogo inicializável se o Dump falhar. */
     private GameData loadOriginalPac(GlobalWork gw, String pacName, int cnvType, int loadFilter) {
@@ -179,16 +171,26 @@ public class Compiler extends GameData {
       try {
             File projectFolder = new File(MainPath + sufix, pacName);
 
-            if (!projectFolder.isDirectory() || !hasDumpFiles(projectFolder)) {
+            // Formato antigo primeiro (com backup); depois o preenchimento não mistura formatos.
+            DumpMigrator.migrateIfNeeded(projectFolder, pacName);
+            // Completo = todos os arquivos que o PAC produz existem (manifesto .dumpfiles).
+            // Pasta ausente, parcial ou sem manifesto: extrai o PAC numa temporária e copia
+            // só os segmentos que faltam. Arquivos já existentes (inclusive os editados
+            // pelo usuário) nunca são sobrescritos.
+            if (!DumpCompleteness.isComplete(projectFolder)) {
                 // Usa o mesmo caminho de resolução do jogo: mod ativo, base e
                 // assets; também remove a cifra gdgohan antes de extrair.
-                byte[] pacBytes = readPacBytes(pacName);
-                PacExtractor.extract(sufix, MainPath, pacName + ".pac", pacBytes);
+                final byte[] pacBytes = readPacBytes(pacName);
+                final String tmpSufix = sufix + ".fill";
+                DumpCompleteness.fillMissing(projectFolder, new File(MainPath + tmpSufix, pacName),
+                        new DumpCompleteness.Extractor() {
+                            public void run() throws Exception {
+                                PacExtractor.extract(tmpSufix, MainPath, pacName + ".pac", pacBytes);
+                            }
+                        });
                 waitForExtraction(pacName); // Aguarda arquivos reais, não só a existência da pasta
-            } else {
-                DumpMigrator.migrateIfNeeded(projectFolder, pacName);   // converte (com backup) se for formato antigo
-                cleanProjectFolder(MainPath + sufix, pacName);
             }
+            cleanProjectFolder(MainPath + sufix, pacName);
 
             // COMPILA SEMPRE, inclusive logo depois da extração: sem isto o
             // primeiro uso do modo Dump carregava só os .txt (InitFromFolder lê

@@ -11,7 +11,8 @@ JAVA_DIR="${JAVA_DIR:-$ROOT/../java}"
 OUT="${OUT:-$ROOT/PORT_C}"
 COMPAT="$ROOT/PSP/android_psp_compat/include"
 PY="${J2C_VENV:-/home/ubuntu/venv}/bin/python"
-CF="-std=gnu99 -Werror=implicit-function-declaration -I$OUT -I$OUT/include -I$COMPAT"
+# src/ e third_party/ da camada: gles_stereo.h, etc. (sem eles, 5 arquivos falhavam)
+CF="-std=gnu99 -Werror=implicit-function-declaration -I$OUT -I$OUT/include -I$COMPAT -I$ROOT/PSP/android_psp_compat/src -I$ROOT/PSP/android_psp_compat/third_party"
 
 if [ "${1:-}" != "--check" ]; then
   echo "== traduzindo $JAVA_DIR -> $OUT"

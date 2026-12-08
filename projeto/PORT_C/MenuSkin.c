@@ -49,16 +49,19 @@ bool MenuSkin_has(Context * c, const char * name) {
     return (MenuSkin_bitmap(c, name) != NULL);
 }
 
+/* completo: 0 TODO */
 Drawable * MenuSkin_bar(Context * c, const char * name) {
     Bitmap * b = MenuSkin_bitmap(c, name);
     return b ? SliceDrawable_new(b, ms_caps(name), 0.0f) : NULL;
 }
 
+/* completo: 0 TODO */
 Drawable * MenuSkin_panel(Context * c, const char * name, float scale) {
     Bitmap * b = MenuSkin_bitmap(c, name);
     return b ? SliceDrawable_new(b, ms_caps(name), scale) : NULL;
 }
 
+/* parcial: 2 TODO */
 Drawable * MenuSkin_button(Context * c, const char * name) {
     return MenuSkin_bar(c, name);
 }

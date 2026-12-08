@@ -2,6 +2,18 @@
 #include "j2c_all.h"
 #define MK_SCALE 0.72f   /* os menus foram feitos para um celular com 360 dp de altura; aqui sao 272 */
 
+static Drawable * mk_grad(int32_t top, int32_t bottom, int32_t stroke, float strokePx, float radiusPx) ;
+
+/* Drawables do menu no toolkit de UI do port: Slant (Drawable proprio com Path/Paint) e a lista de estados com int[] viram GradientDrawable/StateListDrawable nativos. */
+static Drawable * mk_grad(int32_t top, int32_t bottom, int32_t stroke, float strokePx, float radiusPx) {
+    Drawable * g = GradientDrawable_new();
+    ColorInt cs[2] = { (ColorInt)top, (ColorInt)bottom };
+    GradientDrawable_setColors(g, 0, cs, 2);
+    GradientDrawable_setCornerRadius(g, radiusPx);
+    if (strokePx > 0) { GradientDrawable_setStroke(g, (int)(strokePx + 0.5f), (ColorInt)stroke); }
+    return g;
+}
+
 int32_t MenuKit_ACCENT;
 int32_t MenuKit_BLUE;
 int32_t MenuKit_GOLD;
@@ -41,6 +53,7 @@ void MenuKit_runOnUi(Runnable * r) {
     }
 }
 
+/* parcial: 3 TODO */
 const char * MenuKit_tr(const char * en, const char * pt) {
     return ("pt" ? pt : en);
 }
@@ -216,6 +229,7 @@ int32_t MenuKit_naturalCompare(const char * a, const char * b) {
     return ((Str_len(a) - i) - (Str_len(b) - j));
 }
 
+/* completo: 0 TODO */
 J2CList * MenuKit_listImages(File * dir) {
     J2CList * out = J2CList_new();
     if (((dir == NULL) || (!File_isDirectory(dir)))) {
@@ -301,15 +315,7 @@ GradientDrawable * MenuKit_shape(int32_t color, float radiusPx) {
     return g;
 }
 
-/* Drawables do menu no toolkit de UI do port: Slant (Drawable proprio com Path/Paint) e a lista de estados com int[] viram GradientDrawable/StateListDrawable nativos. */
-static Drawable * mk_grad(int32_t top, int32_t bottom, int32_t stroke, float strokePx, float radiusPx) {
-    Drawable * g = GradientDrawable_new();
-    ColorInt cs[2] = { (ColorInt)top, (ColorInt)bottom };
-    GradientDrawable_setColors(g, 0, cs, 2);
-    GradientDrawable_setCornerRadius(g, radiusPx);
-    if (strokePx > 0) { GradientDrawable_setStroke(g, (int)(strokePx + 0.5f), (ColorInt)stroke); }
-    return g;
-}
+/* parcial: 2 TODO */
 Drawable * MenuKit_pressable(int32_t normal, int32_t pressed, float radiusPx) {
     StateListDrawable * s = StateListDrawable_new();
     StateListDrawable_addState(s, State_PRESSED, MenuKit_shape(pressed, radiusPx));
@@ -323,14 +329,17 @@ Drawable * MenuKit_skinned(Context * c, const char * name, Drawable * fallback) 
     return ((d != NULL) ? d : fallback);
 }
 
+/* completo: 0 TODO */
 Drawable * MenuKit_slant(Context * c, int32_t top, int32_t bottom, int32_t stroke, float strokeDp, float skewDp) {
     return mk_grad(top, bottom, stroke, MenuKit_dp(c, strokeDp), MenuKit_dp(c, skewDp));
 }
 
+/* completo: 0 TODO */
 Drawable * MenuKit_plate(Context * c, int32_t top, int32_t bottom, int32_t stroke, float skewDp) {
     return mk_grad(top, bottom, stroke, MenuKit_dp(c, 1.5f), MenuKit_dp(c, skewDp));
 }
 
+/* parcial: 2 TODO */
 Drawable * MenuKit_slantPressable(Context * c, int32_t topN, int32_t botN, int32_t topP, int32_t botP, int32_t stroke, float strokeDp, float skewDp) {
     StateListDrawable * s = StateListDrawable_new();
     StateListDrawable_addState(s, State_PRESSED, mk_grad(topP, botP, stroke, MenuKit_dp(c, strokeDp), MenuKit_dp(c, skewDp)));
@@ -338,6 +347,7 @@ Drawable * MenuKit_slantPressable(Context * c, int32_t topN, int32_t botN, int32
     return s;
 }
 
+/* completo: 0 TODO */
 Drawable * MenuKit_panelBackground(Context * c) {
     Drawable * d = MenuSkin_panel(c, "panel", (MenuKit_dp(c, 1.0f) * 0.9f));
     return ((d != NULL) ? d : mk_grad(0xF0176B91, 0xF00A2C45, MenuKit_BLUE, MenuKit_dp(c, 2.0f), MenuKit_dp(c, 10.0f)));

@@ -1,25 +1,26 @@
-classes: 640  traduzidas: 640  metodos: 3316
-completos: 2643  revisar: 0  parciais: 673
+classes: 642  traduzidas: 642  metodos: 3332
+completos: 2639  revisar: 0  parciais: 693
 
 TODOs por motivo:
-     724  nome desconhecido
-     715  metodo de objeto sem tipo
-     444  campo de objeto sem tipo
-     428  metodo desconhecido
+     754  nome desconhecido
+     744  metodo de objeto sem tipo
+     531  campo de objeto sem tipo
+     427  metodo desconhecido
      350  metodo de objeto externo
-     208  API externa sem esse metodo
-     136  new de classe externa
+     212  API externa sem esse metodo
+     138  new de classe externa
      132  metodo inexistente
       67  super sem base traduzida
       56  API externa sem stub
       53  campo inexistente
       51  campo externo estatico
       33  campo estatico inexistente
-      17  close de recurso sem stub
+      24  close de recurso sem stub
       15  campo de objeto externo
       14  campo desconhecido
       13  metodo estatico desconhecido
-       8  System.println
+       9  System.println
+       8  Arrays.equals
        6  builder Android externo
        4  Arrays.asList
        3  Arrays.toString
@@ -37,7 +38,7 @@ TODOs por motivo:
        1  instancia externa indisponivel
 
 Por classe (parciais):
-  VideoTexture: 543 TODO
+  VideoTexture: 547 TODO
   GL20: 338 TODO
   Graphics2D: 175 TODO
   smap: 101 TODO
@@ -45,39 +46,42 @@ Por classe (parciais):
   CharStore: 80 TODO
   AlphaDecoder: 69 TODO
   touhouflowerstap: 69 TODO
+  TCBManajer: 66 TODO
   WifiSearch: 62 TODO
   MainActivity: 60 TODO
   FileAccessHelper: 56 TODO
-  TCBManajer: 54 TODO
   AndroidData: 52 TODO
+  NewMenu: 48 TODO
   SoundEffect: 42 TODO
   offscreen: 42 TODO
+  DumpMigrator: 41 TODO
   ForegroundService: 38 TODO
   OnlineSearch: 38 TODO
   ImageDecoder: 35 TODO
   SketchwareUtil: 34 TODO
+  HttpControl: 34 TODO
   touhouflowerstap$1: 33 TODO
   ExtraModes: 30 TODO
   NewsData: 29 TODO
+  Utility: 28 TODO
   DatExtractor: 28 TODO
   MainActivity_anon6_anon1: 27 TODO
   CharT: 25 TODO
   OnlineStoreActivity: 25 TODO
-  NewMenu: 24 TODO
+  SagaCarouselView: 23 TODO
   Video_anon1_anon1: 23 TODO
   Video_anon2_anon1: 23 TODO
   Video_anon6_anon1: 23 TODO
-  Utility: 22 TODO
   XMLBattleAnimationEngine: 21 TODO
-  BinExtractor: 20 TODO
+  BinExtractor: 21 TODO
   touhouflowerstap$1_anon1: 20 TODO
-  SagaCarouselView: 19 TODO
   OutlineText: 18 TODO
-  HttpControl: 18 TODO
   ConnectionActivity: 17 TODO
+  WebmAlpha: 17 TODO
   ActExtractor: 17 TODO
   MenuKit: 16 TODO
-  DbExtractor: 15 TODO
+  DbExtractor: 16 TODO
+  PacBuilder: 15 TODO
   AndroidGLView: 14 TODO
   Screen: 14 TODO
   StoryMode: 14 TODO
@@ -86,29 +90,30 @@ Por classe (parciais):
   hdatChar: 13 TODO
   BluetoothConnect: 13 TODO
   Listview1Adapter: 13 TODO
+  ModLoader: 12 TODO
   NinePatchLoader: 12 TODO
   BluetoothsearchActivity: 12 TODO
   AndroidGLModel: 11 TODO
   Compiler: 11 TODO
   ConnectionManajer: 11 TODO
+  IndexedImageHelper: 11 TODO
   TCBMan_2: 11 TODO
+  PacSpriteReader: 11 TODO
   DacExtractor: 11 TODO
   OnlineLobbyClient: 10 TODO
+  SprExtractor: 10 TODO
   BluetoothSearch_anon1: 10 TODO
   Video_anon1_anon1_anon1: 10 TODO
   Video_anon2_anon1_anon1: 10 TODO
   Video_anon6_anon1_anon1: 10 TODO
   XMLBattleAnimationEngine_anon10: 10 TODO
   AndroidGLTexture: 9 TODO
-  IndexedImageHelper: 9 TODO
   Picker: 9 TODO
   Carousel: 9 TODO
   MusicPlayerActivity: 9 TODO
   ShadowBlob: 9 TODO
   hdatGD: 9 TODO
-  SprExtractor: 9 TODO
   MainActivity_anon5: 9 TODO
-  ModLoader: 8 TODO
   StageLimit: 8 TODO
   ThreePartDrawable: 8 TODO
   GdtExtractor: 8 TODO
@@ -137,17 +142,15 @@ Por classe (parciais):
   AndroidGLRender: 5 TODO
   BluetoothServerThread: 5 TODO
   ItemdataAdapter: 5 TODO
+  GameData: 5 TODO
   StringTexture: 5 TODO
-  WebmAlpha: 5 TODO
   HdatTabela: 5 TODO
-  PacBuilder: 5 TODO
   SprBuilder: 5 TODO
   SoundEffect_anon2_anon1: 5 TODO
   GamepadInput: 4 TODO
   Slant: 4 TODO
   PreBattle: 4 TODO
   VideoLog: 4 TODO
-  PacSpriteReader: 4 TODO
   BuildBinary: 4 TODO
   BluetoothController: 4 TODO
   ConnectionActivity_anon1: 4 TODO
@@ -174,8 +177,10 @@ Por classe (parciais):
   LogUtil: 3 TODO
   Slice: 3 TODO
   TournamentBracketView: 3 TODO
+  ExtrasParser: 3 TODO
   CnvBuilder: 3 TODO
   CnvExtractor: 3 TODO
+  PacExtractor: 3 TODO
   OnlineSearch_anon1: 3 TODO
   OnlineStoreActivity_anon2: 3 TODO
   OnlineStoreActivity_anon5: 3 TODO
@@ -184,7 +189,7 @@ Por classe (parciais):
   BitmapTextRenderer: 2 TODO
   CompilerSpriteData: 2 TODO
   Config: 2 TODO
-  GameData: 2 TODO
+  SpriteData: 2 TODO
   Gate: 2 TODO
   ImageLoader: 2 TODO
   Backdrop: 2 TODO
@@ -202,7 +207,6 @@ Por classe (parciais):
   BinBuilder: 2 TODO
   ConnectThread: 2 TODO
   ConnectedThread: 2 TODO
-  PacExtractor: 2 TODO
   ErrorReporter: 2 TODO
   AndroidData_anon2: 2 TODO
   CharStore_anon5: 2 TODO
@@ -226,11 +230,11 @@ Por classe (parciais):
   Swap: 1 TODO
   Video: 1 TODO
   a: 1 TODO
-  ExtrasParser: 1 TODO
   BinBuilder_2: 1 TODO
   CnvBuilder_2: 1 TODO
   DacWriterCore_2: 1 TODO
   Text00Builder_2: 1 TODO
+  DumpCompleteness: 1 TODO
   AndroidGLView_anon1: 1 TODO
   CharStore_anon6: 1 TODO
   Picker_anon5: 1 TODO

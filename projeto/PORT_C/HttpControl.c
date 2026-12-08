@@ -41,7 +41,7 @@ HttpEntity * HttpControl_connect(HttpUriRequest * httpUriRequest) {
     return NULL;
 }
 
-/* parcial: 1 TODO */
+/* parcial: 17 TODO */
 int8_t * HttpControl_connectGetBinary(const char * str) {
     FileInputStream * volatile fileInputStream;
     FileOutputStream * volatile fileOutputStream;

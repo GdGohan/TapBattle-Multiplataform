@@ -23,7 +23,9 @@ import tempfile
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+# java/ fica dentro de projeto/ (HERE = projeto/Tools/pac_tool). Caminho relativo a
+# esta pasta: funciona no layout do repositório git (raiz > projeto/) e no ZIP do projeto.
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 JAVA = os.path.join(ROOT, 'java')
 DEFAULT_JAR = os.path.join(HERE, 'build', 'PacTool.jar')
 

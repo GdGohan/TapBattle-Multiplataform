@@ -1,9 +1,7 @@
 /* j2c v4: LogUtil */
 #include "j2c_all.h"
-#include <string.h>
 
-File * LogUtil_LOG_FILE;
-bool LogUtil_start;
+static void LogUtil_writeLine(File *f, const char *msg) ;
 
 static void LogUtil_writeLine(File *f, const char *msg) {
     if (f != NULL && File_getParentFile(f) != NULL) File_mkdirs(File_getParentFile(f));
@@ -16,6 +14,8 @@ static void LogUtil_writeLine(File *f, const char *msg) {
     }
 }
 
+File * LogUtil_LOG_FILE;
+bool LogUtil_start;
 void LogUtil___init(LogUtil *self) {
     if (!self) return;
 }
@@ -28,15 +28,18 @@ LogUtil *LogUtil_new(void) {
     return self;
 }
 
+/* parcial: 1 TODO */
 void LogUtil_log(const char *msg) {
     if ((LogUtil_LOG_FILE == NULL)) LogUtil_LOG_FILE = AndroidData_getBaseFile(Utility_activ, "logcrash.txt");
     LogUtil_writeLine(LogUtil_LOG_FILE, msg);
 }
 
+/* parcial: 1 TODO */
 void LogUtil_log2(const char *msg) {
     LogUtil_writeLine(AndroidData_getBaseFile(Utility_activ, "logError.txt"), msg);
 }
 
+/* parcial: 1 TODO */
 void LogUtil_logDebug(const char *msg, const char *str) {
     LogUtil_writeLine(AndroidData_getBaseFile(Utility_activ, J2C_concat(str, ".txt")), msg);
 }
@@ -45,3 +48,4 @@ void LogUtil__clinit(void) {
     LogUtil_LOG_FILE = NULL;
     LogUtil_start = false;
 }
+

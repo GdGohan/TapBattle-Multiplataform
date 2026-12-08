@@ -1,13 +1,12 @@
 /* j2c v4: CharStore */
 #include "j2c_all.h"
 
-static int CharStore_cmpId(const void *a, const void *b);
+static int CharStore_cmpId(const void *a, const void *b) ;
 
 static int CharStore_cmpId(const void *a, const void *b) {
     const CatalogEntry *x = *(CatalogEntry * const *)a, *y = *(CatalogEntry * const *)b;
     return (x ? x->id : 0) - (y ? y->id : 0);
 }
-
 
 bool CharStore_loaded;
 bool CharStore_pause;
@@ -83,6 +82,7 @@ void CharStore_onCreate(CharStore *self, Bundle * b) {
     (CharStore_loaded = true);
 }
 
+/* parcial: 1 TODO */
 void CharStore_mergeCatalogs(CharStore *self) {
     /* Java: copia CHAR_CATALOG e CARD_CATALOG, ordena cada um por id e junta (personagens primeiro). */
     int32_t nc = (int32_t)J2C_ALEN(self->CHAR_CATALOG), nk = (int32_t)J2C_ALEN(self->CARD_CATALOG);

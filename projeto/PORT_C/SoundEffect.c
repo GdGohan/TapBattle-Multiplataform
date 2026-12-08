@@ -348,6 +348,7 @@ int8_t * SoundEffect_toPcm16(SoundEffect *self, int8_t * d, WavInfo * w, int32_t
     return out;
 }
 
+/* completo: 0 TODO */
 void SoundEffect_ensureVoices(SoundEffect *self) {
     if ((self->at == NULL)) {
         {
@@ -413,6 +414,7 @@ AudioTrack * SoundEffect_trackFor(SoundEffect *self, int32_t voice, int32_t rate
     return nt;
 }
 
+/* completo: 0 TODO */
 void SoundEffect_playVoice(SoundEffect *self, int32_t voice) {
     /* J2C_REVIEW: try/catch aproximado */
     /* Port: le o PCM e o marca em uso na mesma secao critica de releaseAudio (ver se_release_pcm). */
@@ -646,6 +648,7 @@ void SoundEffect_playAudioMP(SoundEffect *self, int32_t i, float volume) {
     Thread_start(t);
 }
 
+/* completo: 0 TODO */
 void SoundEffect_releaseAudio(SoundEffect *self) {
     /* Port: libera os PCM (o Java so soltava as referencias para o GC). Ver se_release_pcm no inicio do arquivo. */
     ap_plat_audio_lock();
@@ -715,6 +718,7 @@ void SoundEffect_stopSE(SoundEffect *self) {
     }
 }
 
+/* parcial: 14 TODO */
 int32_t SoundEffect_load(SoundEffect *self, Context *context, const char *str) {
     /* Java: i = Integer.parseInt(str.substring(3)); SoundPool.load(asset "<str>.ogg", senao "_0" -> "_"); soundPoolMap[i] = id. */
     if (!self || !context || !str || Str_len(str) < 4) return -1;
@@ -741,6 +745,7 @@ int32_t SoundEffect_load(SoundEffect *self, Context *context, const char *str) {
     return i;
 }
 
+/* completo: 0 TODO */
 const char * SoundEffect_copyAssetToInternal(SoundEffect *self, Context * context, const char * filename) {
     /* J2C_REVIEW: try/catch aproximado */
     File * outFile = File_new2(Context_getCacheDir(context), filename);
@@ -775,6 +780,7 @@ void SoundEffect_MPControl(SoundEffect *self, int32_t i) {
     }
 }
 
+/* completo: 0 TODO */
 void SoundEffect_refreshAudioDac(SoundEffect *self) {
     File * file = AndroidData_getFile(Utility_activ, "Config/Audio.dac");
     int64_t m = (File_isFile(file) ? File_lastModified(file) : (-1LL));
@@ -1008,6 +1014,7 @@ void SoundEffect_playSE(SoundEffect *self, int32_t i, float f) {
     }
 }
 
+/* completo: 0 TODO */
 void SoundEffect_MPControlNonStatic(SoundEffect *self, int32_t i) {
     if (VideoIndex_hasSe(Utility_activ, i)) {
         SoundEffect_MPControlNonStaticSlow(self, i);
@@ -1114,6 +1121,7 @@ void SoundEffect_MPControlNonStaticSlow(SoundEffect *self, int32_t i) {
     }
 }
 
+/* parcial: 14 TODO */
 void SoundEffect_playBgm(SoundEffect *self, Context * context, const char * str, float f, bool z) {
     Throwable * th;
     if ((f == 0)) {
@@ -1177,6 +1185,7 @@ void SoundEffect_playBgm(SoundEffect *self, Context * context, const char * str,
     SoundEffect_MPControlNonStaticBGSE(self, SoundEffect_BGSE, SoundEffect_SEBG);
 }
 
+/* parcial: 14 TODO */
 void SoundEffect_playBgm2(SoundEffect *self, Context * context, const char * str, float f, bool z) {
     Log_e("Era 5", str);
     if ((f == 0)) {
@@ -1224,6 +1233,7 @@ void SoundEffect_playBgm2(SoundEffect *self, Context * context, const char * str
     MediaPlayer_setOnCompletionListener(self->mp, NULL, NULL);   /* onCompletion() e vazio no Java; self nao e funcao */
 }
 
+/* completo: 0 TODO */
 void SoundEffect_MPControlNonStaticBG(SoundEffect *self, const char * str) {
     if (VideoIndex_hasBg(Utility_activ, str)) {
         SoundEffect_MPControlNonStaticBGSlow(self, str);
@@ -1316,6 +1326,7 @@ void SoundEffect_MPControlNonStaticBGSlow(SoundEffect *self, const char * str) {
     }
 }
 
+/* completo: 0 TODO */
 void SoundEffect_MPControlNonStaticBGSE(SoundEffect *self, const char * str, int32_t i) {
     if (VideoIndex_hasBgSe(Utility_activ, str, i)) {
         SoundEffect_MPControlNonStaticBGSESlow(self, str, i);
@@ -1421,3 +1432,4 @@ void SoundEffect__clinit(void) {
     SoundEffect_TAG = "SoundEffect";
     SoundEffect_CLIP_MAX = 256;
 }
+

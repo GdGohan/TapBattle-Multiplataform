@@ -1,5 +1,9 @@
 /* j2c v4: AndroidGLView */
 #include "j2c_all.h"
+AndroidGLView *g_net_view;
+WifiSearch *g_net_wifi;   /* tela de busca aberta (teste automatico de LAN no PC: test_battle.c TCB_LAN) */
+void PortMenu_musicRoom(void);
+void PortMenu_store(void);
 
 int32_t AndroidGLView_REQUEST_BLUETOOTH_SETUP;
 int32_t AndroidGLView_REQUEST_SMAP_SETUP;
@@ -37,30 +41,7 @@ void AndroidGLView_BluetoothEnd(AndroidGLView *self) {
     ConnectionManajer_clearInstance();
 }
 
-/* Multiplayer: no Android abre a Activity WifiSearch (startActivityForResult). Aqui a "Activity" roda no proprio processo: WifiSearch_onCreate monta a
- * tela (content view da sobreposicao de UI) e os dialogos; ao terminar, WifiSearch_killBluetooth entrega o resultado como touhouflowerstap.onActivityResult. */
-AndroidGLView *g_net_view;
-WifiSearch *g_net_wifi;   /* tela de busca aberta (teste automatico de LAN no PC: test_battle.c TCB_LAN) */
-/* Multiplayer: no Android abre a Activity WifiSearch (startActivityForResult). Aqui a "Activity" roda no proprio processo: WifiSearch_onCreate monta a
- * tela (content view da sobreposicao de UI) e os dialogos; ao terminar, WifiSearch_killBluetooth entrega o resultado como touhouflowerstap.onActivityResult. */
-AndroidGLView *g_net_view;
-WifiSearch *g_net_wifi;   /* tela de busca aberta (teste automatico de LAN no PC: test_battle.c TCB_LAN) */
-/* Multiplayer: no Android abre a Activity WifiSearch (startActivityForResult). Aqui a "Activity" roda no proprio processo: WifiSearch_onCreate monta a
- * tela (content view da sobreposicao de UI) e os dialogos; ao terminar, WifiSearch_killBluetooth entrega o resultado como touhouflowerstap.onActivityResult. */
-AndroidGLView *g_net_view;
-WifiSearch *g_net_wifi;   /* tela de busca aberta (teste automatico de LAN no PC: test_battle.c TCB_LAN) */
-/* Multiplayer: no Android abre a Activity WifiSearch (startActivityForResult). Aqui a "Activity" roda no proprio processo: WifiSearch_onCreate monta a
- * tela (content view da sobreposicao de UI) e os dialogos; ao terminar, WifiSearch_killBluetooth entrega o resultado como touhouflowerstap.onActivityResult. */
-AndroidGLView *g_net_view;
-WifiSearch *g_net_wifi;   /* tela de busca aberta (teste automatico de LAN no PC: test_battle.c TCB_LAN) */
-/* Multiplayer: no Android abre a Activity WifiSearch (startActivityForResult). Aqui a "Activity" roda no proprio processo: WifiSearch_onCreate monta a
- * tela (content view da sobreposicao de UI) e os dialogos; ao terminar, WifiSearch_killBluetooth entrega o resultado como touhouflowerstap.onActivityResult. */
-AndroidGLView *g_net_view;
-WifiSearch *g_net_wifi;   /* tela de busca aberta (teste automatico de LAN no PC: test_battle.c TCB_LAN) */
-/* Multiplayer: no Android abre a Activity WifiSearch (startActivityForResult). Aqui a "Activity" roda no proprio processo: WifiSearch_onCreate monta a
- * tela (content view da sobreposicao de UI) e os dialogos; ao terminar, WifiSearch_killBluetooth entrega o resultado como touhouflowerstap.onActivityResult. */
-AndroidGLView *g_net_view;
-WifiSearch *g_net_wifi;   /* tela de busca aberta (teste automatico de LAN no PC: test_battle.c TCB_LAN) */
+/* parcial: 2 TODO */
 void AndroidGLView_BluetoothStart(AndroidGLView *self) {
     (self->gw->iBluetoothOK = 0);
     (self->gw->bRenderStop = true);
@@ -84,36 +65,14 @@ void AndroidGLView_SmapEnd(AndroidGLView *self) {
     (self->gw->bRenderStop = false);
 }
 
-/* Sala de musica: no Android e a Activity smap. Sem esta tela o jogo parava de desenhar (bRenderStop) e nunca voltava. */
-void PortMenu_musicRoom(void);
-/* Sala de musica: no Android e a Activity smap. Sem esta tela o jogo parava de desenhar (bRenderStop) e nunca voltava. */
-void PortMenu_musicRoom(void);
-/* Sala de musica: no Android e a Activity smap. Sem esta tela o jogo parava de desenhar (bRenderStop) e nunca voltava. */
-void PortMenu_musicRoom(void);
-/* Sala de musica: no Android e a Activity smap. Sem esta tela o jogo parava de desenhar (bRenderStop) e nunca voltava. */
-void PortMenu_musicRoom(void);
-/* Sala de musica: no Android e a Activity smap. Sem esta tela o jogo parava de desenhar (bRenderStop) e nunca voltava. */
-void PortMenu_musicRoom(void);
-/* Sala de musica: no Android e a Activity smap. Sem esta tela o jogo parava de desenhar (bRenderStop) e nunca voltava. */
-void PortMenu_musicRoom(void);
+/* parcial: 2 TODO */
 void AndroidGLView_SmapStart(AndroidGLView *self) {
     (self->gw->iSmapEnd = 0);
     (self->gw->bRenderStop = true);
     PortMenu_musicRoom();
 }
 
-/* Loja (Activity CharStore): no Android e uma tela propria; aqui e PortMenu.store. */
-void PortMenu_store(void);
-/* Loja (Activity CharStore): no Android e uma tela propria; aqui e PortMenu.store. */
-void PortMenu_store(void);
-/* Loja (Activity CharStore): no Android e uma tela propria; aqui e PortMenu.store. */
-void PortMenu_store(void);
-/* Loja (Activity CharStore): no Android e uma tela propria; aqui e PortMenu.store. */
-void PortMenu_store(void);
-/* Loja (Activity CharStore): no Android e uma tela propria; aqui e PortMenu.store. */
-void PortMenu_store(void);
-/* Loja (Activity CharStore): no Android e uma tela propria; aqui e PortMenu.store. */
-void PortMenu_store(void);
+/* parcial: 2 TODO */
 void AndroidGLView_StoreStart(AndroidGLView *self) {
     (self->gw->iSmapEnd = 0);
     (self->gw->bRenderStop = true);

@@ -138,7 +138,7 @@ void PacExtractor_extractCore(const char * pacPath, const char * outBase, const 
     DumpMigrator_markCurrent(outDir);
 }
 
-/* completo: 0 TODO */
+/* parcial: 1 TODO */
 void PacExtractor_extractZipPack(const char * pacFileName, int8_t * src, int32_t cnvType, File * outDir) {
     ZipInputStream * zis = ZipInputStream_new(ByteArrayInputStream_new(src));
     {
@@ -409,3 +409,4 @@ void PacExtractor__clinit(void) {
     PacExtractor_TYPE_VID = 0x76696400;
     PacExtractor_TYPE_WEBP = 0x77656200;
 }
+

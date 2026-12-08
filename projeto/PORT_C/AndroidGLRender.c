@@ -37,6 +37,7 @@ bool AndroidGLRender_isDeviceSupportGLES2(void) {
 #endif
 }
 
+/* parcial: 2 TODO */
 void AndroidGLRender_InitScreen(AndroidGLRender *self, GL10 * gl10, int32_t width, int32_t height) {
     (self->gw->iScreenBaseWidth = width);
     (self->gw->iScreenBaseHeight = height);
@@ -95,6 +96,7 @@ void AndroidGLRender_InitScreen(AndroidGLRender *self, GL10 * gl10, int32_t widt
     (self->bInit = true);
 }
 
+/* parcial: 1 TODO */
 void AndroidGLRender_onDrawFrame(AndroidGLRender *self, GL10 * gl10) {
     (gl10 = AndroidGLRender_activeGL(self, gl10));
     while (((AndroidGLRender_bDebugPause || AndroidGLRender_bStory) || XMLBattleAnimationEngine_pausegm)) {

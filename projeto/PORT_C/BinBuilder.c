@@ -342,3 +342,4 @@ int64_t BinBuilder_extractVal(const char * src, const char * regex) {
 void BinBuilder__clinit(void) {
     BinBuilder_QUOTED_TEXT = "\"([^\"\\\\]*+(?:\\\\.[^\"\\\\]*+)*+)\"\\s*,";
 }
+

@@ -1,26 +1,39 @@
 /* j2c v4: WifiSearch */
 #include "j2c_all.h"
-
-static void wifi_finish(WifiSearch *self, int32_t code);
-
 extern AndroidGLView *g_net_view;
-/* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
 
+static bool wifi_back(const KeyEvent *e, void *u) ;
+static void wifi_btn_click(View *v, void *u) ;
+static void wifi_finish(WifiSearch *self, int32_t code) ;
 
-
-static void wifi_finish(WifiSearch *self, int32_t code);
-
-extern AndroidGLView *g_net_view;
-/* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
-
-
-
-static void wifi_finish(WifiSearch *self, int32_t code);
-
-extern AndroidGLView *g_net_view;
-/* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
-
-
+static bool wifi_back(const KeyEvent *e, void *u) {              /* BACK/MENU: igual ao onKeyDown da Activity */
+    WifiSearch *self = (WifiSearch *)u;
+    if (e->action == KeyEvent_ACTION_DOWN && (e->keyCode == 4 || e->keyCode == 82)) { WifiSearch_onKeyDown(self, e->keyCode, (KeyEvent *)e); return true; }
+    return false;                                               /* D-pad/OK: navegacao normal da UI */
+}
+static void wifi_btn_click(View *v, void *u) { WifiSearch_onClick((WifiSearch *)u, v); }
+static void wifi_finish(WifiSearch *self, int32_t code) {
+    if (self->bSearchEnd && !self->cancelBtn) return;
+    (self->bSearchEnd = true);
+    WifiSearch_releaseNetwork(self);
+    if (self->loadingDialog != NULL && Dialog_isShowing(self->loadingDialog)) { Dialog_dismiss(self->loadingDialog); }
+    UiOverlay_setBackHandler(NULL, NULL);
+    UiRoot_dismissAll(UiOverlay_root());                         /* escolhas (servidor/cliente, IP) ainda abertas */
+    UiRoot_setContentView(UiOverlay_root(), NULL);
+    (self->cancelBtn = NULL); (self->retryBtn = NULL);
+    GlobalWork *gw = (g_net_view != NULL) ? g_net_view->gw : NULL;
+    if (gw == NULL) { return; }
+    (gw->bRenderStop = false);
+    if (code == (-1)) {
+        (gw->iBluetoothOK = 1);
+        j2c_virt_start_0((void *)(ConnectionManajer_getInstance()));
+    } else {
+        (gw->iBluetoothOK = (-1));
+        j2c_virt_dispose_0((void *)(ConnectionManajer_getInstance()));
+        ConnectionManajer_clearInstance();
+    }
+    (gw->bluetoothIntent = NULL);
+}
 
 int32_t WifiSearch_REQUEST_DISCOVERABLE;
 int32_t WifiSearch_REQUEST_ENABLE_NETWORK;
@@ -53,12 +66,14 @@ WifiSearch *WifiSearch_new(void) {
     return self;
 }
 
+/* parcial: 1 TODO */
 void WifiSearch_ClientStart(WifiSearch *self, Context * context, InetAddress * ipAddress, int32_t port) {
     (self->client = NULL);
     (self->client = NetworkClientThread_new(self, context, ipAddress, port));
     NetworkClientThread_execute(self->client);
 }
 
+/* parcial: 1 TODO */
 void WifiSearch_ServerStart(WifiSearch *self, Context * context, int32_t port) {
     (self->server = NULL);
     (self->server = NetworkServerThread_new(self, context, port));
@@ -78,44 +93,23 @@ void WifiSearch_checkBluetooth(WifiSearch *self) {
     }
 }
 
+/* parcial: 2 TODO */
 bool WifiSearch_isNetworkAvailable(WifiSearch *self) {
     (void)self;
     return true;       /* sem ConnectivityManager: se nao houver rede, getLocalIpAddress avisa (e conexoes por IP manual ainda funcionam em loopback/LAN) */
 }
 
+/* parcial: 1 TODO */
 bool WifiSearch_dispatchKeyEvent(WifiSearch *self, KeyEvent * keyEvent) {
     if (((KeyEvent_getAction(keyEvent) != WifiSearch_REQUEST_ENABLE_NETWORK) || (KeyEvent_getKeyCode(keyEvent) != 4))) { return false; }
     if ((!self->bSearchEnd)) { WifiSearch_killBluetooth__1(self, 255); }
     return true;
 }
 
-extern AndroidGLView *g_net_view;
-/* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
-static void wifi_finish(WifiSearch *self, int32_t code) {
-    if (self->bSearchEnd && !self->cancelBtn) return;
-    (self->bSearchEnd = true);
-    WifiSearch_releaseNetwork(self);
-    if (self->loadingDialog != NULL && Dialog_isShowing(self->loadingDialog)) { Dialog_dismiss(self->loadingDialog); }
-    UiOverlay_setBackHandler(NULL, NULL);
-    UiRoot_dismissAll(UiOverlay_root());                         /* escolhas (servidor/cliente, IP) ainda abertas */
-    UiRoot_setContentView(UiOverlay_root(), NULL);
-    (self->cancelBtn = NULL); (self->retryBtn = NULL);
-    GlobalWork *gw = (g_net_view != NULL) ? g_net_view->gw : NULL;
-    if (gw == NULL) { return; }
-    (gw->bRenderStop = false);
-    if (code == (-1)) {
-        (gw->iBluetoothOK = 1);
-        j2c_virt_start_0((void *)(ConnectionManajer_getInstance()));
-    } else {
-        (gw->iBluetoothOK = (-1));
-        j2c_virt_dispose_0((void *)(ConnectionManajer_getInstance()));
-        ConnectionManajer_clearInstance();
-    }
-    (gw->bluetoothIntent = NULL);
-}
 /* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
 void WifiSearch_killBluetooth__0(WifiSearch *self) { wifi_finish(self, 255); }
 
+/* parcial: 3 TODO */
 void WifiSearch_killBluetooth__1(WifiSearch *self, int32_t i) { wifi_finish(self, i); }
 
 /* completo: 0 TODO */
@@ -155,12 +149,7 @@ void WifiSearch_onClick(WifiSearch *self, View * view) {
     }
 }
 
-static void wifi_btn_click(View *v, void *u) { WifiSearch_onClick((WifiSearch *)u, v); }
-static bool wifi_back(const KeyEvent *e, void *u) {              /* BACK/MENU: igual ao onKeyDown da Activity */
-    WifiSearch *self = (WifiSearch *)u;
-    if (e->action == KeyEvent_ACTION_DOWN && (e->keyCode == 4 || e->keyCode == 82)) { WifiSearch_onKeyDown(self, e->keyCode, (KeyEvent *)e); return true; }
-    return false;                                               /* D-pad/OK: navegacao normal da UI */
-}
+/* parcial: 20 TODO */
 void WifiSearch_onCreate(WifiSearch *self, Bundle * bundle) {
     (void)bundle;
     (self->mContext = NULL);                                     /* Dialog_new(NULL)/Toast: usam a raiz de UI padrao */
@@ -183,10 +172,12 @@ void WifiSearch_onCreate(WifiSearch *self, Bundle * bundle) {
     WifiSearch_checkBluetooth(self);
 }
 
+/* parcial: 3 TODO */
 void WifiSearch_onDestroy(WifiSearch *self) {
     if ((!self->bSearchEnd)) { WifiSearch_releaseNetwork(self); }
 }
 
+/* parcial: 3 TODO */
 bool WifiSearch_onKeyDown(WifiSearch *self, int32_t i, KeyEvent * keyEvent) {
     (void)keyEvent;
     if (((i != 4) && (i != 82))) { return false; }
@@ -210,6 +201,7 @@ void WifiSearch_releaseNetwork(WifiSearch *self) {
     }
 }
 
+/* parcial: 2 TODO */
 void WifiSearch_releaseSocket(WifiSearch *self) {
     if ((self->server != NULL)) {
         {
@@ -255,6 +247,7 @@ bool WifiSearch_isPrivateIP(WifiSearch *self, InetAddress * inetAddress) {
     return ((Str_startsWith(ip, "10.") || Str_startsWith(ip, "172.")) || Str_startsWith(ip, "192.168"));
 }
 
+/* parcial: 12 TODO */
 void WifiSearch_getLocalIpAddress(WifiSearch *self, OnIPSelectedListener * listener) {
     char ip[64] = "";
     InetAddress * addr = NULL;
@@ -290,6 +283,7 @@ void WifiSearch_showDeviceList(WifiSearch *self, J2CList * devices) {
     AlertDialogBuilder_show(builder);
 }
 
+/* parcial: 3 TODO */
 void WifiSearch_scanNetworkDevices(WifiSearch *self) {
     /* "Automatic" no Android varre a sub-rede com InetAddress.isReachable (ICMP). Aqui vai direto para o IP manual, que funciona em todas as plataformas. */
     WifiSearch_showIpInputDialog(self);
@@ -334,6 +328,7 @@ void WifiSearch_setServer(WifiSearch *self) {
     AlertDialogBuilder_show(builder);
 }
 
+/* parcial: 1 TODO */
 void WifiSearch_showToast(WifiSearch *self, const char * str) {
     (void)self;
     Toast_show(Toast_makeText(NULL, str, 0));

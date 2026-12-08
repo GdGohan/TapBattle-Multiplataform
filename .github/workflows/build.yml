@@ -901,7 +901,7 @@ jobs:
       - name: Dependencias
         run: |
           export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
-          dkp-pacman -S --noconfirm --needed devkitARM nds-tools libnds calico
+          dkp-pacman -S --noconfirm --needed devkitARM ndstool libnds calico
           test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
           test -x "$DEVKITPRO/tools/bin/ndstool"
           "$DEVKITARM/bin/arm-none-eabi-gcc" --version
@@ -982,26 +982,20 @@ jobs:
           sudo apt-get update && sudo apt-get install -y genisoimage
           cp "$(find /tmp/elf -name '*.elf' | head -1)" /tmp/disc/TCB.ELF
           printf '%s\r\n' 'BOOT2 = cdrom0:\TCB.ELF;1' 'VER = 1.00' 'VMODE = NTSC' > /tmp/disc/SYSTEM.CNF
-          genisoimage -iso-level 2 -V TAPBATTLE -sysid PLAYSTATION -o TapBattle-PS2.iso /tmp/disc
+          # Árvores de disco (Tools/prepare_disc_roots.sh): a base sem assets/Mods quando há
+          # imagem por mod; e uma árvore por mod = base + só os assets daquele mod.
+          bash projeto/Tools/prepare_disc_roots.sh /tmp/disc /tmp/roots
+          genisoimage -iso-level 2 -V TAPBATTLE -sysid PLAYSTATION -o TapBattle-PS2.iso /tmp/roots/base
           ls -la TapBattle-PS2.iso
-          # Gera uma imagem por mod, mesclando assets do mod sobre os assets lowmem da base,
-          # como as variantes -mod do JavaME. A imagem fica pré-selecionada e não precisa do seletor.
-          shopt -s nullglob
-          mkdir -p /tmp/mod-images /tmp/mod-disc
-          for MOD_DIR in /tmp/disc/assets/Mods/*/; do
-            [ -d "$MOD_DIR/assets" ] || continue
-            MOD_ID="$(basename "$MOD_DIR")"
+          # Uma imagem pré-selecionada por mod, como as variantes -mod do JavaME.
+          mkdir -p /tmp/mod-images
+          while IFS=$'\t' read -r MOD_HASH MOD_ID; do
+            [ -n "$MOD_HASH" ] || continue
             SAFE_ID="$(printf '%s' "$MOD_ID" | sed 's/[^A-Za-z0-9_.-]/_/g')"
-            MOD_HASH="$(printf '%s' "$MOD_ID" | sha256sum | cut -c1-8)"
-            MOD_ROOT="/tmp/mod-disc/$MOD_HASH"
-            mkdir -p "$MOD_ROOT"
-            cp -a /tmp/disc/. "$MOD_ROOT/"
-            cp -a "$MOD_DIR/assets/." "$MOD_ROOT/assets/"
-            rm -rf "$MOD_ROOT/assets/Mods"
             OUT="/tmp/mod-images/TapBattle-PS2-${SAFE_ID}-${MOD_HASH}.iso"
-            genisoimage -iso-level 2 -V "TCB_${MOD_HASH}" -sysid PLAYSTATION -o "$OUT" "$MOD_ROOT"
+            genisoimage -iso-level 2 -V "TCB_${MOD_HASH}" -sysid PLAYSTATION -o "$OUT" "/tmp/roots/mods/$MOD_HASH"
             echo "ISO mod '$MOD_ID': $OUT"
-          done
+          done < /tmp/roots/mods.tsv
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-PS2-ISO-${{ matrix.gl }}
@@ -1067,26 +1061,20 @@ jobs:
           meson compile -C /tmp/mkdcdisc/builddir
       - name: Montar a imagem CDI
         run: |
-          /tmp/mkdcdisc/builddir/mkdcdisc -e "$(find /tmp/elf -name '*.elf' | head -1)" -D /tmp/disc -n "Tap Battle" -o TapBattle-DC.cdi
-          ls -la TapBattle-DC.cdi
-          # Um CDI por mod: os arquivos de assets do mod substituem os correspondentes da base lowmem.
-          shopt -s nullglob
-          mkdir -p /tmp/mod-images /tmp/mod-disc
           ELF="$(find /tmp/elf -name '*.elf' | head -1)"
-          for MOD_DIR in /tmp/disc/assets/Mods/*/; do
-            [ -d "$MOD_DIR/assets" ] || continue
-            MOD_ID="$(basename "$MOD_DIR")"
+          # Árvores de disco (Tools/prepare_disc_roots.sh): base sem assets/Mods quando há
+          # imagem por mod; uma árvore por mod = base + só os assets daquele mod.
+          bash projeto/Tools/prepare_disc_roots.sh /tmp/disc /tmp/roots
+          /tmp/mkdcdisc/builddir/mkdcdisc -e "$ELF" -D /tmp/roots/base -n "Tap Battle" -o TapBattle-DC.cdi
+          ls -la TapBattle-DC.cdi
+          mkdir -p /tmp/mod-images
+          while IFS=$'\t' read -r MOD_HASH MOD_ID; do
+            [ -n "$MOD_HASH" ] || continue
             SAFE_ID="$(printf '%s' "$MOD_ID" | sed 's/[^A-Za-z0-9_.-]/_/g')"
-            MOD_HASH="$(printf '%s' "$MOD_ID" | sha256sum | cut -c1-8)"
-            MOD_ROOT="/tmp/mod-disc/$MOD_HASH"
-            mkdir -p "$MOD_ROOT"
-            cp -a /tmp/disc/. "$MOD_ROOT/"
-            cp -a "$MOD_DIR/assets/." "$MOD_ROOT/assets/"
-            rm -rf "$MOD_ROOT/assets/Mods"
             OUT="/tmp/mod-images/TapBattle-DC-${SAFE_ID}-${MOD_HASH}.cdi"
-            /tmp/mkdcdisc/builddir/mkdcdisc -e "$ELF" -D "$MOD_ROOT" -n "Tap Battle - $MOD_ID" -o "$OUT"
+            /tmp/mkdcdisc/builddir/mkdcdisc -e "$ELF" -D "/tmp/roots/mods/$MOD_HASH" -n "Tap Battle - $MOD_ID" -o "$OUT"
             echo "CDI mod '$MOD_ID': $OUT"
-          done
+          done < /tmp/roots/mods.tsv
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-Dreamcast-CDI-${{ matrix.gl }}

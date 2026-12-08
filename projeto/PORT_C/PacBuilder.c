@@ -25,7 +25,7 @@ void PacBuilder_build__1(const char * folderPath, ProgressCallback * cb, File * 
     PacBuilder_build__2(folderPath, cb, pacOutRoot, NULL);
 }
 
-/* parcial: 4 TODO */
+/* parcial: 6 TODO */
 void PacBuilder_build__2(const char * folderPath, ProgressCallback * cb, File * pacOutRoot, ErrorReporter * reporter) {
     File * pacFolder = File_new(folderPath);
     if (((!File_exists(pacFolder)) || (!File_isDirectory(pacFolder)))) {
@@ -35,6 +35,22 @@ void PacBuilder_build__2(const char * folderPath, ProgressCallback * cb, File * 
     }
     if (HelpFolder_isHelp(pacFolder)) {
         return;
+    }
+    PacBuilder_promoteTextualBins(pacFolder);
+    File * * spriteDirs = File_listFiles(pacFolder);
+    if ((spriteDirs != NULL)) {
+        {
+        for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(spriteDirs); j2c_iNone++) {
+            File * s = spriteDirs[j2c_iNone];
+            {
+            if ((File_isDirectory(s) && Str_endsWith(Str_toLower(File_getName(s)), ".spr"))) {
+                {
+                PacBuilder_promoteTextualBins(s);
+                }
+            }
+            }
+        }
+        }
     }
     const char * packName = Str_toLower(File_getName(pacFolder));
     File * * files = File_listFiles(pacFolder);
@@ -176,6 +192,165 @@ void PacBuilder_cleanProjectFolder(File * pacFolder) {
             PacBuilder_cleanGeneratedBinaries(f);
             }
         }
+        }
+    }
+}
+
+/* completo: 0 TODO */
+bool PacBuilder_isTextualBin(File * f) {
+    if (((f == NULL) || (!File_isFile(f)))) {
+        return false;
+    }
+    int8_t * head = J2C_NEWARR(int8_t, 64);
+    int32_t volatile n;
+    InputStream * volatile in = NULL;
+    {
+        J2CExFrame j2c_tf1;
+        volatile int j2c_tr1 = 0;
+        static const int32_t j2c_tc1[] = { J2C_EX_IOException, J2C_EX_Throwable };
+        J2C_ex_push(&j2c_tf1, j2c_tc1, 2);
+        if (setjmp(j2c_tf1.jb) == 0) {
+            (in = FileInputStream_new(f));
+            (n = InputStream_readArray(in, head));
+            J2C_ex_pop(&j2c_tf1);
+        } else {
+            void *j2c_te1 = j2c_tf1.exc;
+            if (J2C_ex_is(j2c_te1, J2C_EX_IOException)) {
+                void * e = j2c_te1;
+                (void)e;
+                bool j2c_return_2 = false;
+                if ((in != NULL)) {
+                    {
+                    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
+                    InputStream_close(in);
+                    }
+                }
+                return j2c_return_2;
+            } else {
+                if ((in != NULL)) {
+                    {
+                    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
+                    InputStream_close(in);
+                    }
+                }
+                j2c_tr1 = 1;
+                J2C_throw(j2c_te1);
+            }
+        }
+        if (!j2c_tr1) {
+            if ((in != NULL)) {
+                {
+                /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
+                InputStream_close(in);
+                }
+            }
+        }
+    }
+    if ((n <= 0)) {
+        return false;
+    }
+    int32_t p = 0;
+    if (((((n >= 3) && ((head[0] & 0xFF) == 0xEF)) && ((head[1] & 0xFF) == 0xBB)) && ((head[2] & 0xFF) == 0xBF))) {
+        (p = 3);
+    }
+    while (((p < n) && ((((head[p] == ' ') || (head[p] == '\t')) || (head[p] == '\r')) || (head[p] == '\n')))) {
+        (p++);
+    }
+    const char * magic = "BIN_CNV_";
+    if (((n - p) < Str_len(magic))) {
+        return false;
+    }
+    for (int32_t i = 0; (i < Str_len(magic)); (i++)) {
+        {
+        if ((head[(p + i)] != ((int8_t)(Str_charAt(magic, i))))) {
+            return false;
+        }
+        }
+    }
+    return true;
+}
+
+/* parcial: 2 TODO */
+void PacBuilder_promoteTextualBins(File * dir) {
+    File * * files = File_listFiles(dir);
+    if ((files == NULL)) {
+        return;
+    }
+    for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
+        File * f = files[j2c_iNone];
+        {
+        if (((!File_isFile(f)) || (!Str_endsWith(Str_toLower(File_getName(f)), ".bin")))) {
+            continue;
+        }
+        if ((!PacBuilder_isTextualBin(f))) {
+            continue;
+        }
+        if (PacBuilder_hasSiblingIgnoreCase(files, J2C_concat(File_getName(f), ".txt"))) {
+            continue;
+        }
+        PacBuilder_copyFile(f, File_new2(dir, J2C_concat(File_getName(f), ".txt")));
+        }
+    }
+}
+
+/* completo: 0 TODO */
+bool PacBuilder_hasSiblingIgnoreCase(File * * files, const char * name) {
+    for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(files); j2c_iNone++) {
+        File * g = files[j2c_iNone];
+        {
+        if (Str_eqIC(File_getName(g), name)) {
+            return true;
+        }
+        }
+    }
+    return false;
+}
+
+/* completo: 0 TODO */
+void PacBuilder_copyFile(File * from, File * to) {
+    InputStream * in = FileInputStream_new(from);
+    {
+        J2CExFrame j2c_tf1;
+        volatile int j2c_tr1 = 0;
+        static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
+        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
+        if (setjmp(j2c_tf1.jb) == 0) {
+            OutputStream * out = FileOutputStream_new(to);
+            {
+                J2CExFrame j2c_tf2;
+                volatile int j2c_tr2 = 0;
+                static const int32_t j2c_tc2[] = { J2C_EX_Throwable };
+                J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
+                if (setjmp(j2c_tf2.jb) == 0) {
+                    int8_t * buf = J2C_NEWARR(int8_t, (64 * 1024));
+                    int32_t volatile n;
+                    while (((n = InputStream_readArray(in, buf)) > 0)) {
+                        OutputStream_write(out, buf, 0, n);
+                    }
+                    J2C_ex_pop(&j2c_tf2);
+                } else {
+                    void *j2c_te2 = j2c_tf2.exc;
+                    {
+                        OutputStream_close(out);
+                        j2c_tr2 = 1;
+                        J2C_throw(j2c_te2);
+                    }
+                }
+                if (!j2c_tr2) {
+                    OutputStream_close(out);
+                }
+            }
+            J2C_ex_pop(&j2c_tf1);
+        } else {
+            void *j2c_te1 = j2c_tf1.exc;
+            {
+                InputStream_close(in);
+                j2c_tr1 = 1;
+                J2C_throw(j2c_te1);
+            }
+        }
+        if (!j2c_tr1) {
+            InputStream_close(in);
         }
     }
 }
@@ -345,6 +520,7 @@ int8_t * PacBuilder_readFast(File * f) {
     }
 }
 
+/* parcial: 6 TODO */
 int32_t PacBuilder_descobrirAnoCount(int8_t * bytes) {
     if (bytes == NULL) return 0;
     const char * text = Str_fromBytes(bytes);

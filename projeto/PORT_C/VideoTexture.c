@@ -71,6 +71,7 @@ bool VideoTexture_isAlphaTexture(int32_t texId) {
     return J2CList_containsK(VideoTexture_ALPHA_TEXTURES, ((const void *)&(int32_t){(int32_t)(texId)}), J2C_K_INT);
 }
 
+/* completo: 0 TODO */
 VideoTexture * * VideoTexture_snapshotAll(void) {
     return (VideoTexture * *)J2CList_toArray(VideoTexture_ALL);
 }
@@ -731,7 +732,7 @@ void VideoTexture_draw(VideoTexture *self) {
     J2C_TODO("metodo de objeto sem tipo", "glViewport");
 }
 
-/* completo: 0 TODO */
+/* parcial: 4 TODO */
 int64_t VideoTexture_alphaTarget(VideoTexture *self, AlphaDecoder * a, int64_t posUs) {
     int64_t target = J2C_maxL(0LL, self->colorOrd);
     int32_t cnt = AlphaDecoder_frameCount(a);

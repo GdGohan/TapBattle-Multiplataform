@@ -108,7 +108,7 @@ void SprExtractor_extractMiniPac(int8_t * seg, File * sprDir) {
     }
 }
 
-/* completo: 0 TODO */
+/* parcial: 1 TODO */
 void SprExtractor_processZipAsSpr(const char * index, int8_t * src, int32_t dataPos, int32_t dataSize, File * outDir) {
     File * sprDir = File_new2(outDir, J2C_concat(index, ".spr"));
     if ((!File_exists(sprDir))) {

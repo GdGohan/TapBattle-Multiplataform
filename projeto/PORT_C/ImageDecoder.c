@@ -366,6 +366,7 @@ int32_t ImageDecoder_getApngLoopCount(int8_t * data, int32_t offset, int32_t len
     return (-1);
 }
 
+/* completo: 0 TODO */
 APNG * ImageDecoder_parse(int8_t * bytes) {
     if ((!ImageDecoder_isPng(bytes))) {
         /* throw J2C_TODO("new de classe externa", "IOException") */
@@ -528,6 +529,7 @@ int8_t * ImageDecoder_buildIHDR(int32_t width, int32_t height, int8_t * original
     return ByteArrayOutputStream_toByteArray(chunk);
 }
 
+/* parcial: 8 TODO */
 void ImageDecoder_writeChunk(OutputStream * os, const char * type, int8_t * data) {
     ByteArrayOutputStream * out = (ByteArrayOutputStream *)os;  /* todos os chamadores passam um ByteArrayOutputStream */
     uint8_t n[4], crc[4] = { 0, 0, 0, 0 };                      /* o stb_image nao confere o CRC */
@@ -554,11 +556,13 @@ bool ImageDecoder_isPng(int8_t * bytes) {
     return true;
 }
 
+/* parcial: 5 TODO */
 int32_t ImageDecoder_readInt(int8_t * bytes, int32_t offset) {
     const uint8_t * p = (const uint8_t *)bytes + offset;
     return (int32_t)(((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3]);
 }
 
+/* parcial: 5 TODO */
 int32_t ImageDecoder_readShort(int8_t * bytes, int32_t offset) {
     const uint8_t * p = (const uint8_t *)bytes + offset;
     return (p[0] << 8) | p[1];
@@ -574,10 +578,12 @@ int8_t * ImageDecoder_shortToBytes(int16_t value) {
     return J2C_ARRLIT(int8_t, 2, ((int8_t)((value >> 8))), ((int8_t)(value)));
 }
 
+/* parcial: 4 TODO */
 int32_t ImageDecoder_crc(const char * type, int8_t * data) {
     (void)type; (void)data; return 0;                         /* o stb_image nao confere o CRC */
 }
 
+/* completo: 0 TODO */
 void ImageDecoder_saveAllFrames(APNG * apng, File * outputDir) {
     if ((apng->ihdrChunk == NULL)) {
         /* throw J2C_TODO("new de classe externa", "IllegalStateException") */

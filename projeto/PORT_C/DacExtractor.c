@@ -96,6 +96,7 @@ void DacExtractor_dumpDac(File * inputDAC, File * outputFile) {
     }
 }
 
+/* parcial: 11 TODO */
 const char * DacExtractor_fixedToPixels(int32_t v) {
     int64_t value = v;
     bool negative = value < 0;

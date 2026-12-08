@@ -454,6 +454,9 @@ def index_java(root):
 HDR_RE = re.compile(r'^\s*(?:static\s+inline\s+|extern\s+)?([A-Za-z_][A-Za-z0-9_ \*]*?\*?)\s*([A-Za-z_][A-Za-z0-9_]*)\((.*?)\)\s*[;{]')
 
 
+COMPAT_MISSING = []   # diretórios de headers pedidos e ausentes
+
+
 def index_compat(incdir):
     """Indexa prototipos e structs da camada android_psp_compat."""
     if not incdir:
@@ -466,6 +469,12 @@ def index_compat(incdir):
     if os.name != 'nt':
         pieces = [q for piece in pieces for q in piece.split(':')]
     dirs = [d for d in pieces if d and os.path.isdir(d)]
+    missing = [d for d in pieces if d and not os.path.isdir(d)]
+    if missing:
+        # Sem a camada android_psp_compat, APIs Android/GL viram J2C_TODO: o aviso evita drift silencioso.
+        COMPAT_MISSING.extend(missing)
+        import sys as _sys
+        print('aviso: diretorio de headers ausente (APIs externas nao indexadas): ' + ', '.join(missing), file=_sys.stderr)
     for d in dirs:
         index_compat_dir(d)
 
@@ -2578,7 +2587,12 @@ def container_call(code, t, m, codes, types, ctx):
               'length': f'J2CSB_len({code})', 'setLength': f'J2CSB_setLen({code}, {codes[0] if codes else "0"})',
               'charAt': f'J2CSB_charAt({code}, {codes[0] if codes else "0"})'}
         translated = mp.get(m)
-        return (translated if translated is not None else todo('StringBuilder.' + m)), 'String'
+        # Tipo de retorno de cada metodo: append devolve o proprio builder (encadeado: a.append(x).append(y)),
+        # length/charAt devolvem int/char. Antes tudo virava 'String', e o segundo append da cadeia
+        # caia em metodo de String sem traducao (J2C_TODO "metodo de objeto sem tipo").
+        ret_sb = {'append': 'StringBuilder', 'setLength': 'void', 'toString': 'String',
+                  'length': 'int', 'charAt': 'char'}.get(m, 'String')
+        return (translated if translated is not None else todo('StringBuilder.' + m)), ret_sb
     return todo('container.' + m), None
 
 

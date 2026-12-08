@@ -64,6 +64,7 @@ void BluetoothConnect_getPairedDevices(BluetoothConnect *self, J2CList * arrayLi
     }
 }
 
+/* parcial: 1 TODO */
 void BluetoothConnect_readyConnection__0(BluetoothConnect *self, BluetoothConnectionListener * bluetoothConnectionListener, const char * str) {
     if (Str_eq(BluetoothController_getState(BluetoothController_getInstance()), BluetoothController_STATE_NONE)) {
         {
@@ -72,6 +73,7 @@ void BluetoothConnect_readyConnection__0(BluetoothConnect *self, BluetoothConnec
     }
 }
 
+/* parcial: 1 TODO */
 void BluetoothConnect_readyConnection__1(BluetoothConnect *self, BluetoothConnectionListener * bluetoothConnectionListener, const char * str, const char * str2) {
     if (Str_eq(BluetoothController_getState(BluetoothController_getInstance()), BluetoothController_STATE_NONE)) {
         {
@@ -80,10 +82,12 @@ void BluetoothConnect_readyConnection__1(BluetoothConnect *self, BluetoothConnec
     }
 }
 
+/* parcial: 2 TODO */
 void BluetoothConnect_startConnection__0(BluetoothConnect *self, BluetoothConnectionListener * bluetoothConnectionListener, const char * str, const char * str2) {
     BluetoothController_connect(BluetoothController_getInstance(), J2C_TODO("metodo de objeto externo", "BluetoothAdapter.getRemoteDevice"), self, bluetoothConnectionListener, str2, J2C_TODO("metodo de objeto sem tipo", "fromString"), self->bluetoothAdapter);
 }
 
+/* parcial: 2 TODO */
 void BluetoothConnect_startConnection__1(BluetoothConnect *self, BluetoothConnectionListener * bluetoothConnectionListener, const char * str, const char * str2, const char * str3) {
     BluetoothController_connect(BluetoothController_getInstance(), J2C_TODO("metodo de objeto externo", "BluetoothAdapter.getRemoteDevice"), self, bluetoothConnectionListener, str3, J2C_TODO("metodo de objeto sem tipo", "fromString"), self->bluetoothAdapter);
 }

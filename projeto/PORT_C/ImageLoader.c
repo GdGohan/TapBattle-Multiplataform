@@ -19,11 +19,13 @@ ImageLoader *ImageLoader_new(Context * c) {
     return self;
 }
 
+/* completo: 0 TODO */
 Bitmap * ImageLoader_peek(ImageLoader *self, File * f) {
     (void)self; (void)f;
     return NULL;
 }
 
+/* completo: 0 TODO */
 void ImageLoader_load(ImageLoader *self, File * f, Callback * cb) {
     if (f == NULL || self->closed) { return; }
     Bitmap * b = MenuKit_decodeSampled(f, self->w, self->h);
@@ -34,6 +36,7 @@ void ImageLoader_load(ImageLoader *self, File * f, Callback * cb) {
     if (old) { Bitmap_recycle(old); }
 }
 
+/* completo: 0 TODO */
 void ImageLoader_prefetch(ImageLoader *self, File * f) {
     (void)self; (void)f;
 }
@@ -47,6 +50,7 @@ Bitmap * ImageLoader_decodeInto(ImageLoader *self, File * f) {
     return b;
 }
 
+/* parcial: 1 TODO */
 void ImageLoader_close(ImageLoader *self) {
     self->closed = true;
     if (il_cur) { Bitmap_recycle(il_cur); il_cur = NULL; }

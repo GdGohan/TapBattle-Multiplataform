@@ -7,11 +7,11 @@ static uint32_t ExtraModes_rndState = 2463534242u;
 /* android.widget.ScrollView(ctx): no C ScrollView_new recebe "horizontal"; o tradutor passou o ctx (verdadeiro = rolagem horizontal, o menu saia amassado). */
 #define ScrollView_new(ctx_) ScrollView_new(false)
 
-static bool ExtraModes_hasUI(void);
-static bool ExtraModes_rndBool(void);
-static int32_t ExtraModes_rndInt(int32_t bound);
-static uint32_t ExtraModes_rndRaw(void);
-static void ExtraModes_shuffleList(J2CList * l);
+static bool ExtraModes_hasUI(void) ;
+static bool ExtraModes_rndBool(void) ;
+static int32_t ExtraModes_rndInt(int32_t bound) ;
+static uint32_t ExtraModes_rndRaw(void) ;
+static void ExtraModes_shuffleList(J2CList * l) ;
 
 /* Os dialogos dos modos extras (menu de modos, Tournament, Mission 100, Events, tamanho de equipe) sao Dialog/View do Android;
  * o port os desenha com a camada de UI (ui_root.c / UiOverlay). O jogo espera a escolha num laco Thread.sleep: Thread_sleep bombeia a UI
@@ -23,21 +23,17 @@ static bool ExtraModes_hasUI(void) {
     return true;
 #endif
 }
-
 static bool ExtraModes_rndBool(void) {
     return (ExtraModes_rndRaw() >> 16) & 1;
 }
-
 static int32_t ExtraModes_rndInt(int32_t bound) {
     return bound > 0 ? (int32_t)(ExtraModes_rndRaw() % (uint32_t)bound) : 0;
 }
-
 static uint32_t ExtraModes_rndRaw(void) {
     uint32_t x = ExtraModes_rndState;
     x ^= x << 13; x ^= x >> 17; x ^= x << 5;
     return (ExtraModes_rndState = x);
 }
-
 static void ExtraModes_shuffleList(J2CList * l) {
     for (int32_t i = J2CList_size(l); i > 1; i--) {
         int32_t j = ExtraModes_rndInt(i);
@@ -46,7 +42,6 @@ static void ExtraModes_shuffleList(J2CList * l) {
         J2CList_set(l, j, t);
     }
 }
-
 
 int32_t ExtraModes_NONE;
 int32_t ExtraModes_TOURNAMENT;
@@ -189,6 +184,7 @@ bool ExtraModes_isComment(const char * l) {
     return ((((Str_len(l) == 0) || Str_startsWith(l, ";")) || Str_startsWith(l, "//")) || Str_startsWith(l, "#"));
 }
 
+/* completo: 0 TODO */
 void ExtraModes_loadConfig(void) {
     if (ExtraModes_cfgLoaded) {
         return;
@@ -251,6 +247,7 @@ void ExtraModes_ui(Runnable * r) {
     Handler_post(Handler_new(Looper_getMainLooper()), (Runnable)j2c_tramp_Runnable_run_0, r);
 }
 
+/* parcial: 1 TODO */
 int32_t ExtraModes_dp(Context * c, float v) {
     (void)c;
     return (int32_t)(v * ap_displayMetrics()->density + 0.5f);
@@ -436,6 +433,7 @@ View * ExtraModes_menuLayout(Context * ctx, const char * title, J2CList * button
     return root;
 }
 
+/* completo: 0 TODO */
 void ExtraModes_showModeMenu(void) {
     ExtraModes_loadConfig();
     if (!ExtraModes_hasUI()) {
@@ -714,6 +712,7 @@ void ExtraModes_begin(int32_t player, int32_t diff, int32_t * avail) {
     }
 }
 
+/* parcial: 4 TODO */
 void ExtraModes_buildTournament(int32_t * avail) {
     int32_t size = ExtraModes_cfgTournamentSize[ExtraModes_difficulty];
     int32_t rounds = 1;
@@ -768,6 +767,7 @@ void ExtraModes_buildTournament(int32_t * avail) {
     }
 }
 
+/* parcial: 2 TODO */
 void ExtraModes_buildMission(int32_t * avail) {
     (ExtraModes_fights = ExtraModes_cfgMissionFights);
     (ExtraModes_opponents = J2C_NEWARR(int32_t, ExtraModes_fights));
@@ -789,6 +789,7 @@ void ExtraModes_buildMission(int32_t * avail) {
     }
 }
 
+/* parcial: 1 TODO */
 void ExtraModes_buildEvent(int32_t * avail) {
     Event * e = ExtraModes_currentEvent;
     if ((e == NULL)) {
@@ -889,6 +890,7 @@ void ExtraModes_onModeCleared(void) {
     }
 }
 
+/* completo: 0 TODO */
 void ExtraModes_showFightCard(int32_t stage) {
     if (!ExtraModes_hasUI()) {
         (ExtraModes_pauseGame = false);
@@ -966,6 +968,7 @@ void ExtraModes_buildFightCard(int32_t stage) {
     ExtraModes_setContent(ctx, root);
 }
 
+/* parcial: 6 TODO */
 bool ExtraModes_showIntro(void) {
     if (ExtraModes_cfgIntroShown) {
         return false;

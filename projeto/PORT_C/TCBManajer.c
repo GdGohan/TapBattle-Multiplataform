@@ -6,7 +6,7 @@ static void TCBManajer_GameInner(TCBManajer *self, GlobalWork * var1, int32_t va
 /* Port PSP: pula a descarga inicial e as consultas HTTP do boot (caso 60). */
 bool TCBManajer_pspOffline = true;
 
-static void TCBManajer_GameInner(TCBManajer *self, GlobalWork * var1, int32_t var2);
+static void TCBManajer_GameInner(TCBManajer *self, GlobalWork * var1, int32_t var2) ;
 
 static void TCBManajer_GameInner(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     if ((Utility_ShowCase() && (!J2CList_contains(TCBManajer_DebugValue, (void *)(var2))))) {
@@ -138,7 +138,6 @@ static void TCBManajer_GameInner(TCBManajer *self, GlobalWork * var1, int32_t va
         }
     }
 }
-
 
 bool TCBManajer_disableEffects;
 bool * TCBManajer_customIcb;
@@ -780,6 +779,7 @@ void TCBManajer_gpApply(TCBManajer *self, ButtonObject * bo, int32_t slot, int32
     (self->gpPrev[slot] = now);
 }
 
+/* parcial: 6 TODO */
 void TCBManajer_applyGamepadButtons(TCBManajer *self, GamepadInput * gp) {
     /* START (pausa) vale mesmo em modo toque (Utility_useM) ou sem mapa de botoes (padID): a borda e calculada antes dos retornos antecipados. */
     {
@@ -992,6 +992,7 @@ void TCBManajer_DrawImage(TCBManajer *self, GlobalWork * var1, ObjReq * var2, in
     }
 }
 
+/* completo: 0 TODO */
 void TCBManajer_InitSE(TCBManajer *self, GlobalWork * var1) {
     int32_t var2;
     if ((TCBManajer_iReqSEBuf == NULL) || (var1 == NULL)) {
@@ -1069,6 +1070,7 @@ void TCBManajer_PlayBGM(TCBManajer *self, GlobalWork * var1, int32_t var2, bool 
     }
 }
 
+/* completo: 0 TODO */
 void TCBManajer_PlaySE(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     if ((TCBManajer_iReqSEBuf == NULL) || (TCBManajer_iReqSECount <= 0)) {
         return;
@@ -1148,6 +1150,7 @@ void TCBManajer_PlaySE2Impl(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     }
 }
 
+/* completo: 0 TODO */
 void TCBManajer_PushSE(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     if (TCBManajer_iReqSEBuf == NULL) {
         (TCBManajer_iReqSENo = (-1));
@@ -5905,6 +5908,7 @@ void TCBManajer_Dispose(TCBManajer *self, GlobalWork * var1) {
     }
 }
 
+/* completo: 0 TODO */
 void TCBManajer_Draw(TCBManajer *self, GlobalWork * var1) {
     PROF_BEGIN(PROF_DRAWFN);
     if (((!TCBManajer_bDrawSkip) && (!var1->bResume))) {
@@ -6085,6 +6089,7 @@ void TCBManajer_disposeLoadingImages(TCBManajer *self, GlobalWork * var1) {
     (self->loadingImages = NULL);
 }
 
+/* completo: 0 TODO */
 void TCBManajer_DrawExec(TCBManajer *self, GlobalWork * var1) {
     int32_t var3;
     int32_t var4;
@@ -6803,6 +6808,7 @@ void TCBManajer_DrawSprite(TCBManajer *self, GlobalWork * var1, ObjReq * var2, i
     }
 }
 
+/* completo: 0 TODO */
 void TCBManajer_DrawText(TCBManajer *self, GlobalWork * var1, int32_t var2, int32_t var3, int32_t var4, const char * var5, int32_t var6, int32_t var7, int32_t var8, int32_t var9, int32_t var10, int32_t var11, int32_t var12) {
     RectF * var14 = StringTexture_drawString(self->stringTexture[var2], var5, var8, var9, var10, var11, 255);
     if ((var14 != NULL)) {
@@ -8893,6 +8899,7 @@ void TCBManajer_Game1(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     }
 }
 
+/* completo: 0 TODO */
 void TCBManajer_Game10(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     int32_t var3;
     int32_t var4;
@@ -33870,6 +33877,7 @@ void TCBManajer_Game7(TCBManajer *self, GlobalWork * var1, int32_t volatile var2
     }
 }
 
+/* parcial: 6 TODO */
 void TCBManajer_Game8(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     int32_t var3;
     int32_t var4;
@@ -35350,6 +35358,7 @@ void TCBManajer_Game8(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     }
 }
 
+/* parcial: 4 TODO */
 void TCBManajer_Game9(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     int32_t * var32;
     const char * var34 = NULL;
@@ -37431,6 +37440,7 @@ int32_t TCBManajer_GetLevel(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     return ((((((TCBManajer_ConfigData[(var2 + 0)] & 255) << 16) | ((TCBManajer_ConfigData[(var2 + 1)] & 255) << 8)) | (TCBManajer_ConfigData[(var2 + 2)] & 255)) / 1000) - 1);
 }
 
+/* completo: 0 TODO */
 ObjReq * TCBManajer_GetNewObj(TCBManajer *self, GlobalWork * var1) {
     ObjReq * var3 = self->ObjStockNext;
     (self->ObjStockNext = self->ObjStockNext->next);
@@ -37781,6 +37791,7 @@ int32_t TCBManajer_GetStagePoint(TCBManajer *self, GlobalWork * var1, int32_t va
     return var3;
 }
 
+/* completo: 0 TODO */
 const char * TCBManajer_GetString(TCBManajer *self, GlobalWork * var1, int32_t var2, int32_t var3, int32_t var4) {
     int32_t var6 = 0;
     int32_t var7 = 0;
@@ -37884,6 +37895,7 @@ void TCBManajer_ImageDrawSet(TCBManajer *self, GlobalWork * var1, int32_t var2, 
     (var10->_work[6] = var9);
 }
 
+/* completo: 0 TODO */
 bool TCBManajer_Init(TCBManajer *self, GlobalWork * var1) {
     /* J2C_REVIEW: try/catch aproximado */
     bool var4;
@@ -38090,6 +38102,7 @@ void TCBManajer_InitAutoCardBuf(TCBManajer *self, GlobalWork * var1, int32_t var
     }
 }
 
+/* completo: 0 TODO */
 void TCBManajer_InitCard(TCBManajer *self, GlobalWork * var1) {
     int32_t var2;
     /* gamedata.pac nao carregou (leitura falhou ou faltou memoria): sem esta guarda o proximo laco le piGameDataYSize[160] de um
@@ -40243,6 +40256,7 @@ bool TCBManajer_SelfDamage(TCBManajer *self, GlobalWork * var1, int32_t var2, in
     return true;
 }
 
+/* completo: 0 TODO */
 void TCBManajer_SetBinary(TCBManajer *self, GlobalWork * var1, int32_t var2, int32_t var3, int32_t var4) {
     (TCBManajer_iBinarySize = 0);
     (TCBManajer_pBinaryData = NULL);
@@ -40366,6 +40380,7 @@ void TCBManajer_SetDefaultOpen(TCBManajer *self, GlobalWork * var1) {
     j2c_virt__FILESave_1((void *)(self), var1);
 }
 
+/* completo: 0 TODO */
 void TCBManajer_SetLoad(TCBManajer *self, GlobalWork * var1, bool var2) {
     /* J2C_REVIEW: try/catch aproximado */
     (TCBManajer_LoadData[0] = 0);
@@ -41164,6 +41179,7 @@ void TCBManajer_SetObj(TCBManajer *self, GlobalWork * var1, int32_t var2, ObjReq
     }
 }
 
+/* parcial: 4 TODO */
 const char * TCBManajer_decodeWithFallback(int8_t * bytes) {
     /* Java: decodifica UTF-8 (fallback Shift_JIS). No PSP as strings C ja sao UTF-8:
      * copia os bytes ate o primeiro 0 (o buffer de SetString tem zeros no fim). */
@@ -41171,11 +41187,13 @@ const char * TCBManajer_decodeWithFallback(int8_t * bytes) {
     return J2C_decodeUtf8OrSjis(bytes);
 }
 
+/* parcial: 10 TODO */
 const char * TCBManajer_decode(int8_t * bytes, Charset * charset) {
     (void)charset;
     return bytes ? J2C_decodeUtf8OrSjis(bytes) : "";
 }
 
+/* completo: 0 TODO */
 void TCBManajer_SetString(TCBManajer *self, GlobalWork * var1, int32_t var2, int32_t var3, int32_t var4, int32_t var5, int32_t var6, int32_t var7, int32_t var8, int32_t var9, int32_t var10, int32_t var11, int32_t var12, int32_t var13) {
     /* J2C_REVIEW: try/catch aproximado */
     TCBManajer_waitWhileChrLoading();
@@ -41850,6 +41868,7 @@ void TCBManajer_SpriteRun(TCBManajer *self, ObjReq * var1) {
     }
 }
 
+/* completo: 0 TODO */
 void TCBManajer_SpriteSet(TCBManajer *self, ObjReq * var1, int32_t var2) {
     {
         J2CExFrame j2c_tf1;
@@ -42032,6 +42051,7 @@ void TCBManajer_TextGDTStringAlpha(TCBManajer *self, GlobalWork * var1, int32_t 
     j2c_virt_SetString_13((void *)(self), var1, 0, 0, var2, 2, var3, var4, var5, var6, var7, var8, var9, var10);
 }
 
+/* completo: 0 TODO */
 void TCBManajer_Voice(TCBManajer *self, GlobalWork * var1, int32_t var2, int32_t var3, int32_t var4) {
     /* J2C_REVIEW: try/catch aproximado */
     if ((self == NULL) || (self->ChrGameData == NULL)) {
@@ -43968,6 +43988,7 @@ int32_t TCBManajer_isMission(TCBManajer *self, GlobalWork * var1) {
     return TCBManajer_iMissionClear;
 }
 
+/* completo: 0 TODO */
 bool TCBManajer_newsData(TCBManajer *self, GlobalWork * var1, int8_t * var2, int32_t var3) {
     (TCBManajer_iCharCountSv = 0);
     (self->newsdata = NULL);
@@ -44137,6 +44158,7 @@ void TCBManajer_suspendBGM(TCBManajer *self) {
     SoundEffect_stopBgm(SoundEffect_getInstance());
 }
 
+/* parcial: 4 TODO */
 int64_t * TCBManajer_$d2j$hex$83b9c161$decode_J(const char * src) {
     int8_t * d = TCBManajer_$d2j$hex$83b9c161$decode_B(src);
     int32_t n = d ? (J2C_ALEN(d) / 8) : 0;
@@ -44145,6 +44167,7 @@ int64_t * TCBManajer_$d2j$hex$83b9c161$decode_J(const char * src) {
     return data;
 }
 
+/* parcial: 3 TODO */
 int32_t * TCBManajer_$d2j$hex$83b9c161$decode_I(const char * src) {
     int8_t * d = TCBManajer_$d2j$hex$83b9c161$decode_B(src);
     int32_t n = d ? (J2C_ALEN(d) / 4) : 0;
@@ -44153,6 +44176,7 @@ int32_t * TCBManajer_$d2j$hex$83b9c161$decode_I(const char * src) {
     return data;
 }
 
+/* parcial: 4 TODO */
 int16_t * TCBManajer_$d2j$hex$83b9c161$decode_S(const char * src) {
     int8_t * d = TCBManajer_$d2j$hex$83b9c161$decode_B(src);
     int32_t n = d ? (J2C_ALEN(d) / 2) : 0;
@@ -44479,3 +44503,4 @@ void TCBManajer__clinit(void) {
     TCBManajer_GP_KEYS = J2C_ARRLIT(int32_t, 7, (-1), KeyEvent_KEYCODE_BUTTON_A, KeyEvent_KEYCODE_BUTTON_B, KeyEvent_KEYCODE_BUTTON_X, KeyEvent_KEYCODE_BUTTON_Y, KeyEvent_KEYCODE_BUTTON_R1, KeyEvent_KEYCODE_BUTTON_R2);
     TCBManajer_teamHudRevive = J2C_NEWARR(bool, 2);   /* modo equipe: barra de vida volta com o reserva (TCBManajer.java) */
 }
+

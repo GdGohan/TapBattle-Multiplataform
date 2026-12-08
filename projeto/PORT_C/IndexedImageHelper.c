@@ -80,6 +80,7 @@ Bitmap * IndexedImageHelper_applyShadow(Bitmap * src) {
     return out;
 }
 
+/* parcial: 2 TODO */
 PngIndexData * IndexedImageHelper_parsePngIndexed(int8_t * data) {
     if ((J2C_ALEN(data) < 24)) {
         return NULL;
@@ -355,6 +356,7 @@ int32_t * IndexedImageHelper_loadPalette__1(File * dir, const char * index) {
     return NULL;
 }
 
+/* completo: 0 TODO */
 int32_t * IndexedImageHelper_loadActPalette(File * actFile) {
     int8_t * data = J2C_NEWARR(int8_t, ((int32_t)(File_length(actFile))));
     /* J2C_REVIEW: try/catch aproximado */

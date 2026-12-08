@@ -1,6 +1,7 @@
 package tcb.pactool;
 
 import com.zue.gd.util.CompileError;
+import com.zue.gd.util.DumpCompleteness;
 import com.zue.gd.util.ErrorReporter;
 import com.zue.gd.util.PacBuilder;
 import com.zue.gd.util.PacExtractor;
@@ -101,6 +102,10 @@ public final class PacTool {
             need(rest, 2, "dump <arquivo.pac> <pasta-saida>");
             return cmdDump(new File(rest.get(0)), new File(rest.get(1)));
         }
+        if (cmd.equals("fill")) {
+            need(rest, 2, "fill <arquivo.pac> <pasta-dump>");
+            return cmdFill(new File(rest.get(0)), new File(rest.get(1)));
+        }
         if (cmd.equals("dumpall")) {
             need(rest, 2, "dumpall <pasta-de-pacs> <pasta-saida>");
             return cmdDumpAll(new File(rest.get(0)), new File(rest.get(1)));
@@ -196,6 +201,36 @@ public final class PacTool {
         File dir = dumpPac(pac, outRoot);
         System.out.println("ok " + dir.getPath() + " (" + countFiles(dir) + " arquivos)");
         return EXIT_OK;
+    }
+
+    /**
+     * Mesma regra do Compiler.loadSpecial: extrai o PAC numa temporária e copia para
+     * a pasta do pack só os segmentos ausentes (arquivos existentes não são tocados).
+     */
+    private static int cmdFill(File pac, File dumpRoot) throws Exception {
+        if (!pac.isFile()) throw new IOException("pac nao encontrado: " + pac);
+        final String name = baseName(pac.getName());
+        final String pacFileName = pac.getName();
+        File projectFolder = new File(dumpRoot, name);
+        if (DumpCompleteness.isComplete(projectFolder)) {
+            System.out.println("ok " + projectFolder.getPath() + " (completo: nada a fazer)");
+            return EXIT_OK;
+        }
+        File tmpRoot = Files.createTempDirectory("pactool-fill").toFile();
+        try {
+            copyFile(pac, new File(tmpRoot, pacFileName));
+            final File base = tmpRoot;
+            List<String> produced = DumpCompleteness.fillMissing(projectFolder,
+                    new File(tmpRoot, name), new DumpCompleteness.Extractor() {
+                        public void run() throws Exception {
+                            PacExtractor.extract(base.getAbsolutePath(), pacFileName);
+                        }
+                    });
+            System.out.println("ok " + projectFolder.getPath() + " (" + produced.size() + " segmentos previstos)");
+            return EXIT_OK;
+        } finally {
+            deleteTree(tmpRoot);
+        }
     }
 
     private static int cmdDumpAll(File pacDir, File outRoot) throws Exception {
@@ -340,6 +375,7 @@ public final class PacTool {
         out.println("  pack     <pasta-do-pack>  <saida.pac>    so empacota (sem compilar textos)");
         out.println("  dump     <arquivo.pac>    <pasta-saida>  extrai para <pasta-saida>/<pack>/");
         out.println("  dumpall  <pasta-de-pacs>  <pasta-saida>  dump de todos os .pac da pasta");
+        out.println("  fill     <arquivo.pac>    <pasta-dump>    completa o dump: so os segmentos ausentes");
         out.println("  buildall <pasta-do-dump>  <pasta-saida>  Dump/gamedata -> gamedata.pac etc.");
         out.println("  check    <arquivo.pac>                   dump + build + confere o round-trip");
         out.println("  list     <arquivo.pac>                   lista os segmentos");

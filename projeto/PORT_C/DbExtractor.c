@@ -23,7 +23,7 @@ void DbExtractor_process(const char * pacName, const char * index, int8_t * src,
     DbExtractor_extractDb(data, File_new2(outDir, J2C_concat(index, ".db")));
 }
 
-/* parcial: 3 TODO */
+/* parcial: 4 TODO */
 void DbExtractor_extractDb(int8_t * data, File * baseOut) {
     {
         J2CExFrame j2c_tf1;

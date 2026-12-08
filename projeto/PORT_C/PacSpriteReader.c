@@ -241,6 +241,7 @@ Bitmap * PacSpriteReader_decode(int8_t * b, int32_t off, int32_t len) {
     return BitmapFactory_decodeByteArray(b, off, len, NULL);
 }
 
+/* completo: 0 TODO */
 void PacSpriteReader_parseTable(int8_t * src, PacData * d) {
     int32_t count = ((src[0] & 0xFF) | ((src[1] & 0xFF) << 8));
     for (int32_t i = 0; (i < count); (i++)) {
@@ -274,7 +275,7 @@ void PacSpriteReader_parseTable(int8_t * src, PacData * d) {
     }
 }
 
-/* completo: 0 TODO */
+/* parcial: 7 TODO */
 void PacSpriteReader_parseZip(int8_t * zip, PacData * d) {
     J2CList * names = J2CList_new();
     J2CMap * data = J2CMap_new();
@@ -421,6 +422,7 @@ File * PacSpriteReader_findCnvFile(File * dir) {
     return NULL;
 }
 
+/* completo: 0 TODO */
 int32_t * * PacSpriteReader_parseCnvTxt(File * file) {
     J2CList * list = J2CList_new();
     BufferedReader * reader = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader"));

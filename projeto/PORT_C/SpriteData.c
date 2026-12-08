@@ -55,6 +55,7 @@ bool SpriteData_Init__0(SpriteData *self, GlobalWork * globalWork, int32_t i, By
     return false;
 }
 
+/* completo: 0 TODO */
 bool SpriteData_Init__1(SpriteData *self, GlobalWork * globalWork, int8_t * bArr) {
     /* J2C_REVIEW: try/catch aproximado */
     SpriteData_Clear(self, globalWork);
@@ -94,6 +95,7 @@ bool SpriteData_Init__1(SpriteData *self, GlobalWork * globalWork, int8_t * bArr
     J2C_TODO("try/catch não traduzido", "Throwable");
 }
 
+/* completo: 0 TODO */
 bool SpriteData_Init__2(SpriteData *self, GlobalWork * globalWork, int32_t i, int8_t * bArr) {
     /* J2C_REVIEW: try/catch aproximado */
     SpriteData_Clear(self, globalWork);
@@ -191,7 +193,7 @@ bool SpriteData_Init__3(SpriteData *self, GlobalWork * globalWork, File * folder
     }
 }
 
-/* completo: 0 TODO */
+/* parcial: 2 TODO */
 bool SpriteData_InitZip(SpriteData *self, GlobalWork * globalWork, ByteArrayInputStream * sprZip) {
     {
         J2CExFrame j2c_tf1;

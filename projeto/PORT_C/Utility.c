@@ -1,7 +1,7 @@
 /* j2c v4: Utility */
 #include "j2c_all.h"
 
-static bool Utility_assetExists(Context * context, const char * str);
+static bool Utility_assetExists(Context * context, const char * str) ;
 
 /* Existe como asset empacotado? (Java: context.getAssets().open(str).close(), excecao -> false)
  * Os menus testam centenas de nomes (char00..89 x 3 arquivos, cartas, fundos): em PSP/3DS/Vita/Wii U/PS2 cada fopen no cartao custa ~10-15 ms.
@@ -30,7 +30,6 @@ static bool Utility_assetExists(Context * context, const char * str) {
     fclose(f);
     return true;
 }
-
 
 const char * Utility_TAG;
 int32_t Utility_ac;
@@ -85,6 +84,7 @@ Utility *Utility_new(void) {
     return self;
 }
 
+/* completo: 0 TODO */
 void Utility_writeExtraFiles(void) {
     for (int32_t i = 0; (i < J2C_ALEN(Utility_checkInt)); (i++)) {
         (Utility_checkInt[i] = (-1));
@@ -220,6 +220,7 @@ void Utility_writeFromAssets(const char * str) {
     Utility_copyAsset(Utility_activ, str);
 }
 
+/* completo: 0 TODO */
 int32_t Utility_getChrRdEffectAno(int32_t i, int32_t i2) {
     if ((i < 0)) {
         return (-2);
@@ -266,6 +267,7 @@ int32_t Utility_getChrRdEffectAno(int32_t i, int32_t i2) {
     J2C_TODO("try/catch não traduzido", "Throwable");
 }
 
+/* completo: 0 TODO */
 int32_t Utility_getChrIcEffectAno(int32_t i, int32_t i2) {
     if ((i < 0)) {
         return (-2);
@@ -312,6 +314,7 @@ int32_t Utility_getChrIcEffectAno(int32_t i, int32_t i2) {
     J2C_TODO("try/catch não traduzido", "Throwable");
 }
 
+/* completo: 0 TODO */
 int32_t Utility_getChrBgEffectAno(int32_t i) {
     if ((i < 0)) {
         return (-2);
@@ -408,7 +411,7 @@ J2CList * Utility_cachedLines(const char * rel) {
     return out;
 }
 
-/* completo: 0 TODO */
+/* parcial: 6 TODO */
 const char * Utility_dacField(const char * line, const char * key) {
     Matcher * m = Pattern_matcher(Pattern_compile(J2C_concat(J2C_concat("(?<![A-Za-z])", key), ":[ \\t]*((?!\\w+:)\\S*)")), line);
     return (Matcher_find(m) ? Matcher_group(m, 1) : NULL);
@@ -1329,6 +1332,7 @@ bool Utility_HideGamepad(void) {
     }
 }
 
+/* completo: 0 TODO */
 int32_t * Utility_getFinalGdtBGM(void) {
     File * saveFile = Utility_getFile("Config/BattleBgm.dac");
     if ((!File_exists(saveFile))) {
@@ -1542,6 +1546,7 @@ bool Utility_useStory(void) {
     }
 }
 
+/* completo: 0 TODO */
 int32_t Utility_storyTextPadding(int32_t i) {
     int32_t * defaultPadding = J2C_ARRLIT(int32_t, 4, 40, 60, 40, 60);
     File * saveFile = Utility_getFile("Config/StoryMode.ini");
@@ -2608,6 +2613,7 @@ int8_t * Utility_readLoadingFile(Context * context, const char * name) {
     }
 }
 
+/* completo: 0 TODO */
 const char * Utility_AnimatedLoading(void) {
     File * saveFile = Utility_getFile("Config/Loading.sav");
     /* J2C_REVIEW: try/catch aproximado */
@@ -3230,6 +3236,7 @@ bool Utility_PersistentMenu(void) {
     }
 }
 
+/* completo: 0 TODO */
 int32_t Utility_getIcon(void) {
     File * saveFile = Utility_getFile("Config/Icons.dac");
     /* J2C_REVIEW: try/catch aproximado */
@@ -3554,6 +3561,7 @@ const char * Utility_getStringFromFile(const char * fileStr, const char * str, i
     }
 }
 
+/* completo: 0 TODO */
 int32_t Utility_Font__0(void) {
     File * saveFile = Utility_getFile("Config/Font.sav");
     if ((!File_exists(saveFile))) {
@@ -3580,6 +3588,7 @@ int32_t Utility_Font__0(void) {
     J2C_TODO("try/catch não traduzido", "Throwable");
 }
 
+/* completo: 0 TODO */
 const char * Utility_Font__1(int32_t i) {
     File * saveFile = Utility_getFile("Config/Font.sav");
     if ((!File_exists(saveFile))) {
@@ -3877,6 +3886,7 @@ uint16_t Utility_readChar(int16_t * sArr, int32_t i, int32_t * iArr, int32_t i2)
     return ((uint16_t)(65535));
 }
 
+/* completo: 0 TODO */
 const char * Utility_InttoString(int32_t i, int32_t i2) {
     /* Java: String.format("%0" + i + "d", abs(i2)) com "-" na frente se negativo. Ignorar a largura gerava
      * "se_0"/"bgm_0" em vez de "se_000"/"bgm_00": os .ogg nao eram achados. */
@@ -3919,11 +3929,13 @@ bool Utility_deleteFile(Context * context, const char * str) {
     return Context_deleteFile(context, str);
 }
 
+/* completo: 0 TODO */
 void Utility_freeArray(void * array) {
     /* Java: no-op (GC). Port C: devolve na hora um array temporario de J2C_arrnew (J2C_mem_free ignora ponteiro alheio). */
     J2C_arrfree(array);
 }
 
+/* completo: 0 TODO */
 int8_t * Utility_getBytes(InputStream * inputStream) {
     if (inputStream == NULL) return NULL;   /* entrada ausente (Java: excecao -> null) */
     if (Utility_bo == NULL) Utility_bo = ByteArrayOutputStream_new();   /* robustez: sem depender do clinit */
@@ -4043,6 +4055,7 @@ File * Utility_modDataFile(const char * str) {
     return (File_isFile(f) ? f : NULL);
 }
 
+/* completo: 0 TODO */
 int8_t * Utility_readDataFile__0(Context * context, const char * str) {
     Log_e("Era 3", str);
     /* Mod ativo: dados essenciais (gamedata.pac, text00.pac, mk.bin...) vindos da pasta de dados do mod (java: Utility.modDataFile). */
@@ -4171,6 +4184,7 @@ void Utility_startBrowser(Context * context, const char * str) {
     J2C_TODO("metodo de objeto externo", "Activity.startActivityForResult");
 }
 
+/* completo: 0 TODO */
 bool Utility_writeDataFile__0(Context * context, const char * str, int8_t * bArr, bool z) {
     Log_e("write ls", str);
     /* Nao abrir (e truncar) o arquivo se nao ha dados: antes o FileOutputStream_new zerava o destino. */
@@ -4192,6 +4206,7 @@ bool Utility_writeDataFile__0(Context * context, const char * str, int8_t * bArr
     return ok;
 }
 
+/* completo: 0 TODO */
 bool Utility_writeDataFile__1(Context * context, File * file, int8_t * data) {
     (void)context;
     if (file == NULL || data == NULL) return false;      /* nao truncar sem dados */
@@ -4207,6 +4222,7 @@ bool Utility_writeDataFile__1(Context * context, File * file, int8_t * data) {
     return true;
 }
 
+/* completo: 0 TODO */
 bool Utility_writeDataFile__2(const char * str, int8_t * bArr, int32_t i, int32_t i2, int32_t i3, bool z) {
     (void)z;
     if (bArr == NULL) return false;
@@ -4294,6 +4310,7 @@ int32_t Utility_checkBgm(void) {
     return count;
 }
 
+/* completo: 0 TODO */
 bool Utility_checkFile(Context * context, const char * str) {
     if (AndroidData_privatem) {
         return Utility_assetExists(context, str);

@@ -224,6 +224,7 @@ bool BinExtractor_isSkipped(const char * pacName, int32_t hdat) {
     return false;
 }
 
+/* parcial: 1 TODO */
 void BinExtractor_writeVerifiedBlock(BufferedWriter *w, int8_t *data, int32_t pasta, int32_t hdat, int32_t xsize, int32_t ysize, int32_t size) {
     OutputStream mem;
     mem.fp = tmpfile();
@@ -380,6 +381,7 @@ void BinExtractor_writeText(BufferedWriter * w, int8_t * data, int32_t ysize) {
     BufferedWriter_write(w, "      },\n");
 }
 
+/* parcial: 2 TODO */
 const char *BinExtractor_quoteText(int8_t *chunk) {
     /* Emit every source byte as \xHH. This is valid Dump syntax and, unlike
        the generated Charset path, works on every target and round-trips exactly. */
@@ -406,6 +408,7 @@ Charset * BinExtractor_shiftJis(void) {
     return NULL;
 }
 
+/* parcial: 10 TODO */
 const char * BinExtractor_decodeExact(int8_t * chunk, Charset * cs) {
     {
         J2CExFrame j2c_tf1;
@@ -429,6 +432,7 @@ const char * BinExtractor_decodeExact(int8_t * chunk, Charset * cs) {
     }
 }
 
+/* completo: 0 TODO */
 const char * BinExtractor_escapeText(const char * s) {
     J2CSB * sb = J2CSB_new();
     for (int32_t i = 0; (i < Str_len(s)); (i++)) {
@@ -456,3 +460,4 @@ void BinExtractor__clinit(void) {
     BinExtractor_SKIP_HDATS = J2C_ARRLIT(const char *, 0, 0);
     BinExtractor_HEX_TABLE = J2C_NEWARR(const char *, 256);
 }
+

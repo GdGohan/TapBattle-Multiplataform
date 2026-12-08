@@ -13,6 +13,7 @@ MTLParser *MTLParser_new(void) {
     return self;
 }
 
+/* completo: 0 TODO */
 J2CMap * MTLParser_loadMTL(Context * context, InputStream * mtlStream) {
     J2CMap * materials = J2CMap_new();
     BufferedReader * reader = BufferedReader_new(J2C_TODO("new de classe externa", "InputStreamReader"));

@@ -43,7 +43,7 @@ File * ModLoader_redirect(const char * filename, File * base) {
     return base;
 }
 
-/* completo: 0 TODO */
+/* parcial: 4 TODO */
 int32_t ModLoader_scan(Context * ctx) {
     J2CList * list = J2CList_new();
     ModEntry * baseMod = ModEntry_new();
@@ -462,3 +462,4 @@ void ModLoader__clinit(void) {
     ModLoader_BACKGROUND = "Config/ModLoader/bg.jpg";
     ModLoader_mods = J2CList_new();
 }
+

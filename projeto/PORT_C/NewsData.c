@@ -120,6 +120,7 @@ void NewsData_loadUpdateTexture(NewsData *self, GL10 * gl, NewsData * data) {
     }
 }
 
+/* completo: 0 TODO */
 void NewsData_drawUpdate(NewsData *self, GL10 * gl, GlobalWork * gw) {
     if (self == NULL) return;   /* PSP offline: NewsData_createNews nao cria o objeto */
     if ((((!self->imgReady) || (self->updateTexture == NULL)) || (self->img == NULL))) {

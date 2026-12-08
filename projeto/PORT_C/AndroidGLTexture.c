@@ -103,6 +103,7 @@ AndroidGLTexture *AndroidGLTexture_new__1(void) {
     return self;
 }
 
+/* parcial: 1 TODO */
 void AndroidGLTexture_invalidateAll(void) {
     for (int32_t i = (J2CList_size(AndroidGLTexture__registry) - 1); (i >= 0); (i--)) {
         {
@@ -315,6 +316,7 @@ bool AndroidGLTexture_initAPNG(AndroidGLTexture *self, GL10 * gl, int8_t * bArr,
     }
 }
 
+/* completo: 0 TODO */
 void AndroidGLTexture_updateAPNGFrame(AndroidGLTexture *self, GL10 * gl) {
     if ((gl == NULL)) {
         return;
@@ -366,6 +368,7 @@ void AndroidGLTexture_updateAPNGFrame(AndroidGLTexture *self, GL10 * gl) {
     }
 }
 
+/* parcial: 4 TODO */
 bool AndroidGLTexture_initVideo(AndroidGLTexture *self, GL10 * gl, int8_t * bArr, int32_t offset, int32_t length, int32_t kind, bool smooth) {
     if (!AndroidGLTexture_isVideoSupported()) {
         Log_w(AndroidGLTexture_TAG, J2C_concat(J2C_concat("video (", FormatDetector_name(kind)), "): build sem FFmpeg, ignorado"));
@@ -389,6 +392,7 @@ bool AndroidGLTexture_initVideo(AndroidGLTexture *self, GL10 * gl, int8_t * bArr
     return true;
 }
 
+/* completo: 0 TODO */
 void AndroidGLTexture_updateVideoFrame(AndroidGLTexture *self, GL10 * gl) {
     if (gl == NULL) return;
     if (self->video == NULL) { self->isVideo = false; return; }
@@ -404,20 +408,24 @@ void AndroidGLTexture_updateVideoFrame(AndroidGLTexture *self, GL10 * gl) {
     Bitmap_destroy(b);
 }
 
+/* completo: 0 TODO */
 void AndroidGLTexture_pauseVideo(AndroidGLTexture *self) {
     if (self->video != NULL) tcb_vtex_pause((TcbVTex *)self->video, true);
 }
 
+/* completo: 0 TODO */
 void AndroidGLTexture_resumeVideo(AndroidGLTexture *self) {
     if (self->video != NULL) tcb_vtex_pause((TcbVTex *)self->video, false);
 }
 
+/* completo: 0 TODO */
 void AndroidGLTexture_releaseVideo(AndroidGLTexture *self, bool glValid) {
     (void)glValid;
     if (self->video != NULL) { tcb_vtex_close((TcbVTex *)self->video); self->video = NULL; }
     self->isVideo = false;
 }
 
+/* completo: 0 TODO */
 bool AndroidGLTexture_uploadFrame(AndroidGLTexture *self, GL10 * gl, Bitmap * frame, bool smooth) {
     if ((frame == NULL)) {
         return false;
@@ -462,6 +470,7 @@ bool AndroidGLTexture_loadTexture__0(AndroidGLTexture *self, int32_t i, int32_t 
     return false;
 }
 
+/* completo: 0 TODO */
 bool AndroidGLTexture_loadTexture__1(AndroidGLTexture *self, GL10 * gl10, Bitmap * bitmap, bool smooth) {
     if ((bitmap == NULL)) {
         return false;
@@ -526,6 +535,7 @@ bool AndroidGLTexture_loadTexture__2(AndroidGLTexture *self, GL10 * gl10, int8_t
     return ok;
 }
 
+/* parcial: 3 TODO */
 bool AndroidGLTexture_loadTexture__3(AndroidGLTexture *self, GL10 * gl10, int8_t * bArr, int32_t i, int32_t i2, bool z, int32_t chrId) {
     if ((i2 >= 28) && (bArr != NULL) && (bArr[i] == 'P') && (bArr[(i + 1)] == 'T') && (bArr[(i + 2)] == 'X') && (bArr[(i + 3)] == 'C')) {
         /* textura pre-convertida (Tools/tcb_convert_assets.py): sem PNG, sem quantizacao, sem paleta por PNG indexado */
@@ -672,6 +682,7 @@ GL10 * AndroidGLTexture_glFor(GL10 * gl) {
     return (AndroidGLRender_isDeviceSupportGLES2() ? GL20_new() : NULL);
 }
 
+/* completo: 0 TODO */
 void AndroidGLTexture_Dispose(AndroidGLTexture *self, GL10 * gl10) {
     AndroidGLTexture_releaseVideo(self, true);
     if (self->decoder != NULL) {                              /* quadros do GIF: o port em C nao tem coletor de lixo */

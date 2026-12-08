@@ -3351,6 +3351,7 @@ int32_t TCBMan_2_GetStagePoint(TCBMan_2 *self, GlobalWork * var1, int32_t var2) 
     return var3;
 }
 
+/* completo: 0 TODO */
 const char * TCBMan_2_GetString(TCBMan_2 *self, GlobalWork * var1, int32_t var2, int32_t var3, int32_t var4) {
     const char * var13 = NULL;
     int32_t var6;
@@ -5633,6 +5634,7 @@ int32_t TCBMan_2_isMission(TCBMan_2 *self, GlobalWork * var1) {
     return TCBManajer_iMissionClear;
 }
 
+/* completo: 0 TODO */
 bool TCBMan_2_newsData(TCBMan_2 *self, GlobalWork * var1, int8_t * var2, int32_t var3) {
     bool var4 = false;
     (TCBManajer_iCharCountSv = 0);

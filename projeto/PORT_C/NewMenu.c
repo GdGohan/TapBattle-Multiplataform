@@ -1,7 +1,7 @@
 /* j2c v4: NewMenu */
 #include "j2c_all.h"
 
-static bool NewMenu_anyZ(J2CMap * m);
+static bool NewMenu_anyZ(J2CMap * m) ;
 
 /* for (Rec r : map.values()) if (r.p.pvisible && r.p.z != 0) -> true */
 static bool NewMenu_anyZ(J2CMap * m) {
@@ -18,7 +18,6 @@ static bool NewMenu_anyZ(J2CMap * m) {
     }
     return false;
 }
-
 
 const char * NewMenu_CONFIG;
 int64_t NewMenu_REFRESH_MS;
@@ -572,6 +571,7 @@ void NewMenu_applyKey(Elem * e, const char * k, const char * v) {
     }
 }
 
+/* completo: 0 TODO */
 void NewMenu_parseElements(const char * rel) {
     J2CList * list = J2CList_new();
     int32_t * hide = J2C_NEWARR(int32_t, 0);
@@ -836,6 +836,7 @@ int32_t NewMenu_groupOf(ObjReq * o) {
     return (r->iTaskPrio / 13);
 }
 
+/* completo: 0 TODO */
 Elem * NewMenu_matchPanel(ObjReq * root, int32_t group) {
     Elem * * pl = NewMenu_panels;
     for (int32_t i = (J2C_ALEN(pl) - 1); (i >= 0); (i--)) {
@@ -862,6 +863,7 @@ Elem * NewMenu_matchPanel(ObjReq * root, int32_t group) {
     return NULL;
 }
 
+/* completo: 0 TODO */
 Elem * NewMenu_matchLink(ObjReq * o) {
     Elem * * lp = NewMenu_linkPanels;
     ObjReq * par = o->parent;
@@ -910,6 +912,7 @@ Elem * NewMenu_matchLink(ObjReq * o) {
     return NULL;
 }
 
+/* parcial: 1 TODO */
 Rec * NewMenu_linkRecOf(ObjReq * o) {
     if ((J2CMap_size(NewMenu_lrecs) == 0)) {
         return NULL;
@@ -926,6 +929,7 @@ Rec * NewMenu_linkRecOf(ObjReq * o) {
     return NULL;
 }
 
+/* parcial: 2 TODO */
 bool NewMenu_linkHidden(ObjReq * o) {
     if ((J2CMap_size(NewMenu_hiddenLinks) == 0)) {
         return false;
@@ -948,6 +952,7 @@ void NewMenu_beginObjects(ObjReq * * tab, int32_t n) {
     NewMenu_prepareInline(tab, n);
 }
 
+/* parcial: 32 TODO */
 void NewMenu_beginObjectsCore(ObjReq * * tab, int32_t n) {
     NewMenu_endObjects();
     (NewMenu_arrowPrev = NULL);
@@ -1093,6 +1098,7 @@ void NewMenu_beginObjectsCore(ObjReq * * tab, int32_t n) {
     }
 }
 
+/* parcial: 2 TODO */
 void NewMenu_applyZ(ObjReq * * tab, int32_t n) {
     bool any = NewMenu_anyZ(NewMenu_recs) || NewMenu_anyZ(NewMenu_lrecs);
     if ((((!any) || (n < 2)) || (n > J2C_ALEN(tab)))) {
@@ -1166,6 +1172,7 @@ bool NewMenu_panelState(void) {
     return ((((((md == 1012) || (md == 1013)) || (md == 1014)) || (md == 1016)) || (md == 1017)) || (md == 1018));
 }
 
+/* parcial: 4 TODO */
 bool NewMenu_hides(ObjReq * o) {
     if (((((!NewMenu_hideNow) && (!NewMenu_optScanGroupsNow)) && (J2CMap_size(NewMenu_hiddenRoots) == 0)) && (J2CMap_size(NewMenu_hiddenLinks) == 0))) {
         return false;
@@ -1230,6 +1237,7 @@ bool NewMenu_arrowFollows(bool next) {
     return NewMenu_enabled();
 }
 
+/* parcial: 1 TODO */
 void NewMenu_scanArrows(ObjReq * * tab, int32_t n) {
     (NewMenu_arrowPrev = NULL);
     (NewMenu_arrowNext = NULL);
@@ -1464,6 +1472,7 @@ void NewMenu_drawOne(GlobalWork * gw, GL10 * gl, Graphics2D * g, Elem * e, int32
     }
 }
 
+/* completo: 0 TODO */
 void NewMenu_buildInline(J2CList * list) {
     J2CList * il = J2CList_new();
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(list); j2c_iNone++) {
@@ -1496,6 +1505,7 @@ void NewMenu_buildInline(J2CList * list) {
     (NewMenu_inlineEls = (Elem * *)J2CList_toArray(il));
 }
 
+/* completo: 0 TODO */
 void NewMenu_prepareInline(ObjReq * * tab, int32_t n) {
     (NewMenu_inlineOn = false);
     (NewMenu_inlineNext = 0);
@@ -2328,10 +2338,12 @@ int32_t * NewMenu_buildMap(int32_t count) {
     return map;
 }
 
+/* completo: 0 TODO */
 int32_t NewMenu_originX(void) {
     return ((NewMenu_areaX != INT32_MIN) ? NewMenu_areaX : ((480 - NewMenu_layoutW) / 2));
 }
 
+/* completo: 0 TODO */
 int32_t NewMenu_originY(void) {
     return ((NewMenu_areaY != INT32_MIN) ? NewMenu_areaY : ((320 - NewMenu_layoutH) / 2));
 }
@@ -2456,6 +2468,7 @@ const char * NewMenu_clean(const char * line) {
     return Str_trim(line);
 }
 
+/* completo: 0 TODO */
 void NewMenu_parseConfig(File * f) {
     bool u = false;
     bool p = false;
@@ -2535,6 +2548,7 @@ void NewMenu_parseConfig(File * f) {
     }
 }
 
+/* completo: 0 TODO */
 void NewMenu_parseLayout(File * f) {
     int32_t w = 470;
     int32_t h = 240;

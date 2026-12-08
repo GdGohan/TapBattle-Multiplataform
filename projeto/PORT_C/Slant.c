@@ -35,6 +35,7 @@ Slant *Slant_new(int32_t top, int32_t bottom, int32_t stroke, float strokePx, fl
     return self;
 }
 
+/* parcial: 2 TODO */
 void Slant_onBoundsChange(Slant *self, Rect * b) {
     Paint_setShader(self->fill, LinearGradient_new(0, J2C_TODO("campo de objeto externo", "Rect.top"), 0, J2C_TODO("campo de objeto externo", "Rect.bottom"), self->top, self->bottom, J2C_TODO("campo de objeto sem tipo", "CLAMP")));
     float in = ((self->strokePx > 0.0f) ? (self->strokePx * 2.0f) : 0.0f);

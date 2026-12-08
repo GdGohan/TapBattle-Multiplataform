@@ -1,7 +1,7 @@
 /* j2c v4: touhouflowerstap */
 #include "j2c_all.h"
 
-void touhouflowerstap_pspCreate(touhouflowerstap *self);
+void touhouflowerstap_pspCreate(touhouflowerstap *self) ;
 
 /* PSP: a Activity Android nao existe, entao onCreate() nunca roda. Esta funcao faz a parte
  * de onCreate que o jogo precisa (tamanho de ConfigData e dos arrays por personagem) e os
@@ -23,7 +23,6 @@ void touhouflowerstap_pspCreate(touhouflowerstap *self) {
     Utility_loadGamepadConfig();
     (NewsData_news = NULL);
 }
-
 
 int32_t touhouflowerstap_REQUEST_BLUETOOTH_SETUP;
 int32_t touhouflowerstap_REQUEST_SMAP_SETUP;
@@ -344,6 +343,7 @@ void touhouflowerstap_onCreate(touhouflowerstap *self, Bundle * bundle) {
     J2C_TODO("metodo desconhecido", "setContentView");
 }
 
+/* completo: 0 TODO */
 void touhouflowerstap_setTotalChars(void) {
     int32_t novoTotal = (touhouflowerstap_countCharFilesInAssets(Utility_activ) + touhouflowerstap_countCharFiles(Utility_activ));
     if ((touhouflowerstap_totalchars >= novoTotal)) {
@@ -372,6 +372,7 @@ void touhouflowerstap_ensureTotalChars(int32_t n) {
     }
 }
 
+/* completo: 0 TODO */
 void touhouflowerstap_addNewChar(void) {
     (touhouflowerstap_totalchars++);
     if ((touhouflowerstap_totalchars >= 90)) {
@@ -405,6 +406,7 @@ int32_t touhouflowerstap_countCharFiles(Context * context) {
     return count;
 }
 
+/* parcial: 3 TODO */
 int32_t touhouflowerstap_countCharFilesInAssets(Context * context) {
     int32_t count = 0;
     /* J2C_REVIEW: try/catch aproximado */

@@ -96,6 +96,13 @@ public class RealPacBuilder {
             } else {
                 type = detectType(name);
                 if (type == -1) continue;
+                // Um .bin com texto BIN_CNV_ é fonte não compilada: gravá-lo cru
+                // criaria um segmento inválido. Quem monta o pack deve rodar
+                // PacBuilder.build antes (ele compila o .bin.txt / promove o texto).
+                if (type == TYPE_BIN && PacBuilder.isTextualBin(f)) {
+                    throw new IOException("BIN textual sem compilação: " + f.getName()
+                            + " (rode PacBuilder.build antes de empacotar)");
+                }
                 seg = readBytes(f);
             }
             segments.add(seg);
@@ -120,6 +127,10 @@ public class RealPacBuilder {
                 String n = f.getName().toLowerCase();
                 int t = n.endsWith(".bin") ? TYPE_BIN : n.endsWith(".png") ? TYPE_PNG : n.endsWith(".webp") ? TYPE_WEBP : -1;
                 if (t == -1) continue;
+                if (t == TYPE_BIN && PacBuilder.isTextualBin(f)) {
+                    throw new IOException("BIN textual sem compilação em .spr: " + f.getName()
+                            + " (rode PacBuilder.build antes de empacotar)");
+                }
                 segments.add(readBytes(f));
                 types.add(t);
             }

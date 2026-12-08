@@ -56,26 +56,6 @@ void Compiler_waitForExtraction(Compiler *self, const char * pacName) {
 }
 
 /* completo: 0 TODO */
-bool Compiler_hasDumpFiles(Compiler *self, File * folder) {
-    File * * children = File_listFiles(folder);
-    if ((children == NULL)) {
-        return false;
-    }
-    for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(children); j2c_iNone++) {
-        File * child = children[j2c_iNone];
-        {
-        if ((File_isFile(child) && (!Str_eqIC(File_getName(child), DumpMigrator_MARKER)))) {
-            return true;
-        }
-        if ((File_isDirectory(child) && Compiler_hasDumpFiles(self, child))) {
-            return true;
-        }
-        }
-    }
-    return false;
-}
-
-/* completo: 0 TODO */
 GameData * Compiler_loadOriginalPac(Compiler *self, GlobalWork * gw, const char * pacName, int32_t cnvType, int32_t loadFilter) {
     {
         J2CExFrame j2c_tf1;
@@ -270,18 +250,16 @@ GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pa
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             File * projectFolder = File_new2(J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
-            if (((!File_isDirectory(projectFolder)) || (!Compiler_hasDumpFiles(self, projectFolder)))) {
+            DumpMigrator_migrateIfNeeded(projectFolder, pacName);
+            if ((!DumpCompleteness_isComplete(projectFolder))) {
                 {
                 int8_t * pacBytes = GameData_readPacBytes(self, pacName);
-                PacExtractor_extract__2(Compiler_sufix, Compiler_MainPath, J2C_concat(pacName, ".pac"), pacBytes);
+                const char * tmpSufix = J2C_concat(Compiler_sufix, ".fill");
+                DumpCompleteness_fillMissing(projectFolder, File_new2(J2C_concat(Compiler_MainPath, tmpSufix), pacName), Compiler_anon1_new(self, pacBytes, pacName, tmpSufix));
                 Compiler_waitForExtraction(self, pacName);
                 }
-            } else {
-                {
-                DumpMigrator_migrateIfNeeded(projectFolder, pacName);
-                Compiler_cleanProjectFolder(self, J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
-                }
             }
+            Compiler_cleanProjectFolder(self, J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
             PacBuilder_build__0(File_getAbsolutePath(projectFolder));
             bool ok = GameData_InitFromFolder(self, gw, projectFolder, cnvType);
             if (((!ok) || (self->piGameData == NULL))) {

@@ -62,6 +62,7 @@ int32_t BufReader_readIntLE(BufReader *self) {
     }
 }
 
+/* completo: 0 TODO */
 const char * BufReader_readString(BufReader *self, int32_t len, const char * enc) {
     /* J2C_REVIEW: try/catch aproximado */
     if ((len > (self->count - self->pos))) {

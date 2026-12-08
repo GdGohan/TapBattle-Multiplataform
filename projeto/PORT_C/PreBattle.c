@@ -78,6 +78,7 @@ bool PreBattle_fileHasPrefix(File * f, const char * prefix) {
     return false;
 }
 
+/* parcial: 4 TODO */
 void PreBattle_run(GlobalWork * gw) {
     ComboEngine_reload();
     PreBattle_reset();

@@ -20,6 +20,7 @@ void Gate_begin(Gate *self) {
     (self->busy = true);
 }
 
+/* parcial: 1 TODO */
 void Gate_end(Gate *self) {
     self->busy = false;
     if (gate_waiting) { gate_waiting = false; ExtraModes_pauseGame = false; }
@@ -30,6 +31,7 @@ bool Gate_isBusy(Gate *self) {
     return self->busy;
 }
 
+/* parcial: 1 TODO */
 void Gate_await(Gate *self) {
     if (!self->busy) { return; }
     gate_waiting = true;

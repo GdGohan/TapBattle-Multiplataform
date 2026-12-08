@@ -16,6 +16,10 @@ void PacBuilder_build__1(const char * folderPath, ProgressCallback * cb, File * 
 void PacBuilder_build__2(const char * folderPath, ProgressCallback * cb, File * pacOutRoot, ErrorReporter * reporter);
 int32_t PacBuilder_countBuildableItems(File * * files);
 void PacBuilder_cleanProjectFolder(File * pacFolder);
+bool PacBuilder_isTextualBin(File * f);
+void PacBuilder_promoteTextualBins(File * dir);
+bool PacBuilder_hasSiblingIgnoreCase(File * * files, const char * name);
+void PacBuilder_copyFile(File * from, File * to);
 void PacBuilder_cleanGeneratedBinaries(File * dir);
 const char * PacBuilder_stripTxtExtension(const char * name);
 void PacBuilder_writeFile(File * target, int8_t * data);

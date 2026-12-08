@@ -886,6 +886,7 @@ void GL20_glDrawArrays(GL20 *self, int32_t mode, int32_t first, int32_t count) {
     GL20_endDraw(self, prev);
 }
 
+/* parcial: 6 TODO */
 void GL20_glDrawElements__0(GL20 *self, int32_t mode, int32_t count, int32_t type, Buffer * indices) {
     if (((indices == NULL) || (count <= 0))) {
         return;

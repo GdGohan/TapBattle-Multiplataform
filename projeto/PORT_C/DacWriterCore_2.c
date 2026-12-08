@@ -203,6 +203,7 @@ int8_t * DacWriterCore_2_buildMpt(DacWriterCore_2 *self, MptInstance * mpt, int3
     return BinWriter_2_toByteArray(w);
 }
 
+/* parcial: 1 TODO */
 int8_t * DacWriterCore_2_buildAno(DacWriterCore_2 *self, AnoInstance * ano) {
     BinWriter * w = BinWriter_new();
     int32_t pflags = 0;

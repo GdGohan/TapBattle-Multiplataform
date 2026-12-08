@@ -108,6 +108,7 @@ void TeamMode_loadConfig(void) {
     }
 }
 
+/* completo: 0 TODO */
 void TeamMode_showSizeMenu(void) {
     ExtraModes_loadConfig();
 #ifdef __EMSCRIPTEN__

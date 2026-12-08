@@ -124,6 +124,11 @@ int8_t * RealPacBuilder_packFolderToBytes(File * folder, const char * currentPac
             if ((type == (-1))) {
                 continue;
             }
+            if (((type == RealPacBuilder_TYPE_BIN) && PacBuilder_isTextualBin(f))) {
+                {
+                if (!J2C_throw((void *)(J2C_ex_new(J2C_EX_IOException, (const char *)(J2C_concat(J2C_concat("BIN textual sem compilação: ", File_getName(f)), " (rode PacBuilder.build antes de empacotar)")))))) return (int8_t *)0;   /* ninguem captura: sai como o Java (sem o crash) */
+                }
+            }
             (seg = RealPacBuilder_readBytes(f));
             }
         }
@@ -155,6 +160,11 @@ int8_t * RealPacBuilder_packSpr(File * dir) {
             int32_t t = (Str_endsWith(n, ".bin") ? RealPacBuilder_TYPE_BIN : (Str_endsWith(n, ".png") ? RealPacBuilder_TYPE_PNG : (Str_endsWith(n, ".webp") ? RealPacBuilder_TYPE_WEBP : (-1))));
             if ((t == (-1))) {
                 continue;
+            }
+            if (((t == RealPacBuilder_TYPE_BIN) && PacBuilder_isTextualBin(f))) {
+                {
+                if (!J2C_throw((void *)(J2C_ex_new(J2C_EX_IOException, (const char *)(J2C_concat(J2C_concat("BIN textual sem compilação em .spr: ", File_getName(f)), " (rode PacBuilder.build antes de empacotar)")))))) return (int8_t *)0;   /* ninguem captura: sai como o Java (sem o crash) */
+                }
             }
             J2CList_add(segments, (void *)(RealPacBuilder_readBytes(f)));
             J2CList_add(types, J2C_box(t));

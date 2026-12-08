@@ -44,6 +44,7 @@ File * AndroidData_getFile(Context * ctx, const char * filename) {
     return NetSync_overlayFile(filename, ModLoader_redirect(filename, AndroidData_getBaseFile(ctx, filename)));
 }
 
+/* parcial: 12 TODO */
 void AndroidData_onCreate(AndroidData *self, Bundle * savedInstanceState) {
     J2C_TODO("super sem base traduzida");
     bool tv = AndroidData_isAndroidTV(self);
@@ -242,6 +243,7 @@ void AndroidData_moverArquivo(AndroidData *self, File * origem, File * destino) 
     }
 }
 
+/* parcial: 4 TODO */
 bool AndroidData_isDirectoryNotEmpty(AndroidData *self, Uri * uri, ContentResolver * contentResolver) {
     char scheme[16];
     if ((uri != NULL) && Uri_getScheme(uri, scheme, sizeof(scheme)) && Str_eq(scheme, "content")) {
@@ -304,6 +306,7 @@ void AndroidData_moverPastaSAF(AndroidData *self, Uri * origemUri, File * destin
     }
 }
 
+/* parcial: 2 TODO */
 void AndroidData_moverArquivoSAF(AndroidData *self, Uri * origemUri, File * destino) {
     /* J2C_REVIEW: try/catch aproximado */
     {

@@ -90,6 +90,7 @@
 #include "Compiler.h"
 #include "CompilerSpriteData.h"
 #include "CompilerSpriteData_anon1.h"
+#include "Compiler_anon1.h"
 #include "Config.h"
 #include "Config_anon1.h"
 #include "Config_anon2.h"
@@ -124,6 +125,7 @@
 #include "DebugMenu_anon7.h"
 #include "Downloader.h"
 #include "DpadCfg.h"
+#include "DumpCompleteness.h"
 #include "DumpMigrator.h"
 #include "DumpMigrator_anon1.h"
 #include "DumpMigrator_anon2.h"
@@ -674,6 +676,7 @@ static inline void j2c_clinit_all(void) {
     DacParser__clinit();
     DebugMenu__clinit();
     Downloader__clinit();
+    DumpCompleteness__clinit();
     DumpMigrator__clinit();
     Effects__clinit();
     ExtraModes__clinit();

@@ -1,38 +1,5 @@
 /* j2c v4: Stereo */
 #include "j2c_all.h"
-
-
-
-
-
-/* Camera do aparelho no lugar do cenario da luta: tcb_camera.c. O 1o desenho do cenario em cada round mede iBackXSize, e o round so comeca depois disso. */
-
-
-
-
-
-
-
-
-
-
-/* Camera do aparelho no lugar do cenario da luta: tcb_camera.c. O 1o desenho do cenario em cada round mede iBackXSize, e o round so comeca depois disso. */
-
-
-
-
-
-
-
-
-
-
-/* Camera do aparelho no lugar do cenario da luta: tcb_camera.c. O 1o desenho do cenario em cada round mede iBackXSize, e o round so comeca depois disso. */
-
-
-
-
-
 #include "gles_stereo.h"
 #include "tcb_camera.h"
 
@@ -72,15 +39,21 @@ void Stereo_screen(void) {
 /* Camera do aparelho no lugar do cenario da luta: tcb_camera.c. O 1o desenho do cenario em cada round mede iBackXSize, e o round so comeca depois disso. */
 bool Stereo_coversBack(int32_t prio, int32_t acttype, int32_t flags) { return TCBManajer_iBackXSize != 0 && tcb_camera_covers(prio, acttype, flags); }
 
+/* completo: 0 TODO */
 int32_t Stereo_cameraMode(void) { return tcb_camera_mode(); }
 
+/* completo: 0 TODO */
 void Stereo_nextCamera(void) { tcb_camera_next(); }
 
+/* completo: 0 TODO */
 int32_t Stereo_vrMode(void) { return tcb_vr_mode(); }
 
+/* completo: 0 TODO */
 void Stereo_nextVr(void) { tcb_vr_next(); }
 
+/* completo: 0 TODO */
 int32_t Stereo_anchorMode(void) { return tcb_anchor_mode(); }
 
+/* completo: 0 TODO */
 void Stereo_nextAnchor(void) { tcb_anchor_next(); }
 

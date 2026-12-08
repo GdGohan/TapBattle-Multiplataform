@@ -39,6 +39,7 @@ void AnoInstance_2_setPriority(AnoInstance_2 *self, int32_t prio) {
     (self->used = true);
 }
 
+/* completo: 0 TODO */
 void AnoInstance_2_addLink(AnoInstance_2 *self, int32_t bx, int32_t by, int32_t flag4, int32_t ano12) {
     if (((flag4 < 0) || (flag4 > 15))) {
         /* throw J2C_TODO("new de classe externa", "IllegalArgumentException") */

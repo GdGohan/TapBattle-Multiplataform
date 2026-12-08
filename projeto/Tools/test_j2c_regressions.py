@@ -8,6 +8,9 @@ from pathlib import Path
 import javalang
 
 ROOT = Path(__file__).resolve().parent.parent
+COMPAT_PRESENT = (ROOT / 'PSP/android_psp_compat/include').is_dir()
+COMPAT_REASON = ('PSP/android_psp_compat/include ausente neste checkout: sem essa camada o tradutor '
+                'nao indexa constantes e APIs Android/GL; o teste nao pode passar aqui')
 SPEC = importlib.util.spec_from_file_location("j2c", ROOT / "Tools" / "j2c.py")
 j2c = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(j2c)
@@ -233,6 +236,7 @@ class J2CRegressionTests(unittest.TestCase):
         c = j2c.stmt(method.body, ctx, 0)
         self.assertIn("ContentResolver_openInputStreamJava(resolver, uri)", c)
 
+    @unittest.skipUnless(COMPAT_PRESENT, COMPAT_REASON)
     def test_rodada6_paren_unary_char_literals_and_strings(self):
         """Bugs achados rodando o jogo (rodada 6)."""
         ctx = j2c.Ctx(j2c.CLS["Sample"])
@@ -276,6 +280,7 @@ class J2CRegressionTests(unittest.TestCase):
         self.assertIn("(self->j2c_outer->status[self->idx] = 0)", c)
         self.assertNotIn("self->j2c_outer;", c)
 
+    @unittest.skipUnless(COMPAT_PRESENT, COMPAT_REASON)
     def test_rodada11_constants_new_selectors_and_numeric_promotion(self):
         ctx = j2c.Ctx(j2c.CLS["Sample"])
         ctx.declare("dir", "File")
@@ -346,6 +351,7 @@ class J2CRegressionTests(unittest.TestCase):
         self.assertIn("case Square_CLSID: return", body)
         self.assertIn("case Shape_CLSID: return", body)
 
+    @unittest.skipUnless(COMPAT_PRESENT, COMPAT_REASON)
     def test_rodada11_compat_dir_list_accepts_windows_paths(self):
         before = len(j2c.EXT)
         j2c.index_compat(f"{ROOT / 'PSP/android_psp_compat/include'};{ROOT / 'PORT_C/include'}")

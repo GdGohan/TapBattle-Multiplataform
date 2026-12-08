@@ -1,5 +1,9 @@
 /* j2c v4: WhiteBallController */
 #include "j2c_all.h"
+
+static int32_t wb_game_x(GlobalWork *gw, int32_t px) ;
+static int32_t wb_game_y(GlobalWork *gw, int32_t py) ;
+
 /* Mesma conversao de AndroidGLView.onTouchEvent: pixel de tela -> coordenada do jogo. */
 static int32_t wb_game_x(GlobalWork *gw, int32_t px) { return gw ? (int32_t)(px * gw->fScreenScale) - gw->iScreenOffsetX : px; }
 static int32_t wb_game_y(GlobalWork *gw, int32_t py) { return gw ? (int32_t)(py * gw->fScreenScale) - gw->iScreenOffsetY : py; }
@@ -200,3 +204,4 @@ void WhiteBallController__clinit(void) {
     WhiteBallController_SPEED = 8;
     WhiteBallController_CLICK_ID = 0;
 }
+

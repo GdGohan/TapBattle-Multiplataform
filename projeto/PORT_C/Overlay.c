@@ -22,6 +22,7 @@ Overlay *Overlay_new(Activity * a, Nav * nav) {
     return self;
 }
 
+/* parcial: 1 TODO */
 Overlay * Overlay_create(Context * ctx, Nav * nav) {
     (void)ctx;
     return Overlay_new(NULL, nav);
@@ -48,6 +49,7 @@ void Overlay_show(Overlay *self) {
     View_post(self->root, (Task)j2c_tramp_Task_run_0, (void *)(Overlay_anon3_new(self)));
 }
 
+/* completo: 0 TODO */
 void Overlay_dismiss(Overlay *self) {
     if ((!self->shown)) {
         return;

@@ -60,6 +60,13 @@ static inline void *J2C_arrcopyOf(const void *src, int32_t n, size_t esz) {
     if (m > 0 && dst) memcpy(dst, src, (size_t)m * esz);
     return dst;
 }
+/* Arrays.equals para arrays de primitivos: mesmo tamanho e mesmos bytes (null so e igual a null). */
+static inline bool J2C_arrEquals(const void *a, const void *b, size_t elem) {
+    if (a == b) return true;
+    if (!a || !b) return false;
+    if (J2C_ALEN(a) != J2C_ALEN(b)) return false;
+    return memcmp(a, b, (size_t)J2C_ALEN(a) * elem) == 0;
+}
 static inline void *J2C_arrcopyRange(const void *src, int32_t from, int32_t to, size_t esz) {
     int32_t n = to - from; if (n < 0) n = 0;
     void *dst = J2C_arrnew(esz, (size_t)n);
@@ -628,13 +635,6 @@ static inline void J2CIter_remove(J2CIter *it) {
 }
 
 /* ---------- utilidades ---------- */
-/* Arrays.equals para arrays de primitivos: mesmo tamanho e mesmos bytes (null so e igual a null). */
-static inline bool J2C_arrEquals(const void *a, const void *b, size_t elem) {
-    if (a == b) return true;
-    if (!a || !b) return false;
-    if (J2C_ALEN(a) != J2C_ALEN(b)) return false;
-    return memcmp(a, b, (size_t)J2C_ALEN(a) * elem) == 0;
-}
 static inline void J2C_arraycopy(const void *src, int32_t sp, void *dst, int32_t dp, int32_t n, size_t elem) {
     if (!src || !dst || n <= 0) return;
     memmove((char *)dst + (size_t)dp * elem, (const char *)src + (size_t)sp * elem, (size_t)n * elem);

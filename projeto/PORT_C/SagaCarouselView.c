@@ -19,7 +19,7 @@ SagaCarouselView *SagaCarouselView_new(Context * c) {
     return self;
 }
 
-/* completo: 0 TODO */
+/* parcial: 4 TODO */
 int32_t SagaCarouselView_getChildDrawingOrder(SagaCarouselView *self, int32_t childCount, int32_t i) {
     if ((childCount == 0)) {
         return i;

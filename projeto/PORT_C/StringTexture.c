@@ -88,6 +88,7 @@ J2CList * StringTexture_loadBitmapFonts(int32_t count, bool fromAssets) {
     return list;
 }
 
+/* parcial: 1 TODO */
 void StringTexture_loadFont(StringTexture *self) {
     J2CList * list = NULL;
     Typeface * f = NULL;
@@ -143,6 +144,7 @@ void StringTexture_loadFont(StringTexture *self) {
     }
 }
 
+/* completo: 0 TODO */
 bool StringTexture_CreateBitmap(StringTexture *self, int32_t i, int32_t i2) {
     /* J2C_REVIEW: try/catch aproximado */
     if ((self->_base != NULL)) {
@@ -169,6 +171,7 @@ bool StringTexture_CreateBitmap(StringTexture *self, int32_t i, int32_t i2) {
     return false;
 }
 
+/* completo: 0 TODO */
 void StringTexture_Dispose(StringTexture *self, GL10 * gl10) {
     /* J2C_REVIEW: try/catch aproximado */
     if ((self->tex[0] != 0)) {
@@ -256,6 +259,7 @@ float StringTexture_textWidth(StringTexture *self, const char * str, int32_t siz
     return f;
 }
 
+/* parcial: 2 TODO */
 RectF * StringTexture_drawString(StringTexture *self, const char * str, int32_t size, int32_t r, int32_t g, int32_t b, int32_t a) {
     RectF * rectF = (RectF *)J2C_OBJECT_CALLOC(1, sizeof(RectF));
     if (rectF == NULL) return NULL;
@@ -299,6 +303,7 @@ RectF * StringTexture_drawString(StringTexture *self, const char * str, int32_t 
     return rectF;
 }
 
+/* parcial: 2 TODO */
 void StringTexture_flash(StringTexture *self, GL10 * gl10) {
     if ((self->_base == NULL)) {
         {

@@ -164,6 +164,7 @@ DacRebuilder * DacParser_2_parse(DacParser_2 *self) {
     return self->rebuilder;
 }
 
+/* completo: 0 TODO */
 bool DacParser_2_readLine(DacParser_2 * self) {
     const char * line = BufferedReader_readLine(self->br);
     if (line != NULL && Str_startsWith(line, "\xEF\xBB\xBF")) line = Str_sub(line, 3);
@@ -278,6 +279,7 @@ int32_t DacParser_2_extractAfter(DacParser_2 *self, const char * s, const char *
     }
 }
 
+/* completo: 0 TODO */
 void DacParser_2_handleAnoHeader(DacParser_2 * self, const char * t) {
     if (self == NULL || self->rebuilder == NULL || t == NULL) return;
     const char * p = strstr(t, "$ANO_");
@@ -343,6 +345,7 @@ void DacParser_2_handleLink(DacParser_2 *self, const char * t) {
     }
 }
 
+/* completo: 0 TODO */
 void DacParser_2_handleMptHeader(DacParser_2 * self, const char * t) {
     if (self == NULL || self->currentAno == NULL || t == NULL) return;
     const char * p = strstr(t, "$MPT_");

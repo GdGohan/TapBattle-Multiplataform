@@ -1,9 +1,9 @@
 /* j2c v4: GameData */
 #include "j2c_all.h"
 
-bool GameData_InitNoDispose(GameData *self, GlobalWork * globalWork, int8_t * bArr, int32_t i, int32_t i2);
-int GameData_initStream(GameData *self, GlobalWork * globalWork, FILE * fp, int32_t i, int32_t i2);
-FILE *GameData_openPacStream(const char * str);
+bool GameData_InitNoDispose(GameData *self, GlobalWork * globalWork, int8_t * bArr, int32_t i, int32_t i2) ;
+int GameData_initStream(GameData *self, GlobalWork * globalWork, FILE * fp, int32_t i, int32_t i2) ;
+FILE *GameData_openPacStream(const char * str) ;
 
 /* Copia do GameData_Init__0 sem o Dispose inicial: decodifica as entradas de um mini-pac (uma por vez). Gerada por
  * Tools/make_stream_override.py; regenere se mudar GameData.java. */
@@ -177,7 +177,6 @@ bool GameData_InitNoDispose(GameData *self, GlobalWork * globalWork, int8_t * bA
     }
     return true;
 }
-
 /* Decodifica o .pac em fluxo: le a tabela e, para cada entrada, so os bytes dela (num mini-pac de 1 entrada).
  * O pico de RAM cai de "tamanho do .pac" (ate ~10 MB em char01) para "maior entrada" (<= ~1 MB). Devolve -1 se o arquivo nao
  * serve para fluxo (zip, criptografado, curto): o chamador volta ao caminho antigo. */
@@ -231,13 +230,6 @@ int GameData_initStream(GameData *self, GlobalWork * globalWork, FILE * fp, int3
     free(tab);
     return rc;
 }
-
-
-
-
-
-
-
 /* Abre o .pac como o GameData_readPacBytes (assets ou pasta do jogo) mas devolve o FILE*, sem ler tudo. NULL = nao existe. */
 FILE *GameData_openPacStream(const char * str) {
     File * pacFile = AndroidData_getFile(Utility_activ, J2C_concat(str, ".pac"));
@@ -247,13 +239,6 @@ FILE *GameData_openPacStream(const char * str) {
     }
     return File_exists(pacFile) ? fopen(pacFile->path, "rb") : NULL;
 }
-
-
-
-
-
-
-
 
 int32_t GameData_SOUND_MAX;
 int32_t GameData_TYPE_ACT;
@@ -829,6 +814,7 @@ bool GameData_InitSlot(GameData *self, GlobalWork * globalWork, const char * str
     return GameData_Init2(self, globalWork, str, i, i2);
 }
 
+/* completo: 0 TODO */
 bool GameData_Init2(GameData *self, GlobalWork * globalWork, const char * str, int32_t i, int32_t i2) {
     if ((self->SUB != NULL)) {
         return GameData_InitSub(self, globalWork, str, self->SUB, i, i2);
@@ -926,7 +912,7 @@ bool GameData_InitSub(GameData *self, GlobalWork * globalWork, const char * str,
     }
 }
 
-/* completo: 0 TODO */
+/* parcial: 2 TODO */
 int8_t * GameData_findNestedZip(int8_t * outer, const char * sub) {
     const char * want = J2C_concat(sub, ".zip");
     {
@@ -959,6 +945,7 @@ int8_t * GameData_findNestedZip(int8_t * outer, const char * sub) {
     return NULL;
 }
 
+/* parcial: 2 TODO */
 int8_t * GameData_readPacBytes(GameData *self, const char * str) {
     int8_t * bytes = NULL;
     File * pacFile = AndroidData_getFile(Utility_activ, J2C_concat(str, ".pac"));
@@ -1007,6 +994,7 @@ bool GameData_isZip(int8_t * data) {
     return ((((((data != NULL) && (J2C_ALEN(data) > 4)) && (data[0] == 0x50)) && (data[1] == 0x4B)) && (data[2] == 0x03)) && (data[3] == 0x04));
 }
 
+/* completo: 0 TODO */
 bool GameData_isZipFast(File * file) {
     /* J2C_REVIEW: try/catch aproximado */
     {
@@ -1278,6 +1266,7 @@ bool GameData_InitFromZip__0(GameData *self, GlobalWork * globalWork, int8_t * z
     return GameData_InitFromZip__1(self, globalWork, zip, i, str, NULL);
 }
 
+/* parcial: 1 TODO */
 bool GameData_InitFromZip__1(GameData *self, GlobalWork * globalWork, int8_t * zip, int32_t i, const char * str, const char * sub) {
     GameData_Dispose(self, globalWork);
     /* J2C_REVIEW: try/catch aproximado */
@@ -1495,3 +1484,4 @@ void GameData__clinit(void) {
     GameData_key1 = NULL;
     GameData_key2 = NULL;
 }
+

@@ -34,6 +34,12 @@ def run(args):
 def main():
     a = sys.argv[1:]
     java = a[a.index('--java') + 1] if '--java' in a else os.path.join(PSP, 'java')
+    if '--sem-compat' not in a and not os.path.isdir(COMPAT_INC):
+        raise SystemExit(
+            'regen_port: falta a camada de headers ' + COMPAT_INC + '.\n'
+            '  Sem ela o tradutor não indexa constantes e APIs Android/GL: o resultado vira J2C_TODO\n'
+            '  em massa e a PORT_C não pode ser comparada. Inclua projeto/PSP/android_psp_compat/include\n'
+            '  no checkout, ou rode com --sem-compat só para diagnóstico (não copie o resultado para PORT_C).')
     port = os.path.join(ROOT, 'PORT_C')
     out = os.path.abspath(a[a.index('--out') + 1]) if '--out' in a else port
     py = sys.executable
@@ -46,7 +52,7 @@ def main():
             shutil.rmtree(tmp)
         os.makedirs(tmp)
         shutil.copytree(os.path.join(port, 'include'), os.path.join(tmp, 'include'))
-        r = subprocess.run([py, os.path.abspath(__file__), '--out', tmp] + (['--java', java] if '--java' in a else []))
+        r = subprocess.run([py, os.path.abspath(__file__), '--out', tmp] + (['--java', java] if '--java' in a else []) + (['--sem-compat'] if '--sem-compat' in a else []))
         if r.returncode:
             raise SystemExit(r.returncode)
         if '--no-backup' not in a:

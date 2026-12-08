@@ -1,23 +1,5 @@
 /* j2c v4: NetFile */
 #include "j2c_all.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include "tcb_http.h"
 static TcbDl *s_dl;
 
@@ -33,18 +15,23 @@ NetFile *NetFile_new(void) {
     return self;
 }
 
+/* completo: 0 TODO */
 bool NetFile_netAvailable(void) { return tcb_http_available() != 0; }
 
+/* completo: 0 TODO */
 void NetFile_netBegin(const char * url, const char * path) {
     tcb_dl_drop(&s_dl);
     s_dl = tcb_dl_new(url, path);
     if (s_dl != NULL) Thread_start(Thread_new((Task)tcb_dl_run, s_dl));
 }
 
+/* completo: 0 TODO */
 int32_t NetFile_netState(void) { return tcb_dl_poll(&s_dl); }
 
+/* completo: 0 TODO */
 void NetFile_netCancel(void) { tcb_dl_drop(&s_dl); }
 
+/* completo: 0 TODO */
 void NetFile_saveIcon(const char * src, const char * dst, int32_t x, int32_t y, int32_t size) {
     Bitmap *b = BitmapFactory_decodeFile(src, NULL), *c;
     if (b == NULL) return;

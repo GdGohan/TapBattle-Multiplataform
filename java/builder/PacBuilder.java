@@ -85,6 +85,18 @@ public final class PacBuilder {
         }
         if (HelpFolder.isHelp(pacFolder)) return; // documentação, não é um pack
 
+        // .bin textual (BIN_CNV_) é fonte: promove antes de listar, para que o .bin.txt
+        // criado aqui entre no loop abaixo. Vale para a pasta do pack e para cada .spr.
+        promoteTextualBins(pacFolder);
+        File[] spriteDirs = pacFolder.listFiles();
+        if (spriteDirs != null) {
+            for (File s : spriteDirs) {
+                if (s.isDirectory() && s.getName().toLowerCase(Locale.ROOT).endsWith(".spr")) {
+                    promoteTextualBins(s);
+                }
+            }
+        }
+
         // packName sem ".pac" para verificações internas
         String packName = pacFolder.getName().toLowerCase();
 
@@ -239,6 +251,76 @@ public final class PacBuilder {
             if (f.isDirectory() && f.getName().toLowerCase().endsWith(".spr")) {
                 cleanGeneratedBinaries(f);
             }
+        }
+    }
+
+    /**
+     * true se o arquivo é um BIN textual: começa com o cabeçalho "BIN_CNV_" (BOM e
+     * espaços antes são aceitos). Esse texto é fonte, mesmo quando tem extensão .bin.
+     */
+    public static boolean isTextualBin(File f) {
+        if (f == null || !f.isFile()) return false;
+        byte[] head = new byte[64];
+        int n;
+        InputStream in = null;
+        try {
+            in = new FileInputStream(f);
+            n = in.read(head);
+        } catch (IOException e) {
+            return false;
+        } finally {
+            if (in != null) {
+                try { in.close(); } catch (IOException ignored) { }
+            }
+        }
+        if (n <= 0) return false;
+        int p = 0;
+        if (n >= 3 && (head[0] & 0xFF) == 0xEF && (head[1] & 0xFF) == 0xBB && (head[2] & 0xFF) == 0xBF) p = 3;
+        while (p < n && (head[p] == ' ' || head[p] == '\t' || head[p] == '\r' || head[p] == '\n')) p++;
+        final String magic = "BIN_CNV_";
+        if (n - p < magic.length()) return false;
+        for (int i = 0; i < magic.length(); i++) {
+            if (head[p + i] != (byte) magic.charAt(i)) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Um .bin textual sem .bin.txt ao lado vira .bin.txt (cópia; o original fica como
+     * estava até a compilação gravar o .bin). Se o .bin.txt já existe, ele é a fonte:
+     * nada a copiar, e a compilação sobrescreve o .bin textual.
+     */
+    static void promoteTextualBins(File dir) throws IOException {
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (!f.isFile() || !f.getName().toLowerCase(Locale.ROOT).endsWith(".bin")) continue;
+            if (!isTextualBin(f)) continue;
+            if (hasSiblingIgnoreCase(files, f.getName() + ".txt")) continue;
+            copyFile(f, new File(dir, f.getName() + ".txt"));
+        }
+    }
+
+    private static boolean hasSiblingIgnoreCase(File[] files, String name) {
+        for (File g : files) {
+            if (g.getName().equalsIgnoreCase(name)) return true;
+        }
+        return false;
+    }
+
+    private static void copyFile(File from, File to) throws IOException {
+        InputStream in = new FileInputStream(from);
+        try {
+            OutputStream out = new FileOutputStream(to);
+            try {
+                byte[] buf = new byte[64 * 1024];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            } finally {
+                out.close();
+            }
+        } finally {
+            in.close();
         }
     }
 

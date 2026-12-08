@@ -1,5 +1,6 @@
 /* j2c v4: ConnectionManajer */
 #include "j2c_all.h"
+static void cm_worker(void *p);   /* definida mais abaixo (Tools/patch_psp_network.py); o override pode vir antes */
 static void cm_worker(void *p);
 
 ConnectionManajer * ConnectionManajer_instance;
@@ -239,11 +240,7 @@ void ConnectionManajer_setSocket(ConnectionManajer *self, BluetoothSocket * blue
     ConnectionManajer_trocarListas(self);
 }
 
-static void cm_worker(void *p);   /* definida mais abaixo (Tools/patch_psp_network.py); o override pode vir antes */
-static void cm_worker(void *p);   /* definida mais abaixo (Tools/patch_psp_network.py); o override pode vir antes */
-static void cm_worker(void *p);   /* definida mais abaixo (Tools/patch_psp_network.py); o override pode vir antes */
-static void cm_worker(void *p);   /* definida mais abaixo (Tools/patch_psp_network.py); o override pode vir antes */
-static void cm_worker(void *p);   /* definida mais abaixo (Tools/patch_psp_network.py); o override pode vir antes */
+/* completo: 0 TODO */
 void ConnectionManajer_setSocket2(ConnectionManajer *self, Socket * socket, bool isServer) {
     (self->btSocket2 = socket);
     (self->bServer = isServer);

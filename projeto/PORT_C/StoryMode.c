@@ -886,6 +886,7 @@ void StoryMode_showFrame(void) {
     }
 }
 
+/* parcial: 7 TODO */
 void StoryMode_startMusic(const char * audio, float f, MediaPlayer * mp, const char * loop) {
     if ((((mp == NULL) || (audio == NULL)) || Str_isEmpty(audio))) {
         return;

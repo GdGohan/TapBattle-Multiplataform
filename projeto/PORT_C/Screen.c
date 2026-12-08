@@ -1,5 +1,9 @@
 /* j2c v4: Screen */
 #include "j2c_all.h"
+
+static int scr_count(void *u) ;
+static View *scr_view(void *u, int pos, View *convert) ;
+
 /* BaseAdapter do Java -> ListAdapter do toolkit. */
 static int scr_count(void *u) { return TrackAdapter_getCount((TrackAdapter *)u); }
 static View *scr_view(void *u, int pos, View *convert) { (void)convert; return TrackAdapter_getView((TrackAdapter *)u, pos, NULL, NULL); }
@@ -409,6 +413,7 @@ void Screen_stopPreview(Screen *self) {
     }
 }
 
+/* parcial: 3 TODO */
 bool Screen_setSource(Screen *self, MediaPlayer * p, const char * name) {
     if (AndroidData_assets) {
         {

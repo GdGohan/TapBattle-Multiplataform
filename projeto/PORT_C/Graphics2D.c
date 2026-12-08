@@ -113,6 +113,7 @@ void Graphics2D_applyFixedOrtho(Graphics2D *self, GL10 * gl) {
     GL10_glLoadIdentity();
 }
 
+/* completo: 0 TODO */
 void Graphics2D_InitFixed(Graphics2D *self, GlobalWork * gw, GL10 * gl) {
     Graphics2D_Init(self);
     (self->_fixed = true);
@@ -146,6 +147,7 @@ void Graphics2D_InitFixed(Graphics2D *self, GlobalWork * gw, GL10 * gl) {
     }
 }
 
+/* parcial: 2 TODO */
 void Graphics2D_flashFixed(Graphics2D *self, GL10 * gl) {
     /* Java: _vertexBuffer[0].put(_vertex[0]); position(0). Sem isto todos os vertices ficavam em 0. */
     ShortBuffer_positionSet(self->_vertexBuffer[0], 0);
@@ -181,6 +183,7 @@ void Graphics2D_flashFixed(Graphics2D *self, GL10 * gl) {
     }
 }
 
+/* parcial: 2 TODO */
 void Graphics2D_dispose(Graphics2D *self) {
     if ((self->_program != 0)) {
         {
@@ -213,6 +216,7 @@ void Graphics2D_dispose(Graphics2D *self) {
     (self->_Init = false);
 }
 
+/* parcial: 19 TODO */
 void Graphics2D_Init(Graphics2D *self) {
     if ((!self->_Init)) {
         {
@@ -291,6 +295,7 @@ void Graphics2D_Init(Graphics2D *self) {
     }
 }
 
+/* parcial: 55 TODO */
 void Graphics2D_InitGL(Graphics2D *self, GlobalWork * gw) {
     if ((self->_program != 0)) {
         {
@@ -349,6 +354,7 @@ void Graphics2D_InitGL(Graphics2D *self, GlobalWork * gw) {
     Graphics2D_uploadMVP(self);
 }
 
+/* parcial: 6 TODO */
 int32_t Graphics2D_compileShader(Graphics2D *self, int32_t type, const char * source) {
     (void)self;
     GLuint shader = glCreateShader((GLenum)type);
@@ -359,6 +365,7 @@ int32_t Graphics2D_compileShader(Graphics2D *self, int32_t type, const char * so
     return (int32_t)shader;
 }
 
+/* completo: 0 TODO */
 void Graphics2D_matrixPush(Graphics2D *self) {
     if ((self->_matrixStackPtr < Graphics2D_MATRIX_STACK_DEPTH)) {
         J2C_arraycopy(self->_currentModelMatrix, 0, self->_matrixStack[self->_matrixStackPtr], 0, 16, sizeof(float));
@@ -366,6 +373,7 @@ void Graphics2D_matrixPush(Graphics2D *self) {
     }
 }
 
+/* completo: 0 TODO */
 void Graphics2D_matrixPop(Graphics2D *self) {
     if ((self->_matrixStackPtr > 0)) {
         self->_matrixStackPtr--;
@@ -373,11 +381,13 @@ void Graphics2D_matrixPop(Graphics2D *self) {
     }
 }
 
+/* parcial: 3 TODO */
 void Graphics2D_uploadMVP(Graphics2D *self) {
     GLMatrix_multiplyMM(self->_mvpMatrix, 0, self->_orthoMatrix, 0, self->_currentModelMatrix, 0);
     if (self->_uMvpMatrix >= 0) glUniformMatrix4fv(self->_uMvpMatrix, 1, GL_FALSE, self->_mvpMatrix);
 }
 
+/* parcial: 2 TODO */
 void Graphics2D_viewport(Graphics2D *self, GL10 * gl, int32_t x, int32_t y, int32_t width, int32_t height) {
     if (((((self->_viewport[0] != x) || (self->_viewport[1] != y)) || (self->_viewport[2] != width)) || (self->_viewport[3] != height))) {
         {
@@ -398,6 +408,7 @@ void Graphics2D_viewport(Graphics2D *self, GL10 * gl, int32_t x, int32_t y, int3
     }
 }
 
+/* parcial: 8 TODO */
 void Graphics2D_clear(Graphics2D *self, GL10 * gl) {
     if (self->_fixed) {
         {
@@ -427,6 +438,7 @@ void Graphics2D_invalidateGLState(Graphics2D *self) {
     Graphics2D_rebind(self);
 }
 
+/* parcial: 2 TODO */
 void Graphics2D_rebind(Graphics2D *self) {
     if ((self->_program != 0)) {
         {
@@ -460,6 +472,7 @@ void Graphics2D_clearMatrix(Graphics2D *self, GL10 * gl) {
     (self->_translate[2] = 0);
 }
 
+/* parcial: 2 TODO */
 void Graphics2D_setMatrix(Graphics2D *self, GL10 * gl, int32_t sx, int32_t sy, int32_t sz, int32_t x, int32_t y, int32_t z) {
     if (((((((self->_scal[0] != sx) || (self->_scal[1] != sy)) || (self->_scal[2] != sz)) || (self->_translate[0] != x)) || (self->_translate[1] != y)) || (self->_translate[2] != z))) {
         {
@@ -488,6 +501,7 @@ void Graphics2D_setMatrix(Graphics2D *self, GL10 * gl, int32_t sx, int32_t sy, i
     }
 }
 
+/* parcial: 1 TODO */
 void Graphics2D_scal(Graphics2D *self, GL10 * gl, int32_t sx, int32_t sy, int32_t sz) {
     if ((((self->_scal[0] != sx) || (self->_scal[1] != sy)) || (self->_scal[2] != sz))) {
         {
@@ -511,6 +525,7 @@ void Graphics2D_scal(Graphics2D *self, GL10 * gl, int32_t sx, int32_t sy, int32_
     }
 }
 
+/* parcial: 1 TODO */
 void Graphics2D_translate(Graphics2D *self, GL10 * gl, int32_t x, int32_t y, int32_t z) {
     if ((((self->_translate[0] != x) || (self->_translate[1] != y)) || (self->_translate[2] != z))) {
         {
@@ -911,6 +926,7 @@ void Graphics2D_drawRect(Graphics2D *self, GL10 * gl, int32_t x, int32_t y, int3
     }
 }
 
+/* parcial: 2 TODO */
 void Graphics2D_blendFunc(Graphics2D *self, GL10 * gl, int32_t src, int32_t dst) {
     if (self->_fixed) {
         glBlendFunc(self->blendSrc, self->blendDst);
@@ -919,6 +935,7 @@ void Graphics2D_blendFunc(Graphics2D *self, GL10 * gl, int32_t src, int32_t dst)
     }
 }
 
+/* parcial: 12 TODO */
 void Graphics2D_drawMode(Graphics2D *self, GL10 * gl, int32_t mode) {
     if ((self->iDrawMode != mode)) {
         {
@@ -953,6 +970,7 @@ void Graphics2D_drawMode(Graphics2D *self, GL10 * gl, int32_t mode) {
     }
 }
 
+/* parcial: 2 TODO */
 void Graphics2D_setColorGl(Graphics2D *self, GL10 * gl, int32_t r, int32_t g, int32_t b, int32_t a) {
     if (((((self->iGlRed != r) || (self->iGlGreen != g)) || (self->iGlBlue != b)) || (self->iGlAlpha != a))) {
         {
