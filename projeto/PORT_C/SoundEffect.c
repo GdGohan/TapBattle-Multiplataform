@@ -1385,4 +1385,3 @@ void SoundEffect__clinit(void) {
     SoundEffect_TAG = "SoundEffect";
     SoundEffect_CLIP_MAX = 256;
 }
-

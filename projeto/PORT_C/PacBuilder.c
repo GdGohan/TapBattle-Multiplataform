@@ -345,14 +345,13 @@ int8_t * PacBuilder_readFast(File * f) {
     }
 }
 
-/* completo: 0 TODO */
 int32_t PacBuilder_descobrirAnoCount(int8_t * bytes) {
-    const char * s = J2C_strFromBytesCS(bytes, 0, 0x7FFFFFFF, "UTF-8");
-    Matcher * m = Pattern_matcher(Pattern_compile("\\$ANO_\\s*(\\d+)"), s);
+    const char * s = Str_fromBytes(bytes);
+    Matcher * m = J2C_TODO("metodo de objeto sem tipo", "matcher");
     int32_t max = (-1);
     while (Matcher_find(m)) {
         {
-        int32_t v = ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))));
+        int32_t v = ((int32_t)(strtol((const char *)(Matcher_group(m, 1)), NULL, (int)(10))));
         if ((v > max)) {
             (max = v);
         }

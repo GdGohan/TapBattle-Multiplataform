@@ -1,5 +1,6 @@
 /* j2c v4: Stereo */
 #include "j2c_all.h"
+
 #include "gles_stereo.h"
 #include "tcb_camera.h"
 
@@ -50,4 +51,3 @@ void Stereo_nextVr(void) { tcb_vr_next(); }
 int32_t Stereo_anchorMode(void) { return tcb_anchor_mode(); }
 
 void Stereo_nextAnchor(void) { tcb_anchor_next(); }
-

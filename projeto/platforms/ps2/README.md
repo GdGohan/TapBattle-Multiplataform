@@ -29,7 +29,9 @@ Se nada for achado, cai em `mass:/TapBattle`.
 ### Imagem de disco (cdrom0:)
 
 Com `assets_zip_url`, o job `ps2-iso` gera `TapBattle-PS2.iso` (artefatos `TCB-PS2-ISO-*`): `TCB.ELF`, `SYSTEM.CNF` e os dados lowmem na raiz.
-O ELF à parte continua no artefato `TCB-PS2-*`. No disco, `src/ps2_cd.c` converte os nomes para o formato do CD (maiúsculas e `;1`).
+Também gera um ISO pré-mesclado para cada pasta `assets/Mods/<id>/assets` recebida: o overlay do mod substitui os arquivos correspondentes da base,
+e os arquivos `TapBattle-PS2-<id>-<hash>.iso` ficam juntos no artefato `TCB-PS2-ISO-Mods-*`. Assim, a imagem já inicia com o conteúdo daquele mod,
+sem depender do seletor de mods. O ELF à parte continua no artefato `TCB-PS2-*`. No disco, `src/ps2_cd.c` converte os nomes para o formato do CD (maiúsculas e `;1`).
 O disco é só de leitura: configurações e save não são gravados.
 **Não validado:** nenhuma ISO foi gerada nem testada. Dois riscos: o jogo lista algumas pastas (seleção, personagens extras), o que o leitor de CD
 do sistema pode não aceitar; e a memória (abaixo).

@@ -1,105 +1,52 @@
-# Rodada 13 — PacTool, Dump do gamedata e link do iOS 3
+# Rodada 13 — PacTool, Dump do gamedata, mods em imagens de disco e iOS 3
 
-## PacTool: o PacBuilder do jogo como ferramenta (JavaME / JavaME-M3G)
+## PacTool para JavaME / JavaME-M3G
 
-O modo Dump do jogo grava texto-fonte (`.bin.txt`/`.cnv.txt`/`.dac.txt`, pastas `.spr/*.bin.txt`) que o `PacBuilder`
-compila para binário antes de empacotar. Os montadores JavaME só sabiam ler `.pac` pronto, então um mod distribuído com
-a pasta `Dump/` não montava.
+O modo Dump grava textos-fonte (`.bin.txt`, `.cnv.txt`, `.dac.txt` e pastas `.spr`), enquanto os montadores JavaME só consumiam `.pac` pronto.
 
-- `projeto/Tools/pac_tool/src/PacTool.java` — CLI (`tcb.pactool`): `build`, `pack`, `dump`, `dumpall`, `buildall`,
-  `check`, `list`, `info`. `build` compila numa cópia temporária (a pasta do mod não é sujada); códigos de saída
-  0 ok / 1 erro / 2 uso / 3 round-trip divergente.
-- `projeto/Tools/pac_tool/build.py` — compila o `PacTool.jar` com javac (`--release 8`) a partir de `java/builder`,
-  `java/builder/bin`, `java/builder/dac`, `java/util`, `java/ExtractBinChar`, `java/Extras`, `java/extractor`,
-  `java/legacy` e `java/DumpMigrator.java`, com stubs só para o que é do app (`GameData.isZip`, `LogUtil`, `Utility`,
-  `DbExtractor` sem Apache POI — grava `NN.db` cru — e `BitmapFactory` com as dimensões de webp/png).
-  Não há lógica duplicada: o jar gera o mesmo binário que o jogo.
-- `projeto/Tools/pac_tool.py` — invólucro Python: `find_jar` (`--pac-tool`/`$PAC_TOOL`/jar do repositório), `run`,
-  `build_all`, `dump_pac`, `check_pac` e `prepare_assets`, que compila `assets/Dump/` em `.pac` e devolve uma vista
-  temporária de `assets/` (hardlink/cópia, o Dump sai) com `cleanup()`; sem Dump devolve a própria pasta. Só empacota
-  Dump já binário quando não há jar (`pack_dump_fallback`); com texto e sem jar, erro com instrução de compilação.
-- `projeto/platforms/javame/preparar_dump.py` — reescrito para o PacTool (`--pac-tool`): `Mods/<id>/assets/Dump/...`
-  vira `--output-root/<id>/*.pac`, pronto para o `--mod-assets`; um mod com erro agora faz o script sair com 1
-  (antes ele seguia em frente e o CI passava com o mod quebrado).
-- Mods só com `.pac` continuam sem precisar do jar (`prepare_assets` sem `Dump/` devolve a pasta); se `assets/` e `Dump/`
-  tiverem o mesmo pack, o Dump vence com aviso (regra do jogo) — antes o `preparar_dump.py` dava erro.
-- `projeto/platforms/javame/montar.py` e `projeto/platforms/javame-m3g/montar.py` — opção `--pac-tool` e
-  `prepare_assets` antes de gerar os recursos (base e mod passam pelo mesmo caminho).
-- `.github/workflows/build.yml` (job `javame`): compila o jar e roda `projeto/Tools/test_pac_tool.py` antes dos montadores.
-- `.gitignore`: `projeto/Tools/pac_tool/build/` (o jar é gerado, não versionado).
-- Documentação: `projeto/Tools/pac_tool/README.md`, `projeto/platforms/javame/README.md`,
-  `projeto/platforms/javame-m3g/README.md` e `README.md`.
+- `projeto/Tools/pac_tool/` contém o PacTool compilável a partir do `PacBuilder`/`PacExtractor` do jogo, sem Android. CLI: `build`, `pack`, `dump`, `dumpall`, `buildall`, `check`, `list` e `info`. O `build` trabalha numa cópia temporária; códigos de saída: 0 sucesso, 1 erro, 2 uso inválido e 3 divergência de round-trip.
+- `projeto/Tools/pac_tool.py` compila `assets/Dump/` em uma vista temporária de `assets/`; sem Dump, mantém o caminho tradicional com `.pac`. Se existir o mesmo pack em `assets/` e `Dump/`, o Dump é a fonte e substitui o `.pac` com aviso.
+- `projeto/platforms/javame/preparar_dump.py`, `javame/montar.py` e `javame-m3g/montar.py` passam a suportar os mods com Dump. Mods distribuídos apenas com `.pac` continuam funcionando sem reconstrução.
+- O job `javame` do CI compila o `PacTool.jar` e roda `test_pac_tool.py` antes dos montadores.
 
-## Modo Dump: extrair e reler o gamedata.pac
+## Modo Dump PC: extrair e reler `gamedata.pac`
 
-O `gamedata.pac` tem um `cnv` vazio e um "dac" que na verdade é um BIN (`$COUNT` + `$HDAT_i { $COL, $ROW, $SZ }`).
-Dois defeitos no caminho Dump → build → jogo:
+O `gamedata.pac` real tem um CNV parcial de 1 byte, um segmento rotulado `dac` que na verdade é a tabela BIN global consumida por `GameData.binCnv`, e um GDT binário.
 
-- `java/Compiler.java` — `loadSpecial` compilava o Dump **só** quando a pasta já existia; na primeira execução (pasta
-  recém-extraída) o `InitFromFolder` lia só `.txt` e gamedata/text00 abriam com as tabelas vazias. Agora o
-  `PacBuilder.build` roda **sempre**, e se o Dump não carregar o jogo lê o `.pac` original (fallback).
-  `waitForExtraction` passou a esperar a pasta `Dump/<pac>` ficar com arquivos (antes esperava o `.pac`, que não é
-  reescrito quando a extração vem de ZIP/mod, e dava 5 s de espera à toa). A correção adicional detecta pasta vazia ou
-  incompleta, extrai pelo leitor comum `GameData.readPacBytes` (resolução mod/base/assets e cifra `gdgohan`) e tenta o
-  fallback ao PAC original também se a extração/build lançar exceção.
-- PAC real anexado pelo usuário (370.460 bytes): contém `cnv` de 1 byte, `dac` de 85.457 bytes e `gdt` de 284.952
-  bytes. `CnvExtractor` agora preserva como `.cnv` binário qualquer CNV cujo tamanho não seja múltiplo de 9 (não cria
-  texto vazio); `RealPacBuilder` reconhece `.gdt` como segmento GDT, em vez de descartar esse arquivo. O teste sintético
-  reproduz CNV parcial + DAC + GDT. `check`, `dump` e `build` com o PAC real passaram e o round-trip foi idêntico byte a
-  byte; os três segmentos e seus tamanhos foram preservados. `CnvExtractor.c/.h` e `RealPacBuilder.c/.h` foram
-  sincronizados com a regeneração J2C.
-- `java/extractor/BinExtractor.java` — o texto detalhado agora é conferido **no arquivo inteiro**
-  (`BinBuilder.build(texto)` byte a byte), não só bloco a bloco: um BIN com folga entre os HDATs podia reproduzir cada
-  bloco e mesmo assim mudar os offsets. Se não bater, o arquivo sai todo em `$RAW` (identidade). Se nem o `$RAW` voltar
-  (tabela de posições com folga antes do primeiro bloco, que o formato do Dump não guarda), o dump avisa no stderr e o
-  `check` do PacTool acusa divergência (código 3).
-- `projeto/PORT_C/Compiler.c` — sincronizado com o Java (build sempre + fallback); `projeto/PORT_C/BinExtractor.c`
-  e `.h` com `buildText`/`roundTrips` e escrita direta no arquivo (`BufferedWriter_newFile`; o C não tem
-  `OutputStreamWriter`, que antes virava `NULL`). Espelhado em `projeto/Tools/overrides/BinExtractor.c/functions/`
-  (`BinExtractor_process`, `BinExtractor_buildText`, `BinExtractor_roundTrips`) para sobreviver ao `j2c.py`.
-  No C o `StringWriter` ainda é `J2C_TODO`, então os blocos detalhados caem em `$RAW`; a verificação do arquivo
-  inteiro continua valendo.
+- `java/Compiler.java`: `loadSpecial` extrai quando o Dump não existe/está incompleto, compila sempre antes de carregar e recorre ao `.pac` original se o Dump não carregar. A extração usa a resolução normal do PAC do mod ativo/base/assets e remove a cifra `gdgohan` quando aplicável.
+- `CnvExtractor` conserva CNV parcial em formato binário; `RealPacBuilder` reconhece `.gdt`. O `BinExtractor` só usa representação textual detalhada quando o arquivo inteiro recompila byte a byte; nos demais casos conserva os bytes em `$RAW`.
+- Para o port C, `PacExtractor_processEntryWithIndex` tem override persistente em `Tools/overrides/PacExtractor.c`: grava GDT e o segmento DAC especial de `gamedata.pac` como bytes originais. O DAC é BIN global, não um DAC de animação. O PacTool/Java mantém seus extratores Java normais.
+- Reprodução do crash: `Compiler_new()` não inicializava o estado herdado de `GameData`; `GameData_InitFromFolder` tentava gravar em `self->data == NULL` no primeiro CNV. `Tools/overrides/Compiler.c/functions/Compiler_new.c` agora inicializa `GameData` e depois `Compiler`, preservando a correção na regeneração J2C.
+- Corrigidos também `BinBuilder_writeShortLE/IntLE/ShortBE`: o wrapper C espera `byte[]`, não escalares. A fonte Java usa `ByteArrayOutputStream` e arrays de bytes; a regressão testa conteúdo e endianness.
 
-## JavaME: DAC TFM no `back00.pac`
+Com o PAC anexado (370.460 bytes), o Dump PC gerou `000.cnv` (1 B), `000.dac` (85.457 B) e `000.gdt` (284.952 B). Cada segmento foi comparado com a respectiva fatia original e ficou byte-idêntico. O executável host x64 com ASan passou `HOST_TEST_COMPILER_INIT`; com `Dump=true`, terminou o quadro 0 com código 0 e sem relatório de ASan. Uma execução posterior também carregou a pasta Dump já existente sem fallback/crash. A pasta de reprodução não continha `text00.pac` nem `DebugMode.sav`, portanto isso valida extração/leitura e a inicialização/quadro 0, não uma partida completa.
 
-- `Tools/tcb_char.py` lê campos TIME/SE expandidos (`0xFF` + `u16`) apenas com `allow_expanded=True`.
-- `platforms/javame/recursos.py` ativa essa opção em `stage()`, que só precisa das coordenadas dos quadros; o conversor
-  Mugen mantém a recusa padrão. `Tools/test_tcb_char.py` percorre `PAC -> stage()` com DAC sintético e o CI JavaME roda o teste.
+## JavaME: DAC TFM
 
-## iOS 3 (armv7): Undefined symbols `_memset_pattern16`
+`Tools/tcb_char.py` agora aceita campos TIME/SE expandidos (`0xFF` + `u16`) somente quando `allow_expanded=True`; `platforms/javame/recursos.py` habilita essa opção para `stage()` e `fighter()`. O conversor Mugen mantém a recusa padrão. `test_tcb_char.py` cobre cenário e personagem com DAC TFM sintético (incluindo 131 ANOs no caso de personagem). A confirmação final do build com os assets reais completos do GodChapter depende do job `javame` do CI.
 
-O clang troca os loops de preenchimento de `GameData.c` (j2c_inflate), `PacExtractor`, `SprExtractor`,
-`IndexedImageHelper`, `PacSpriteReader` e `SpriteData` por chamadas a `memset_pattern16`, que o
-`libsystem_platform.tbd` do SDK não lista.
+## Variantes de imagem de disco com mod
 
-- `projeto/platforms/ios3/build.sh` — remendo nº 4: acrescenta `_memset_pattern16` aos símbolos do `.tbd` (idempotente).
-- `projeto/platforms/ios3/ios3_main.m` — definição reserva de `memset_pattern16` (link com SDK sem o `.tbd` certo).
+Os jobs `ps2-iso` e `dreamcast-cdi` continuam gerando a imagem base. Para cada pasta `assets/Mods/<id>/assets` do pacote lowmem, agora criam também uma ISO PS2 ou CDI Dreamcast pré-mesclada: os arquivos do mod substituem os de mesmo caminho da base, os arquivos base sem substituição permanecem, e a pasta `Mods/` é removida daquela imagem específica. Os arquivos por mod são agrupados nos artefatos `TCB-PS2-ISO-Mods-<gl>` e `TCB-Dreamcast-CDI-Mods-<gl>`; o sufixo do arquivo identifica o mod e inclui hash para evitar colisão de nomes. Isso é uma variante pré-selecionada, no estilo dos JARs `-mod` do JavaME, sem depender do seletor de mods em runtime.
 
-## Testes feitos
+O workflow passou pelo parser YAML e `bash -n` nos jobs de ISO/CDI. Uma fixture sintética confirmou o overlay: o arquivo modificado substitui o da base, arquivos exclusivos da base continuam presentes e `Mods/` não fica duplicado no ISO pré-mesclado. Não foi possível executar aqui os SDKs/empacotadores de PS2 e Dreamcast nem testar as imagens num emulador/hardware.
 
-- `test_pac_tool.py` (novo, roda no CI): gamedata sintético com folga entre HDATs, `check` = 0; char00 (BIN + PNG) com
-  `dump` + `build` idênticos; `prepare_assets` com `Dump/` gera `gamedata.pac` e não deixa o `Dump/` vazar para a vista.
-- Testes manuais: gamedata com BIN puro (round-trip idêntico), BIN com folga, HDAT de texto truncado (cai em `$RAW`,
-  round-trip idêntico); `preparar_dump.py` com mod sintético gerando `gamedata.pac`/`char00.pac`.
-- Testes locais: `test_pac_tool.py` (inclui PAC real, byte a byte), `test_tcb_char.py`, `test_convert_assets.py`,
-  `test_j2c_regressions.py` (14 testes), compilação JavaME comum/M3G e `javac` do PacTool passaram; `git diff --check`
-  limpo.
-- A regeneração J2C confirma `Compiler.c`/`.h` idênticos; o port completo ainda tem divergências preexistentes em
-  arquivos C/H não cobertos por esta rodada, então
-  o passo estrito J2C do CI continua falhando por divergências existentes fora desta alteração.
+## iOS 3 (armv7): `_memset_pattern16`
 
-## Não verificado
+O clang pode converter loops em chamadas a `memset_pattern16`, que o `libsystem_platform.tbd` usado não declara. `projeto/platforms/ios3/build.sh` acrescenta `_memset_pattern16` ao stub, e `ios3_main.m` contém implementação de reserva. O link ainda precisa ser confirmado pelo job `ios3` no CI (não há SDK/Mac neste ambiente).
 
-- O PAC real anexado validou extração/rebuild isolados, mas não reproduz o conflito descrito no PC: não foi fornecido um
-  par identificado como `Mods/<id>/assets/gamedata.pac` e `assets/gamedata.pac`, nem o log/executável que fecha ao extrair.
-  Portanto, o round-trip byte a byte não prova o comportamento do executável PC no cenário mod + assets coexistentes.
-- A compilação host também não rodou aqui porque o `cc` do sandbox não reconhece `-m32`.
-- Não testado num aparelho Android com o modo Dump ligado (é o teste que fecha a correção do gamedata).
-- Link do iOS 3 não rodou aqui (sem SDK/Mac); conferir o job `ios3` no CI.
-- O job `javame` do CI precisa rodar com o jar novo (o teste cobre o caminho).
-- `PORT_C` regenerado pelo `j2c.py` deste repositório continua divergindo do versionado em outros arquivos
-  (o `PORT_C` commitado veio de uma versão mais nova do tradutor — 51 funções/23 arquivos antes desta rodada).
-  Agora: 46 funções/23 arquivos segundo `port_drift.py`; `Compiler.c`/`.h` são idênticos à regeneração e `BinExtractor.c`
-  é ajustado por overrides; as funções do
-  `BinExtractor` que o `j2c.py` atual traduz pior (`String.append`/`Arrays.equals` virando `J2C_TODO`, o que
-  quebraria o `$RAW`/a verificação) ficaram fixadas em `Tools/overrides/BinExtractor.c/functions/`.
+## Validações executadas
+
+- `python3 projeto/Tools/pac_tool/build.py` e `test_pac_tool.py`: passaram; `test_tcb_char.py`, `test_convert_assets.py` e as 14 regressões J2C também passaram.
+- Compilação JavaME e JavaME-M3G sem assets passou (`javac --release 8`; montadores em modo `--so-codigo`).
+- O PacTool executado diretamente no PAC real passou `check` com round-trip byte a byte idêntico; `list` reportou os três segmentos e tamanhos esperados.
+- `regen_port.py --out /tmp/regen-final` passou e confirmou os overrides de inicialização de `Compiler`, extração bruta C de GDT/DAC e arrays de bytes do `BinBuilder`.
+- Harness host x64/ASan: `HOST_TEST_COMPILER_INIT: PASS`; inicialização do jogo com o Dump do PAC real: código de saída 0, quadro 0, sem ASan.
+- `git diff --check`: passou na verificação final antes da montagem do ZIP.
+
+## Pendências e ressalvas
+
+- O comparador de port completo ainda reporta drift J2C: 46 funções divergentes e diferenças fora de funções em 30 arquivos entre `PORT_C` e uma regeneração feita com o tradutor atual. Os overrides específicos desta rodada passaram em geração limpa, mas o passo estrito do job host continua sendo uma pendência do port inteiro.
+- Falta confirmação do build com os assets reais completos do GodChapter, teste do modo Dump num Android físico, execução do job de link iOS 3 e geração/teste real dos ISOs/CDIs com os SDKs e assets de console.
+- A reprodução PC com o PAC real não tinha `text00.pac`; não valida uma partida completa nem a tabela de texto.
+- Nada foi commitado ou enviado ao Git remoto.

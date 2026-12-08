@@ -91,7 +91,9 @@ def rects(ims, pos, orig=None):
 def fighter(path, out, n, k):
     """Devolve o rosto, para a tela de escolha."""
     p = Pac(path)
-    acts, h4 = tc.read_dac(p.dac[0]), tc.read_table(p.bin, 4)
+    # Personagens de mods (ex.: GodChapter) também podem trazer TIME/SE
+    # expandidos; este leitor só extrai a pose/duração para os recursos JavaME.
+    acts, h4 = tc.read_dac(p.dac[0], allow_expanded=True), tc.read_table(p.bin, 4)
     ims, orig, seen = [], [], {}
 
     def add(im, ox, oy):                                        # ox, oy: canto da imagem em pixels de textura, a partir dos pes

@@ -443,4 +443,3 @@ void BinExtractor__clinit(void) {
     BinExtractor_SKIP_HDATS = J2C_ARRLIT(const char *, 0, 0);
     BinExtractor_HEX_TABLE = J2C_NEWARR(const char *, 256);
 }
-

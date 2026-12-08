@@ -180,4 +180,3 @@ void WhiteBallController__clinit(void) {
     WhiteBallController_SPEED = 8;
     WhiteBallController_CLICK_ID = 0;
 }
-

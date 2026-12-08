@@ -535,4 +535,3 @@ void MenuKit__clinit(void) {
     MenuKit_IMAGE_EXT = J2C_ARRLIT(const char *, 4, ".png", ".jpg", ".jpeg", ".webp");
     MenuKit_SILVER = 0xFFE3EAF0;
 }
-

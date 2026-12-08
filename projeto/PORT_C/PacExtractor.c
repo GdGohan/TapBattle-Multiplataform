@@ -289,7 +289,7 @@ void PacExtractor_processEntryWithIndex(const char * packName, const char * idx,
         PacExtractor_save(outDir, J2C_concat(idx, ".act"), src, dataPos, size);
         break;
     case 0x67647400:
-        GdtExtractor_process(packName, idx, src, dataPos, size, outDir);
+        /* O GDT e carregado como binario; manter bytes exatos. */
         PacExtractor_save(outDir, J2C_concat(idx, ".gdt"), src, dataPos, size);
         break;
     case 0x64620000:
@@ -307,7 +307,8 @@ void PacExtractor_processEntryWithIndex(const char * packName, const char * idx,
         break;
     case 0x64616300:
         if (((cnvType == 3) && Str_eqIC(packName, "gamedata.pac"))) {
-            BinExtractor_process(packName, idx, src, dataPos, size, cnvType, outDir);
+            /* Neste PAC o segmento DAC e a tabela BIN global lida por binCnv. */
+            PacExtractor_save(outDir, J2C_concat(idx, ".dac"), src, dataPos, size);
         } else if (((cnvType == 3) && Str_eqIC(packName, "text00.pac"))) {
             Text00Extractor_process(packName, idx, src, dataPos, size, outDir);
         } else {
@@ -408,4 +409,3 @@ void PacExtractor__clinit(void) {
     PacExtractor_TYPE_VID = 0x76696400;
     PacExtractor_TYPE_WEBP = 0x77656200;
 }
-

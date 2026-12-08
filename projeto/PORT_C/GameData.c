@@ -233,6 +233,7 @@ int GameData_initStream(GameData *self, GlobalWork * globalWork, FILE * fp, int3
 }
 
 
+
 /* Abre o .pac como o GameData_readPacBytes (assets ou pasta do jogo) mas devolve o FILE*, sem ler tudo. NULL = nao existe. */
 FILE *GameData_openPacStream(const char * str) {
     File * pacFile = AndroidData_getFile(Utility_activ, J2C_concat(str, ".pac"));
@@ -242,6 +243,7 @@ FILE *GameData_openPacStream(const char * str) {
     }
     return File_exists(pacFile) ? fopen(pacFile->path, "rb") : NULL;
 }
+
 
 
 
@@ -997,36 +999,22 @@ bool GameData_isZip(int8_t * data) {
     return ((((((data != NULL) && (J2C_ALEN(data) > 4)) && (data[0] == 0x50)) && (data[1] == 0x4B)) && (data[2] == 0x03)) && (data[3] == 0x04));
 }
 
-/* completo: 0 TODO */
 bool GameData_isZipFast(File * file) {
+    /* J2C_REVIEW: try/catch aproximado */
     {
-        J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_IOException };
-        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
-        if (setjmp(j2c_tf1.jb) == 0) {
-            FileInputStream * fis = FileInputStream_new(file);
-            int8_t * header = J2C_NEWARR(int8_t, 4);
-            if ((InputStream_readArray(((InputStream *)(fis)), header) != 4)) {
-                bool j2c_return_2 = false;
-                FileInputStream_close(fis);
-                J2C_ex_pop(&j2c_tf1);
-                return j2c_return_2;
-            }
-            bool j2c_return_3 = ((((header[0] == 0x50) && (header[1] == 0x4B)) && (header[2] == 0x03)) && (header[3] == 0x04));
+        FileInputStream * fis = FileInputStream_new(file);
+        int8_t * header = J2C_NEWARR(int8_t, 4);
+        if ((InputStream_readArray(&fis->in, (uint8_t *)header) != 4)) {
+            bool j2c_return_1 = false;
             FileInputStream_close(fis);
-            J2C_ex_pop(&j2c_tf1);
-            return j2c_return_3;
-            FileInputStream_close(fis);
-            J2C_ex_pop(&j2c_tf1);
-        } else {
-            void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_IOException)) {
-                void * e = j2c_te1;
-                (void)e;
-                return false;
-            }
+            return j2c_return_1;
         }
+        bool j2c_return_2 = ((((header[0] == 0x50) && (header[1] == 0x4B)) && (header[2] == 0x03)) && (header[3] == 0x04));
+        FileInputStream_close(fis);
+        return j2c_return_2;
+        FileInputStream_close(fis);
     }
+    J2C_TODO("try/catch não traduzido", "Throwable");
 }
 
 /* completo: 0 TODO */
@@ -1282,183 +1270,170 @@ bool GameData_InitFromZip__0(GameData *self, GlobalWork * globalWork, int8_t * z
     return GameData_InitFromZip__1(self, globalWork, zip, i, str, NULL);
 }
 
-/* completo: 0 TODO */
 bool GameData_InitFromZip__1(GameData *self, GlobalWork * globalWork, int8_t * zip, int32_t i, const char * str, const char * sub) {
     GameData_Dispose(self, globalWork);
+    /* J2C_REVIEW: try/catch aproximado */
     {
-        J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_Exception };
-        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
-        if (setjmp(j2c_tf1.jb) == 0) {
-            ZipInputStream * zis = ZipInputStream_new(ByteArrayInputStream_new(zip));
-            J2CList * entries = J2CList_new();
-            J2CMap * entryData = J2CMap_new();
-            ZipEntry * volatile entry;
-            while (((entry = ZipInputStream_getNextEntry(zis)) != NULL)) {
-                {
-                if (ZipEntry_isDirectory(entry)) {
-                    continue;
-                }
-                int8_t * data = BuildBinary_readAllBytes(zis);
-                J2CList_add(entries, (void *)(entry));
-                J2CMap_putK(entryData, ((const void *)((void *)(J2C_strkeep(ZipEntry_getName(entry))))), (void *)((void *)(data)), J2C_K_STR);
-                }
+        ZipInputStream * zis = J2C_TODO("new de classe externa", "ZipInputStream");
+        J2CList * entries = J2CList_new();
+        J2CMap * entryData = J2CMap_new();
+        ZipEntry * entry;
+        while (((entry = J2C_TODO("metodo de objeto externo", "ZipInputStream.getNextEntry")) != NULL)) {
+            {
+            if (J2C_TODO("metodo de objeto externo", "ZipEntry.isDirectory")) {
+                continue;
             }
-            J2CList_sortCmp(entries, (J2CCmpFn)GameData_anon2_compare, (void *)GameData_anon2_new(self), J2C_K_PTR);
-            for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(entries); j2c_iNone++) {
-                ZipEntry * e = (ZipEntry *)J2CList_get(entries, j2c_iNone);
-                {
-                const char * volatile name = Str_toLower(Str_replace(ZipEntry_getName(e), '\\', '/'));
-                int32_t slash = Str_indexOfC(name, '/');
-                const char * first = ((slash > 0) ? Str_sub2(name, 0, slash) : NULL);
-                if ((sub == NULL)) {
-                    {
-                    if (((first != NULL) && CharT_isSubFolder(first))) {
-                        continue;
-                    }
-                    if ((((first == NULL) && Str_endsWith(name, ".zip")) && CharT_isSubFolder(Str_sub2(name, 0, (Str_len(name) - 4))))) {
-                        continue;
-                    }
-                    }
-                } else {
-                    {
-                    if (((first == NULL) || (!Str_eq(first, sub)))) {
-                        continue;
-                    }
-                    (name = Str_sub(name, (slash + 1)));
-                    }
-                }
-                int8_t * data = ((int8_t *)(J2CMap_get(entryData, ((const void *)(ZipEntry_getName(e))))));
-                ByteArrayInputStream * ba = ByteArrayInputStream_new(data);
-                if (Str_endsWith(name, ".dac.txt")) {
-                    {
-                    int8_t * data2 = (Str_eq(Str_toLower(str), "gamedata") ? BinBuilder_build__2(PacBuilder_readFastText(ba)) : (Str_eq(Str_toLower(str), "text00") ? Text00Builder_build__1(PacBuilder_readFastText(ba)) : PacBuilder_buildDacBinary__0(data)));
-                    if ((i != GameData_TYPE_DAC)) {
-                        (self->data[GameData_TYPE_DAC] = data2);
-                    } else {
-                        {
-                        j2c_virt_binCnv_3((void *)(self), data2, 0, J2C_ALEN(data2));
-                        }
-                    }
-                    }
-                } else if (Str_endsWith(name, ".cnv.txt")) {
-                    {
-                    int8_t * data2 = CnvBuilder_build__2(str, PacBuilder_readFastText(ba));
-                    if ((i != GameData_TYPE_CNV)) {
-                        (self->data[GameData_TYPE_CNV] = data);
-                    } else {
-                        {
-                        j2c_virt_binCnv_3((void *)(self), data2, 0, J2C_ALEN(data2));
-                        }
-                    }
-                    }
-                } else if (Str_endsWith(name, ".bin.txt")) {
-                    {
-                    int8_t * data2 = BinBuilder_build__2(PacBuilder_readFastText(ba));
-                    if ((i != GameData_TYPE_CNV)) {
-                        (self->data[GameData_TYPE_CNV] = data);
-                    } else {
-                        {
-                        j2c_virt_binCnv_3((void *)(self), data2, 0, J2C_ALEN(data2));
-                        }
-                    }
-                    }
-                } else if (Str_endsWith(name, ".cnv")) {
-                    {
-                    if ((i != GameData_TYPE_CNV)) {
-                        (self->data[GameData_TYPE_CNV] = data);
-                    } else {
-                        j2c_virt_binCnv_3((void *)(self), data, 0, J2C_ALEN(data));
-                    }
-                    }
-                } else if (Str_endsWith(name, ".act")) {
-                    {
-                    if ((i != GameData_TYPE_ACT)) {
-                        (self->data[GameData_TYPE_ACT] = data);
-                    } else {
-                        j2c_virt_binCnv_3((void *)(self), data, 0, J2C_ALEN(data));
-                    }
-                    }
-                } else if (Str_endsWith(name, ".bin")) {
-                    {
-                    if ((i != GameData_TYPE_BIN)) {
-                        (self->data[GameData_TYPE_BIN] = data);
-                    } else {
-                        j2c_virt_binCnv_3((void *)(self), data, 0, J2C_ALEN(data));
-                    }
-                    }
-                } else if (Str_endsWith(name, ".dac")) {
-                    {
-                    if ((i != GameData_TYPE_DAC)) {
-                        (self->data[GameData_TYPE_DAC] = data);
-                    } else {
-                        j2c_virt_binCnv_3((void *)(self), data, 0, J2C_ALEN(data));
-                    }
-                    }
-                } else if (FormatDetector_isTexture__1(data)) {
-                    {
-                    AndroidGLTexture * tex = AndroidGLTexture_new__1();
-                    AndroidGLTexture_loadTexture__3(tex, globalWork->gl, data, 0, J2C_ALEN(data), true, self->id);
-                    J2CList_add(self->imageList, (void *)(tex));
-                    }
-                } else if (Str_endsWith(name, ".spr")) {
-                    {
-                    (self->sprite = SpriteData_new());
-                    (self->sprite->id = self->id);
-                    SpriteData_InitZip(self->sprite, globalWork, ByteArrayInputStream_new(data));
-                    }
-                } else if (Str_endsWith(name, ".wav")) {
-                    {
-                    (self->sound[(self->iSoundCount++)] = data);
-                    }
-                } else {
-                    {
-                    const char * type = GameData_detectOBJorMTL(data);
-                    if ((Str_eq("OBJ", type) && (GameData_obj != NULL))) {
-                        {
-                        if ((!GameData_contains(self, GameData_obj, data))) {
-                            J2CList_add(GameData_obj, (void *)(data));
-                        }
-                        }
-                    } else if ((Str_eq("MTL", type) && (GameData_mtl != NULL))) {
-                        {
-                        if ((!GameData_contains(self, GameData_mtl, data))) {
-                            {
-                            J2CList_add(GameData_mtl, (void *)(data));
-                            if ((J2CList_size(GameData_obj) != J2CList_size(GameData_mtl))) {
-                                continue;
-                            }
-                            for (int32_t v = 0; (v < J2CList_size(GameData_obj)); (v++)) {
-                                {
-                                if (((((int8_t *)(J2CList_get(GameData_obj, v))) != NULL) && (((int8_t *)(J2CList_get(GameData_mtl, v))) != NULL))) {
-                                    {
-                                    AndroidGLModelWithTransform * model = Utility_createModel__1(((int8_t *)(J2CList_get(GameData_obj, v))), ((int8_t *)(J2CList_get(GameData_mtl, v))), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-                                    J2CList_add(self->models, (void *)(model));
-                                    }
-                                }
-                                }
-                            }
-                            (GameData_temp = self);
-                            }
-                        }
-                        }
-                    }
-                    }
-                }
-                }
-            }
-            ZipInputStream_close(zis);
-            J2C_ex_pop(&j2c_tf1);
-        } else {
-            void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_Exception)) {
-                void * e = j2c_te1;
-                (void)e;
-                J2C_ex_printStackTrace(e);
-                return false;
+            int8_t * data = BuildBinary_readAllBytes(zis);
+            J2CList_add(entries, (void *)(entry));
+            J2CMap_put(entryData, ((const void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName"))), (void *)(data));
             }
         }
+        J2C_TODO("metodo de objeto sem tipo", "sort");
+        for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(entries); j2c_iNone++) {
+            ZipEntry * e = (ZipEntry *)J2CList_get(entries, j2c_iNone);
+            {
+            const char * name = J2C_TODO("metodo de objeto sem tipo", "toLowerCase");
+            int32_t slash = Str_indexOfC(name, '/');
+            const char * first = ((slash > 0) ? Str_sub2(name, 0, slash) : NULL);
+            if ((sub == NULL)) {
+                {
+                if (((first != NULL) && CharT_isSubFolder(first))) {
+                    continue;
+                }
+                if ((((first == NULL) && Str_endsWith(name, ".zip")) && CharT_isSubFolder(Str_sub2(name, 0, (Str_len(name) - 4))))) {
+                    continue;
+                }
+                }
+            } else {
+                {
+                if (((first == NULL) || (!Str_eq(first, sub)))) {
+                    continue;
+                }
+                (name = Str_sub(name, (slash + 1)));
+                }
+            }
+            int8_t * data = ((int8_t *)(J2CMap_get(entryData, ((const void *)(J2C_TODO("metodo de objeto externo", "ZipEntry.getName"))))));
+            ByteArrayInputStream * ba = J2C_TODO("new de classe externa", "ByteArrayInputStream");
+            if (Str_endsWith(name, ".dac.txt")) {
+                {
+                int8_t * data2 = (Str_eq(Str_toLower(str), "gamedata") ? BinBuilder_build__2(PacBuilder_readFastText(ba)) : (Str_eq(Str_toLower(str), "text00") ? Text00Builder_build__1(PacBuilder_readFastText(ba)) : PacBuilder_buildDacBinary__0(data)));
+                if ((i != GameData_TYPE_DAC)) {
+                    (self->data[GameData_TYPE_DAC] = data2);
+                } else {
+                    {
+                    GameData_binCnv__0(self, data2, 0, J2C_ALEN(data2));
+                    }
+                }
+                }
+            } else if (Str_endsWith(name, ".cnv.txt")) {
+                {
+                int8_t * data2 = CnvBuilder_build__2(str, PacBuilder_readFastText(ba));
+                if ((i != GameData_TYPE_CNV)) {
+                    (self->data[GameData_TYPE_CNV] = data);
+                } else {
+                    {
+                    GameData_binCnv__0(self, data2, 0, J2C_ALEN(data2));
+                    }
+                }
+                }
+            } else if (Str_endsWith(name, ".bin.txt")) {
+                {
+                int8_t * data2 = BinBuilder_build__2(PacBuilder_readFastText(ba));
+                if ((i != GameData_TYPE_CNV)) {
+                    (self->data[GameData_TYPE_CNV] = data);
+                } else {
+                    {
+                    GameData_binCnv__0(self, data2, 0, J2C_ALEN(data2));
+                    }
+                }
+                }
+            } else if (Str_endsWith(name, ".cnv")) {
+                {
+                if ((i != GameData_TYPE_CNV)) {
+                    (self->data[GameData_TYPE_CNV] = data);
+                } else {
+                    GameData_binCnv__0(self, data, 0, J2C_ALEN(data));
+                }
+                }
+            } else if (Str_endsWith(name, ".act")) {
+                {
+                if ((i != GameData_TYPE_ACT)) {
+                    (self->data[GameData_TYPE_ACT] = data);
+                } else {
+                    GameData_binCnv__0(self, data, 0, J2C_ALEN(data));
+                }
+                }
+            } else if (Str_endsWith(name, ".bin")) {
+                {
+                if ((i != GameData_TYPE_BIN)) {
+                    (self->data[GameData_TYPE_BIN] = data);
+                } else {
+                    GameData_binCnv__0(self, data, 0, J2C_ALEN(data));
+                }
+                }
+            } else if (Str_endsWith(name, ".dac")) {
+                {
+                if ((i != GameData_TYPE_DAC)) {
+                    (self->data[GameData_TYPE_DAC] = data);
+                } else {
+                    GameData_binCnv__0(self, data, 0, J2C_ALEN(data));
+                }
+                }
+            } else if (FormatDetector_isTexture__1(data)) {
+                {
+                AndroidGLTexture * tex = AndroidGLTexture_new__1();
+                AndroidGLTexture_loadTexture__3(tex, globalWork->gl, data, 0, J2C_ALEN(data), true, self->id);
+                J2CList_add(self->imageList, (void *)(tex));
+                }
+            } else if (Str_endsWith(name, ".spr")) {
+                {
+                (self->sprite = SpriteData_new());
+                (self->sprite->id = self->id);
+                SpriteData_InitZip(self->sprite, globalWork, J2C_TODO("new de classe externa", "ByteArrayInputStream"));
+                }
+            } else if (Str_endsWith(name, ".wav")) {
+                {
+                (self->sound[(self->iSoundCount++)] = data);
+                }
+            } else {
+                {
+                const char * type = GameData_detectOBJorMTL(data);
+                if ((Str_eq(GameData_detectOBJorMTL(data), "OBJ") && (GameData_obj != NULL))) {
+                    {
+                    if ((!GameData_contains(self, GameData_obj, data))) {
+                        J2CList_add(GameData_obj, (void *)(data));
+                    }
+                    }
+                } else if ((Str_eq(GameData_detectOBJorMTL(data), "MTL") && (GameData_mtl != NULL))) {
+                    {
+                    if ((!GameData_contains(self, GameData_mtl, data))) {
+                        {
+                        J2CList_add(GameData_mtl, (void *)(data));
+                        if ((J2CList_size(GameData_obj) != J2CList_size(GameData_mtl))) {
+                            continue;
+                        }
+                        for (int32_t v = 0; (v < J2CList_size(GameData_obj)); (v++)) {
+                            {
+                            if (((((int8_t *)(J2CList_get(GameData_obj, v))) != NULL) && (((int8_t *)(J2CList_get(GameData_mtl, v))) != NULL))) {
+                                {
+                                AndroidGLModelWithTransform * model = Utility_createModel__1(((int8_t *)(J2CList_get(GameData_obj, v))), ((int8_t *)(J2CList_get(GameData_mtl, v))), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+                                J2CList_add(self->models, (void *)(model));
+                                }
+                            }
+                            }
+                        }
+                        (GameData_temp = self);
+                        }
+                    }
+                    }
+                }
+                }
+            }
+            }
+        }
+        J2C_TODO("close de recurso sem stub", "ZipInputStream");
     }
+    J2C_TODO("try/catch não traduzido", "Throwable");
     return true;
 }
 
@@ -1512,4 +1487,3 @@ void GameData__clinit(void) {
     GameData_key1 = NULL;
     GameData_key2 = NULL;
 }
-

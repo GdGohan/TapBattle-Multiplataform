@@ -170,23 +170,18 @@ int8_t * BinBuilder_buildInnerBlock(const char * block, int32_t xsize, int32_t y
 }
 
 /* completo: 0 TODO */
-void BinBuilder_writeShortLE(OutputStream * os, int32_t v) {
-    OutputStream_writeArray(os, (v & 0xFF));
-    OutputStream_writeArray(os, ((v >> 8) & 0xFF));
+void BinBuilder_writeShortLE(ByteArrayOutputStream * os, int32_t v) {
+    ByteArrayOutputStream_writeArray(os, J2C_ARRLIT(int8_t, 2, ((int8_t)(v & 0xFF)), ((int8_t)((v >> 8) & 0xFF))));
 }
 
 /* completo: 0 TODO */
-void BinBuilder_writeIntLE(OutputStream * os, int32_t v) {
-    OutputStream_writeArray(os, (v & 0xFF));
-    OutputStream_writeArray(os, ((v >> 8) & 0xFF));
-    OutputStream_writeArray(os, ((v >> 16) & 0xFF));
-    OutputStream_writeArray(os, ((v >> 24) & 0xFF));
+void BinBuilder_writeIntLE(ByteArrayOutputStream * os, int32_t v) {
+    ByteArrayOutputStream_writeArray(os, J2C_ARRLIT(int8_t, 4, ((int8_t)(v & 0xFF)), ((int8_t)((v >> 8) & 0xFF)), ((int8_t)((v >> 16) & 0xFF)), ((int8_t)((v >> 24) & 0xFF))));
 }
 
 /* completo: 0 TODO */
-void BinBuilder_writeShortBE(OutputStream * os, int32_t v) {
-    OutputStream_writeArray(os, ((v >> 8) & 0xFF));
-    OutputStream_writeArray(os, (v & 0xFF));
+void BinBuilder_writeShortBE(ByteArrayOutputStream * os, int32_t v) {
+    ByteArrayOutputStream_writeArray(os, J2C_ARRLIT(int8_t, 2, ((int8_t)((v >> 8) & 0xFF)), ((int8_t)(v & 0xFF))));
 }
 
 /* completo: 0 TODO */
@@ -347,4 +342,3 @@ int64_t BinBuilder_extractVal(const char * src, const char * regex) {
 void BinBuilder__clinit(void) {
     BinBuilder_QUOTED_TEXT = "\"([^\"\\\\]*+(?:\\\\.[^\"\\\\]*+)*+)\"\\s*,";
 }
-

@@ -375,4 +375,3 @@ void WifiSearch__clinit(void) {
     WifiSearch_cancelInt = 2131099649;
     WifiSearch_retryInt = 2131099650;
 }
-

@@ -30,6 +30,24 @@ def expanded_dac():
     return header + table + body + b'tfm\x02'
 
 
+def expanded_fighter_dac():
+    """DAC expandido com 131 ANOs, cobrindo golpes, efeitos e rosto de fighter()."""
+    count = 131
+    frame_flags = 32 | 1 | 8  # TIME, MID e SE
+    frame = (bytes([frame_flags, 0xFF]) + struct.pack('<Hhhh', 600, 0, 0, 0)
+             + bytes([0xFF]) + struct.pack('<H', 700))
+    ptrs, body = [], bytearray()
+    for _ in range(count):
+        while len(body) % 4:
+            body.append(0)
+        ptrs.append(len(body) // 4)
+        body.extend(bytes([0, 1]) + struct.pack('<H', 0) + frame)
+    table = b''.join(struct.pack('<H', p) for p in ptrs)
+    pad = b'\0' * (-len(table) % 4)
+    header = b'\x00\x11' + struct.pack('<HHH', count, 8, 8 + len(table) + len(pad))
+    return header + table + pad + body + b'tfm\x02'
+
+
 def main():
     d = expanded_dac()
     try:
@@ -59,6 +77,29 @@ def main():
             f.write(pac)
         stage = recursos.stage(path, 1.0)
         assert stage.size == (672, 409)
+
+        # Exercita também o caminho de personagens: fighter() deve aceitar o
+        # mesmo DAC TFM que stage(), sem alterar a recusa padrão do Mugen.
+        char_png = io.BytesIO()
+        char_image = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
+        char_image.putpixel((0, 0), (255, 255, 255, 255))
+        char_image.save(char_png, format='PNG')
+        char_bin = bytearray(192)
+        struct.pack_into('<IHH', char_bin, 2 + 8 * 3, 100, 1, 1)
+        struct.pack_into('<IHH', char_bin, 2 + 8 * 4, 120, 3, 12)
+        char_bin[112] = 100
+        struct.pack_into('<36h', char_bin, 120, *([0] * 36))
+        char_cnv = tc.write_cnv([(0, 0, 0, 2, 2)] * 34)
+        char_pac = tc.write_pac([
+            (b'png\0', char_png.getvalue()), (b'cnv\0', char_cnv),
+            (b'bin\0', bytes(char_bin)), (b'dac\0', expanded_fighter_dac())])
+        char_path, out = os.path.join(tmp, 'char00.pac'), os.path.join(tmp, 'fighter')
+        os.makedirs(out)
+        with open(char_path, 'wb') as f:
+            f.write(char_pac)
+        recursos.fighter(char_path, out, 0, 1.0)
+        assert os.path.getsize(os.path.join(out, 'c0')) > 0
+        assert os.path.isfile(os.path.join(out, 'c0.png'))
 
     print('test_tcb_char: ok')
     return 0

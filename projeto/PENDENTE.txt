@@ -1,4 +1,4 @@
-PENDENTE - estado em 2026-12-03 (nada foi commitado)
+PENDENTE - estado em 2026-12-08 (nada foi commitado)
 =====================================================
 
 FEITO NESTA SESSAO (compila no PC; falta testar no aparelho onde indicado)
@@ -8,15 +8,19 @@ FEITO NESTA SESSAO (compila no PC; falta testar no aparelho onde indicado)
 - PacTool.jar (Tools/pac_tool): PacBuilder/PacExtractor do jogo sem Android (build/pack/dump/dumpall/buildall/check).
   Montadores javame e javame-m3g compilam a pasta Dump/ dos mods (--pac-tool, Tools/pac_tool.py, preparar_dump.py).
   CI: job javame compila o jar e roda Tools/test_pac_tool.py.
-- Modo Dump: Compiler.loadSpecial compila sempre + fallback para o .pac; BinExtractor confere o BIN inteiro e cai em $RAW.
-  PORT_C/Compiler.c e PORT_C/BinExtractor.c sincronizados (overrides em Tools/overrides/BinExtractor.c).
-  FALTA TESTAR: app Android com o modo Dump ligado abrindo o gamedata (antes ficava com as tabelas vazias).
-- Dump no executável PC: corrigidos o uso do PAC resolvido via GameData (mod/base/assets, com descriptografia) e a
-  recuperação de pasta vazia/falha. O `gamedata.pac` real anexado (370.460 bytes; CNV 1 byte + DAC 85.457 + GDT
-  284.952) passou `check`, `dump` e rebuild byte a byte idêntico; CNV parcial e GDT também têm regressão sintética.
-  Ainda falta reproduzir no executável PC o conflito com duas cópias identificadas (mod e assets) e observar se o jogo
-  fecha; não veio esse par nem log/executável para validação end-to-end.
-- iOS 3: _memset_pattern16 (libsystem_platform.tbd + definicao em ios3_main.m). FALTA: rodar o job ios3 no CI.
+- DAC TFM: leitura de TIME/SE expandidos habilitada nos caminhos JavaME de cenário (`stage`) e personagem (`fighter`);
+  regressão sintética cobre ambos; conversor Mugen continua recusando TFM por padrão. Falta o build com assets reais GodChapter.
+- Modo Dump PC: `Compiler_new()` agora inicializa o estado herdado `GameData` (override persistente), corrigindo `self->data == NULL`
+  no primeiro CNV. Também corrigidos os helpers endian do BinBuilder, que passavam escalares ao escritor de arrays.
+  Harness x64/ASan: `HOST_TEST_COMPILER_INIT=1` passou; com o PAC real e `Dump=true`, o jogo completou o quadro 0 e saiu com código 0.
+- O Dump real contém `000.cnv` (1 B), `000.dac` (85.457 B) e `000.gdt` (284.952 B); comparação de cada segmento com o PAC
+  original foi byte-idêntica. A execução posterior leu a pasta Dump existente sem fallback/crash. Sem `text00.pac` e
+  `DebugMode.sav`: inicialização/quadro 0 validados, não uma partida completa.
+- Extrator C preserva GDT e o DAC global como bytes originais (override em `Tools/overrides/PacExtractor.c`); CNV parcial também fica cru.
+  Os caminhos Java do PacTool mantêm os extratores normais e round-trip verificado.
+- ISO PS2 e CDI Dreamcast: o YML agora gera, além das imagens base, uma imagem pré-mesclada por mod (overlay mod sobre assets lowmem),
+  no artefato `TCB-PS2-ISO-Mods-*` / `TCB-Dreamcast-CDI-Mods-*`. Não foi possível executar o job de console ou validar imagem em emulador/hardware.
+- iOS 3: `_memset_pattern16` coberto por símbolo no stub e reserva em `ios3_main.m`. FALTA: rodar o job ios3 no CI (sem SDK/Mac local).
 
 1. 3DS GPU (render quebrado / de ponta-cabeca)
    - platforms/3ds-gpu/vshader.v.pica: cor do vertice chegava 0..255 sem normalizar -> agora multiplica por 1/255
@@ -107,7 +111,8 @@ PEDIDOS DO USUARIO (2026-12-06) - ESTADO
 - Imagens da sala de musica (Config/MusicRoom/bgm_NN.jpg) ainda sao de outro mod (Touhou). Mapa tabela 161 -> BGM obtido (TCB_DUMP161=1);
   batalha usa bgm 3,4,5,14,15,6,7 em rodizio (linhas 28-34). Falta gerar as imagens por cenario: Tools/make_musicroom.py rodando o jogo com TCB_AUTOBATTLE/TCB_STAGE/TCB_SHOT_AT.
   Os back00..03.pac locais sao iguais entre si, entao so com os dados completos o resultado muda de cenario para cenario.
-- Imagem de disco por plataforma (como ps2-iso/dreamcast-cdi): NDS/GBA terao a ROM com os dados embutidos; ainda nao ha jobs novos.
+- Imagem de disco: PS2 (ISO) e Dreamcast (CDI) já têm jobs base e, após esta rodada, variantes pré-mescladas por mod;
+  NDS/GBA terão ROM com os dados embutidos e ainda não têm esses jobs.
 - NDS (medido 2026-12-06, devkitARM, arm946e-s, Thumb -Os, TCB_LOWMEM): PORT_C inteiro = 876 KB de codigo + 39 KB bss (so a traducao, sem a camada
   android_psp_compat, libc e libnds; estimativa total ~1,3 MB). O heap do jogo no PC passa de 5,7 MB mesmo no modo leve, e os .pac sao grandes
   (char00.pac 4,7 MB, select0 3 MB, common 1,3 MB, effect 1,5 MB, back 1,3 MB, demo 2 MB). DS original (4 MB de RAM) NAO comporta o motor traduzido inteiro;

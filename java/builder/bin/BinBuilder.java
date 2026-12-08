@@ -152,21 +152,21 @@ public class BinBuilder {
     }
 
     // --- Auxiliares de escrita (Little Endian) ---
-    private static void writeShortLE(OutputStream os, int v) throws IOException {
-        os.write(v & 0xFF);
-        os.write((v >> 8) & 0xFF);
+    private static void writeShortLE(ByteArrayOutputStream os, int v) throws IOException {
+        os.write(new byte[] { (byte) (v & 0xFF), (byte) ((v >> 8) & 0xFF) });
     }
 
-    private static void writeIntLE(OutputStream os, int v) throws IOException {
-        os.write(v & 0xFF);
-        os.write((v >> 8) & 0xFF);
-        os.write((v >> 16) & 0xFF);
-        os.write((v >> 24) & 0xFF);
+    private static void writeIntLE(ByteArrayOutputStream os, int v) throws IOException {
+        os.write(new byte[] {
+                (byte) (v & 0xFF),
+                (byte) ((v >> 8) & 0xFF),
+                (byte) ((v >> 16) & 0xFF),
+                (byte) ((v >> 24) & 0xFF)
+        });
     }
     
-    private static void writeShortBE(OutputStream os, int v) throws IOException {
-        os.write((v >> 8) & 0xFF);
-        os.write(v & 0xFF);
+    private static void writeShortBE(ByteArrayOutputStream os, int v) throws IOException {
+        os.write(new byte[] { (byte) ((v >> 8) & 0xFF), (byte) (v & 0xFF) });
     }
 
     /**

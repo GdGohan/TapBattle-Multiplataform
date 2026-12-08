@@ -141,6 +141,21 @@ int main(void) {
   Typeface_loadDefaultFrom(root);
   J2C_str_set_main_thread();
   j2c_clinit_all();
+  if (getenv("HOST_TEST_COMPILER_INIT")) {
+    Compiler *probe = Compiler_new();
+    ByteArrayOutputStream *encoded = ByteArrayOutputStream_new();
+    BinBuilder_writeIntLE(encoded, 0x12345678);
+    BinBuilder_writeShortBE(encoded, 0x1234);
+    BinBuilder_writeShortLE(encoded, 0x5678);
+    uint8_t *bytes = ByteArrayOutputStream_toByteArray(encoded);
+    bool ok = probe && probe->data && J2C_ALEN(probe->data) == 4 &&
+              probe->sound && J2C_ALEN(probe->sound) == 30 &&
+              probe->imageList && probe->models && bytes && J2C_ALEN(bytes) == 8 &&
+              bytes[0] == 0x78 && bytes[1] == 0x56 && bytes[2] == 0x34 && bytes[3] == 0x12 &&
+              bytes[4] == 0x12 && bytes[5] == 0x34 && bytes[6] == 0x78 && bytes[7] == 0x56;
+    fprintf(stderr, "HOST_TEST_COMPILER_INIT: %s\n", ok ? "PASS" : "FAIL");
+    return ok ? 0 : 2;
+  }
   Display_configure(GS_W, GS_H, (float)GS_W / GS_BASE_W);
   if (!GLES_init(480, 272)) { Log_e("game", "GLES_init falhou"); return 1; }
   Context *ctx = Context_new(root, "com.gdgohan.tapbattle");
