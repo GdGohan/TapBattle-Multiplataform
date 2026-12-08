@@ -37,6 +37,22 @@ static void shot(const char *dir, int frame) {
   fclose(f);
 }
 static long nonblack(void) { long n = 0; for (int i = 0; i < FW * FH; i++) if (fb[i] & 0xFFFFFF) n++; return n; }
+static int host_test_dac_dump(const char *dir) {
+  char out_dir[512], out_path[640], text[1024] = {0};
+  snprintf(out_dir, sizeof out_dir, "%s/dac-dump-test", dir);
+  mkdir(out_dir, 0755);
+  snprintf(out_path, sizeof out_path, "%s/000.dac.txt", out_dir);
+  remove(out_path);
+  /* DAC mínimo: 1 ANO, tabla en 8, entrada vacía (-1), sin MPTs. */
+  int8_t dac[] = { 0, 0, 1, 0, 8, 0, 10, 0, -1, -1 };
+  DacExtractor_process("char00.pac", "000", dac, 0, (int32_t)sizeof dac, 3, File_new(out_dir));
+  FILE *f = fopen(out_path, "rb");
+  if (!f) return 1;
+  size_t n = fread(text, 1, sizeof(text) - 1, f);
+  fclose(f);
+  if (n == 0 || strstr(text, "DAC_ACT_ {") == NULL || strstr(text, "$ANO_0: {") == NULL) return 1;
+  return 0;
+}
 
 /* lista de tarefas ativas (md) quando muda */
 static char g_lastTasks[1024];
@@ -141,6 +157,11 @@ int main(void) {
   Typeface_loadDefaultFrom(root);
   J2C_str_set_main_thread();
   j2c_clinit_all();
+  if (getenv("HOST_TEST_DAC_DUMP")) {
+    int rc = host_test_dac_dump(shots);
+    fprintf(stderr, "HOST_TEST_DAC_DUMP: %s\n", rc ? "FAIL" : "PASS");
+    return rc;
+  }
   if (getenv("HOST_TEST_COMPILER_INIT")) {
     Compiler *probe = Compiler_new();
     ByteArrayOutputStream *encoded = ByteArrayOutputStream_new();

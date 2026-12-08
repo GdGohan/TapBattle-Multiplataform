@@ -6,6 +6,9 @@ static bool Utility_assetExists(Context * context, const char * str);
 /* Existe como asset empacotado? (Java: context.getAssets().open(str).close(), excecao -> false)
  * Os menus testam centenas de nomes (char00..89 x 3 arquivos, cartas, fundos): em PSP/3DS/Vita/Wii U/PS2 cada fopen no cartao custa ~10-15 ms.
  * Uma unica listagem da pasta (sem diferenciar maiusculas, como o FAT) responde a todos os testes; a pasta de assets e somente-leitura. */
+/* Existe como asset empacotado? (Java: context.getAssets().open(str).close(), excecao -> false)
+ * Os menus testam centenas de nomes (char00..89 x 3 arquivos, cartas, fundos): em PSP/3DS/Vita/Wii U/PS2 cada fopen no cartao custa ~10-15 ms.
+ * Uma unica listagem da pasta (sem diferenciar maiusculas, como o FAT) responde a todos os testes; a pasta de assets e somente-leitura. */
 static bool Utility_assetExists(Context * context, const char * str) {
     static char ** names; static int nn; static int listed;   /* listed: 0 ainda nao, 1 ok, -1 sem listagem (usa fopen) */
     if (context == NULL || str == NULL) {
@@ -961,6 +964,7 @@ void Utility_injectGamepad(KeyData * kd, GamepadInput * gp) {
     }
 }
 
+/* PSP (sem toque): iMarkVisible == 1 e o estado em que o jogo tira os botoes do gamepad da tela (choque de poderes, cenas da luta). */
 /* PSP (sem toque): iMarkVisible == 1 e o estado em que o jogo tira os botoes do gamepad da tela (choque de poderes, cenas da luta). */
 bool Utility_battleCursor(void) {
     return !ap_plat_has_touch() && TCBManajer_bGameStart && (TCBManajer_iMarkVisible == 1);

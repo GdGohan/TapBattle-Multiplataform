@@ -91,12 +91,19 @@ jobs:
       - name: Testes do tradutor
         run: python3 projeto/Tools/test_j2c_regressions.py
 
+      - name: Regressões do Dump DAC no port C
+        run: python3 projeto/Tools/test_pc_dac_dump.py
+
       - name: Testes do conversor de texturas (PTXC)
         run: python3 projeto/Tools/test_convert_assets.py
 
       - name: Compilar o jogo no PC (32 bits, sem ASan)
         working-directory: projeto/PSP/android_psp_compat
         run: make -f Makefile.game_host SAN= -j"$(nproc)"
+
+      - name: Regressão: extração DAC grava .dac.txt
+        working-directory: projeto/PSP/android_psp_compat
+        run: HOST_TEST_DAC_DUMP=1 ./tcb_host
 
       - name: "Regressão: construtor Compiler inicializa GameData"
         working-directory: projeto/PSP/android_psp_compat
@@ -254,8 +261,8 @@ jobs:
   #   TCB-assets-psp     PSP, Vita, 3DS            (copie assets/ e font.ttf para ms0:/PSP/GAME/TCB/ no PSP)
   #   TCB-assets-lowmem  PS2, Dreamcast            (inclui fundos opacos em 256 cores)
   #   TCB-assets-web     HTML5 (o job html5 empacota este)
-  # Mods: assets/Mods/<id>/ (o base do repositorio, uma pasta Mods/ do zip e/ou o zip do input mods_zip_url) entram antes da conversao,
-  # entao saem em cada TCB-assets-<perfil> ja convertidos com o mesmo perfil; TCB-mods-<perfil> traz so a pasta Mods/.
+  # Mods: assets/Mods/<id>/ (o base do repositorio, uma pasta Mods/ do zip e/ou o zip do input mods_zip_url) entram antes da conversao;
+  # Dump/ da base e dos mods e compilado em .pac pelo PacTool e depois recebe o perfil PSP/lowmem/web. TCB-mods-<perfil> traz so Mods/.
   # ------------------------------------------------------------------------------------------------------------------
   assets:
     if: ${{ github.event.inputs.assets_zip_url != '' }}
@@ -271,10 +278,15 @@ jobs:
           echo "::add-mask::$ASSETS_ZIP_URL"
           curl -fL --retry 3 -o /tmp/assets.zip "$ASSETS_ZIP_URL"
           mkdir -p /tmp/raw && unzip -q /tmp/assets.zip -d /tmp/raw
-          # A pasta de dados e a que contem gamedata.pac, mesmo com uma pasta-raiz extra no zip (ex.: TapBattle/assets/...) ou sem pasta assets/
+          # A pasta de dados e a que contem gamedata.pac ou Dump/gamedata, mesmo com pasta-raiz extra no zip.
           GP="$(find /tmp/raw -iname gamedata.pac | head -1)"
-          test -n "$GP" || { echo "::error::gamedata.pac nao encontrado no zip"; exit 1; }
-          GD="$(dirname "$GP")"
+          if [ -n "$GP" ]; then
+            GD="$(dirname "$GP")"
+          else
+            DP="$(find /tmp/raw -type d -ipath '*/dump/gamedata' -print -quit)"
+            test -n "$DP" || { echo "::error::gamedata.pac ou Dump/gamedata nao encontrado no zip"; exit 1; }
+            GD="$(dirname "$(dirname "$DP")")"
+          fi
           # fonte: font.ttf em qualquer lugar do zip (raiz, ao lado de assets/ ou dentro dela); senao, a do repositorio
           FT="$(find /tmp/raw -iname font.ttf | head -1)"
           mkdir -p /tmp/g
@@ -317,7 +329,10 @@ jobs:
             fi
           fi
           ls /tmp/g/assets/Mods
-          test -f /tmp/g/assets/gamedata.pac && test -f /tmp/g/font.ttf
+          if [ ! -f /tmp/g/assets/gamedata.pac ] && [ ! -d /tmp/g/assets/Dump/gamedata ] && [ ! -d /tmp/g/assets/dump/gamedata ]; then
+            echo "::error::a pasta de dados nao contem gamedata.pac nem Dump/gamedata"; exit 1
+          fi
+          test -f /tmp/g/font.ttf
           du -sh /tmp/g/assets /tmp/g/font.ttf
       - uses: actions/upload-artifact@v4
         with:
@@ -366,10 +381,18 @@ jobs:
         profile: [psp, lowmem, web]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pillow
+      - name: Compilar o PacTool e testar Dump em assets/mods
+        run: |
+          python3 projeto/Tools/pac_tool/build.py
+          python3 projeto/Tools/test_prepare_dump_tree.py
       - uses: actions/download-artifact@v4
         with:
           name: TCB-assets-pc
@@ -378,7 +401,8 @@ jobs:
         run: |
           OPQ=""; [ "${{ matrix.profile }}" = "lowmem" ] && OPQ="--opaque"
           mkdir -p /tmp/out
-          python3 projeto/Tools/tcb_convert_assets.py /tmp/in/assets /tmp/out/assets --profile ${{ matrix.profile }} $OPQ --jobs "$(nproc)" | tee /tmp/convert.log
+          python3 projeto/Tools/prepare_dump_tree.py /tmp/in/assets /tmp/prepared/assets
+          python3 projeto/Tools/tcb_convert_assets.py /tmp/prepared/assets /tmp/out/assets --profile ${{ matrix.profile }} $OPQ --jobs "$(nproc)" | tee /tmp/convert.log
           [ -f /tmp/in/font.ttf ] && cp /tmp/in/font.ttf /tmp/out/font.ttf || true
           # No perfil PSP, converte vídeos do asset base e de assets/Mods/**
           # no mesmo fluxo de otimização. O batch preserva o caminho relativo
@@ -392,7 +416,7 @@ jobs:
             (cd /tmp/psp-video/assets && find . -type f \( -name '*.pmf' -o -name '*.ogg' -o -name '*.mask' \) -exec cp --parents {} /tmp/out/assets/ \;)
             cp /tmp/psp-video-report.json /tmp/out/psp-video-report.json
           fi
-          du -sh /tmp/in/assets /tmp/out/assets
+          du -sh /tmp/in/assets /tmp/prepared/assets /tmp/out/assets
           # Mods (inclusive o base) ja foram convertidos junto: a conversao percorre assets/Mods/**. Resumo e pacote so dos mods.
           if [ -d /tmp/out/assets/Mods ]; then
             for m in /tmp/out/assets/Mods/*/; do echo "mod $(basename "$m"): $(du -sh "$m" | cut -f1) (original $(du -sh "/tmp/in/assets/Mods/$(basename "$m")" | cut -f1))"; done

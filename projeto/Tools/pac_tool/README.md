@@ -65,6 +65,8 @@ Exemplos:
 
 `projeto/platforms/javame/preparar_dump.py` usa o mesmo módulo para transformar `Mods/<id>/assets/Dump/...` em `build-mods/<id>/*.pac` (para passar ao montador com `--mod-assets`), e os dois `montar.py` (`javame` e `javame-m3g`) chamam `prepare_assets` antes de gerar os recursos — assim um mod que só traz o Dump entra no JAR.
 
+Para os demais perfis de assets, `projeto/Tools/prepare_dump_tree.py ASSETS_IN ASSETS_OUT` compila os Dumps da base e de cada mod antes da conversão de texturas. Reconhece `assets/Dump/<pack>/`, `assets/Mods/<id>/assets/Dump/<pack>/` e também `Mods/<id>/Dump/<pack>/` (nesta última forma os PACs são postos em `Mods/<id>/assets/`). O `.pac` compilado pelo Dump substitui o de mesmo nome; as fontes Dump são removidas somente da vista preparada. O workflow chama esse passo antes de `tcb_convert_assets.py` nos perfis PSP, lowmem e web, então os artefatos `TCB-assets-*` e `TCB-mods-*` já levam os PACs compilados e otimizados. O artefato PC preserva o Dump original para o carregador do jogo.
+
 ## Mod só com `.pac` (sem Dump)
 
 É o caminho de sempre e continua igual: se `assets/` não tem `Dump/`, `prepare_assets` devolve a própria pasta, os

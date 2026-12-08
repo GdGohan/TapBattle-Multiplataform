@@ -16,6 +16,7 @@ Carousel_anon7 *Carousel_anon7_new(Carousel *j2c_outer, GestureDetector * j2c_ca
 }
 
 /* GestureDetector.onFling: deslizar para os lados troca de cenario. */
+/* GestureDetector.onFling: deslizar para os lados troca de cenario. */
 bool Carousel_anon7_onTouch(Carousel_anon7 *self, View * v, MotionEvent * ev) {
     static float x0, y0;
     (void)v;

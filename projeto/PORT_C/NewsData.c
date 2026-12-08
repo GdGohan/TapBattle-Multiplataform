@@ -35,6 +35,8 @@ void NewsData_createNews(void) {
 
 /* Banner do menu: o Java baixava dentro do quadro (a rede travaria o jogo). Aqui uma thread le Config/news.ini e baixa a imagem (src/tcb_http.c).
  * Sem noticias, tenta de novo a cada ~5 min. */
+/* Banner do menu: o Java baixava dentro do quadro (a rede travaria o jogo). Aqui uma thread le Config/news.ini e baixa a imagem (src/tcb_http.c).
+ * Sem noticias, tenta de novo a cada ~5 min. */
 void NewsData_drawBanner(GlobalWork * gw) {
     static TcbNews *s_job, *s_img; static int32_t s_wait;
     if (NewsData_news == NULL) {

@@ -269,7 +269,7 @@ const char * PacExtractor_guessExt(int32_t type) {
     return "";
 }
 
-/* completo: 0 TODO */
+/* completo: preserve GDT e o DAC especial de gamedata como binario exato no port C. */
 void PacExtractor_processEntryWithIndex(const char * packName, const char * idx, int8_t * src, int32_t dataPos, int32_t size, int32_t type, int32_t cnvType, File * outDir) {
     switch (type) {
     case 0x706E6700:
@@ -289,7 +289,7 @@ void PacExtractor_processEntryWithIndex(const char * packName, const char * idx,
         PacExtractor_save(outDir, J2C_concat(idx, ".act"), src, dataPos, size);
         break;
     case 0x67647400:
-        /* O GDT e carregado como binario; manter bytes exatos. */
+        /* GDT e carregado como binario; evitar o OutputStreamWriter TODO do C. */
         PacExtractor_save(outDir, J2C_concat(idx, ".gdt"), src, dataPos, size);
         break;
     case 0x64620000:
@@ -307,7 +307,7 @@ void PacExtractor_processEntryWithIndex(const char * packName, const char * idx,
         break;
     case 0x64616300:
         if (((cnvType == 3) && Str_eqIC(packName, "gamedata.pac"))) {
-            /* Neste PAC o segmento DAC e a tabela BIN global lida por binCnv. */
+            /* Neste PAC o segmento DAC e a tabela BIN global lida por binCnv; copiar sem parse/rebuild. */
             PacExtractor_save(outDir, J2C_concat(idx, ".dac"), src, dataPos, size);
         } else if (((cnvType == 3) && Str_eqIC(packName, "text00.pac"))) {
             Text00Extractor_process(packName, idx, src, dataPos, size, outDir);

@@ -4,6 +4,7 @@
 static bool NewMenu_anyZ(J2CMap * m);
 
 /* for (Rec r : map.values()) if (r.p.pvisible && r.p.z != 0) -> true */
+/* for (Rec r : map.values()) if (r.p.pvisible && r.p.z != 0) -> true */
 static bool NewMenu_anyZ(J2CMap * m) {
     if (m == NULL) {
         return false;

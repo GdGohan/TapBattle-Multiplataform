@@ -6935,6 +6935,7 @@ void TCBManajer_ExtraStuff(TCBManajer *self, GlobalWork * var1, int32_t var2) {
 }
 
 /* Mede o tempo por estado (md) para o profiler. */
+/* Mede o tempo por estado (md) para o profiler. */
 void TCBManajer_Game(TCBManajer *self, GlobalWork * var1, int32_t var2) {
     uint64_t t0_ = ap_prof_now_us();
     TCBManajer_GameInner(self, var1, var2);

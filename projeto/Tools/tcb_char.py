@@ -181,7 +181,28 @@ def write_dac(acts):
 
 def read_table(d, n):
     """Bloco n do bin (HDAT) como linhas de short."""
+    if d.lstrip().startswith((b'BIN_CNV_', b'$COUNT:', b'$HDAT_')):
+        raise ValueError('BIN ainda esta em texto Dump (BIN_CNV_); compile o .bin.txt antes de ler')
+    if len(d) < 2:
+        raise ValueError('BIN truncado: falta o contador de HDATs')
+    if not isinstance(n, int) or isinstance(n, bool) or n < 0:
+        raise ValueError('indice HDAT invalido: %r' % (n,))
+    slot = 2 + 8 * n
+    if slot + 4 <= len(d) and d[slot:slot + 4].startswith(b'$inf'):
+        raise ValueError('HDAT %d ainda contem marcador textual $info; compile o Dump antes de ler' % n)
+    count = struct.unpack_from('<H', d, 0)[0]
+    table_end = 2 + 8 * count
+    if table_end > len(d):
+        raise ValueError('BIN truncado: tabela HDAT declara %d blocos (cabecalho termina em %d, tamanho %d)' %
+                         (count, table_end, len(d)))
+    if n >= count:
+        raise ValueError('HDAT %r fora da tabela BIN (blocos: %d)' % (n, count))
     pos, x, y = struct.unpack_from('<IHH', d, 2 + 8 * n)
+    size = 2 * x * y
+    if pos < table_end or pos > len(d) or size > len(d) - pos:
+        raise ValueError('HDAT %d invalido: offset=%d, colunas=%d, linhas=%d, requer=%d bytes; '
+                         'tabela termina em %d, BIN tem %d bytes' %
+                         (n, pos, x, y, size, table_end, len(d)))
     return [list(struct.unpack_from('<%dh' % x, d, pos + 2 * x * i)) for i in range(y)]
 
 

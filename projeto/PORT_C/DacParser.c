@@ -258,13 +258,12 @@ DacRebuilder * DacParser_parse(DacParser *self) {
     return self->rebuilder;
 }
 
-/* completo: 0 TODO */
-bool DacParser_readLine(DacParser *self) {
-    (self->line = J2C_strkeep(BufferedReader_readLine(self->br)));
-    if ((self->line != NULL)) {
-        (self->lineNumber++);
-    }
-    return (self->line != NULL);
+bool DacParser_readLine(DacParser * self) {
+    const char * line = BufferedReader_readLine(self->br);
+    if (line != NULL && Str_startsWith(line, "\xEF\xBB\xBF")) line = Str_sub(line, 3);
+    self->line = J2C_strkeep(line);
+    if (self->line != NULL) self->lineNumber++;
+    return self->line != NULL;
 }
 
 /* completo: 0 TODO */
@@ -596,14 +595,22 @@ int32_t DacParser_pixelsToInternal(DacParser *self, const char * s, const char *
     }
 }
 
-/* completo: 0 TODO */
-void DacParser_handleAnoHeader(DacParser *self, const char * t) {
-    Matcher * mAno = Pattern_matcher(Pattern_compile("\\$ANO_\\s*([0-9]+)"), t);
-    if ((!Matcher_find(mAno))) {
-        return;
+void DacParser_handleAnoHeader(DacParser * self, const char * t) {
+    if (self == NULL || self->rebuilder == NULL || t == NULL) return;
+    const char * p = strstr(t, "$ANO_");
+    if (p == NULL) return;
+    p += 5;
+    while ((*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n' || *p == '\f' || *p == '\v')) p++;
+    if (*p < '0' || *p > '9') return;
+    int64_t value = 0;
+    while (*p >= '0' && *p <= '9') {
+        int32_t digit = *p - '0';
+        if (value > (32766 - digit) / 10) return;
+        value = value * 10 + digit;
+        p++;
     }
-    int32_t anoIndex = ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(mAno, 1)), (int32_t)(10))));
-    (self->currentAno = DacRebuilder_getAno(self->rebuilder, anoIndex));
+    if (value >= DacRebuilder_getAnoCount(self->rebuilder)) return;
+    self->currentAno = DacRebuilder_getAno(self->rebuilder, (int32_t)value);
 }
 
 /* completo: 0 TODO */
@@ -656,17 +663,21 @@ void DacParser_handleLink(DacParser *self, const char * t) {
     }
 }
 
-/* completo: 0 TODO */
-void DacParser_handleMptHeader(DacParser *self, const char * t) {
-    if ((self->currentAno == NULL)) {
-        return;
+void DacParser_handleMptHeader(DacParser * self, const char * t) {
+    if (self == NULL || self->currentAno == NULL || t == NULL) return;
+    const char * p = strstr(t, "$MPT_");
+    if (p == NULL) return;
+    p += 5;
+    while ((*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n' || *p == '\f' || *p == '\v')) p++;
+    if (*p < '0' || *p > '9') return;
+    int64_t value = 0;
+    while (*p >= '0' && *p <= '9') {
+        int32_t digit = *p - '0';
+        if (value > (32767 - digit) / 10) return;
+        value = value * 10 + digit;
+        p++;
     }
-    Matcher * m = Pattern_matcher(Pattern_compile("\\$MPT_\\s*([0-9]+)"), t);
-    if ((!Matcher_find(m))) {
-        return;
-    }
-    int32_t idx = ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))));
-    (self->currentMpt = AnoInstance_getOrCreateMpt(self->currentAno, idx));
+    self->currentMpt = AnoInstance_getOrCreateMpt(self->currentAno, (int32_t)value);
 }
 
 /* completo: 0 TODO */

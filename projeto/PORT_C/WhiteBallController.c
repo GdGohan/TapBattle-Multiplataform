@@ -58,6 +58,8 @@ void WhiteBallController_step(WhiteBallController *self, GlobalWork * gw, Gamepa
     }
     /* PSP (sem toque): o cursor do controle fica sempre visivel nos menus. */
     if (!ap_plat_has_touch()) (self->use = true);
+    /* PSP (sem toque): o cursor do controle fica sempre visivel nos menus. */
+    if (!ap_plat_has_touch()) (self->use = true);
     int32_t bits = GamepadInput_padBits(gp);
     int32_t mx = 0;
     int32_t my = 0;
@@ -168,9 +170,12 @@ void WhiteBallController_drawWhiteBall(WhiteBallController *self, GL10 * gl, Glo
     Graphics2D * g = Graphics2D_getInstance();
     /* Coordenadas absolutas: descarta qualquer matriz deixada pelo ultimo sprite (o Java so limpava depois). */
     Graphics2D_clearMatrix(g, gl);
+    /* Coordenadas absolutas: descarta qualquer matriz deixada pelo ultimo sprite (o Java so limpava depois). */
+    Graphics2D_clearMatrix(g, gl);
     Graphics2D_drawMode(g, gl, 0);
     Graphics2D_setColorGl(g, gl, 255, 255, 255, 255);
     Graphics2D_drawTexture__2(g, gl, AndroidGLTexture_GetImage(self->ballTexture), vertex, self->coord);
+    J2C_arrfree(vertex);   /* Java deixava para o GC; o Graphics2D ja copiou os vertices (vazava 56 bytes por chamada) */
     J2C_arrfree(vertex);   /* Java deixava para o GC; o Graphics2D ja copiou os vertices (vazava 56 bytes por chamada) */
     Graphics2D_clearMatrix(g, gl);
     Graphics2D_drawMode(g, gl, 0);

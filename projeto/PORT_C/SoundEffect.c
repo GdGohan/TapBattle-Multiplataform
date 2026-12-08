@@ -298,6 +298,7 @@ int8_t * SoundEffect_toPcm16(SoundEffect *self, int8_t * d, WavInfo * w, int32_t
     (outCh[0] = oc);
     int8_t * out = J2C_NEWARR(int8_t, ((frames * oc) * 2));
     if ((out == NULL)) return NULL;   /* port: sem memoria (no Java, OutOfMemoryError); ap_oom_report ja registrou */
+    if ((out == NULL)) return NULL;   /* port: sem memoria (no Java, OutOfMemoryError); ap_oom_report ja registrou */
     int32_t p = w->dataOff;
     int32_t o = 0;
     for (int32_t f = 0; (f < frames); (f++)) {
@@ -472,8 +473,15 @@ int32_t SoundEffect_loadAudioTrack(SoundEffect *self, Context * ctx, int8_t * bA
                         J2C_ex_pop(&j2c_tf1);
                         return (-1);
                     }
+                    if ((self->wave[idx] == NULL)) {   /* port: sem memoria para o PCM: mesmo retorno do catch do Java */
+                        Log_e(SoundEffect_TAG, "loadAudioTrack: sem memoria para o PCM");
+                        J2C_arrfree(oc); J2C_mem_free(w);
+                        J2C_ex_pop(&j2c_tf1);
+                        return (-1);
+                    }
                     (self->waveRate[idx] = w->rate);
                     (self->waveCh[idx] = oc[0]);
+                    J2C_arrfree(oc);   /* port: temporario (o Java contava com o GC) */
                     J2C_arrfree(oc);   /* port: temporario (o Java contava com o GC) */
                     }
                 } else if (AndroidData_privatem) {
@@ -496,6 +504,7 @@ int32_t SoundEffect_loadAudioTrack(SoundEffect *self, Context * ctx, int8_t * bA
                     (self->wave[idx] = J2C_NEWARR(int8_t, 0));
                     }
                 }
+                J2C_mem_free(w);   /* port: WavInfo temporario (o Java contava com o GC) */
                 J2C_mem_free(w);   /* port: WavInfo temporario (o Java contava com o GC) */
                 }
             }

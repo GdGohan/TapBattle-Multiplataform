@@ -20,7 +20,16 @@ FEITO NESTA SESSAO (compila no PC; falta testar no aparelho onde indicado)
   Os caminhos Java do PacTool mantêm os extratores normais e round-trip verificado.
 - ISO PS2 e CDI Dreamcast: o YML agora gera, além das imagens base, uma imagem pré-mesclada por mod (overlay mod sobre assets lowmem),
   no artefato `TCB-PS2-ISO-Mods-*` / `TCB-Dreamcast-CDI-Mods-*`. Não foi possível executar o job de console ou validar imagem em emulador/hardware.
+- Dump em todos os perfis: `prepare_dump_tree.py` compila Dumps da base e de Mods antes da conversão PSP/lowmem/web, inclusive Mods/<id>/Dump sem subpasta `assets/`; os `.pac` compilados substituem os de mesmo nome e a vista convertida não carrega o texto-fonte. A entrada aceita também assets-base somente com Dump/gamedata.
+- Traceback `read_table`: índices, cabeçalho e limites dos HDATs agora são validados, com detecção do marcador textual `$info` em vez do `struct.error` causado por offset gigante. A confirmação com o arquivo real do mod ainda depende de reproduzir o build do usuário.
 - iOS 3: `_memset_pattern16` coberto por símbolo no stub e reserva em `ios3_main.m`. FALTA: rodar o job ios3 no CI (sem SDK/Mac local).
+
+2026-12-08 - CONTINUAÇÃO: DETECÇÃO `$ANO_` / EXTRAÇÃO DAC NO PORT C
+--------------------------------------------------------------------
+- Causa do falso negativo confirmada: `PacBuilder_descobrirAnoCount` ainda era `J2C_TODO("matcher")`, portanto contava zero mesmo com `$ANO_` no texto. Agora procura o marcador literalmente e lê o índice decimal; o caminho legado também conta os ANOs diretamente.
+- Parsers moderno/legado agora tratam cabeçalhos ANO/MPT sem regex e removem BOM inicial. `Printer` escreve/indenta/formata `%d` e `%s`; o extrator DAC gera `<índice>.dac.txt`. O segmento `dac` especial de `gamedata.pac` continua preservado como tabela BIN global em bytes.
+- Passaram: `test_pc_dac_dump.py`, `test_pac_tool.py`, `test_prepare_dump_tree.py`, `test_tcb_char.py`, `test_convert_assets.py`; host nativo AArch64 compilado; `HOST_TEST_DAC_DUMP=1` confirmou arquivo `.dac.txt` com `$ANO_0`; `HOST_TEST_COMPILER_INIT=1` passou.
+- PENDENTE: o GCC deste sandbox é AArch64 e não tem suporte a `-m32`; falta o build oficial 32-bit. Não há PAC/DAC original do usuário disponível no workspace para reproduzir o crash reportado. Validar no PC com os assets/mods reais e confirmar uma partida completa; o teste sintético não substitui essa validação.
 
 1. 3DS GPU (render quebrado / de ponta-cabeca)
    - platforms/3ds-gpu/vshader.v.pica: cor do vertice chegava 0..255 sem normalizar -> agora multiplica por 1/255

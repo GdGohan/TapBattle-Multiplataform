@@ -85,6 +85,7 @@ def main():
         char_image.putpixel((0, 0), (255, 255, 255, 255))
         char_image.save(char_png, format='PNG')
         char_bin = bytearray(192)
+        struct.pack_into('<H', char_bin, 0, 5)
         struct.pack_into('<IHH', char_bin, 2 + 8 * 3, 100, 1, 1)
         struct.pack_into('<IHH', char_bin, 2 + 8 * 4, 120, 3, 12)
         char_bin[112] = 100

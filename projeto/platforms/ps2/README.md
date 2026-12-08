@@ -28,6 +28,7 @@ Se nada for achado, cai em `mass:/TapBattle`.
 
 ### Imagem de disco (cdrom0:)
 
+Antes de gerar o perfil lowmem, o workflow compila `Dump/` da base e de cada mod em `.pac` com o PacTool; também aceita fontes em `Mods/<id>/Dump/` ou `Mods/<id>/assets/Dump/`.
 Com `assets_zip_url`, o job `ps2-iso` gera `TapBattle-PS2.iso` (artefatos `TCB-PS2-ISO-*`): `TCB.ELF`, `SYSTEM.CNF` e os dados lowmem na raiz.
 Também gera um ISO pré-mesclado para cada pasta `assets/Mods/<id>/assets` recebida: o overlay do mod substitui os arquivos correspondentes da base,
 e os arquivos `TapBattle-PS2-<id>-<hash>.iso` ficam juntos no artefato `TCB-PS2-ISO-Mods-*`. Assim, a imagem já inicia com o conteúdo daquele mod,
