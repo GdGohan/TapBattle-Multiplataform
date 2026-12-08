@@ -190,8 +190,6 @@ void ImageDecoder_decodeAPNG(ImageDecoder *self, int8_t * data, int32_t offset, 
 }
 
 /* GIF pelo stb_image: quadros ja compostos, com o tempo de cada um (o Java usava android.graphics.Movie). */
-/* GIF pelo stb_image: quadros ja compostos, com o tempo de cada um (o Java usava android.graphics.Movie). */
-/* GIF pelo stb_image: quadros ja compostos, com o tempo de cada um (o Java usava android.graphics.Movie). */
 void ImageDecoder_decodeGIF(ImageDecoder *self, int8_t * data, int32_t offset, int32_t length) {
     int32_t loop = ImageDecoder_getGifLoopCount(((offset == 0) && (length == J2C_ALEN(data))) ? data : J2C_arrcopyRange(data, offset, (offset + length), sizeof(*(data))));
     self->plays = ((loop < 0) ? 1 : ((loop == 0) ? 0 : (loop + 1)));

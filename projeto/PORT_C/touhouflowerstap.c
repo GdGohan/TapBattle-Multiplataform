@@ -7,10 +7,6 @@ void touhouflowerstap_pspCreate(touhouflowerstap *self);
  * de onCreate que o jogo precisa (tamanho de ConfigData e dos arrays por personagem) e os
  * carregamentos de arquivos de configuracao. Chamar depois de j2c_clinit_all() e de
  * Utility_activ/Utility_SetGlobalWork, antes de TCBManajer_Init. */
-/* PSP: a Activity Android nao existe, entao onCreate() nunca roda. Esta funcao faz a parte
- * de onCreate que o jogo precisa (tamanho de ConfigData e dos arrays por personagem) e os
- * carregamentos de arquivos de configuracao. Chamar depois de j2c_clinit_all() e de
- * Utility_activ/Utility_SetGlobalWork, antes de TCBManajer_Init. */
 void touhouflowerstap_pspCreate(touhouflowerstap *self) {
     (void)self;
     (touhouflowerstap_totalchars = (touhouflowerstap_countCharFilesInAssets(Utility_activ) + touhouflowerstap_countCharFiles(Utility_activ)));
@@ -393,8 +389,6 @@ void touhouflowerstap_addNewChar(void) {
     (TCBManajer_bCharVersionSv = (int8_t *)J2C_arrcopyOf(TCBManajer_bCharVersionSv, touhouflowerstap_totalchars, sizeof(int8_t)));
 }
 
-/* Personagem substituido (files) que tambem existe em assets ja foi contado em countCharFilesInAssets. */
-/* Personagem substituido (files) que tambem existe em assets ja foi contado em countCharFilesInAssets. */
 /* Personagem substituido (files) que tambem existe em assets ja foi contado em countCharFilesInAssets. */
 int32_t touhouflowerstap_countCharFiles(Context * context) {
     int32_t count = 0;

@@ -75,7 +75,25 @@ def build(pack_dir, out_pac, jar):
 
 def build_all(dump_dir, out_dir, jar):
     """Compila cada subpasta de Dump (gamedata, char00, ...) para out_dir/<nome>.pac."""
-    run(jar, 'buildall', dump_dir, out_dir)
+    # PacBuilder compila texto quando o arquivo termina em .bin.txt. Alguns
+    # mods distribuem o mesmo BIN_CNV_ textual como *.bin; normalize uma cópia
+    # para não alterar a árvore de origem.
+    with tempfile.TemporaryDirectory(prefix='tcb-pac-normalize-') as work:
+        normalized = os.path.join(work, 'Dump')
+        shutil.copytree(dump_dir, normalized)
+        for root, dirs, files in os.walk(normalized):
+            for name in files:
+                if not name.lower().endswith('.bin'):
+                    continue
+                path = os.path.join(root, name)
+                with open(path, 'rb') as src:
+                    is_text = src.read(32).lstrip().startswith(b'BIN_CNV_')
+                if is_text:
+                    target = path + '.txt'
+                    if os.path.exists(target):
+                        raise PacToolError('Dump contém .bin textual e .bin.txt simultâneos: ' + path)
+                    os.replace(path, target)
+        run(jar, 'buildall', normalized, out_dir)
 
 
 def dump_pac(pac, out_dir, jar):
@@ -104,8 +122,18 @@ def dump_dir_of(assets):
 
 def has_text_sources(folder):
     for root, dirs, files in os.walk(folder):
-        if any(f.lower().endswith(TEXT_SOURCES) for f in files):
-            return True
+        for f in files:
+            low = f.lower()
+            if low.endswith(TEXT_SOURCES):
+                return True
+            # O Dump pode manter o nome binário apesar de conter texto-fonte.
+            if low.endswith('.bin'):
+                try:
+                    with open(os.path.join(root, f), 'rb') as src:
+                        if src.read(32).lstrip().startswith(b'BIN_CNV_'):
+                            return True
+                except OSError:
+                    pass
     return False
 
 

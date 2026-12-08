@@ -30,8 +30,6 @@ bool Picker_show(Picker *self) {
 }
 
 /* ScrollView_new(true) = HorizontalScrollView */
-/* ScrollView_new(true) = HorizontalScrollView */
-/* ScrollView_new(true) = HorizontalScrollView */
 void Picker_build(Picker *self, FrameLayout * root) {
     View_setBackgroundColor(root, 0);
     LinearLayout * strip = LinearLayout_new(self->ctx);

@@ -1,16 +1,13 @@
-const char * BinExtractor_quoteText(int8_t * chunk) {
-    const char * s = BinExtractor_decodeExact(chunk, J2C_TODO("campo de objeto sem tipo", "UTF_8"));
-    if ((s != NULL)) {
-        return J2C_concat(J2C_concat("\"", BinExtractor_escapeText(s)), "\"");
+const char *BinExtractor_quoteText(int8_t *chunk) {
+    /* Emit every source byte as \xHH. This is valid Dump syntax and, unlike
+       the generated Charset path, works on every target and round-trips exactly. */
+    J2CSB *sb = J2CSB_new();
+    J2CSB_appendC(sb, '"');
+    for (int32_t i = 0; i < J2C_ALEN(chunk); i++) {
+        uint8_t b = (uint8_t)chunk[i];
+        J2CSB_append(sb, "\\x");
+        J2CSB_append(sb, BinExtractor_HEX_TABLE[b]);
     }
-    Charset * sjis = BinExtractor_shiftJis();
-    if (((sjis != NULL) && ((s = BinExtractor_decodeExact(chunk, sjis)) != NULL))) {
-        return J2C_concat(J2C_concat("SJIS\"", BinExtractor_escapeText(s)), "\"");
-    }
-    J2CSB * sb = J2CSB_append(J2CSB_new(), "\"");
-    for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(chunk); j2c_iNone++) {
-        int8_t b = chunk[j2c_iNone];
-        J2CSB_append(J2CSB_append(sb, "\\x"), BinExtractor_HEX_TABLE[(b & 0xFF)]);
-    }
-    return J2CSB_str(J2CSB_appendC(sb, '"'));
+    J2CSB_appendC(sb, '"');
+    return J2CSB_str(sb);
 }

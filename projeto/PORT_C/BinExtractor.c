@@ -224,59 +224,75 @@ bool BinExtractor_isSkipped(const char * pacName, int32_t hdat) {
     return false;
 }
 
-void BinExtractor_writeVerifiedBlock(BufferedWriter * w, int8_t * data, int32_t pasta, int32_t hdat, int32_t xsize, int32_t ysize, int32_t size) {
-    const char * volatile formatted = NULL;
-    {
-        J2CExFrame j2c_tf1;
-        static const int32_t j2c_tc1[] = { J2C_EX_RuntimeException };
-        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
-        if (setjmp(j2c_tf1.jb) == 0) {
-            StringWriter * sw = J2C_TODO("new de classe externa", "StringWriter");
-            BufferedWriter * tmp = BufferedWriter_new(sw);
-            bool wrote = BinExtractor_writeFormatted(tmp, data, pasta, hdat, xsize, ysize);
-            BufferedWriter_flush(tmp);
-            if (wrote) {
-                (formatted = j2c_virt_toString_0((void *)(sw)));
-            }
-            J2C_ex_pop(&j2c_tf1);
-        } else {
-            void *j2c_te1 = j2c_tf1.exc;
-            if (J2C_ex_is(j2c_te1, J2C_EX_RuntimeException)) {
-                void * e = j2c_te1;
-                (void)e;
-                (formatted = NULL);
+void BinExtractor_writeVerifiedBlock(BufferedWriter *w, int8_t *data, int32_t pasta, int32_t hdat, int32_t xsize, int32_t ysize, int32_t size) {
+    OutputStream mem;
+    mem.fp = tmpfile();
+    mem.fd = -1;
+    if (mem.fp == NULL) {
+        BinExtractor_writeRaw(w, data, xsize);
+        return;
+    }
+
+    BufferedWriter *tmp = BufferedWriter_new(&mem);
+    bool wrote = BinExtractor_writeFormatted(tmp, data, pasta, hdat, xsize, ysize);
+    BufferedWriter_flush(tmp);
+    long n = ftell(mem.fp);
+    char *formatted = NULL;
+    if (wrote && n >= 0) {
+        formatted = (char *)malloc((size_t)n + 1);
+        if (formatted != NULL) {
+            rewind(mem.fp);
+            size_t got = fread(formatted, 1, (size_t)n, mem.fp);
+            formatted[got] = '\0';
+            if ((long)got != n) {
+                free(formatted);
+                formatted = NULL;
             }
         }
     }
-    if ((formatted != NULL)) {
+    fclose(mem.fp);
+
+    if (formatted != NULL) {
+        const char *asBlock = J2C_concat(
+            J2C_concat(
+                J2C_concat(
+                    J2C_concat(
+                        J2C_concat(
+                            J2C_concat(
+                                J2C_concat(
+                                    J2C_concat(
+                                        J2C_concat(
+                                            J2C_concat("   $HDAT_", Str_valueOfI(hdat)),
+                                            ":{$info:{$COL: "),
+                                        Str_valueOfI(xsize)),
+                                    ", $ROW: "),
+                                Str_valueOfI(ysize)),
+                            ", $SZ: &"),
+                        Str_format("%08X", (int64_t)size)),
+                    "},\n"),
+                formatted),
+            "   },\n");
+        int8_t *rebuilt = NULL;
         {
-        const char * asBlock = J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("   $HDAT_", Str_valueOfI((int32_t)(hdat))), ":{$info:{$COL: "), Str_valueOfI((int32_t)(xsize))), ", $ROW: "), Str_valueOfI((int32_t)(ysize))), ", $SZ: &"), Str_format("%08X", (int64_t)(size))), "},\n"), formatted), "   },\n");
-        int8_t * volatile rebuilt;
-        {
-            J2CExFrame j2c_tf2;
-            static const int32_t j2c_tc2[] = { J2C_EX_Exception };
-            J2C_ex_push(&j2c_tf2, j2c_tc2, 1);
-            if (setjmp(j2c_tf2.jb) == 0) {
-                (rebuilt = BinBuilder_buildHdatBlock(asBlock, xsize, ysize));
-                J2C_ex_pop(&j2c_tf2);
+            J2CExFrame frame;
+            static const int32_t catches[] = { J2C_EX_Exception };
+            J2C_ex_push(&frame, catches, 1);
+            if (setjmp(frame.jb) == 0) {
+                rebuilt = BinBuilder_buildHdatBlock(asBlock, xsize, ysize);
+                J2C_ex_pop(&frame);
             } else {
-                void *j2c_te2 = j2c_tf2.exc;
-                if (J2C_ex_is(j2c_te2, J2C_EX_Exception)) {
-                    void * e = j2c_te2;
-                    (void)e;
-                    (rebuilt = NULL);
-                }
+                rebuilt = NULL;
             }
         }
-        if (J2C_arrEquals(rebuilt, data, sizeof(*(rebuilt)))) {
-            {
+        if (rebuilt != NULL && J2C_ALEN(rebuilt) == J2C_ALEN(data) &&
+            memcmp(rebuilt, data, (size_t)J2C_ALEN(data)) == 0) {
             BufferedWriter_write(w, formatted);
+            free(formatted);
             return;
-            }
         }
         BufferedWriter_write(w, "      // Formato detalhado deste HDAT não reproduz os bytes originais\n");
         BufferedWriter_write(w, "      // (tamanho/colunas diferentes do esperado) — gravado em $RAW para não perder dado.\n");
-        }
+        free(formatted);
     }
     BinExtractor_writeRaw(w, data, xsize);
 }
@@ -364,21 +380,18 @@ void BinExtractor_writeText(BufferedWriter * w, int8_t * data, int32_t ysize) {
     BufferedWriter_write(w, "      },\n");
 }
 
-const char * BinExtractor_quoteText(int8_t * chunk) {
-    const char * s = BinExtractor_decodeExact(chunk, J2C_TODO("campo de objeto sem tipo", "UTF_8"));
-    if ((s != NULL)) {
-        return J2C_concat(J2C_concat("\"", BinExtractor_escapeText(s)), "\"");
+const char *BinExtractor_quoteText(int8_t *chunk) {
+    /* Emit every source byte as \xHH. This is valid Dump syntax and, unlike
+       the generated Charset path, works on every target and round-trips exactly. */
+    J2CSB *sb = J2CSB_new();
+    J2CSB_appendC(sb, '"');
+    for (int32_t i = 0; i < J2C_ALEN(chunk); i++) {
+        uint8_t b = (uint8_t)chunk[i];
+        J2CSB_append(sb, "\\x");
+        J2CSB_append(sb, BinExtractor_HEX_TABLE[b]);
     }
-    Charset * sjis = BinExtractor_shiftJis();
-    if (((sjis != NULL) && ((s = BinExtractor_decodeExact(chunk, sjis)) != NULL))) {
-        return J2C_concat(J2C_concat("SJIS\"", BinExtractor_escapeText(s)), "\"");
-    }
-    J2CSB * sb = J2CSB_append(J2CSB_new(), "\"");
-    for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(chunk); j2c_iNone++) {
-        int8_t b = chunk[j2c_iNone];
-        J2CSB_append(J2CSB_append(sb, "\\x"), BinExtractor_HEX_TABLE[(b & 0xFF)]);
-    }
-    return J2CSB_str(J2CSB_appendC(sb, '"'));
+    J2CSB_appendC(sb, '"');
+    return J2CSB_str(sb);
 }
 
 /* parcial: 2 TODO */

@@ -21,8 +21,6 @@ ModLoader *ModLoader_new(void) {
 }
 
 /* Mod primeiro; em layout raiz Dump + assets, usa assets como fallback. Config herda da base quando não há override. */
-/* Mod primeiro; em layout raiz Dump + assets, usa assets como fallback. Config herda da base quando não há override. */
-/* Mod primeiro; em layout raiz Dump + assets, usa assets como fallback. Config herda da base quando não há override. */
 File * ModLoader_redirect(const char * filename, File * base) {
     File * d = ModLoader_dir;
     if ((d == NULL) || (filename == NULL)) return base;
@@ -90,8 +88,6 @@ int32_t ModLoader_scan(Context * ctx) {
     return count;
 }
 
-/* Mantém Dump/<pack> visível ao Compiler quando está ao lado de assets/. */
-/* Mantém Dump/<pack> visível ao Compiler quando está ao lado de assets/. */
 /* Mantém Dump/<pack> visível ao Compiler quando está ao lado de assets/. */
 File * ModLoader_dataDir(File * folder) {
     File * a = File_new2(folder, "assets");

@@ -892,15 +892,26 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     container: devkitpro/devkitarm:latest
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITARM: /opt/devkitpro/devkitARM
     steps:
       - uses: actions/checkout@v4
 
       - name: Dependencias
         run: |
-          dkp-pacman -S --noconfirm --needed libnds calico   # devkitARM e ndstool ja vem na imagem
+          export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
+          dkp-pacman -S --noconfirm --needed devkitARM nds-tools libnds calico
+          test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
+          test -x "$DEVKITPRO/tools/bin/ndstool"
+          "$DEVKITARM/bin/arm-none-eabi-gcc" --version
+          "$DEVKITPRO/tools/bin/ndstool" --version
 
       - name: Compilar
         run: |
+          export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
+          test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
+          test -x "$DEVKITPRO/tools/bin/ndstool"
           make -C projeto/platforms/nds -j"$(nproc)"
 
       - uses: actions/upload-artifact@v4

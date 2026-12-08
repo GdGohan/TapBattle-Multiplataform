@@ -1,0 +1,20 @@
+{
+  "replace": [
+    [
+      "Charset * cs = J2C_TODO(\"campo de objeto sem tipo\", \"UTF_8\");",
+      "Charset * cs = NULL; /* BinBuilder_encodeText usa UTF-8 para bytes sem prefixo SJIS. */"
+    ],
+    [
+      "ByteArrayOutputStream_writeArray(baos, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(16)))));",
+      "ByteArrayOutputStream_writeByte(baos, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(16)))));"
+    ],
+    [
+      "ByteArrayOutputStream_writeArray(out, ((int32_t)(J2C_parseIntRadix((const char *)(Str_sub2(s, (i + 2), (i + 4))), (int32_t)(16)))));",
+      "ByteArrayOutputStream_writeByte(out, ((int32_t)(J2C_parseIntRadix((const char *)(Str_sub2(s, (i + 2), (i + 4))), (int32_t)(16)))));"
+    ],
+    [
+      "ByteArrayOutputStream_writeArray(baos, (((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10)))) & 0xFF));",
+      "ByteArrayOutputStream_writeByte(baos, (((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10)))) & 0xFF));"
+    ]
+  ]
+}

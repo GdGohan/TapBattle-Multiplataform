@@ -113,6 +113,7 @@ static void wifi_finish(WifiSearch *self, int32_t code) {
     }
     (gw->bluetoothIntent = NULL);
 }
+/* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
 void WifiSearch_killBluetooth__0(WifiSearch *self) { wifi_finish(self, 255); }
 
 void WifiSearch_killBluetooth__1(WifiSearch *self, int32_t i) { wifi_finish(self, i); }

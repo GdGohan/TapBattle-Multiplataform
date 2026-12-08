@@ -16,9 +16,6 @@ static void ExtraModes_shuffleList(J2CList * l);
 /* Os dialogos dos modos extras (menu de modos, Tournament, Mission 100, Events, tamanho de equipe) sao Dialog/View do Android;
  * o port os desenha com a camada de UI (ui_root.c / UiOverlay). O jogo espera a escolha num laco Thread.sleep: Thread_sleep bombeia a UI
  * (ap_sleep_hook). No navegador (Emscripten, sem thread nem ASYNCIFY) esse laco travaria a aba: la segue sem UI (modo Arcade). */
-/* Os dialogos dos modos extras (menu de modos, Tournament, Mission 100, Events, tamanho de equipe) sao Dialog/View do Android;
- * o port os desenha com a camada de UI (ui_root.c / UiOverlay). O jogo espera a escolha num laco Thread.sleep: Thread_sleep bombeia a UI
- * (ap_sleep_hook). No navegador (Emscripten, sem thread nem ASYNCIFY) esse laco travaria a aba: la segue sem UI (modo Arcade). */
 static bool ExtraModes_hasUI(void) {
 #ifdef __EMSCRIPTEN__
     return false;
@@ -153,8 +150,6 @@ void ExtraModes_writeText(const char * path, const char * text) {
     BufferedWriter_close(bw);
 }
 
-/* Integer.parseInt(v.trim().replaceAll("\\s+", "")) com catch -> def. Antes strtol recebia NULL (travava ao abrir a selecao de personagem). */
-/* Integer.parseInt(v.trim().replaceAll("\\s+", "")) com catch -> def. Antes strtol recebia NULL (travava ao abrir a selecao de personagem). */
 /* Integer.parseInt(v.trim().replaceAll("\\s+", "")) com catch -> def. Antes strtol recebia NULL (travava ao abrir a selecao de personagem). */
 int32_t ExtraModes_toInt(const char * v, int32_t def) {
     if (v == NULL) {
@@ -516,8 +511,6 @@ void ExtraModes_buildModeMenu(void) {
 }
 
 /* AAAA-MM-DD -> millis locais (Calendar do Java). Antes devolvia sempre 0: todo evento com end= aparecia como expirado. */
-/* AAAA-MM-DD -> millis locais (Calendar do Java). Antes devolvia sempre 0: todo evento com end= aparecia como expirado. */
-/* AAAA-MM-DD -> millis locais (Calendar do Java). Antes devolvia sempre 0: todo evento com end= aparecia como expirado. */
 int64_t ExtraModes_parseDate(const char * v, bool endOfDay) {
     int y = 0, m = 0, d = 0;
     if (v == NULL || v[strspn(v, " ")] == 0) {
@@ -659,8 +652,6 @@ bool ExtraModes_eventDone(const char * id) {
     return false;
 }
 
-/* Os append() do StringBuilder nao eram traduzidos: Events.sav saia vazio e a recompensa se repetia. */
-/* Os append() do StringBuilder nao eram traduzidos: Events.sav saia vazio e a recompensa se repetia. */
 /* Os append() do StringBuilder nao eram traduzidos: Events.sav saia vazio e a recompensa se repetia. */
 void ExtraModes_markEventDone(const char * id) {
     if (ExtraModes_eventDone(id)) {

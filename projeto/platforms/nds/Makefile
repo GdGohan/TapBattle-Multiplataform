@@ -7,9 +7,11 @@ TOP      := $(abspath $(CURDIR)/../..)
 COMPAT   := $(TOP)/PSP/android_psp_compat
 PORT     := $(TOP)/PORT_C
 DEVKITPRO ?= /d/devkitPro
+DEVKITARM ?= $(DEVKITPRO)/devkitARM
 CALICO   := $(DEVKITPRO)/calico
 LIBNDS   := $(DEVKITPRO)/libnds
-CC       := arm-none-eabi-gcc
+CC       := $(DEVKITARM)/bin/arm-none-eabi-gcc
+NDSTOOL  := $(DEVKITPRO)/tools/bin/ndstool
 ARCH     := -mcpu=arm946e-s -mthumb -mthumb-interwork
 OBJD     := build
 EXCL     := sdl_main gles_sdlr demo_main game_main platform_psp platform_net_psp platform_osk_psp gles_soft
@@ -37,6 +39,6 @@ tapbattle.elf: $(OBJS)
 	$(CC) $(LDFLAGS) $(OBJS) $(LIBS) -o $@
 # DATA=pasta (com assets/ e font.ttf): vai para dentro da ROM (NitroFS), como a imagem de disco do PS2/Dreamcast. Sem DATA, os dados vem do cartao (fat:/TapBattle).
 tapbattle.nds: tapbattle.elf
-	ndstool -c $@ -t TapBattle -9 $< -7 $(CALICO)/bin/ds7_maine.elf -b $(CALICO)/share/nds-icon.bmp "Tap Battle;Dragon Ball Tap Battle;GdGohan" $(if $(DATA),-d $(DATA))
+	$(NDSTOOL) -c $@ -t TapBattle -9 $< -7 $(CALICO)/bin/ds7_maine.elf -b $(CALICO)/share/nds-icon.bmp "Tap Battle;Dragon Ball Tap Battle;GdGohan" $(if $(DATA),-d $(DATA))
 clean:
 	rm -rf $(OBJD) tapbattle.elf tapbattle.nds

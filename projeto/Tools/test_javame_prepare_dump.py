@@ -45,10 +45,11 @@ def main():
     with tempfile.TemporaryDirectory(prefix='tcb-javame-dump-test-') as tmp:
         root = Path(tmp)
         layouts = (
-            ('root-dump', 'root'),
-            ('assets-dump', 'assets'),
+            ('root-dump', 'root', '000.bin.txt'),
+            ('assets-dump', 'assets', '000.bin.txt'),
+            ('assets-dump-bin-text', 'assets', '000.bin'),
         )
-        for name, layout in layouts:
+        for name, layout, source_name in layouts:
             mod = root / name
             assets = mod / 'assets'
             assets.mkdir(parents=True)
@@ -56,7 +57,8 @@ def main():
             dump_parent = mod if layout == 'root' else assets
             dump = dump_parent / 'Dump' / 'char00'
             dump.mkdir(parents=True)
-            (dump / '000.bin.txt').write_text(bin_text(), encoding='utf-8')
+            (dump / source_name).write_text(bin_text(), encoding='utf-8')
+            assert pac_tool.has_text_sources(str(dump))
             out = root / ('out-' + name)
             logs = []
             made = preparar_dump.prepare_one(mod, out, jar, logs)
@@ -64,7 +66,7 @@ def main():
             assert (out / 'char00.pac').is_file()
             assert not (out / 'Char00.PAC').exists(), 'PAC-placeholder duplicado por diferença de caixa'
             verify_compiled(out / 'char00.pac')
-    print('test_javame_prepare_dump: ok (Dump raiz/assets e PAC-placeholder substituído)')
+    print('test_javame_prepare_dump: ok (Dump raiz/assets, .bin textual normalizado e PAC-placeholder substituído)')
     return 0
 
 

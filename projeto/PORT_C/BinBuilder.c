@@ -118,7 +118,7 @@ int8_t * BinBuilder_buildInnerBlock(const char * block, int32_t xsize, int32_t y
         Charset * sjis = NULL;
         while (Matcher_find(m)) {
             {
-            Charset * cs = J2C_TODO("campo de objeto sem tipo", "UTF_8");
+            Charset * cs = NULL; /* BinBuilder_encodeText usa UTF-8 para bytes sem prefixo SJIS. */
             if ((Matcher_group(m, 1) != NULL)) {
                 {
                 if ((sjis == NULL)) {
@@ -146,7 +146,7 @@ int8_t * BinBuilder_buildInnerBlock(const char * block, int32_t xsize, int32_t y
         {
         Matcher * m = Pattern_matcher(Pattern_compile("\\$DEF_BACKGROUND:(\\d+)"), block);
         if (Matcher_find(m)) {
-            ByteArrayOutputStream_writeArray(baos, (((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10)))) & 0xFF));
+            ByteArrayOutputStream_writeByte(baos, (((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10)))) & 0xFF));
         }
         return ByteArrayOutputStream_toByteArray(baos);
         }
@@ -159,7 +159,7 @@ int8_t * BinBuilder_buildInnerBlock(const char * block, int32_t xsize, int32_t y
             {
             Matcher * m = Pattern_matcher(Pattern_compile("&([0-9A-Fa-f]{2})"), Str_sub2(block, start, end));
             while (Matcher_find(m)) {
-                ByteArrayOutputStream_writeArray(baos, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(16)))));
+                ByteArrayOutputStream_writeByte(baos, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(16)))));
             }
             }
         }
@@ -240,7 +240,7 @@ int8_t * BinBuilder_encodeText(const char * s, Charset * cs) {
                 int8_t * e = Str_getBytes(J2CSB_str(pending));
                 ByteArrayOutputStream_write(out, e, 0, J2C_ALEN(e));
                 J2CSB_setLen(pending, 0);
-                ByteArrayOutputStream_writeArray(out, ((int32_t)(J2C_parseIntRadix((const char *)(Str_sub2(s, (i + 2), (i + 4))), (int32_t)(16)))));
+                ByteArrayOutputStream_writeByte(out, ((int32_t)(J2C_parseIntRadix((const char *)(Str_sub2(s, (i + 2), (i + 4))), (int32_t)(16)))));
                 (i += 3);
                 continue;
                 }

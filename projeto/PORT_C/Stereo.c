@@ -49,7 +49,6 @@ Stereo *Stereo_new(void) {
 }
 
 /* Stereo.layer(prio): profundidade e "mundo" dos proximos desenhos (gles_stereo.c). O lote pendente do Graphics2D sai antes. */
-/* Stereo.layer(prio): profundidade e "mundo" dos proximos desenhos (gles_stereo.c). O lote pendente do Graphics2D sai antes. */
 void Stereo_layer(int32_t prio) {
     if (!gles_stereo_active()) return;
     float d = gles_stereo_depth_for_prio(prio);
@@ -61,7 +60,6 @@ void Stereo_layer(int32_t prio) {
     gles_stereo_set_world(world);
 }
 
-/* Stereo.screen(): proximos desenhos no plano da tela. */
 /* Stereo.screen(): proximos desenhos no plano da tela. */
 void Stereo_screen(void) {
     if (!gles_stereo_active() || (gles_stereo_depth() == 0.f && !gles_stereo_world())) return;

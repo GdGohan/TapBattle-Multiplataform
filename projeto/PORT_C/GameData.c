@@ -7,8 +7,6 @@ FILE *GameData_openPacStream(const char * str);
 
 /* Copia do GameData_Init__0 sem o Dispose inicial: decodifica as entradas de um mini-pac (uma por vez). Gerada por
  * Tools/make_stream_override.py; regenere se mudar GameData.java. */
-/* Copia do GameData_Init__0 sem o Dispose inicial: decodifica as entradas de um mini-pac (uma por vez). Gerada por
- * Tools/make_stream_override.py; regenere se mudar GameData.java. */
 bool GameData_InitNoDispose(GameData *self, GlobalWork * globalWork, int8_t * bArr, int32_t i, int32_t i2) {
     if (false) {
         {
@@ -240,8 +238,6 @@ int GameData_initStream(GameData *self, GlobalWork * globalWork, FILE * fp, int3
 
 
 
-/* Abre o .pac como o GameData_readPacBytes (assets ou pasta do jogo) mas devolve o FILE*, sem ler tudo. NULL = nao existe. */
-/* Abre o .pac como o GameData_readPacBytes (assets ou pasta do jogo) mas devolve o FILE*, sem ler tudo. NULL = nao existe. */
 /* Abre o .pac como o GameData_readPacBytes (assets ou pasta do jogo) mas devolve o FILE*, sem ler tudo. NULL = nao existe. */
 FILE *GameData_openPacStream(const char * str) {
     File * pacFile = AndroidData_getFile(Utility_activ, J2C_concat(str, ".pac"));

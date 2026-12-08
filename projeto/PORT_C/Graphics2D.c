@@ -552,8 +552,6 @@ void Graphics2D_bindTexture(Graphics2D *self, GL10 * gl, int32_t id) {
 }
 
 /* Envia o lote acumulado ao backend GLES emulado do PSP. */
-/* Envia o lote acumulado ao backend GLES emulado do PSP. */
-/* Envia o lote acumulado ao backend GLES emulado do PSP. */
 void Graphics2D_flash(Graphics2D *self, GL10 * gl) {
     (void)gl;
     if ((self == NULL) || (self->iVertexCount <= 0)) {
