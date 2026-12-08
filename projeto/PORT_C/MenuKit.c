@@ -302,6 +302,9 @@ GradientDrawable * MenuKit_shape(int32_t color, float radiusPx) {
 }
 
 /* Drawables do menu no toolkit de UI do port: Slant (Drawable proprio com Path/Paint) e a lista de estados com int[] viram GradientDrawable/StateListDrawable nativos. */
+/* Drawables do menu no toolkit de UI do port: Slant (Drawable proprio com Path/Paint) e a lista de estados com int[] viram GradientDrawable/StateListDrawable nativos. */
+/* Drawables do menu no toolkit de UI do port: Slant (Drawable proprio com Path/Paint) e a lista de estados com int[] viram GradientDrawable/StateListDrawable nativos. */
+/* Drawables do menu no toolkit de UI do port: Slant (Drawable proprio com Path/Paint) e a lista de estados com int[] viram GradientDrawable/StateListDrawable nativos. */
 static Drawable * mk_grad(int32_t top, int32_t bottom, int32_t stroke, float strokePx, float radiusPx) {
     Drawable * g = GradientDrawable_new();
     ColorInt cs[2] = { (ColorInt)top, (ColorInt)bottom };
@@ -514,6 +517,7 @@ FxView * MenuKit_addFx__0(Context * c, FrameLayout * root) {
 }
 
 /* FxView (grade animada): no port e a imagem da grade parada. Sem "solid" fica so por cima de uma imagem, entao nao desenha nada. */
+/* FxView (grade animada): no port e a imagem da grade parada. Sem "solid" fica so por cima de uma imagem, entao nao desenha nada. */
 FxView * MenuKit_addFx__1(Context * c, FrameLayout * root, bool solid) {
     View * fx = ImageView_new();
     if (solid) {
@@ -535,3 +539,4 @@ void MenuKit__clinit(void) {
     MenuKit_IMAGE_EXT = J2C_ARRLIT(const char *, 4, ".png", ".jpg", ".jpeg", ".webp");
     MenuKit_SILVER = 0xFFE3EAF0;
 }
+

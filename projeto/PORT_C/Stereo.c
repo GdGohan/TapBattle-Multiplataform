@@ -1,6 +1,38 @@
 /* j2c v4: Stereo */
 #include "j2c_all.h"
 
+
+
+
+
+/* Camera do aparelho no lugar do cenario da luta: tcb_camera.c. O 1o desenho do cenario em cada round mede iBackXSize, e o round so comeca depois disso. */
+
+
+
+
+
+
+
+
+
+
+/* Camera do aparelho no lugar do cenario da luta: tcb_camera.c. O 1o desenho do cenario em cada round mede iBackXSize, e o round so comeca depois disso. */
+
+
+
+
+
+
+
+
+
+
+/* Camera do aparelho no lugar do cenario da luta: tcb_camera.c. O 1o desenho do cenario em cada round mede iBackXSize, e o round so comeca depois disso. */
+
+
+
+
+
 #include "gles_stereo.h"
 #include "tcb_camera.h"
 
@@ -17,6 +49,7 @@ Stereo *Stereo_new(void) {
 }
 
 /* Stereo.layer(prio): profundidade e "mundo" dos proximos desenhos (gles_stereo.c). O lote pendente do Graphics2D sai antes. */
+/* Stereo.layer(prio): profundidade e "mundo" dos proximos desenhos (gles_stereo.c). O lote pendente do Graphics2D sai antes. */
 void Stereo_layer(int32_t prio) {
     if (!gles_stereo_active()) return;
     float d = gles_stereo_depth_for_prio(prio);
@@ -28,6 +61,7 @@ void Stereo_layer(int32_t prio) {
     gles_stereo_set_world(world);
 }
 
+/* Stereo.screen(): proximos desenhos no plano da tela. */
 /* Stereo.screen(): proximos desenhos no plano da tela. */
 void Stereo_screen(void) {
     if (!gles_stereo_active() || (gles_stereo_depth() == 0.f && !gles_stereo_world())) return;
@@ -51,3 +85,4 @@ void Stereo_nextVr(void) { tcb_vr_next(); }
 int32_t Stereo_anchorMode(void) { return tcb_anchor_mode(); }
 
 void Stereo_nextAnchor(void) { tcb_anchor_next(); }
+

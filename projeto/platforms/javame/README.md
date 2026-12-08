@@ -31,13 +31,14 @@ meu-mod/assets/Dump/gamedata/000.cnv.txt, 000.dac.txt
 meu-mod/assets/Dump/char00/000.bin.txt, 000.png
 ```
 
+Também é aceito `meu-mod/Dump/<pack>/` ao lado de `meu-mod/assets/`. Esse layout serve para mods que mantêm PACs temporários ou vazios em `assets/` e as fontes editáveis em `Dump/`.
+
 Esses arquivos são texto-fonte: quem compila para binário é o `PacBuilder` do jogo. Aqui quem compila é o **PacTool.jar**
 (o mesmo código de `java/builder` + `java/extractor`, sem Android), gerado com:
 
     python projeto/Tools/pac_tool/build.py          # precisa de um JDK; cria projeto/Tools/pac_tool/build/PacTool.jar
 
-Com o jar no lugar, `montar.py` compila o `Dump/` sozinho (o `--mod-assets` e a pasta base passam pelo mesmo caminho) e
-uma vista temporária de `assets/` leva os `.pac` gerados aos recursos; a pasta original não é alterada. Para apontar outro
+Com o jar no lugar, o preparador JavaME compila o `Dump/` sozinho e deixa os PACs gerados substituírem os PACs de mesmo nome, inclusive placeholders com caixa diferente. Uma vista temporária de `assets/` leva os `.pac` gerados aos recursos; a pasta original não é alterada. Para apontar outro
 jar, use `--pac-tool caminho/PacTool.jar` ou `$PAC_TOOL`.
 
 Para conferir um mod antes de montar, ou converter uma pasta de Dump isolada:

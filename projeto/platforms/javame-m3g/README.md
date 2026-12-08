@@ -22,8 +22,9 @@ Se o mod trouxer só `.pac` prontos em `assets/` (sem `Dump/`), nada muda: os ar
 
 O montador aceita `--mod-assets caminho/para/assets-do-mod`. Assim ele gera variantes independentes `*-base.jar`/`*-mod.jar` (e os respectivos `.jad`); o JAR base nunca referencia recursos do mod.
 
-Se o mod (ou a pasta base) trouxer o **Dump do jogo** (`assets/Dump/gamedata/000.dac.txt`, `assets/Dump/char00/000.bin.txt`...),
-o montador compila cada pack em `.pac` com o `PacTool.jar` antes de gerar os recursos — não precisa distribuir `.pac` pronto.
+Se o mod trouxer o **Dump do jogo** (`assets/Dump/<pack>/...` ou `Dump/<pack>/...` ao lado de `assets/`),
+o montador compila cada pack em `.pac` com o `PacTool.jar` antes de gerar os recursos. O PAC compilado substitui o temporário de mesmo nome em `assets/`.
+Para a pasta base, use `assets/Dump/<pack>/...`. Não precisa distribuir `.pac` pronto.
 Compile o jar uma vez com `python projeto/Tools/pac_tool/build.py` (precisa de JDK) e passe outro caminho com `--pac-tool`
 ou `$PAC_TOOL`, se quiser. Sem o jar, só Dump já binário é aceito. Para converter/checar à parte:
 

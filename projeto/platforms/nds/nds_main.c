@@ -1,13 +1,14 @@
-/* nds_main.c - ponto de entrada do Nintendo DS / DSi. Mesma ideia do sdl_main.c: o jogo desenha com o rasterizador por software
- * (gles_soft) em 480x272 e o quadro e reduzido para a tela de cima (256x192) em nds_glue.c. Entrada: teclas e toque (tela de baixo).
- * Dados: fat:/TapBattle/assets + font.ttf (cartao DSi / flashcard; no melonDS use uma pasta FAT). */
+/* nds_main.c - ponto de entrada do Nintendo DS / DSi. O jogo desenha em 480x272 pelo backend do motor 3D do DS
+ * (gles_nds.c + nds_hw.c): o motor escala para a tela de cima (256x145, centralizado) e as texturas ficam na VRAM.
+ * Entrada: teclas e toque (tela de cima). Dados: sd:/TapBattle/assets + font.ttf (cartao DSi / flashcard;
+ * no melonDS use uma pasta FAT). A tela de baixo mostra o console de diagnostico. */
 #include <stdio.h>
 #include "android_psp.h"
 #include "game_boot.h"
-#include "gles_soft.h"
 #include "android_media.h"
 #include "gles_backend.h"
 #include "nds_glue.h"
+#include "nds_hw.h"
 
 extern unsigned g_hostPadExtra;                      /* platform_host.c: botoes do host (AP_PAD_*) somados aos do teclado */
 
@@ -36,7 +37,7 @@ int main(void) {
   else nds_print("sem dados em sd:/TapBattle\n");
   nds_print(root); nds_print("\ninit...\n");
   hp("antes do init");
-  g_gl_backend = gles_backend_soft();
+  g_gl_backend = gles_backend_nds();
   bool ok = AndroidPSP_init(); hp("apos init"); nds_print("boot...\n");
   bool bok = ok && TCB_boot(root); dump_big();
   if (!bok) { nds_print("falha no boot (dados em sd:/TapBattle?)\n"); while (nds_running()) nds_vblank(); return 1; }
@@ -50,16 +51,15 @@ int main(void) {
     if (fr == 0 || ++fr == 300) { int big; int tot = nds_probe_heap(&big); char b[96]; snprintf(b, sizeof b, "heap livre: %d KB (64K), maior %d KB, heap=%08x..%08x blocos %08x..%08x (quadro %d)", tot, big, nds_heap_start(), nds_heap_end(), nds_first_ptr, nds_last_ptr, fr); ap_plat_log(LOG_WARN, "nds", b); fr++; }
     int ts, tx = 0, ty = 0; unsigned k = nds_keys(&ts, &tx, &ty);
     g_hostPadExtra = map_keys(k);
-    if (ts == 1) TCB_touch(0, tx * 480.f / 256.f, (ty - 24) * 272.f / 144.f);
-    else if (ts == 2) TCB_touch(2, tx * 480.f / 256.f, (ty - 24) * 272.f / 144.f);
+    if (ts == 1) TCB_touch(0, tx * 480.f / 256.f, (ty - NDS_VIEW_Y) * 272.f / NDS_VIEW_H);
+    else if (ts == 2) TCB_touch(2, tx * 480.f / 256.f, (ty - NDS_VIEW_Y) * 272.f / NDS_VIEW_H);
     else if (ts == 3) TCB_touch(1, 0.f, 0.f);
     fr++;
-    if (fr < 40 || (fr % 120) == 0) { char lb[64]; snprintf(lb, sizeof lb, "quadro %d, %u ms, heap %d KB", fr, (unsigned)ap_plat_ticks_ms(), (int)(ap_plat_heap_used() >> 10)); ap_plat_log(LOG_WARN, "nds", lb); }
+    if (fr < 40 || (fr % 120) == 0) { char lb[96]; snprintf(lb, sizeof lb, "quadro %d, %u ms, heap %d KB, VRAM de textura %d KB", fr, (unsigned)ap_plat_ticks_ms(), (int)(ap_plat_heap_used() >> 10), nds_hw_tex_vram_bytes() >> 10); ap_plat_log(LOG_WARN, "nds", lb); }
     TCB_frame(false);
 #ifndef NDS_NOAUDIO
     nds_audio_update();
 #endif
-    nds_present(gles_soft_framebuffer(), GS_W, GS_H);
     nds_vblank();
   }
   return 0;

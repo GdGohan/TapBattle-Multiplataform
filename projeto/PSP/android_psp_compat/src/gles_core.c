@@ -580,7 +580,9 @@ void GLVert_project(GLVertex *o, const float *pos, int sz, const float *m, int v
   o->y = (float)fbH - (vy + (ny * .5f + .5f) * vh);              /* inverte Y: GL origem embaixo, GU em cima */
   o->z = 0;
 }
+#ifndef MAX_BATCH                              /* console com pouca RAM (DS) baixa o lote pela linha de comando */
 #define MAX_BATCH 4096
+#endif
 static GLVertex g_vb[MAX_BATCH];
 
 /* ---- texturas em tiles: triangulos recortados por tile (ver gles_tiles.h) ---- */

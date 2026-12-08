@@ -9,11 +9,23 @@ O codigo gerado tem sempre a forma:
 
 com a chave de fechamento na coluna 0. Isso permite um corte simples e deterministico,
 sem precisar de um parser de C.
+
+Duas formas que o corte precisa reconhecer alem daquela:
+
+    static bool wifi_back(const KeyEvent *e, void *u) {      /* comentario na assinatura */
+        ...
+    }
+    int32_t Stereo_anchorMode(void) { return tcb_anchor_mode(); }     /* a funcao inteira numa linha */
+
+Sem elas a funcao nao entra no indice: o override de mesmo nome nao a encontra no lugar e o
+texto acaba empilhado no topo do arquivo a cada aplicacao (foi o que duplicou Stereo.c e NetFile.c).
 """
 import re
 
 # Assinatura de definicao: comeca na coluna 0, termina com ") {" (nao e prototipo nem macro).
-_SIG = re.compile(r'^(?![#/ \t{}])[^;=]*?\b([A-Za-z_]\w*)\s*\([^;]*\)\s*\{\s*$')
+_SIG = re.compile(r'^(?![#/ \t{}])[^;=]*?\b([A-Za-z_]\w*)\s*\([^;]*\)\s*\{\s*(?:/\*.*?\*/)?\s*$')
+# A funcao inteira numa linha: ") { ... }" com chaves no mesmo nivel.
+_ONE = re.compile(r'^(?![#/ \t{}])[^;=]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{[^{}]*\}\s*(?:/\*.*?\*/)?\s*$')
 
 
 def split_functions(text):
@@ -23,24 +35,33 @@ def split_functions(text):
     lines = text.splitlines(keepends=True)
     pieces, index = [], {}
     raw = []
-    i = 0
-    while i < len(lines):
-        m = _SIG.match(lines[i])
-        if not m:
-            raw.append(lines[i])
-            i += 1
-            continue
-        name = m.group(1)
-        j = i + 1
-        while j < len(lines) and not lines[j].startswith('}'):
-            j += 1
-        body = ''.join(lines[i:j + 1])
+
+    def add_fn(name, body):
         if raw:
             pieces.append(('raw', None, ''.join(raw)))
-            raw = []
+            raw.clear()
         index.setdefault(name, len(pieces))
         pieces.append(('fn', name, body))
-        i = j + 1
+
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = _SIG.match(line)
+        if m:
+            name = m.group(1)
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith('}'):
+                j += 1
+            add_fn(name, ''.join(lines[i:j + 1]))
+            i = j + 1
+            continue
+        m = _ONE.match(line)
+        if m:
+            add_fn(m.group(1), line)
+            i += 1
+            continue
+        raw.append(line)
+        i += 1
     if raw:
         pieces.append(('raw', None, ''.join(raw)))
     return pieces, index

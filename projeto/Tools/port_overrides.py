@@ -34,6 +34,56 @@ DEFAULT_DIR = os.path.join(HERE, 'overrides')
 STATUS = re.compile(r'^/\* (parcial|completo|revisar): .*\*/\s*$')
 
 
+def _is_comment_line(line):
+    s = line.strip()
+    return bool(s) and (s.startswith('/*') or s.startswith('*') or s.startswith('//') or s.endswith('*/'))
+
+
+def _dedupe_comments(raw):
+    """Tira o comentario de cabecalho repetido em sequencia.
+
+    O texto do override ja traz o comentario da funcao e o arquivo gerado tambem: sem isto, cada
+    aplicacao empilha mais uma copia do mesmo bloco (foi o que encheu TCBManajer.c, Video.c...)."""
+    lines = raw.splitlines(keepends=True)
+    out, last = [], None                       # last = texto do ultimo bloco, se ele for comentario
+    i = 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith(('/*', '//')):
+            j = i + 1
+            if lines[i].lstrip().startswith('/*'):
+                while j < len(lines) and not lines[j].rstrip().endswith('*/'):
+                    j += 1
+                j += 1
+            blk = ''.join(lines[i:j])
+            if last is not None and last.strip() == blk.strip():
+                i = j
+                continue
+            out.append(blk)
+            last = blk
+            i = j
+        else:
+            out.append(lines[i])
+            if lines[i].strip():
+                last = None
+            i += 1
+    res = ''.join(out)
+    return res + '\n' if out and not res.endswith('\n') else res
+
+
+def _drop_repeated_functions(text):
+    """Sem a mesma funcao definida duas vezes: fica a ultima (a que esta junto do codigo que a usa).
+
+    Um override pode trazer auxiliares junto (`static mk_grad` antes de MenuKit_pressable). Se o
+    auxiliar ja existe como pedaco proprio, a substituicao deixaria os dois no arquivo."""
+    pieces = split_functions(text)[0]
+    last = {}
+    for i, p in enumerate(pieces):
+        if p[0] == 'fn':
+            last[(p[1], p[2])] = i
+    drop = {i for i, p in enumerate(pieces) if p[0] == 'fn' and last[(p[1], p[2])] != i}
+    return ''.join(p[2] for i, p in enumerate(pieces) if i not in drop)
+
+
 def read(p):
     with open(p, encoding='utf-8', errors='replace') as f:
         return f.read()
@@ -56,25 +106,41 @@ def apply_file(path, odir):
         pieces, index = split_functions(txt)
         pieces = list(pieces)
         extra = []
+        preambles = []                       # variaveis/extern que o override declara antes da funcao
         for fn in sorted(os.listdir(fdir)):
             if not fn.endswith('.c'):
                 continue
             name = fn[:-2]
             body = read(os.path.join(fdir, fn))
-            if not body.endswith('\n'):
-                body += '\n'
+            body = body.rstrip('\n') + '\n'          # uma quebra no fim: linha em branco a mais cresceria a cada passagem
+            # Linhas de codigo antes da 1a funcao (ex.: `extern X *g;`) nao sao funcao: ficam uma vez
+            # so no topo. Sem isto, cada substituicao recolocava a declaracao no meio do arquivo.
+            bpieces = split_functions(body)[0]
+            head = ''.join(p[2] for p in bpieces if p[0] == 'raw')
+            code = [l for l in head.splitlines(keepends=True)
+                    if l.strip() and not l.strip().startswith(('/*', '*', '//'))]
+            if code:
+                preambles.extend(code)
+                body = ''.join(p[2] for p in bpieces if p[0] == 'fn')
             if name in index:
                 k = index[name]
-                # O comentario de cabecalho manual (se houver) vem no override; remove o status gerado logo acima.
+                # O comentario de cabecalho manual (se houver) vem no override; remove o que o gerado deixou logo acima
+                # (o status e, as vezes, um comentario manual repetido do proprio override).
                 pieces[k] = ('fn', name, body)
-                if k > 0 and pieces[k - 1][0] == 'raw':
+                first = next((l.strip() for l in body.splitlines() if l.strip()), '')
+                if k > 0 and pieces[k - 1][0] == 'raw' and first.startswith(('/*', '//')):
                     lines = pieces[k - 1][2].splitlines(keepends=True)
-                    if lines and STATUS.match(lines[-1].strip()):
+                    while lines and _is_comment_line(lines[-1]):
                         lines = lines[:-1]
                     pieces[k - 1] = ('raw', None, ''.join(lines))
             else:
                 extra.append(body)
-        txt = ''.join(p[2] for p in pieces)
+        txt = ''.join(_dedupe_comments(p[2]) if p[0] == 'raw' else p[2] for p in pieces)
+        txt = _drop_repeated_functions(txt)
+        if preambles:
+            preambles = [l for l in preambles if l.strip() not in txt]
+            if preambles:
+                extra = preambles + extra
         if extra:
             # Funcoes que so existem no override (auxiliares escritas a mao, quase sempre `static`):
             # entram antes do codigo gerado, que as usa. O prelude (abaixo) fica acima delas.
@@ -83,9 +149,15 @@ def apply_file(path, odir):
             for body in extra:
                 for p in split_functions(body)[0]:
                     if p[0] == 'fn':
+                        # Assinatura -> prototipo: tira o comentario da linha e corta na chave.
+                        # (Uma funcao de uma linha so `void f(void) { g(); }` tambem vira `void f(void);`.)
                         sig = p[2].splitlines()[0].rstrip()
-                        protos.append(re.sub(r'\s*\{\s*$', ';', sig))
-            block = '\n' + '\n'.join(protos) + '\n\n' + '\n'.join(extra) + '\n'
+                        sig = re.sub(r'/\*.*?\*/', '', sig).rstrip()
+                        protos.append(re.sub(r'\{.*$', ';', sig).rstrip())
+            # Idempotente: o auxiliar que ja esta no arquivo (de uma aplicacao anterior) nao entra de novo.
+            protos = [x for x in protos if x not in txt]
+            extra = [b for b in extra if b.strip() and b.strip() not in txt]
+            block = ('\n' + '\n'.join(protos) + '\n\n' if protos else '') + (''.join(extra) if extra else '')
             anchor = '#include "j2c_all.h"\n'
             i = txt.find(anchor)
             if i < 0:
@@ -93,9 +165,10 @@ def apply_file(path, odir):
             else:
                 i += len(anchor)
                 txt = txt[:i] + block + txt[i:]
+            txt = _drop_repeated_functions(txt)
     for old, new in edits.get('replace', []):
-        if old not in txt and new in txt:
-            continue                     # ja aplicado (apply rodado de novo na mesma arvore)
+        if new in txt and (old not in txt or old in new):
+            continue                     # ja aplicado (o `velho` e prefixo do `novo`, ou sumiu)
         if old not in txt:
             raise SystemExit(f'override: trecho nao encontrado em {os.path.basename(path)}: {old[:80]!r}')
         txt = txt.replace(old, new, 1)

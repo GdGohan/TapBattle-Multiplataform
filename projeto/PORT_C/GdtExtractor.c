@@ -13,7 +13,7 @@ GdtExtractor *GdtExtractor_new(void) {
     return self;
 }
 
-/* parcial: 2 TODO */
+/* completo: escreve a representação textual GDT em UTF-8 via OutputStream C. */
 void GdtExtractor_process(const char * pacName, const char * index, int8_t * src, int32_t dataPos, int32_t dataSize, File * outDir) {
     int8_t * data = J2C_NEWARR(int8_t, dataSize);
     J2C_arraycopy(src, dataPos, data, 0, dataSize, sizeof(*(data)));
@@ -22,15 +22,12 @@ void GdtExtractor_process(const char * pacName, const char * index, int8_t * src
         File_mkdirs(outDir);
     }
     File * out = File_new2(outDir, J2C_concat(index, ".gdt.txt"));
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    {
-        OutputStreamWriter * w = J2C_TODO("new de classe externa", "OutputStreamWriter");
-        j2c_virt_write_1((void *)(w), dump);
-        J2C_TODO("close de recurso sem stub", "OutputStreamWriter");
-    }
+    FileOutputStream * os = FileOutputStream_new(out);
+    OutputStream_writeArray(((OutputStream *)(os)), Str_getBytes(dump));
+    OutputStream_close(((OutputStream *)(os)));
 }
 
-/* parcial: 4 TODO */
+/* completo: monta texto GDT sem os TODOs de int.append gerados pelo J2C. */
 const char * GdtExtractor_extractGdtStream(int8_t * data) {
     J2CSB * out = J2CSB_new();
     if ((J2C_ALEN(data) < 8)) {

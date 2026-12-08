@@ -155,6 +155,7 @@ void ExtraModes_writeText(const char * path, const char * text) {
 
 /* Integer.parseInt(v.trim().replaceAll("\\s+", "")) com catch -> def. Antes strtol recebia NULL (travava ao abrir a selecao de personagem). */
 /* Integer.parseInt(v.trim().replaceAll("\\s+", "")) com catch -> def. Antes strtol recebia NULL (travava ao abrir a selecao de personagem). */
+/* Integer.parseInt(v.trim().replaceAll("\\s+", "")) com catch -> def. Antes strtol recebia NULL (travava ao abrir a selecao de personagem). */
 int32_t ExtraModes_toInt(const char * v, int32_t def) {
     if (v == NULL) {
         return def;
@@ -516,6 +517,7 @@ void ExtraModes_buildModeMenu(void) {
 
 /* AAAA-MM-DD -> millis locais (Calendar do Java). Antes devolvia sempre 0: todo evento com end= aparecia como expirado. */
 /* AAAA-MM-DD -> millis locais (Calendar do Java). Antes devolvia sempre 0: todo evento com end= aparecia como expirado. */
+/* AAAA-MM-DD -> millis locais (Calendar do Java). Antes devolvia sempre 0: todo evento com end= aparecia como expirado. */
 int64_t ExtraModes_parseDate(const char * v, bool endOfDay) {
     int y = 0, m = 0, d = 0;
     if (v == NULL || v[strspn(v, " ")] == 0) {
@@ -657,6 +659,7 @@ bool ExtraModes_eventDone(const char * id) {
     return false;
 }
 
+/* Os append() do StringBuilder nao eram traduzidos: Events.sav saia vazio e a recompensa se repetia. */
 /* Os append() do StringBuilder nao eram traduzidos: Events.sav saia vazio e a recompensa se repetia. */
 /* Os append() do StringBuilder nao eram traduzidos: Events.sav saia vazio e a recompensa se repetia. */
 void ExtraModes_markEventDone(const char * id) {

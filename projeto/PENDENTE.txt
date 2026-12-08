@@ -16,19 +16,23 @@ FEITO NESTA SESSAO (compila no PC; falta testar no aparelho onde indicado)
 - O Dump real contém `000.cnv` (1 B), `000.dac` (85.457 B) e `000.gdt` (284.952 B); comparação de cada segmento com o PAC
   original foi byte-idêntica. A execução posterior leu a pasta Dump existente sem fallback/crash. Sem `text00.pac` e
   `DebugMode.sav`: inicialização/quadro 0 validados, não uma partida completa.
-- Extrator C preserva GDT e o DAC global como bytes originais (override em `Tools/overrides/PacExtractor.c`); CNV parcial também fica cru.
-  Os caminhos Java do PacTool mantêm os extratores normais e round-trip verificado.
+- Extrator C agora espelha o Java: GDT gera `.gdt.txt` e também preserva `.gdt`; DAC global de `gamedata.pac` gera `.dac.txt`
+  pelo `BinExtractor` com fallback `$RAW`; CNV parcial continua binário. Mídia permanece PNG/WAV/MP4/WebP.
 - ISO PS2 e CDI Dreamcast: o YML agora gera, além das imagens base, uma imagem pré-mesclada por mod (overlay mod sobre assets lowmem),
   no artefato `TCB-PS2-ISO-Mods-*` / `TCB-Dreamcast-CDI-Mods-*`. Não foi possível executar o job de console ou validar imagem em emulador/hardware.
 - Dump em todos os perfis: `prepare_dump_tree.py` compila Dumps da base e de Mods antes da conversão PSP/lowmem/web, inclusive Mods/<id>/Dump sem subpasta `assets/`; os `.pac` compilados substituem os de mesmo nome e a vista convertida não carrega o texto-fonte. A entrada aceita também assets-base somente com Dump/gamedata.
-- Traceback `read_table`: índices, cabeçalho e limites dos HDATs agora são validados, com detecção do marcador textual `$info` em vez do `struct.error` causado por offset gigante. A confirmação com o arquivo real do mod ainda depende de reproduzir o build do usuário.
+- JavaME: `preparar_dump.py` também compila `Mods/<id>/Dump/` ao lado de `assets/`; o PAC gerado substitui o PAC-placeholder, mesmo com diferenças de caixa. `test_javame_prepare_dump.py` confirmou a compilação de `BIN_CNV_` e a leitura por `read_table` nos dois layouts, com fixture sintética.
+- Port C: quando `Dump/` e `assets/` são irmãs, `ModLoader_dataDir` aponta para a raiz do mod e o resolver busca os recursos também em `assets/`. `Config/Dump.sav` da base é herdado se não houver override no mod; overrides J2C persistem a mudança.
+- Traceback `read_table`: índices, cabeçalho e limites dos HDATs agora são validados, com detecção do marcador textual `$info` ou `BIN_CNV_` em vez do `struct.error` causado por offset gigante. A confirmação com o arquivo real do mod ainda depende de reproduzir o build do usuário.
+- O Dump segue os extratores Java: gera texto para os tipos que têm parser e mantém mídia, DB/DAT e formatos sem extrator textual em seus formatos originais.
+  O DAC global de `gamedata.pac` agora gera `.dac.txt` lossless via `$RAW` quando necessário; GDT gera `.gdt.txt` e mantém o `.gdt` original.
 - iOS 3: `_memset_pattern16` coberto por símbolo no stub e reserva em `ios3_main.m`. FALTA: rodar o job ios3 no CI (sem SDK/Mac local).
 
 2026-12-08 - CONTINUAÇÃO: DETECÇÃO `$ANO_` / EXTRAÇÃO DAC NO PORT C
 --------------------------------------------------------------------
 - Causa do falso negativo confirmada: `PacBuilder_descobrirAnoCount` ainda era `J2C_TODO("matcher")`, portanto contava zero mesmo com `$ANO_` no texto. Agora procura o marcador literalmente e lê o índice decimal; o caminho legado também conta os ANOs diretamente.
-- Parsers moderno/legado agora tratam cabeçalhos ANO/MPT sem regex e removem BOM inicial. `Printer` escreve/indenta/formata `%d` e `%s`; o extrator DAC gera `<índice>.dac.txt`. O segmento `dac` especial de `gamedata.pac` continua preservado como tabela BIN global em bytes.
-- Passaram: `test_pc_dac_dump.py`, `test_pac_tool.py`, `test_prepare_dump_tree.py`, `test_tcb_char.py`, `test_convert_assets.py`; host nativo AArch64 compilado; `HOST_TEST_DAC_DUMP=1` confirmou arquivo `.dac.txt` com `$ANO_0`; `HOST_TEST_COMPILER_INIT=1` passou.
+- Parsers moderno/legado agora tratam cabeçalhos ANO/MPT sem regex e removem BOM inicial. `Printer` escreve/indenta/formata `%d` e `%s`; o extrator DAC gera `<índice>.dac.txt`. O DAC global de `gamedata.pac` passa pelo `BinExtractor`, como no Java.
+- Passaram: `test_pc_dac_dump.py` (inclui dispatch do DAC global e escrita GDT), `test_pac_tool.py`, `test_prepare_dump_tree.py`, `test_javame_prepare_dump.py`, `test_tcb_char.py`, `test_convert_assets.py`; host nativo AArch64 compilado; `HOST_TEST_DAC_DUMP=1` confirmou `.dac.txt` com `$ANO_0`; `HOST_TEST_COMPILER_INIT=1` passou. Fixtures não substituem validação com o mod real.
 - PENDENTE: o GCC deste sandbox é AArch64 e não tem suporte a `-m32`; falta o build oficial 32-bit. Não há PAC/DAC original do usuário disponível no workspace para reproduzir o crash reportado. Validar no PC com os assets/mods reais e confirmar uma partida completa; o teste sintético não substitui essa validação.
 
 1. 3DS GPU (render quebrado / de ponta-cabeca)

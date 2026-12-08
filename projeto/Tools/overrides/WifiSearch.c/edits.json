@@ -1,0 +1,3 @@
+{
+ "prelude": "extern AndroidGLView *g_net_view;\n"
+}

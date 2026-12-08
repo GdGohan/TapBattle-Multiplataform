@@ -1,6 +1,27 @@
 /* j2c v4: WifiSearch */
 #include "j2c_all.h"
 
+static void wifi_finish(WifiSearch *self, int32_t code);
+
+extern AndroidGLView *g_net_view;
+/* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
+
+
+
+static void wifi_finish(WifiSearch *self, int32_t code);
+
+extern AndroidGLView *g_net_view;
+/* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
+
+
+
+static void wifi_finish(WifiSearch *self, int32_t code);
+
+extern AndroidGLView *g_net_view;
+/* setResult(codigo) + finish(): fecha a tela e entrega o resultado ao jogo (touhouflowerstap.onActivityResult, requestCode 1). */
+
+
+
 int32_t WifiSearch_REQUEST_DISCOVERABLE;
 int32_t WifiSearch_REQUEST_ENABLE_NETWORK;
 const char * WifiSearch_ServerOnline;
@@ -375,3 +396,4 @@ void WifiSearch__clinit(void) {
     WifiSearch_cancelInt = 2131099649;
     WifiSearch_retryInt = 2131099650;
 }
+

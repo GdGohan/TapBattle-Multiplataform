@@ -7,16 +7,11 @@
 #include <stdlib.h>
 #include <stddef.h>
 #include "nds_glue.h"
+#include "nds_hw.h"
 
-static uint16_t *g_vram;
-void nds_video_init(void) {
-  videoSetMode(MODE_5_2D);
-  vramSetBankA(VRAM_A_MAIN_BG);
-  int bg = bgInit(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0);
-  g_vram = (uint16_t *)bgGetGfxPtr(bg);
-  videoSetModeSub(MODE_0_2D);
-  consoleDemoInit();                                         /* tela de baixo: texto de diagnostico */
-}
+/* O video (modo 3D, VRAM das texturas, console da tela de baixo) fica em nds_hw.c, que e o unico que fala
+ * com o motor 3D. Aqui so sobram arquivos, teclas, toque, tempo e audio. */
+void nds_video_init(void) { nds_hw_video_init(); }
 /* NitroFS (dados dentro da ROM). No melonDS em modo DSi o nitroFSInit trava (leitura do cartucho); so e tentado fora do DSi. */
 bool nds_nitro_init(void) {
   if (isDSiMode()) return false;
@@ -36,19 +31,6 @@ void nds_print(const char *s) { iprintf("%s", s); }
 int  nds_running(void) { return pmMainLoop(); }
 void nds_vblank(void) { swiWaitForVBlank(); }
 
-/* fb: ABGR8888 (R no byte baixo), sw x sh (256x144) -> RGB555 centralizado na tela de 256x192 (sem escala) */
-void nds_present(const uint32_t *fb, int sw, int sh) {
-  if (!fb || !g_vram) return;
-  int oy = (192 - sh) / 2; if (oy < 0) oy = 0;
-  int w = sw < 256 ? sw : 256, h = sh < 192 ? sh : 192;
-  for (int y = 0; y < h; y++) {
-    const uint32_t *row = fb + (size_t)y * sw; uint16_t *dst = g_vram + (y + oy) * 256;
-    for (int x = 0; x < w; x++) {
-      uint32_t c = row[x];
-      dst[x] = (uint16_t)(ARGB16(1, (c & 0xFF) >> 3, ((c >> 8) & 0xFF) >> 3, ((c >> 16) & 0xFF) >> 3));
-    }
-  }
-}
 /* bits: 1 cima 2 baixo 4 esq 8 dir 16 A 32 B 64 X 128 Y 256 L 512 R 1024 start 2048 select */
 unsigned nds_keys(int *touchState, int *tx, int *ty) {
   scanKeys();

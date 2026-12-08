@@ -1,5 +1,5 @@
 # PacExtractor do port C
 
-`PacExtractor_processEntryWithIndex` preserva `.gdt` como bytes originais, em vez de chamar o `GdtExtractor` gerado, cujo caminho de escrita textual não é suportado corretamente pelo runtime C (`OutputStreamWriter` vira TODO/nulo). Para `gamedata.pac`, também grava o segmento chamado `.dac` sem decodificar: nesse PAC ele é o BIN global que `GameData.binCnv` consome. Isso evita perda de dados e mantém identidade binária no Dump.
+`PacExtractor_processEntryWithIndex` espelha o Java: para GDT chama `GdtExtractor_process`, que grava `.gdt.txt`, e também preserva `.gdt` bruto. O override de `GdtExtractor_process` usa `FileOutputStream`, pois `OutputStreamWriter` vira TODO/nulo no runtime C. Para `gamedata.pac`, o segmento rotulado `dac` é a tabela BIN global que `GameData.binCnv` consome; o Java o envia ao `BinExtractor`, que grava `.dac.txt` com fallback `$RAW` lossless quando não consegue a representação detalhada. O C agora segue o mesmo caminho.
 
-O override é intencionalmente apenas para o port C. O `java/extractor/PacExtractor.java` mantém os extratores Java normais; o PacTool e os demais consumidores Java continuam usando seus caminhos de extração/build com round-trip verificado.
+Os overrides são intencionalmente apenas para o port C. PNG/WAV/MP4/WebP continuam como mídia binária, e os tipos sem extrator textual Java continuam preservados como arquivos brutos. O PacTool e os demais consumidores Java mantêm os caminhos Java com round-trip verificado.

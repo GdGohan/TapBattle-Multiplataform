@@ -34,11 +34,13 @@ void Video_onCreate(Video *self, Bundle * savedInstanceState) {
 
 /* Video.Video(se): regra SEPV do Video.dac -> overlay da camada (o VideoView do Android nao existe). */
 /* Video.Video(se): regra SEPV do Video.dac -> overlay da camada (o VideoView do Android nao existe). */
+/* Video.Video(se): regra SEPV do Video.dac -> overlay da camada (o VideoView do Android nao existe). */
 void Video_Video(int32_t i, Context * context) {
     (void)context;
     TCB_video_triggerSE(i);
 }
 
+/* Video.VideoBG(bgm): regra BGPV do Video.dac -> overlay da camada. */
 /* Video.VideoBG(bgm): regra BGPV do Video.dac -> overlay da camada. */
 /* Video.VideoBG(bgm): regra BGPV do Video.dac -> overlay da camada. */
 void Video_VideoBG(const char * str, Context * context) {
@@ -67,6 +69,7 @@ void Video_VideoTimeFS(int32_t duration) {
     ExecutorService_execute(executor, (Task)j2c_tramp_Task_run_0, (void *)(Video_anon5_new(duration, handler)));
 }
 
+/* Video.VideoBGSE(bgm, se): regra BGPV+SEPV do Video.dac -> overlay da camada. */
 /* Video.VideoBGSE(bgm, se): regra BGPV+SEPV do Video.dac -> overlay da camada. */
 /* Video.VideoBGSE(bgm, se): regra BGPV+SEPV do Video.dac -> overlay da camada. */
 void Video_VideoBGSE(const char * str, int32_t i, Context * context) {

@@ -14,8 +14,9 @@
 #include "tcb_camera.h"
 #include "gles_soft.h"
 
-#ifndef __PSP__
-/* TCB_CAMTEST=1: imagem gerada (faixas e um quadrado que anda) no lugar da camera, para testar sem uma. */
+#if !defined(__PSP__) && !defined(TCB_NO_CAMTEST)
+/* TCB_CAMTEST=1: imagem gerada (faixas e um quadrado que anda) no lugar da camera, para testar sem uma.
+ * TCB_NO_CAMTEST tira tudo do build (aparelho sem camera, como o DS): o quadro de teste ocupa 300 KB de .bss. */
 static int g_tf;
 static bool t_open(bool front) { g_tf = front ? 1000 : 0; return true; }
 static void t_close(void) {}

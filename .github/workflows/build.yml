@@ -91,7 +91,7 @@ jobs:
       - name: Testes do tradutor
         run: python3 projeto/Tools/test_j2c_regressions.py
 
-      - name: Regressões do Dump DAC no port C
+      - name: Regressões do Dump PAC no port C
         run: python3 projeto/Tools/test_pc_dac_dump.py
 
       - name: Testes do conversor de texturas (PTXC)
@@ -888,6 +888,26 @@ jobs:
           name: TCB-3DS-GPU-${{ matrix.gl }}
           path: build-3ds-gpu/*.3dsx
 
+  nds:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed libnds calico   # devkitARM e ndstool ja vem na imagem
+
+      - name: Compilar
+        run: |
+          make -C projeto/platforms/nds -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-NDS
+          path: projeto/platforms/nds/tapbattle.nds
+
   ps2:
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -1095,6 +1115,9 @@ jobs:
 
       - name: Teste do PacTool (PAC sintético -> dump -> build)
         run: python3 projeto/Tools/test_pac_tool.py
+
+      - name: "Teste JavaME: Dump do mod substitui PAC-placeholder"
+        run: python3 projeto/Tools/test_javame_prepare_dump.py
 
       - name: Teste do back00 com DAC TFM (tempos expandidos)
         run: python3 projeto/Tools/test_tcb_char.py

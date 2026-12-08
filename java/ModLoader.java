@@ -72,7 +72,18 @@ public final class ModLoader {
         if (n.equals("Mods") || n.startsWith("Mods/")) return base;
         if (n.length() == 0) return new File(d.getPath());   // copia: os chamadores (ports em C) liberam o File que recebem, e "dir" e estatico
         File m = new File(d, n);
-        if (m.exists() || n.equals("Config") || n.startsWith("Config/") || !base.exists()) return m;
+        if (m.exists()) return m;
+        // Um mod pode ter assets/ e Dump/ como pastas irmas. Nesse caso dataDir()
+        // escolhe a raiz do mod para o Compiler, mas os PACs continuam em assets/.
+        File a = new File(d, "assets");
+        if (a.isDirectory()) {
+            File assetFile = new File(a, n);
+            if (assetFile.exists()) return assetFile;
+        }
+        // Config do mod sobrescreve por arquivo; sem override, preserva a config
+        // persistente da base (incluindo Dump.sav) em vez de criar Dump=false no mod.
+        if (n.equals("Config") || n.startsWith("Config/")) return base.exists() ? base : m;
+        if (!base.exists()) return m;
         return base;
     }
 
@@ -109,9 +120,10 @@ public final class ModLoader {
         return count;
     }
 
-    /** Pasta de dados de um mod: a subpasta assets/ se existir, senao a propria pasta. */
+    /** Usa a raiz quando Dump/ está ao lado de assets/; os demais arquivos recorrem a assets/. */
     static File dataDir(File folder) {
         File a = new File(folder, "assets");
+        if (a.isDirectory() && new File(folder, "Dump").isDirectory()) return folder;
         return a.isDirectory() ? a : folder;
     }
 

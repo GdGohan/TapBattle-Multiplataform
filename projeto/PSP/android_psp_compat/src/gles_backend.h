@@ -23,6 +23,7 @@ const GLBackend *gles_backend_gu(void);       /* gles_psp.c (so no PSP) */
 const GLBackend *gles_backend_record(void);   /* test/ (host) */
 const GLBackend *gles_backend_c3d(void);      /* gles_c3d.c: GPU do 3DS (citro3d); NULL fora do build 3ds-gpu */
 void gles_c3d_set_bottom(bool on);
+const GLBackend *gles_backend_nds(void);     /* platforms/nds/gles_nds.c: motor 3D do Nintendo DS */
 const GLBackend *gles_backend_sdlr(void);     /* gles_sdlr.c: GPU via SDL_Renderer (PCs); NULL se indisponivel */
 void gles_sdlr_set_renderer(void *sdlRenderer);
 bool gles_sdlr_read_pixels(uint32_t *abgr, int w, int h);

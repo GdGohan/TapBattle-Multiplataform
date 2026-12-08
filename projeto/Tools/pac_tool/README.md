@@ -79,6 +79,6 @@ pasta `Dump/` ele compila e carrega ela, ignorando o `.pac`), com um aviso no co
 
 ## Limites
 
-- `.db` (arquivos do Office dentro de alguns `.pac`) sai cru, em `NN.db`: o jogo ignora esse segmento e o jar não carrega o Apache POI.
+- O Dump segue os extratores Java: BIN/CNV/DAC/GDT compatíveis têm `.txt`; GDT também mantém `NN.gdt`. PNG/WAV/MP4/WebP permanecem como mídia, e `.db`/`.dat` saem brutos. O DAC global de `gamedata.pac` sai como `.dac.txt` via `BinExtractor`, com `$RAW` quando a forma detalhada não recompila byte a byte.
 - `check`/`dump` só reproduzem pacotes que o jogo conhece: `gamedata`, `text00`, `charNN`, `cardNNN`, `backNN` e `NNN.spr`. Um `.pac` genérico (sem esses nomes) não tem Dump reversível — o `check` acusa divergência em vez de gerar lixo.
 - O `BinExtractor` grava detalhado só quando o formato **do arquivo inteiro** volta byte a byte; senão cai em `$RAW` (identidade). É o que garante que o `gamedata.pac`/`text00.pac` do Dump compile e o jogo leia exatamente o mesmo BIN.

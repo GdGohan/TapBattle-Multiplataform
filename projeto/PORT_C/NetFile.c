@@ -1,6 +1,23 @@
 /* j2c v4: NetFile */
 #include "j2c_all.h"
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #include "tcb_http.h"
 static TcbDl *s_dl;
 
@@ -40,3 +57,4 @@ void NetFile_saveIcon(const char * src, const char * dst, int32_t x, int32_t y, 
     if (c != NULL) { Bitmap_compressToFile(c, Bitmap_CompressFormat_PNG, 100, dst); if (c != b) Bitmap_recycle(c); }
     Bitmap_recycle(b);
 }
+

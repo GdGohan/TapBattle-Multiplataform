@@ -183,9 +183,6 @@ bool GameData_InitNoDispose(GameData *self, GlobalWork * globalWork, int8_t * bA
 /* Decodifica o .pac em fluxo: le a tabela e, para cada entrada, so os bytes dela (num mini-pac de 1 entrada).
  * O pico de RAM cai de "tamanho do .pac" (ate ~10 MB em char01) para "maior entrada" (<= ~1 MB). Devolve -1 se o arquivo nao
  * serve para fluxo (zip, criptografado, curto): o chamador volta ao caminho antigo. */
-/* Decodifica o .pac em fluxo: le a tabela e, para cada entrada, so os bytes dela (num mini-pac de 1 entrada).
- * O pico de RAM cai de "tamanho do .pac" (ate ~10 MB em char01) para "maior entrada" (<= ~1 MB). Devolve -1 se o arquivo nao
- * serve para fluxo (zip, criptografado, curto): o chamador volta ao caminho antigo. */
 int GameData_initStream(GameData *self, GlobalWork * globalWork, FILE * fp, int32_t i, int32_t i2) {
     uint8_t h[8];
     if (fread(h, 1, 8, fp) != 8) return -1;
@@ -240,6 +237,10 @@ int GameData_initStream(GameData *self, GlobalWork * globalWork, FILE * fp, int3
 
 
 
+
+
+
+/* Abre o .pac como o GameData_readPacBytes (assets ou pasta do jogo) mas devolve o FILE*, sem ler tudo. NULL = nao existe. */
 /* Abre o .pac como o GameData_readPacBytes (assets ou pasta do jogo) mas devolve o FILE*, sem ler tudo. NULL = nao existe. */
 /* Abre o .pac como o GameData_readPacBytes (assets ou pasta do jogo) mas devolve o FILE*, sem ler tudo. NULL = nao existe. */
 FILE *GameData_openPacStream(const char * str) {
@@ -250,6 +251,9 @@ FILE *GameData_openPacStream(const char * str) {
     }
     return File_exists(pacFile) ? fopen(pacFile->path, "rb") : NULL;
 }
+
+
+
 
 
 

@@ -395,6 +395,7 @@ void touhouflowerstap_addNewChar(void) {
 
 /* Personagem substituido (files) que tambem existe em assets ja foi contado em countCharFilesInAssets. */
 /* Personagem substituido (files) que tambem existe em assets ja foi contado em countCharFilesInAssets. */
+/* Personagem substituido (files) que tambem existe em assets ja foi contado em countCharFilesInAssets. */
 int32_t touhouflowerstap_countCharFiles(Context * context) {
     int32_t count = 0;
     File * dir = AndroidData_getFile(context, "");

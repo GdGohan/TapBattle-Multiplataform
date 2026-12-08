@@ -1,9 +1,3 @@
-static void wifi_btn_click(View *v, void *u) { WifiSearch_onClick((WifiSearch *)u, v); }
-static bool wifi_back(const KeyEvent *e, void *u) {              /* BACK/MENU: igual ao onKeyDown da Activity */
-    WifiSearch *self = (WifiSearch *)u;
-    if (e->action == KeyEvent_ACTION_DOWN && (e->keyCode == 4 || e->keyCode == 82)) { WifiSearch_onKeyDown(self, e->keyCode, (KeyEvent *)e); return true; }
-    return false;                                               /* D-pad/OK: navegacao normal da UI */
-}
 void WifiSearch_onCreate(WifiSearch *self, Bundle * bundle) {
     (void)bundle;
     (self->mContext = NULL);                                     /* Dialog_new(NULL)/Toast: usam a raiz de UI padrao */

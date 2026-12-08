@@ -20,26 +20,28 @@ ModLoader *ModLoader_new(void) {
     return self;
 }
 
-/* completo: 0 TODO */
+/* Mod primeiro; em layout raiz Dump + assets, usa assets como fallback. Config herda da base quando não há override. */
+/* Mod primeiro; em layout raiz Dump + assets, usa assets como fallback. Config herda da base quando não há override. */
+/* Mod primeiro; em layout raiz Dump + assets, usa assets como fallback. Config herda da base quando não há override. */
 File * ModLoader_redirect(const char * filename, File * base) {
     File * d = ModLoader_dir;
-    if (((d == NULL) || (filename == NULL))) {
-        return base;
-    }
+    if ((d == NULL) || (filename == NULL)) return base;
     const char * n = Str_replace(filename, "\\", "/");
-    while (Str_startsWith(n, "/")) {
-        (n = Str_sub(n, 1));
-    }
-    if ((Str_eq(n, "Mods") || Str_startsWith(n, "Mods/"))) {
-        return base;
-    }
-    if ((Str_len(n) == 0)) {
-        return File_new(File_getPath(d));
-    }
+    while (Str_startsWith(n, "/")) n = Str_sub(n, 1);
+    if (Str_eq(n, "Mods") || Str_startsWith(n, "Mods/")) return base;
+    if (Str_len(n) == 0) return File_new(File_getPath(d));
+
     File * m = File_new2(d, n);
-    if ((((File_exists(m) || Str_eq(n, "Config")) || Str_startsWith(n, "Config/")) || (!File_exists(base)))) {
-        return m;
+    if (File_exists(m)) return m;
+    File * a = File_new2(d, "assets");
+    if (File_isDirectory(a)) {
+        File * assetFile = File_new2(a, n);
+        if (File_exists(assetFile)) return assetFile;
     }
+    if (Str_eq(n, "Config") || Str_startsWith(n, "Config/")) {
+        return File_exists(base) ? base : m;
+    }
+    if (!File_exists(base)) return m;
     return base;
 }
 
@@ -88,10 +90,14 @@ int32_t ModLoader_scan(Context * ctx) {
     return count;
 }
 
-/* completo: 0 TODO */
+/* Mantém Dump/<pack> visível ao Compiler quando está ao lado de assets/. */
+/* Mantém Dump/<pack> visível ao Compiler quando está ao lado de assets/. */
+/* Mantém Dump/<pack> visível ao Compiler quando está ao lado de assets/. */
 File * ModLoader_dataDir(File * folder) {
     File * a = File_new2(folder, "assets");
-    return (File_isDirectory(a) ? a : folder);
+    File * dump = File_new2(folder, "Dump");
+    if (File_isDirectory(a) && File_isDirectory(dump)) return folder;
+    return File_isDirectory(a) ? a : folder;
 }
 
 /* completo: 0 TODO */
@@ -460,4 +466,3 @@ void ModLoader__clinit(void) {
     ModLoader_BACKGROUND = "Config/ModLoader/bg.jpg";
     ModLoader_mods = J2CList_new();
 }
-

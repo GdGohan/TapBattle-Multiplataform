@@ -3,7 +3,9 @@
 
 Aceita:
   Mods/<id>/assets/Dump/<nome-do-pac>/<arquivos do modo Dump do jogo>
-e também PACs já reconstruídos em assets/.
+  Mods/<id>/Dump/<nome-do-pac>/<arquivos do modo Dump do jogo>
+e também PACs já reconstruídos em assets/. O Dump compilado substitui um PAC
+temporário ou vazio com o mesmo nome.
 
 O Dump do jogo é TEXTO-FONTE: .bin.txt / .cnv.txt / .dac.txt (e .bin.txt
 dentro de cada pasta .spr), que o PacBuilder do jogo compila para binário
@@ -47,6 +49,14 @@ def copy_plain(assets, out_dir):
             shutil.copy2(str(item), str(target))
 
 
+def find_dump(parent):
+    for name in ('Dump', 'dump'):
+        path = parent / name
+        if path.is_dir():
+            return path
+    return None
+
+
 def prepare_one(mod_dir, out_dir, jar, log):
     assets = mod_dir / 'assets'
     if not assets.is_dir():
@@ -55,10 +65,14 @@ def prepare_one(mod_dir, out_dir, jar, log):
     out_dir.mkdir(parents=True, exist_ok=True)
     copy_plain(assets, out_dir)
 
-    dump = assets / 'Dump'
-    if not dump.is_dir():
-        dump = assets / 'dump'          # compatibilidade com dump minúsculo
-    if not dump.is_dir():
+    # ZIPs de mods usam tanto assets/Dump quanto Dump ao lado de assets.
+    # O segundo formato costuma vir com PACs temporários dentro de assets/.
+    dump_dirs = []
+    for parent in dict.fromkeys((assets, mod_dir)):
+        dump = find_dump(parent)
+        if dump is not None and dump not in dump_dirs:
+            dump_dirs.append(dump)
+    if not dump_dirs:
         return 0
 
     made = {}
@@ -67,28 +81,37 @@ def prepare_one(mod_dir, out_dir, jar, log):
         pac_name = name[:-4] if name.lower().endswith('.pac') else name
         filename = pac_name + '.pac'
         if filename.lower() in made:
-            raise RuntimeError('Dois PACs com o mesmo nome no Dump: ' + filename)
-        dest = out_dir / filename
-        if dest.exists():
+            raise RuntimeError('Dois Dumps geraram o mesmo PAC: ' + filename)
+        existing = [p for p in out_dir.iterdir() if p.name.lower() == filename.lower()]
+        if existing:
             # O jogo, quando a pasta Dump existe, compila e carrega ela e ignora
             # o .pac: aqui vale a mesma regra (o Dump vence), mas avisa.
             print('  %s: o Dump substitui o .pac que veio em assets/' % filename)
+            for path in existing:
+                if path.is_dir():
+                    shutil.rmtree(str(path))
+                else:
+                    path.unlink()
+        dest = out_dir / filename
         dest.write_bytes(data)
         made[filename.lower()] = dest
 
-    with tempfile.TemporaryDirectory() as tmp:
-        if jar:
-            pac_tool.build_all(str(dump), tmp, jar)
-        elif pac_tool.has_text_sources(str(dump)):
-            raise RuntimeError(
-                'Dump com fonte textual e sem PacTool.jar: compile com '
-                '"python projeto/Tools/pac_tool/build.py" e passe --pac-tool')
-        else:
-            # Sem o jar: só Dump já binário (sem .bin.txt/.cnv.txt/.dac.txt).
-            pac_tool.pack_dump_fallback(str(dump), tmp)
-        for f in sorted(os.listdir(tmp)):
-            if f.lower().endswith('.pac'):
-                keep_pac(f, (Path(tmp) / f).read_bytes())
+    with tempfile.TemporaryDirectory() as work:
+        for i, dump in enumerate(dump_dirs):
+            tmp = Path(work) / str(i)
+            tmp.mkdir()
+            if jar:
+                pac_tool.build_all(str(dump), str(tmp), jar)
+            elif pac_tool.has_text_sources(str(dump)):
+                raise RuntimeError(
+                    'Dump com fonte textual e sem PacTool.jar: compile com '
+                    '"python projeto/Tools/pac_tool/build.py" e passe --pac-tool')
+            else:
+                # Sem o jar: só Dump já binário (sem .bin.txt/.cnv.txt/.dac.txt).
+                pac_tool.pack_dump_fallback(str(dump), str(tmp))
+            for f in sorted(os.listdir(tmp)):
+                if f.lower().endswith('.pac'):
+                    keep_pac(f, (tmp / f).read_bytes())
 
     log.append('  ' + ', '.join(sorted(made)))
     return len(made)
