@@ -7,9 +7,10 @@ import java.util.*;
 // + dados), usado pelo PacBuilder no modo app, pelo PacBuilderView e pelo
 // ModApkBuilder do jogo.
 //
-// Só entram no .pac os tipos que o jogo carrega (.png .act .bin .cnv .dac .wav
-// .mp4 .webp e pastas .spr), na MESMA ordem do Compiler.loadFromProjectFolder
-// (compareToIgnoreCase). Qualquer outro arquivo da pasta (.txt, .json, backups
+// Entram no .pac os tipos carregados pelo jogo (.png .act .bin .cnv .dac .wav
+// .mp4 .webp e pastas .spr) e o segmento .gdt bruto, que alguns gamedata.pac
+// contêm e precisa sobreviver ao Dump/build mesmo quando o runtime o ignora.
+// A ordem continua compareToIgnoreCase. Qualquer outro arquivo (.txt, .json, backups
 // do editor, .nomedia...) fica de fora: antes ele entrava como bloco BIN e o
 // GameData.decodeData o carregava por cima do bin real do personagem.
 public class RealPacBuilder {
@@ -26,6 +27,7 @@ public class RealPacBuilder {
     private static final int TYPE_BIN = 0x62696E00;
     private static final int TYPE_CNV = 0x636E7600;
     private static final int TYPE_DAC = 0x64616300;
+    private static final int TYPE_GDT = 0x67647400;
     private static final int TYPE_SPR = 0x73707200;
     private static final int TYPE_WAV = 0x77617600;
     private static final int TYPE_VID = 0x76696400; // mesma tag "vid\0" do GameData.decodeData
@@ -66,6 +68,7 @@ public class RealPacBuilder {
         if (lowerName.endsWith(".bin")) return TYPE_BIN;
         if (lowerName.endsWith(".cnv")) return TYPE_CNV;
         if (lowerName.endsWith(".dac")) return TYPE_DAC;
+        if (lowerName.endsWith(".gdt")) return TYPE_GDT;
         if (lowerName.endsWith(".mp4")) return TYPE_VID;
         if (lowerName.endsWith(".webp")) return TYPE_WEBP;
         return -1;

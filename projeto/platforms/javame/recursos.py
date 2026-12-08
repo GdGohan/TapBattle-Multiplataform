@@ -175,7 +175,10 @@ def fighter(path, out, n, k):
 
 def stage(path, k):
     p = Pac(path)
-    x, acts = p.raw_cnv, tc.read_dac(p.dac[0])
+    # O cenário pode trazer DACs do Dump com TIME/SE expandidos (rodapé tfm\x02).
+    # Aqui só precisamos das posições dos quadros; permitir leitura expandida não
+    # altera o writer usado pelo conversor Mugen, que continua recusando esse formato.
+    x, acts = p.raw_cnv, tc.read_dac(p.dac[0], allow_expanded=True)
     off = struct.unpack_from('<4H', x, 4)
     im = Image.new('RGBA', (672, 432))
     for n in (2, 1, 0):                                         # mapas de blocos de 32x32, com 96 por linha

@@ -42,9 +42,10 @@ class Act:
     __slots__ = ('prio', 'links', 'frames')
 
 
-def read_dac(d):
+def read_dac(d, allow_expanded=False):
     """Devolve [Act ou None]."""
-    if d[-4:] == b'tfm\x02':
+    expanded = len(d) >= 4 and d[-4:] == b'tfm\x02'
+    if expanded and not allow_expanded:
         raise ValueError('dac com tempos longos (tfm) nao serve de modelo')
     count, table, data = struct.unpack_from('<HHH', d, 2)
     acts = []
@@ -65,19 +66,26 @@ def read_dac(d):
             k = d[p]
             a.links = [struct.unpack_from('<hhH', d, p + 1 + 6 * j) for j in range(k)]
             p += 1 + 6 * k
-        a.frames = [_frame(d, p + 2 * n + struct.unpack_from('<H', d, p + 2 * j)[0]) for j in range(n)]
+        a.frames = [_frame(d, p + 2 * n + struct.unpack_from('<H', d, p + 2 * j)[0], expanded)
+                    for j in range(n)]
         acts.append(a)
     return acts
 
 
-def _frame(d, p):
+def _read_tfm_value(d, p, expanded):
+    first = d[p]
+    if expanded and first == 0xFF:
+        return struct.unpack_from('<H', d, p + 1)[0], p + 3
+    return first, p + 1
+
+
+def _frame(d, p, expanded=False):
     f = Frame()
     fl = d[p]
     p += 1
     f.time = f.mid = f.wflag = f.se = f.move = f.hits = f.opt = f.raz = None
     if fl & 32:
-        f.time = d[p]
-        p += 1
+        f.time, p = _read_tfm_value(d, p, expanded)
     f.img = struct.unpack_from('<h', d, p)[0]
     p += 2
     if fl & 1:
@@ -87,8 +95,7 @@ def _frame(d, p):
         f.wflag = struct.unpack_from('<H', d, p)[0]
         p += 2
     if fl & 8:
-        f.se = d[p]
-        p += 1
+        f.se, p = _read_tfm_value(d, p, expanded)
     if fl & 4:
         size = 1 + 4 * bin(d[p] & 15).count('1')
         f.move = d[p:p + size]

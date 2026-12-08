@@ -44,6 +44,30 @@ public class Compiler extends GameData {
                 + folder.getAbsolutePath());
     }
 
+    /** Pasta existente mas vazia pode ser sobra de uma extração interrompida. */
+    private boolean hasDumpFiles(File folder) {
+        File[] children = folder.listFiles();
+        if (children == null) return false;
+        for (File child : children) {
+            if (child.isFile() && !child.getName().equalsIgnoreCase(DumpMigrator.MARKER)) return true;
+            if (child.isDirectory() && hasDumpFiles(child)) return true;
+        }
+        return false;
+    }
+
+    /** Fallback de segurança: manter o jogo inicializável se o Dump falhar. */
+    private GameData loadOriginalPac(GlobalWork gw, String pacName, int cnvType, int loadFilter) {
+        try {
+            byte[] pacBytes = readPacBytes(pacName);
+            if (pacBytes != null && this.Init(gw, pacBytes, cnvType, loadFilter)) return this;
+            LogUtil.log("Compiler.loadSpecial: PAC original indisponível/inválido: " + pacName + ".pac");
+        } catch (Throwable fallbackError) {
+            LogUtil.log("Compiler.loadSpecial: fallback do PAC falhou: " + fallbackError);
+            fallbackError.printStackTrace();
+        }
+        return null;
+    }
+
     public boolean startCompile(GlobalWork gw, TCBManajer tm, int slot, int i) {
         return startCompile(gw, tm, slot, i, null);
     }
@@ -155,9 +179,12 @@ public class Compiler extends GameData {
       try {
             File projectFolder = new File(MainPath + sufix, pacName);
 
-            if (!projectFolder.exists()) {
-                PacExtractor.extract(sufix, MainPath, pacName + ".pac", null);
-                waitForExtraction(pacName); // Aguarda a conclusão física no disco
+            if (!projectFolder.isDirectory() || !hasDumpFiles(projectFolder)) {
+                // Usa o mesmo caminho de resolução do jogo: mod ativo, base e
+                // assets; também remove a cifra gdgohan antes de extrair.
+                byte[] pacBytes = readPacBytes(pacName);
+                PacExtractor.extract(sufix, MainPath, pacName + ".pac", pacBytes);
+                waitForExtraction(pacName); // Aguarda arquivos reais, não só a existência da pasta
             } else {
                 DumpMigrator.migrateIfNeeded(projectFolder, pacName);   // converte (com backup) se for formato antigo
                 cleanProjectFolder(MainPath + sufix, pacName);
@@ -177,12 +204,9 @@ public class Compiler extends GameData {
             // primeiro InitTicket. Nesse caso lê o .pac original, como se o
             // modo Dump estivesse desligado.
             if (!ok || this.piGameData == null) {
-                File pacFile = new File(MainPath, pacName + ".pac");
-                if (pacFile.isFile()) {
-                    LogUtil.log("Compiler.loadSpecial: o Dump de " + pacName
-                            + " não carregou; usando o .pac original");
-                    this.Init(gw, readFullFile(pacFile), cnvType, loadFilter);
-                }
+                LogUtil.log("Compiler.loadSpecial: o Dump de " + pacName
+                        + " não carregou; usando o .pac original");
+                return loadOriginalPac(gw, pacName, cnvType, loadFilter);
             }
             return this;
             //return this.loadFromProjectFolder(gw, pacName, cnvType, loadFilter);
@@ -190,7 +214,7 @@ public class Compiler extends GameData {
       } catch (Throwable e) {
         LogUtil.log("Compiler.loadSpecial: " + e);
         e.printStackTrace();
-        return null;
+        return loadOriginalPac(gw, pacName, cnvType, loadFilter);
       }
     }
 

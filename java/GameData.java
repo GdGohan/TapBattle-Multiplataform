@@ -757,7 +757,7 @@ public class GameData {
     }
 
     /** Le o .pac (disco ou assets) e remove a criptografia "gdgohan", se houver. */
-    private byte[] readPacBytes(String str) throws Exception {
+    protected byte[] readPacBytes(String str) throws Exception {
         byte[] bytes = null;
         File pacFile = AndroidData.getFile(Utility.activ, str + ".pac");
         byte[] marker = "gdgohan".getBytes(HTTP.UTF_8);

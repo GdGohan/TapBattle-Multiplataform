@@ -19,6 +19,18 @@ void CnvExtractor_process(const char * pacName, const char * index, int8_t * src
     File * outFile = File_new2(outDir, J2C_concat(index, ".cnv.txt"));
     int8_t * segment = J2C_NEWARR(int8_t, dataSize);
     J2C_arraycopy(src, dataPos, segment, 0, dataSize, sizeof(*(segment)));
+    if (((J2C_ALEN(segment) % 9) != 0)) {
+        {
+        File * raw = File_new2(outDir, J2C_concat(index, ".cnv"));
+        /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
+        {
+            FileOutputStream * out = FileOutputStream_new(raw);
+            OutputStream_writeArray(((OutputStream *)(out)), segment);
+            FileOutputStream_close(out);
+        }
+        return;
+        }
+    }
     CnvExtractor_extract(segment, outFile, isChar);
 }
 

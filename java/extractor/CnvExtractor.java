@@ -26,6 +26,17 @@ public final class CnvExtractor {
         byte[] segment = new byte[dataSize];
         System.arraycopy(src, dataPos, segment, 0, dataSize);
 
+        // O formato detalhado só representa registros de 9 bytes. Se o PAC
+        // tiver uma cauda parcial (por exemplo, o sentinel 00 de gamedata),
+        // guardamos o segmento bruto para que o build não o transforme em vazio.
+        if (segment.length % 9 != 0) {
+            File raw = new File(outDir, index + ".cnv");
+            try (FileOutputStream out = new FileOutputStream(raw)) {
+                out.write(segment);
+            }
+            return;
+        }
+
         extract(segment, outFile, isChar);
     }
 

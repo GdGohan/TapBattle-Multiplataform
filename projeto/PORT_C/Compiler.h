@@ -37,6 +37,8 @@ extern int32_t Compiler_TYPE_WAV;
 void Compiler___init(Compiler *self);
 Compiler *Compiler_new(void);
 void Compiler_waitForExtraction(Compiler *self, const char * pacName);
+bool Compiler_hasDumpFiles(Compiler *self, File * folder);
+GameData * Compiler_loadOriginalPac(Compiler *self, GlobalWork * gw, const char * pacName, int32_t cnvType, int32_t loadFilter);
 bool Compiler_startCompile__0(Compiler *self, GlobalWork * gw, TCBManajer * tm, int32_t slot, int32_t i);
 bool Compiler_startCompile__1(Compiler *self, GlobalWork * gw, TCBManajer * tm, int32_t slot, int32_t i, int8_t * src);
 bool Compiler_startCompileSub(Compiler *self, GlobalWork * gw, TCBManajer * tm, GameData * target, int32_t slot, const char * sub, int32_t i, int8_t * src);

@@ -1022,6 +1022,9 @@ jobs:
       - name: Teste do PacTool (PAC sintético -> dump -> build)
         run: python3 projeto/Tools/test_pac_tool.py
 
+      - name: Teste do back00 com DAC TFM (tempos expandidos)
+        run: python3 projeto/Tools/test_tcb_char.py
+
       - name: Compilar codigo Java
         run: |
           mkdir -p /tmp/jm/pc /tmp/jm/app

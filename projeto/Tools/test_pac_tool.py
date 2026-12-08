@@ -18,7 +18,7 @@ import pac_tool as PT
 
 JAR = os.path.join(HERE, 'pac_tool', 'build', 'PacTool.jar')
 
-TYPES = {'png': b'png\0', 'bin': b'bin\0', 'cnv': b'cnv\0', 'dac': b'dac\0', 'spr': b'spr\0'}
+TYPES = {'png': b'png\0', 'bin': b'bin\0', 'cnv': b'cnv\0', 'dac': b'dac\0', 'spr': b'spr\0', 'gdt': b'gdt\0'}
 
 # PNG 1x1 RGBA válido (o dump do PNG é copiado tal e qual).
 TINY_PNG = bytes.fromhex(
@@ -34,6 +34,13 @@ def build_pac(entries):
         body.append(data)
         offset += len(data)
     return struct.pack('<H', len(entries)) + b''.join(head) + b''.join(body)
+
+
+def segment_data(pac, index):
+    count = struct.unpack_from('<H', pac)[0]
+    offset, size = struct.unpack_from('<II', pac, 2 + 16 * index)
+    start = 2 + 16 * count + offset
+    return pac[start:start + size]
 
 
 def bin_pac(blocks, cols=None, gap=0):
@@ -100,6 +107,21 @@ def main():
         open(gd, 'wb').write(bin_pac([b'\x01\x02\x03\x04', b'\x0A\x0B\x0C\x0D'], gap=6))
         check(gd)
         roundtrip(gd, wa)
+
+        # 1b) forma real recebida do usuário: CNV parcial de 1 byte, DAC válido
+        # e segmento GDT. O CNV deve ficar bruto e o GDT deve voltar ao PAC.
+        real_dir = os.path.join(d, 'real-layout')
+        os.makedirs(real_dir)
+        realish = os.path.join(real_dir, 'gamedata.pac')
+        source = bin_pac([b'\x01\x02\x03\x04'])
+        dac = segment_data(source, 1)
+        gdt = b'gdt1.00 ' + bytes(range(128))
+        open(realish, 'wb').write(build_pac([('cnv', b'\0'), ('dac', dac), ('gdt', gdt)]))
+        check(realish)
+        real_dump = roundtrip(realish, os.path.join(d, 'real-roundtrip'))
+        assert os.path.isfile(os.path.join(real_dump, '000.cnv'))
+        assert not os.path.isfile(os.path.join(real_dump, '000.cnv.txt'))
+        assert open(os.path.join(real_dump, '000.gdt'), 'rb').read() == gdt
 
         # 2) char00 com o layout do jogo: BIN (tabela de sprites) + PNG (atlas).
         # Nomes charNN/cardNNN/backNN tem tipos fixos por indice; pac sem nome

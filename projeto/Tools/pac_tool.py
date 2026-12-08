@@ -31,7 +31,7 @@ DEFAULT_JAR = os.path.join(ROOT, 'projeto', 'Tools', 'pac_tool', 'build', 'PacTo
 TEXT_SOURCES = ('.bin.txt', '.cnv.txt', '.dac.txt')
 BIN_TYPES = {
     '.png': b'png\0', '.act': b'act\0', '.bin': b'bin\0', '.cnv': b'cnv\0',
-    '.dac': b'dac\0', '.wav': b'wav\0', '.mp4': b'vid\0', '.webp': b'web\0',
+    '.dac': b'dac\0', '.gdt': b'gdt\0', '.wav': b'wav\0', '.mp4': b'vid\0', '.webp': b'web\0',
 }
 SPR_TYPES = {'.bin': b'bin\0', '.png': b'png\0', '.webp': b'web\0'}
 

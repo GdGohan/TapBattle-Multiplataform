@@ -11,6 +11,7 @@ extern int32_t RealPacBuilder_TYPE_ACT;
 extern int32_t RealPacBuilder_TYPE_BIN;
 extern int32_t RealPacBuilder_TYPE_CNV;
 extern int32_t RealPacBuilder_TYPE_DAC;
+extern int32_t RealPacBuilder_TYPE_GDT;
 extern int32_t RealPacBuilder_TYPE_SPR;
 extern int32_t RealPacBuilder_TYPE_WAV;
 extern int32_t RealPacBuilder_TYPE_VID;

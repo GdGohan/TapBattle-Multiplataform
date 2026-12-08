@@ -6,6 +6,7 @@ int32_t RealPacBuilder_TYPE_ACT;
 int32_t RealPacBuilder_TYPE_BIN;
 int32_t RealPacBuilder_TYPE_CNV;
 int32_t RealPacBuilder_TYPE_DAC;
+int32_t RealPacBuilder_TYPE_GDT;
 int32_t RealPacBuilder_TYPE_SPR;
 int32_t RealPacBuilder_TYPE_WAV;
 int32_t RealPacBuilder_TYPE_VID;
@@ -81,6 +82,9 @@ int32_t RealPacBuilder_detectType(const char * lowerName) {
     }
     if (Str_endsWith(lowerName, ".dac")) {
         return RealPacBuilder_TYPE_DAC;
+    }
+    if (Str_endsWith(lowerName, ".gdt")) {
+        return RealPacBuilder_TYPE_GDT;
     }
     if (Str_endsWith(lowerName, ".mp4")) {
         return RealPacBuilder_TYPE_VID;
@@ -252,6 +256,7 @@ void RealPacBuilder__clinit(void) {
     RealPacBuilder_TYPE_BIN = 0x62696E00;
     RealPacBuilder_TYPE_CNV = 0x636E7600;
     RealPacBuilder_TYPE_DAC = 0x64616300;
+    RealPacBuilder_TYPE_GDT = 0x67647400;
     RealPacBuilder_TYPE_SPR = 0x73707200;
     RealPacBuilder_TYPE_WAV = 0x77617600;
     RealPacBuilder_TYPE_VID = 0x76696400;

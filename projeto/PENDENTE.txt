@@ -11,6 +11,11 @@ FEITO NESTA SESSAO (compila no PC; falta testar no aparelho onde indicado)
 - Modo Dump: Compiler.loadSpecial compila sempre + fallback para o .pac; BinExtractor confere o BIN inteiro e cai em $RAW.
   PORT_C/Compiler.c e PORT_C/BinExtractor.c sincronizados (overrides em Tools/overrides/BinExtractor.c).
   FALTA TESTAR: app Android com o modo Dump ligado abrindo o gamedata (antes ficava com as tabelas vazias).
+- Dump no executável PC: corrigidos o uso do PAC resolvido via GameData (mod/base/assets, com descriptografia) e a
+  recuperação de pasta vazia/falha. O `gamedata.pac` real anexado (370.460 bytes; CNV 1 byte + DAC 85.457 + GDT
+  284.952) passou `check`, `dump` e rebuild byte a byte idêntico; CNV parcial e GDT também têm regressão sintética.
+  Ainda falta reproduzir no executável PC o conflito com duas cópias identificadas (mod e assets) e observar se o jogo
+  fecha; não veio esse par nem log/executável para validação end-to-end.
 - iOS 3: _memset_pattern16 (libsystem_platform.tbd + definicao em ios3_main.m). FALTA: rodar o job ios3 no CI.
 
 1. 3DS GPU (render quebrado / de ponta-cabeca)
