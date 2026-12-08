@@ -8,8 +8,22 @@
 #import <AudioToolbox/AudioToolbox.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "game_boot.h"
 #include "gles_es1.h"
+
+/* memset_pattern16: o clang troca os loops de preenchimento do codigo traduzido
+ * (j2c_inflate em GameData.c, PacExtractor/SprExtractor/IndexedImageHelper) por
+ * chamadas a esta funcao do libsystem_platform. O libsystem_platform.tbd do SDK
+ * 9.3 do theos nao a lista (o build.sh acrescenta o simbolo), e esta definicao
+ * garante o link mesmo num SDK que nao tenha o .tbd certo. */
+void memset_pattern16(void *b, const void *pattern16, size_t len) {
+  unsigned char *p = (unsigned char *)b;
+  size_t i = 0;
+  for (; i + 16 <= len; i += 16) __builtin_memcpy(p + i, pattern16, 16);
+  if (i < len) __builtin_memcpy(p + i, pattern16, len - i);
+}
+
 extern void tcb_finger(int phase, const void *id, float x, float y);
 extern void Audio_render(short *out, int frames);
 extern bool AndroidPSP_init(void), ExtraModes_pauseGame;

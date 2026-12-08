@@ -18,7 +18,19 @@ Para celulares sem M3G, use a versão reduzida em `../javame`.
 
     python projeto/platforms/javame-m3g/montar.py caminho/assets --jdk "D:/Program Files/Java/jdk-18.0.2.1"
 
+Se o mod trouxer só `.pac` prontos em `assets/` (sem `Dump/`), nada muda: os arquivos são usados como estão e o jar não entra.
+
 O montador aceita `--mod-assets caminho/para/assets-do-mod`. Assim ele gera variantes independentes `*-base.jar`/`*-mod.jar` (e os respectivos `.jad`); o JAR base nunca referencia recursos do mod.
+
+Se o mod (ou a pasta base) trouxer o **Dump do jogo** (`assets/Dump/gamedata/000.dac.txt`, `assets/Dump/char00/000.bin.txt`...),
+o montador compila cada pack em `.pac` com o `PacTool.jar` antes de gerar os recursos — não precisa distribuir `.pac` pronto.
+Compile o jar uma vez com `python projeto/Tools/pac_tool/build.py` (precisa de JDK) e passe outro caminho com `--pac-tool`
+ou `$PAC_TOOL`, se quiser. Sem o jar, só Dump já binário é aceito. Para converter/checar à parte:
+
+    python projeto/platforms/javame/preparar_dump.py --assets-root Mods --output-root build-mods
+    java -jar projeto/Tools/pac_tool/build/PacTool.jar check caminho/gamedata.pac
+
+Detalhes em [`../../Tools/pac_tool/README.md`](../../Tools/pac_tool/README.md).
 
 O resultado fica em `build-javame-m3g` (fora do Git, porque leva dados do jogo). O ícone (`icon.png`, 48x48) é o mesmo da versão reduzida: o logo sobre o primeiro cenário.
 

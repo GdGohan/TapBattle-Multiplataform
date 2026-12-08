@@ -13,6 +13,9 @@ e o resultado fica em `projeto/PORT_C/`. A camada que substitui o Android (GL, �
 - `projeto/PSP/android_psp_compat/` — camada Android → plataforma (GU, áudio, rede, UI) + `test/`.
 - `projeto/platforms/` — um diretório por plataforma, com o `README.md` de build de cada uma.
 - `projeto/Tools/mugen_convert.py` — converte personagens de MUGEN (veja `base/assets/info/MUGEN.md`).
+- `projeto/Tools/pac_tool/` — **PacTool.jar**: o PacBuilder/RealPacBuilder/PacExtractor do jogo como ferramenta
+  (`build`/`pack`/`dump`/`dumpall`/`buildall`/`check`), para tratar a pasta `Dump/` do modo Dump sem abrir o jogo
+  (veja `projeto/Tools/pac_tool/README.md`).
 - `projeto/Tools/` — tradutor (`j2c.py`, `regen_port.py`), overrides, testes e scripts de build.
 - `projeto/DOCUMENTATION/` — documentação técnica. `HISTORICO.md` registra todas as rodadas.
 - `NOVIDADES.md` — tudo o que esta versão tem a mais que o jogo de 2013.
@@ -55,6 +58,15 @@ As duas versões ficam fora do pipeline C e levam os dados do jogo dentro do `.j
 
 O job `javame` sempre compila e verifica o código das duas. Os `.jar` só saem com a entrada `assets_zip_url`.
 Como montar e jogar no PC: `projeto/platforms/javame-m3g/README.md` e `projeto/platforms/javame/README.md`.
+
+**Mods com o Dump do jogo:** as duas versões também aceitam um mod que traga só a pasta `Dump/` (o texto-fonte que o modo
+Dump grava), sem `.pac` pronto. O job `javame` compila o `PacTool.jar` (`projeto/Tools/pac_tool/build.py`) e os montadores
+transformam `Dump/<pack>/` em `.pac` antes de gerar os recursos; com `--mod-assets`, `Mods/<id>/assets/Dump/...` entra do
+mesmo jeito. Sem o jar, só Dump já binário é aceito.
+
+**Mods só com `.pac`:** nada muda — um mod que traz os `.pac` direto em `assets/` (sem `Dump/`) continua sendo lido como
+está, sem o jar. Dá para misturar: packs prontos em `.pac` e outros em `Dump/`, no mesmo mod. Se o mesmo pack vier nos dois
+formatos, vale o `Dump/` (como no jogo), com um aviso.
 
 ## Controles
 
@@ -143,6 +155,9 @@ Testes: `projeto/Tools/test_j2c_regressions.py` (tradutor, precisa de `javalang`
 
 ## Estado atual
 
+- **Rodada 13** (ver `projeto/CHANGES_rodada13.md`): **PacTool.jar** (PacBuilder/PacExtractor sem Android) para os
+  montadores JavaME tratarem mods com a pasta `Dump/`; correção do modo Dump (compila sempre antes de abrir o Dump e
+  confere o BIN inteiro antes de gravar texto detalhado; se não bater, usa `$RAW`); `memset_pattern16` no link do iOS 3.
 - **Rodada 12** (ver `projeto/CHANGES_rodada12.md`): correção da extração de assets (cursor `ball.png`),
   guarda de frames de efeito ausentes, correções de compilação no Android (NDK) e no Dreamcast (KOS), e a matriz
   de OpenGL ES 2 / ES 1.1 no CI do Linux. **Nada disso foi validado em hardware ou emulador.**

@@ -503,3 +503,17 @@ ausentes marcados como indisponíveis e botão de posicionar botões removido da
 - **Torneio e Mission 100 na versão M3G:** menu antes do arcade, chave do torneio e cartão de cada luta, desenhados em M3G (`src/Modos.java`). Testado no PC até a luta do torneio.
 - **Contagem de plataformas:** 15 com o mesmo código C, mais os celulares com Java (16 no site).
 - **iOS 3, correção do CI:** em `ios3_rt.c`, os `\n` das strings do `__assert_rtn` e do `setjmp`/`longjmp` tinham virado quebras de linha. Em `build.sh`, os remendos dos `.tbd` agora funcionam quando o arquivo do SDK é um link.
+
+## PacTool, Dump do gamedata e link do iOS 3 (2026-12-08)
+
+- **PacTool.jar:** o `PacBuilder`/`RealPacBuilder`/`PacExtractor` do jogo como ferramenta (`projeto/Tools/pac_tool/`,
+  comandos `build`/`pack`/`dump`/`dumpall`/`buildall`/`check`/`list`/`info`), compilada das mesmas fontes Java com stubs
+  do app. Os montadores JavaME (`javame` e `javame-m3g`) passam a compilar a pasta `Dump/` de um mod em `.pac` antes de
+  gerar os recursos (`Tools/pac_tool.py`, `--pac-tool`, `preparar_dump.py`); antes só `.pac` pronto funcionava.
+- **Modo Dump:** `Compiler.loadSpecial` compila o Dump sempre (inclusive logo após a extração) e cai no `.pac` original
+  se o Dump não carregar; `waitForExtraction` espera a pasta `Dump/<pac>` em vez do `.pac`. `BinExtractor` confere o BIN
+  inteiro (não bloco a bloco) e grava tudo em `$RAW` quando o texto detalhado não volta byte a byte. Refletido no
+  `PORT_C` (Compiler e BinExtractor, este com overrides).
+- **iOS 3:** `_memset_pattern16` acrescentada ao `libsystem_platform.tbd` em `build.sh` e definida em `ios3_main.m`
+  (erro de link armv7 do clang nos loops de preenchimento).
+- **CI:** job `javame` compila o PacTool e roda `test_pac_tool.py` (PAC sintético → dump → build, e `prepare_assets`).

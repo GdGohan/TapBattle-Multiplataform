@@ -20,36 +20,28 @@ public class Compiler extends GameData {
     private static final int TYPE_WAV = 0x77617600;
 
     /**
-     * Espera o arquivo PAC ser extraído e liberado pelo sistema de arquivos.
+     * Confere se a extração realmente gerou a pasta do Dump.
+     *
+     * Antes isto esperava o próprio .pac existir e parar de crescer — o que não
+     * diz nada sobre a extração (o .pac já existe; quem escreve é o extrator,
+     * de forma síncrona) e, quando o pac vem de um ZIP/mod (src != null), o
+     * .pac nem está no disco: dava 5 s de espera e seguia para o build com a
+     * pasta ainda vazia. Agora a espera é pela pasta Dump/&lt;pac&gt; com arquivos.
      */
     private void waitForExtraction(String pacName) {
-        File pacFile = new File(MainPath, pacName + ".pac");
-        int attempts = 0;
-        long lastSize = -1;
-        
-        // 1. Primeiro, espera o arquivo pelo menos aparecer (mínimo de 1 byte)
-        while (!pacFile.exists() || pacFile.length() == 0) {
-            if (attempts >= 50) return; // Timeout de 5s se nem criar o arquivo
-            try { Thread.sleep(100); } catch (Exception e) {}
-            attempts++;
-        }
-    
-        // 2. Agora, espera o tamanho do arquivo parar de mudar (Estabilidade)
-        attempts = 0;
-        while (attempts < 30) { // Tenta por mais 3 segundos
-            long currentSize = pacFile.length();
-            
-            // Se o tamanho atual for igual ao da última checagem e maior que 0
-            if (currentSize > 0 && currentSize == lastSize) {
-                // O arquivo parou de crescer. Vamos dar um fôlego extra e liberar.
-                try { Thread.sleep(200); } catch (Exception e) {}
-                return; 
+        File folder = new File(MainPath + sufix, pacName);
+        for (int attempts = 0; attempts < 50; attempts++) {
+            String[] children = folder.list();
+            if (folder.isDirectory() && children != null && children.length > 0) return;
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
             }
-            
-            lastSize = currentSize;
-            try { Thread.sleep(100); } catch (Exception e) {}
-            attempts++;
         }
+        LogUtil.log("Compiler: a extração de " + pacName + ".pac não gerou arquivos em "
+                + folder.getAbsolutePath());
     }
 
     public boolean startCompile(GlobalWork gw, TCBManajer tm, int slot, int i) {
@@ -161,20 +153,39 @@ public class Compiler extends GameData {
       if (MainPath == null) MainPath = AndroidData.getFile(Utility.activ, "").getAbsolutePath();
       Utility.getFolder(sufix);
       try {
-        File projectFolder = new File(MainPath + sufix, pacName);
-        
-        if (!projectFolder.exists()) {
-            PacExtractor.extract(sufix, MainPath, pacName + ".pac", null);
-            waitForExtraction(pacName); // Aguarda a conclusão física no disco
-        } else {
-            DumpMigrator.migrateIfNeeded(projectFolder, pacName);   // converte (com backup) se for formato antigo
-            cleanProjectFolder(MainPath + sufix, pacName);
+            File projectFolder = new File(MainPath + sufix, pacName);
+
+            if (!projectFolder.exists()) {
+                PacExtractor.extract(sufix, MainPath, pacName + ".pac", null);
+                waitForExtraction(pacName); // Aguarda a conclusão física no disco
+            } else {
+                DumpMigrator.migrateIfNeeded(projectFolder, pacName);   // converte (com backup) se for formato antigo
+                cleanProjectFolder(MainPath + sufix, pacName);
+            }
+
+            // COMPILA SEMPRE, inclusive logo depois da extração: sem isto o
+            // primeiro uso do modo Dump carregava só os .txt (InitFromFolder lê
+            // .bin/.cnv/.dac), então gamedata/text00 abriam com as tabelas
+            // vazias e o jogo caía. Só funcionava na segunda execução, quando a
+            // pasta já existia e o build rodava no "else".
             PacBuilder.build(projectFolder.getAbsolutePath());
-        }
-        
-        this.InitFromFolder(gw, projectFolder, cnvType);
-        return this;
-        //return this.loadFromProjectFolder(gw, pacName, cnvType, loadFilter);
+
+            boolean ok = this.InitFromFolder(gw, projectFolder, cnvType);
+
+            // Dump quebrado (texto editado à mão com erro, build que falhou) não
+            // pode impedir o jogo de abrir: sem as tabelas o TCBManajer cai no
+            // primeiro InitTicket. Nesse caso lê o .pac original, como se o
+            // modo Dump estivesse desligado.
+            if (!ok || this.piGameData == null) {
+                File pacFile = new File(MainPath, pacName + ".pac");
+                if (pacFile.isFile()) {
+                    LogUtil.log("Compiler.loadSpecial: o Dump de " + pacName
+                            + " não carregou; usando o .pac original");
+                    this.Init(gw, readFullFile(pacFile), cnvType, loadFilter);
+                }
+            }
+            return this;
+            //return this.loadFromProjectFolder(gw, pacName, cnvType, loadFilter);
         
       } catch (Throwable e) {
         LogUtil.log("Compiler.loadSpecial: " + e);

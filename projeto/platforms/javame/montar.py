@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Monta o jogo para celulares com Java (MIDP 2.0 / CLDC 1.1).
-Uso: python montar.py <pasta assets do jogo> [--telas 240,176,128] [--chars 0,1,2...] [--saida build-javame] [--jdk pasta] [--gcc gcc]"""
+Uso: python montar.py <pasta assets do jogo> [--telas 240,176,128] [--chars 0,1,2...] [--saida build-javame] [--jdk pasta] [--gcc gcc]
+Se a pasta tiver Dump/ (modo Dump do jogo), os .pac sao compilados antes pelo PacTool.jar (--pac-tool)."""
 import argparse, glob, os, shutil, struct, subprocess, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'projeto', 'Tools'))
+import pac_tool
 SIZES = {3: 5, 4: 5, 5: 9, 6: 9, 7: 3, 8: 3, 9: 5, 10: 5, 11: 5, 12: 5}
 
 
@@ -139,6 +142,7 @@ def main():
     ap.add_argument('--font', default='')
     ap.add_argument('--so-codigo', action='store_true', help='usa os recursos ja gerados')
     ap.add_argument('--mod-assets', default='', help='pasta de assets do mod; gera também os JARs -mod')
+    ap.add_argument('--pac-tool', default='', help='PacTool.jar para compilar a pasta Dump (padrao: $PAC_TOOL ou projeto/Tools/pac_tool/build/PacTool.jar)')
     o = ap.parse_args()
     javac = os.path.join(o.jdk, 'bin', 'javac') if o.jdk else 'javac'
     font = o.font or next((f for f in (os.path.join(o.assets, 'font.ttf'), os.path.join(o.assets, '..', 'font.ttf')) if os.path.exists(f)), '')
@@ -155,25 +159,39 @@ def main():
     chars = [int(c) for c in o.chars.split(',')]
     variants = [('base', o.assets)]
     if o.mod_assets and os.path.isdir(o.mod_assets): variants.append(('mod', o.mod_assets))
-    for w in map(int, o.telas.split(',')):
-        for label, asset_root in variants:
-            res = os.path.join(o.saida, 'res%d-%s' % (w, label))
-            if not o.so_codigo:
-                shutil.rmtree(res, ignore_errors=True)
-                mod_font = font if label == 'base' else ''
-                recursos.generate(asset_root, res, w, chars, mod_font, o.gcc)
-            jar = os.path.join(o.saida, 'TapBattle-%d-%s.jar' % (w, label))
-            midname = 'Tap Battle' + (' Mod' if label == 'mod' else '')
-            man = 'MIDlet-Name: %s\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: %s, /icon.png, Tcb\n' % (midname, midname) + 'MicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n' + PERMISSOES
-            with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-                z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n' + man, zipfile.ZIP_DEFLATED)
-                for f in sorted(glob.glob(os.path.join(app, '*.class'))):
-                    with open(f, 'rb') as h: z.writestr(os.path.basename(f), cldc(h.read()), zipfile.ZIP_DEFLATED)
-                for root, _, files in os.walk(res):
-                    for f in sorted(files): z.write(os.path.join(root, f), os.path.relpath(os.path.join(root, f), res).replace('\\','/'))
-            with open(jar[:-1] + 'd', 'w', newline='\n') as f:
-                f.write(man + 'MIDlet-Jar-URL: %s\nMIDlet-Jar-Size: %d\n' % (os.path.basename(jar), os.path.getsize(jar)))
-            print(jar, os.path.getsize(jar) // 1024, 'KB')
+    # Dump/ (texto do modo Dump do jogo) vira .pac antes de gerar os recursos;
+    # sem Dump, a pasta devolvida e a propria.
+    prepared, cleanups = {}, []
+    for label, asset_root in variants:
+        # Sem a pasta (--so-codigo com um nome qualquer) nao ha Dump para compilar.
+        view, cleanup = (pac_tool.prepare_assets(asset_root, o.pac_tool)
+                         if os.path.isdir(asset_root) else (asset_root, lambda: None))
+        prepared[label] = view
+        cleanups.append(cleanup)
+    try:
+        for w in map(int, o.telas.split(',')):
+            for label, _ in variants:
+                asset_root = prepared[label]
+                res = os.path.join(o.saida, 'res%d-%s' % (w, label))
+                if not o.so_codigo:
+                    shutil.rmtree(res, ignore_errors=True)
+                    mod_font = font if label == 'base' else ''
+                    recursos.generate(asset_root, res, w, chars, mod_font, o.gcc)
+                jar = os.path.join(o.saida, 'TapBattle-%d-%s.jar' % (w, label))
+                midname = 'Tap Battle' + (' Mod' if label == 'mod' else '')
+                man = 'MIDlet-Name: %s\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: %s, /icon.png, Tcb\n' % (midname, midname) + 'MicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n' + PERMISSOES
+                with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+                    z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n' + man, zipfile.ZIP_DEFLATED)
+                    for f in sorted(glob.glob(os.path.join(app, '*.class'))):
+                        with open(f, 'rb') as h: z.writestr(os.path.basename(f), cldc(h.read()), zipfile.ZIP_DEFLATED)
+                    for root, _, files in os.walk(res):
+                        for f in sorted(files): z.write(os.path.join(root, f), os.path.relpath(os.path.join(root, f), res).replace('\\','/'))
+                with open(jar[:-1] + 'd', 'w', newline='\n') as f:
+                    f.write(man + 'MIDlet-Jar-URL: %s\nMIDlet-Jar-Size: %d\n' % (os.path.basename(jar), os.path.getsize(jar)))
+                print(jar, os.path.getsize(jar) // 1024, 'KB')
+    finally:
+        for cleanup in cleanups:
+            cleanup()
 
 
 if __name__ == '__main__':

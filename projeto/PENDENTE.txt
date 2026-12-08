@@ -3,6 +3,16 @@ PENDENTE - estado em 2026-12-03 (nada foi commitado)
 
 FEITO NESTA SESSAO (compila no PC; falta testar no aparelho onde indicado)
 --------------------------------------------------------------------------
+2026-12-08 - PacTool + modo Dump do gamedata + link do iOS 3 (ver CHANGES_rodada13.md)
+--------------------------------------------------------------------------
+- PacTool.jar (Tools/pac_tool): PacBuilder/PacExtractor do jogo sem Android (build/pack/dump/dumpall/buildall/check).
+  Montadores javame e javame-m3g compilam a pasta Dump/ dos mods (--pac-tool, Tools/pac_tool.py, preparar_dump.py).
+  CI: job javame compila o jar e roda Tools/test_pac_tool.py.
+- Modo Dump: Compiler.loadSpecial compila sempre + fallback para o .pac; BinExtractor confere o BIN inteiro e cai em $RAW.
+  PORT_C/Compiler.c e PORT_C/BinExtractor.c sincronizados (overrides em Tools/overrides/BinExtractor.c).
+  FALTA TESTAR: app Android com o modo Dump ligado abrindo o gamedata (antes ficava com as tabelas vazias).
+- iOS 3: _memset_pattern16 (libsystem_platform.tbd + definicao em ios3_main.m). FALTA: rodar o job ios3 no CI.
+
 1. 3DS GPU (render quebrado / de ponta-cabeca)
    - platforms/3ds-gpu/vshader.v.pica: cor do vertice chegava 0..255 sem normalizar -> agora multiplica por 1/255
      (alfa parcial virava opaco = "quebrado").

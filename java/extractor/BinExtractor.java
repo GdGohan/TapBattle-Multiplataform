@@ -81,35 +81,76 @@ public class BinExtractor {
         String ext = (pastaFixa == 0 || pastaFixa == 3) ? ".dac.txt" : ".bin.txt";
         File outFile = new File(outDir, fileName + ext);
 
-        // Usando BufferedWriter puro para controlar exatamente cada quebra de linha
-        try (BufferedWriter w = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(outFile), StandardCharsets.UTF_8))) {
-            w.write("BIN_CNV_ {$COUNT: " + count + ",\n");
-
-            for (int i = 0; i < count; i++) {
-                int start = Math.max(0, Math.min(offsets[i], data.length));
-                int end = Math.max(start, Math.min(offsets[i + 1], data.length));
-                int size = end - start;
-
-                w.write("   $HDAT_" + i + ":{$info:{$COL: " + cols[i] + ", $ROW: " + rows[
-                        i] + ", $SZ: &" + String.format("%08X", size) + "},\n");
-
-                if (size > 0) {
-                    byte[] block = new byte[size];
-                    System.arraycopy(data, start, block, 0, size);
-                    if (isSkipped(name, i)) {
-                        w.write("      // Desligado em BinExtractor.SKIP_HDATS — bytes originais, sem o extractor detalhado.\n");
-                        writeRaw(w, block, cols[i]);
-                    } else {
-                        writeVerifiedBlock(w, block, pastaFixa, i, cols[i], rows[i], size);
-                    }
-                } else {
-                    w.write("      $RAW:null\n");
-                }
-                w.write("   },\n");
+        // Gera o texto detalhado e confere o ARQUIVO INTEIRO compilado de volta
+        // (não só bloco a bloco): se a tabela de posições ou algum formato
+        // detalhado não reproduzir os bytes exatos, refaz tudo em $RAW, que é
+        // sempre identidade. É o que garante que o Dump do gamedata/text00
+        // compile e o jogo leia exatamente o mesmo BIN.
+        String text = buildText(data, count, offsets, cols, rows, pastaFixa, name, false);
+        if (!roundTrips(text, data)) {
+            String raw = buildText(data, count, offsets, cols, rows, pastaFixa, name, true);
+            if (roundTrips(raw, data)) {
+                text = "// O formato detalhado deste BIN não volta byte a byte: gravado só em $RAW.\n" + raw;
+            } else {
+                // Último recurso (ex.: offsets fora de ordem, ou folga na tabela
+                // antes do primeiro bloco, que o formato do Dump não guarda):
+                // ainda é o dado cru. Avisa, porque o build deste Dump vai divergir.
+                System.err.println("BinExtractor: o BIN de " + fileName + " (" + name
+                        + ") não volta byte a byte; gravado em $RAW");
+                text = raw;
             }
-            w.write("}");
+        }
+
+        try (BufferedWriter w = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(outFile), StandardCharsets.UTF_8))) {
+            w.write(text);
             w.flush();
         }
+    }
+
+    /** @return true se compilar este texto devolve exatamente os mesmos bytes. */
+    private static boolean roundTrips(String text, byte[] data) {
+        try {
+            return Arrays.equals(BinBuilder.build(text), data);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Texto do BIN inteiro; {@code rawOnly} grava todos os HDATs em $RAW. */
+    private static String buildText(byte[] data, int count, int[] offsets, int[] cols, int[] rows,
+                                    int pastaFixa, String name, boolean rawOnly) throws IOException {
+        StringWriter sw = new StringWriter();
+        // BufferedWriter puro para controlar exatamente cada quebra de linha
+        BufferedWriter w = new BufferedWriter(sw);
+        w.write("BIN_CNV_ {$COUNT: " + count + ",\n");
+
+        for (int i = 0; i < count; i++) {
+            int start = Math.max(0, Math.min(offsets[i], data.length));
+            int end = Math.max(start, Math.min(offsets[i + 1], data.length));
+            int size = end - start;
+
+            w.write("   $HDAT_" + i + ":{$info:{$COL: " + cols[i] + ", $ROW: " + rows[
+                    i] + ", $SZ: &" + String.format("%08X", size) + "},\n");
+
+            if (size > 0) {
+                byte[] block = new byte[size];
+                System.arraycopy(data, start, block, 0, size);
+                if (rawOnly) {
+                    writeRaw(w, block, cols[i]);
+                } else if (isSkipped(name, i)) {
+                    w.write("      // Desligado em BinExtractor.SKIP_HDATS — bytes originais, sem o extractor detalhado.\n");
+                    writeRaw(w, block, cols[i]);
+                } else {
+                    writeVerifiedBlock(w, block, pastaFixa, i, cols[i], rows[i], size);
+                }
+            } else {
+                w.write("      $RAW:null\n");
+            }
+            w.write("   },\n");
+        }
+        w.write("}");
+        w.flush();
+        return sw.toString();
     }
 
     /** true se o HDAT {@code hdat} deste pack (nome em minúsculas, com ".pac") está em SKIP_HDATS. */

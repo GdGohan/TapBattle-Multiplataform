@@ -1013,6 +1013,15 @@ jobs:
 
       - run: pip install pillow
 
+      # PacTool.jar: PacBuilder + RealPacBuilder + PacExtractor sem Android. Os
+      # montadores JavaME compilam a pasta Dump/ dos mods com ele (o Dump é
+      # texto-fonte; sem o jar só dá para usar .pac pronto).
+      - name: Compilar o PacTool (builder de .pac)
+        run: python3 projeto/Tools/pac_tool/build.py
+
+      - name: Teste do PacTool (PAC sintético -> dump -> build)
+        run: python3 projeto/Tools/test_pac_tool.py
+
       - name: Compilar codigo Java
         run: |
           mkdir -p /tmp/jm/pc /tmp/jm/app

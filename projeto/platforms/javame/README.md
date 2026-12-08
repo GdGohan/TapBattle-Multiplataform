@@ -15,6 +15,39 @@ Precisa de Python com Pillow, um JDK (8 a 25) e a pasta `assets` do jogo. O JAR 
 
 O montador aceita `--mod-assets caminho/para/assets-do-mod`. Assim ele gera variantes independentes `*-base.jar`/`*-mod.jar` (e os respectivos `.jad`); o JAR base nunca referencia recursos do mod.
 
+### Mods com `.pac` prontos (sem Dump)
+
+Um mod que traz os `.pac` direto em `assets/` (sem `Dump/`) funciona como sempre: os arquivos são lidos como
+estão e não precisam do PacTool.jar. Dump é opcional pack a pack — pode misturar `gamedata.pac` pronto com
+`Dump/char00/` para editar um personagem. Se houver `.pac` e `Dump/` com o **mesmo nome**, vale o Dump (igual ao
+jogo, que compila o Dump e ignora o `.pac`), com um aviso.
+
+### Mods com a pasta `Dump/` (modo Dump do jogo)
+
+Um mod pode trazer os dados no formato que o modo Dump do jogo grava, em vez de `.pac` prontos:
+
+```
+meu-mod/assets/Dump/gamedata/000.cnv.txt, 000.dac.txt
+meu-mod/assets/Dump/char00/000.bin.txt, 000.png
+```
+
+Esses arquivos são texto-fonte: quem compila para binário é o `PacBuilder` do jogo. Aqui quem compila é o **PacTool.jar**
+(o mesmo código de `java/builder` + `java/extractor`, sem Android), gerado com:
+
+    python projeto/Tools/pac_tool/build.py          # precisa de um JDK; cria projeto/Tools/pac_tool/build/PacTool.jar
+
+Com o jar no lugar, `montar.py` compila o `Dump/` sozinho (o `--mod-assets` e a pasta base passam pelo mesmo caminho) e
+uma vista temporária de `assets/` leva os `.pac` gerados aos recursos; a pasta original não é alterada. Para apontar outro
+jar, use `--pac-tool caminho/PacTool.jar` ou `$PAC_TOOL`.
+
+Para conferir um mod antes de montar, ou converter uma pasta de Dump isolada:
+
+    python projeto/platforms/javame/preparar_dump.py --assets-root Mods --output-root build-mods
+    java -jar projeto/Tools/pac_tool/build/PacTool.jar check caminho/gamedata.pac
+
+Sem o jar, só Dump **já binário** é aceito; com texto, o montador para e diz como compilar. Detalhes em
+[`../../Tools/pac_tool/README.md`](../../Tools/pac_tool/README.md).
+
 O resultado fica em `build-javame`:
 
 | Arquivo | Tela do celular | Tamanho |

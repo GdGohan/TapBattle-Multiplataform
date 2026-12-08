@@ -24,36 +24,18 @@ Compiler *Compiler_new(void) {
 
 /* completo: 0 TODO */
 void Compiler_waitForExtraction(Compiler *self, const char * pacName) {
-    File * pacFile = File_new2(Compiler_MainPath, J2C_concat(pacName, ".pac"));
-    int32_t attempts = 0;
-    int64_t lastSize = (-1);
-    while (((!File_exists(pacFile)) || (File_length(pacFile) == 0))) {
+    File * folder = File_new2(J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
+    for (int32_t attempts = 0; (attempts < 50); (attempts++)) {
         {
-        if ((attempts >= 50)) {
+        const char * * children = File_list(folder);
+        if (((File_isDirectory(folder) && (children != NULL)) && (J2C_ALEN(children) > 0))) {
             return;
         }
         /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
         Thread_sleep(100);
-        (attempts++);
         }
     }
-    (attempts = 0);
-    while ((attempts < 30)) {
-        {
-        int64_t currentSize = File_length(pacFile);
-        if (((currentSize > 0) && (currentSize == lastSize))) {
-            {
-            /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-            Thread_sleep(200);
-            return;
-            }
-        }
-        (lastSize = currentSize);
-        /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-        Thread_sleep(100);
-        (attempts++);
-        }
-    }
+    LogUtil_log(J2C_concat(J2C_concat(J2C_concat("Compiler: a extração de ", pacName), ".pac não gerou arquivos em "), File_getAbsolutePath(folder)));
 }
 
 /* completo: 0 TODO */
@@ -231,27 +213,21 @@ GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pa
             } else {
                 {
                 DumpMigrator_migrateIfNeeded(projectFolder, pacName);
+                Compiler_cleanProjectFolder(self, J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
                 }
             }
-
-            /*
-             * A pasta pode ter acabado de ser extraida ou ja existir.
-             * Em ambos os casos, os arquivos textuais do Dump precisam ser
-             * compilados antes de GameData_InitFromFolder() tentar carrega-los.
-             * Antes, a compilacao acontecia somente no ramo em que a pasta ja
-             * existia, fazendo a primeira inicializacao ignorar os .txt.
-             */
-            if ((!File_isDirectory(projectFolder))) {
-                LogUtil_log(J2C_concat("Compiler.loadSpecial: pasta Dump nao encontrada: ", File_getAbsolutePath(projectFolder)));
-                J2C_ex_pop(&j2c_tf1);
-                return NULL;
-            }
-            Compiler_cleanProjectFolder(self, J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
             PacBuilder_build__0(File_getAbsolutePath(projectFolder));
-            if ((!GameData_InitFromFolder(self, gw, projectFolder, cnvType))) {
-                LogUtil_log(J2C_concat("Compiler.loadSpecial: falha ao carregar Dump de ", pacName));
-                J2C_ex_pop(&j2c_tf1);
-                return NULL;
+            bool ok = GameData_InitFromFolder(self, gw, projectFolder, cnvType);
+            if (((!ok) || (self->piGameData == NULL))) {
+                {
+                File * pacFile = File_new2(Compiler_MainPath, J2C_concat(pacName, ".pac"));
+                if (File_isFile(pacFile)) {
+                    {
+                    LogUtil_log(J2C_concat(J2C_concat("Compiler.loadSpecial: o Dump de ", pacName), " não carregou; usando o .pac original"));
+                    j2c_virt_Init_4_GlobalWork_byteArr_int_int((void *)(self), gw, Compiler_readFullFile(self, pacFile), cnvType, loadFilter);
+                    }
+                }
+                }
             }
             GameData * j2c_return_2 = self;
             J2C_ex_pop(&j2c_tf1);
