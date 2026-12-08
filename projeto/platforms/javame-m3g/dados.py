@@ -77,9 +77,16 @@ class Data:
                     u = bytes([a, b]).decode('cp932', 'replace')
                     f.write(struct.pack('>H', ord(u) if len(u) == 1 and ord(u) != 0xFFFD else 32))
 
-    def icon(self):                                             # o mesmo icone da versao reduzida: logo sobre o cenario 0
-        bg = recursos.stage(os.path.join(self.a, 'back00.pac'), .5).resize((48, 48)).convert('RGBA')
-        t = recursos.Pac(os.path.join(self.a, 'select0.pac')).tex[1]
+    def icon(self, fallback=None):                              # usa assets base se o mod nao substituir o cenario/logo
+        source = self.a
+        required = ('back00.pac', 'select0.pac')
+        if not all(os.path.isfile(os.path.join(source, n)) for n in required):
+            if fallback and all(os.path.isfile(os.path.join(fallback, n)) for n in required):
+                source = fallback
+            else:
+                raise FileNotFoundError('icon.png requer back00.pac e select0.pac nos assets do mod ou nos assets base')
+        bg = recursos.stage(os.path.join(source, 'back00.pac'), .5).resize((48, 48)).convert('RGBA')
+        t = recursos.Pac(os.path.join(source, 'select0.pac')).tex[1]
         t = t.crop(t.getbbox())
         bg.alpha_composite(recursos.shrink(t, 48 / t.width), (0, 2))
         bg.convert('RGB').quantize(64).save(os.path.join(self.out, 'icon.png'), optimize=True)

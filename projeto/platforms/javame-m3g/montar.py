@@ -76,7 +76,7 @@ def main():
             names.append(f)
         d = dados.Data(asset_root, res, o.escala)
         d.run(names)
-        d.icon()
+        d.icon(o.assets if asset_root != o.assets else None)
         if o.gcc: d.sounds(o.gcc)
       jar, bad = os.path.join(o.saida, 'TapBattle-M3G-%s.jar' % label), []
       man = 'MIDlet-Name: Tap Battle M3G\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: GdGohan\nMIDlet-Icon: /icon.png\nMIDlet-1: Tap Battle, /icon.png, Jogo\nMicroEdition-Configuration: CLDC-1.1\nMicroEdition-Profile: MIDP-2.0\n' + base.PERMISSOES

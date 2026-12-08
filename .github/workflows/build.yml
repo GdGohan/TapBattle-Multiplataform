@@ -320,6 +320,37 @@ jobs:
           name: TCB-assets-pc
           path: /tmp/g
           if-no-files-found: error
+          
+      - name: Preparar assets originais dos mods para PC
+        run: |
+          mkdir -p /tmp/g/mods-pc/Mods
+
+          if [ -d /tmp/g/assets/Mods ]; then
+            cp -a /tmp/g/assets/Mods/. /tmp/g/mods-pc/Mods/
+          fi
+
+          echo "Mods disponíveis para PC:"
+          find /tmp/g/mods-pc/Mods -maxdepth 3 -type f | sort
+
+          # Cada mod precisa preservar sua estrutura:
+          # Mods/<id>/mod.ini
+          # Mods/<id>/mod_icon.png
+          # Mods/<id>/assets/...
+
+          for mod in /tmp/g/mods-pc/Mods/*; do
+            [ -d "$mod" ] || continue
+            [ -d "$mod/assets" ] || {
+              echo "::warning::Mod sem subpasta assets: $(basename "$mod")"
+              continue
+            }
+          done
+
+      - name: Publicar assets dos mods para PC
+        uses: actions/upload-artifact@v4
+        with:
+          name: TCB-mods-pc
+          path: /tmp/g/mods-pc/Mods/
+          if-no-files-found: error
 
   assets-convert:
     needs: assets
@@ -961,37 +992,43 @@ jobs:
           name: TCB-Dreamcast-CDI-${{ matrix.gl }}
           path: TapBattle-DC.cdi
 
-  # JavaME (MIDP 2.0 / CLDC 1.1): celulares antigos com Java e J2ME Loader no Android.
-  # Duas versoes: a reduzida (platforms/javame) e o jogo original em M3G (platforms/javame-m3g).
-  # Sempre compila o codigo Java (pc/ e src/) para pegar erros; so monta os .jar/.jad (que levam dados do jogo)
-  # quando o workflow e disparado com assets_zip_url.
+  # JavaME (MIDP 2.0 / CLDC 1.1): quatro variantes, incluindo mods com Dump extraído.
   javame:
     needs: assets
-    if: ${{ !cancelled() }}                    # roda mesmo sem assets_zip_url (so a verificacao de compilacao)
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     continue-on-error: true
+
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"                   # javac --release 8 (montar.py) funciona do JDK 8 ao 25
+          java-version: "17"
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - run: pip install pillow
 
-      - name: Compilar o codigo Java (sem assets)
+      - name: Compilar codigo Java
         run: |
           mkdir -p /tmp/jm/pc /tmp/jm/app
-          javac --release 8 -g:none -encoding UTF-8 -Xlint:-options -d /tmp/jm/pc projeto/platforms/javame/pc/*.java projeto/platforms/rede-jme/pc/*.java
-          javac --release 8 -g:none -encoding UTF-8 -Xlint:-options -cp /tmp/jm/pc -d /tmp/jm/app projeto/platforms/javame/src/*.java projeto/platforms/rede-jme/*.java
-          ls /tmp/jm/app | head -20
+          javac --release 8 -g:none -encoding UTF-8 \
+            -Xlint:-options -d /tmp/jm/pc \
+            projeto/platforms/javame/pc/*.java \
+            projeto/platforms/rede-jme/pc/*.java
+          javac --release 8 -g:none -encoding UTF-8 \
+            -Xlint:-options -cp /tmp/jm/pc -d /tmp/jm/app \
+            projeto/platforms/javame/src/*.java \
+            projeto/platforms/rede-jme/*.java
 
-      - name: Compilar e verificar a versao M3G (sem assets)
-        run: python3 projeto/platforms/javame-m3g/montar.py nenhum --so-codigo --saida /tmp/m3g
+      - name: Verificar versao M3G
+        run: |
+          python3 projeto/platforms/javame-m3g/montar.py \
+            nenhum --so-codigo --saida /tmp/m3g
 
       - name: Baixar assets
         if: ${{ needs.assets.result == 'success' }}
@@ -1000,35 +1037,111 @@ jobs:
           name: TCB-assets-pc
           path: /tmp/in
 
-      - name: Montar os .jar/.jad (240, 176 e 128)
+      - name: Preparar assets e Dump dos mods
         if: ${{ needs.assets.result == 'success' }}
         run: |
-          FONT=""; [ -f /tmp/in/font.ttf ] && FONT="--font /tmp/in/font.ttf"
-          MOD=""; CAND="$(find /tmp/in/assets/Mods -mindepth 1 -maxdepth 2 -type f -name gamedata.pac -printf '%h\n' 2>/dev/null | head -1)"; [ -n "$CAND" ] && MOD="--mod-assets $CAND"
-          python3 projeto/platforms/javame/montar.py /tmp/in/assets $FONT $MOD --saida build-javame --gcc "$(command -v gcc)"
-          ls -la build-javame/*.jar build-javame/*.jad
+          set -euo pipefail
+          mkdir -p /tmp/javame-mods
+          python3 projeto/platforms/javame/preparar_dump.py \
+            --assets-root /tmp/in/assets/Mods \
+            --output-root /tmp/javame-mods \
+            --report /tmp/javame-dump-report.txt
+          cat /tmp/javame-dump-report.txt
 
-      - name: Montar a versao M3G (jogo original, MIDP 2.0 + JSR-184)
+      - name: Montar JavaME - Assets base
         if: ${{ needs.assets.result == 'success' }}
         run: |
-          MOD=""; CAND="$(find /tmp/in/assets/Mods -mindepth 1 -maxdepth 2 -type f -name gamedata.pac -printf '%h\n' 2>/dev/null | head -1)"; [ -n "$CAND" ] && MOD="--mod-assets $CAND"
-          python3 projeto/platforms/javame-m3g/montar.py /tmp/in/assets --cartas $MOD --saida build-javame-m3g --gcc "$(command -v gcc)"
-          ls -la build-javame-m3g/*.jar build-javame-m3g/*.jad
+          FONT=""
+          [ -f /tmp/in/font.ttf ] && FONT="--font /tmp/in/font.ttf"
+          python3 projeto/platforms/javame/montar.py \
+            /tmp/in/assets $FONT \
+            --saida build-javame-assets \
+            --gcc "$(command -v gcc)"
+          ls -la build-javame-assets/
+
+      - name: Montar JavaME - Mods
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          set -euo pipefail
+          FONT=""
+          [ -f /tmp/in/font.ttf ] && FONT="--font /tmp/in/font.ttf"
+          mkdir -p build-javame-mods
+          shopt -s nullglob
+          for MOD_ASSETS in /tmp/javame-mods/*; do
+            [ -d "$MOD_ASSETS" ] || continue
+            ID="$(basename "$MOD_ASSETS")"
+            echo "Montando mod JavaME: $ID"
+            mkdir -p "build-javame-mods/$ID"
+            python3 projeto/platforms/javame/montar.py \
+              /tmp/in/assets $FONT \
+              --mod-assets "$MOD_ASSETS" \
+              --saida "build-javame-mods/$ID" \
+              --gcc "$(command -v gcc)"
+            # Cada chamada gera também a base. Remova-a daqui: a base tem
+            # seu próprio artefato, e esta pasta deve conter somente o mod.
+            rm -f "build-javame-mods/$ID/"*-base.jar \
+                  "build-javame-mods/$ID/"*-base.jad
+            test -n "$(find "build-javame-mods/$ID" -type f -name '*-mod.jar' -print -quit)"
+          done
+
+      - name: Montar JavaME M3G - Assets base
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          python3 projeto/platforms/javame-m3g/montar.py \
+            /tmp/in/assets --cartas \
+            --saida build-javame-m3g-assets \
+            --gcc "$(command -v gcc)"
+          ls -la build-javame-m3g-assets/
+
+      - name: Montar JavaME M3G - Mods
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          set -euo pipefail
+          mkdir -p build-javame-m3g-mods
+          shopt -s nullglob
+          for MOD_ASSETS in /tmp/javame-mods/*; do
+            [ -d "$MOD_ASSETS" ] || continue
+            ID="$(basename "$MOD_ASSETS")"
+            echo "Montando mod JavaME M3G: $ID"
+            mkdir -p "build-javame-m3g-mods/$ID"
+            python3 projeto/platforms/javame-m3g/montar.py \
+              /tmp/in/assets --cartas \
+              --mod-assets "$MOD_ASSETS" \
+              --saida "build-javame-m3g-mods/$ID" \
+              --gcc "$(command -v gcc)"
+            rm -f "build-javame-m3g-mods/$ID/"*-base.jar \
+                  "build-javame-m3g-mods/$ID/"*-base.jad
+            test -n "$(find "build-javame-m3g-mods/$ID" -type f -name '*-mod.jar' -print -quit)"
+          done
 
       - uses: actions/upload-artifact@v4
         if: ${{ needs.assets.result == 'success' }}
         with:
-          name: TCB-JavaME
+          name: TCB-JavaME-Assets
           path: |
-            build-javame/*.jar
-            build-javame/*.jad
+            build-javame-assets/*.jar
+            build-javame-assets/*.jad
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
         if: ${{ needs.assets.result == 'success' }}
         with:
-          name: TCB-JavaME-M3G
+          name: TCB-JavaME-Mods
+          path: build-javame-mods/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ needs.assets.result == 'success' }}
+        with:
+          name: TCB-JavaME-M3G-Assets
           path: |
-            build-javame-m3g/*.jar
-            build-javame-m3g/*.jad
+            build-javame-m3g-assets/*.jar
+            build-javame-m3g-assets/*.jad
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ needs.assets.result == 'success' }}
+        with:
+          name: TCB-JavaME-M3G-Mods
+          path: build-javame-m3g-mods/
           if-no-files-found: error
