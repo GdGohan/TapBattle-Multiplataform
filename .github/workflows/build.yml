@@ -970,6 +970,7 @@ jobs:
       matrix:
         gl: [gles2, gles1]
     steps:
+      - uses: actions/checkout@v4          # projeto/Tools/prepare_disc_roots.sh
       - uses: actions/download-artifact@v4
         with:
           name: TCB-PS2-${{ matrix.gl }}
@@ -1046,6 +1047,7 @@ jobs:
       matrix:
         gl: [gles2, gles1]
     steps:
+      - uses: actions/checkout@v4          # projeto/Tools/prepare_disc_roots.sh      
       - uses: actions/download-artifact@v4
         with:
           name: TCB-Dreamcast-${{ matrix.gl }}
