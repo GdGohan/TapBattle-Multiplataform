@@ -87,8 +87,29 @@ def is_textual_bin(path):
     return head[p:p + 8] == b'BIN_CNV_'
 
 
-def build_all(dump_dir, out_dir, jar):
-    """Compila cada subpasta de Dump (gamedata, char00, ...) para out_dir/<nome>.pac."""
+def fill_from_base(dump_root, base_assets, jar):
+    """Completa cada pack do Dump com os segmentos que faltam, vindos do .pac de mesmo nome
+    em base_assets (mesma regra do Compiler.loadSpecial do jogo: so os ausentes sao criados)."""
+    if not base_assets or not os.path.isdir(base_assets):
+        return
+    pacs = {f.lower(): f for f in os.listdir(base_assets) if f.lower().endswith('.pac')}
+    for name in sorted(os.listdir(dump_root)):
+        if not os.path.isdir(os.path.join(dump_root, name)):
+            continue
+        src = pacs.get(name.lower() + '.pac')
+        if not src:
+            continue
+        with tempfile.TemporaryDirectory(prefix='tcb-fill-') as t:
+            tmp_pac = os.path.join(t, name + '.pac')   # o nome do pac tem de bater com a pasta do pack
+            shutil.copyfile(os.path.join(base_assets, src), tmp_pac)
+            run(jar, 'fill', tmp_pac, dump_root)
+
+
+def build_all(dump_dir, out_dir, jar, base_assets=''):
+    """Compila cada subpasta de Dump (gamedata, char00, ...) para out_dir/<nome>.pac.
+
+    base_assets: pasta com os .pac do jogo base. Um Dump de mod costuma ter so o que foi
+    editado; o que falta (imagens, por exemplo) vem do .pac base, como no jogo."""
     # PacBuilder compila texto quando o arquivo termina em .bin.txt. Alguns
     # mods distribuem o mesmo BIN_CNV_ textual como *.bin. Regra (igual ao Java):
     #  - .bin textual sem .bin.txt ao lado: vira .bin.txt (é a fonte);
@@ -110,6 +131,7 @@ def build_all(dump_dir, out_dir, jar):
                     os.remove(path)
                 else:
                     os.replace(path, target)
+        fill_from_base(normalized, base_assets, jar)
         run(jar, 'buildall', normalized, out_dir)
 
 

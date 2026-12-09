@@ -2,7 +2,7 @@
 """Monta o jogo para celulares com Java (MIDP 2.0 / CLDC 1.1).
 Uso: python montar.py <pasta assets do jogo> [--telas 240,176,128] [--chars 0,1,2...] [--saida build-javame] [--jdk pasta] [--gcc gcc]
 Se a pasta tiver Dump/ (modo Dump do jogo), os .pac sao compilados antes pelo PacTool.jar (--pac-tool)."""
-import argparse, glob, os, shutil, struct, subprocess, sys, zipfile
+import argparse, glob, os, shutil, struct, subprocess, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -128,6 +128,32 @@ def cldc(d):
     return struct.pack('>IHHH', 0xCAFEBABE, 0, 47, len(pool)) + head + out
 
 
+def link_tree(src, dst):
+    """Hardlinks (ou copia) de src dentro de dst; o arquivo ja existente em dst e removido antes,
+    para nunca escrever atraves de um link que aponte para a origem."""
+    for root, _, files in os.walk(src):
+        out = os.path.normpath(os.path.join(dst, os.path.relpath(root, src)))
+        os.makedirs(out, exist_ok=True)
+        for f in files:
+            d = os.path.join(out, f)
+            if os.path.lexists(d):
+                os.unlink(d)
+            try:
+                os.link(os.path.join(root, f), d)
+            except OSError:
+                shutil.copy2(os.path.join(root, f), d)
+
+
+def merge_over(base_dir, mod_dir):
+    """(pasta, cleanup): assets do jogo base com os do mod por cima. Como no jogo, o que o mod
+    nao traz (back00.pac, char*.pac, sons...) vem da base."""
+    work = tempfile.mkdtemp(prefix='tcb-javame-merge-')
+    merged = os.path.join(work, 'assets')
+    link_tree(base_dir, merged)
+    link_tree(mod_dir, merged)
+    return merged, lambda: shutil.rmtree(work, ignore_errors=True)
+
+
 PERMISSOES = 'MIDlet-Permissions-Opt: ' + ', '.join('javax.microedition.io.Connector.' + p for p in ('bluetooth.client', 'bluetooth.server', 'socket', 'serversocket')) + '\n'
 
 
@@ -168,6 +194,10 @@ def main():
                          if os.path.isdir(asset_root) else (asset_root, lambda: None))
         prepared[label] = view
         cleanups.append(cleanup)
+        if label == 'mod' and os.path.isdir(view):
+            view, cleanup = merge_over(prepared['base'], view)
+            prepared[label] = view
+            cleanups.append(cleanup)
     try:
         for w in map(int, o.telas.split(',')):
             for label, _ in variants:

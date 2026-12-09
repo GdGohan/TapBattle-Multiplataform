@@ -57,7 +57,7 @@ def find_dump(parent):
     return None
 
 
-def prepare_one(mod_dir, out_dir, jar, log):
+def prepare_one(mod_dir, out_dir, jar, log, base_assets=''):
     assets = mod_dir / 'assets'
     if not assets.is_dir():
         # Algumas distribuições já colocam o conteúdo diretamente em Mods/<id>.
@@ -101,7 +101,7 @@ def prepare_one(mod_dir, out_dir, jar, log):
             tmp = Path(work) / str(i)
             tmp.mkdir()
             if jar:
-                pac_tool.build_all(str(dump), str(tmp), jar)
+                pac_tool.build_all(str(dump), str(tmp), jar, base_assets)
             elif pac_tool.has_text_sources(str(dump)):
                 raise RuntimeError(
                     'Dump com fonte textual e sem PacTool.jar: compile com '
@@ -123,10 +123,14 @@ def main():
     ap.add_argument('--output-root', required=True)
     ap.add_argument('--pac-tool', default='',
                     help='caminho do PacTool.jar (padrao: $PAC_TOOL ou o build do repositorio)')
+    ap.add_argument('--base-assets', default='',
+                    help='assets do jogo base, que completam o Dump incompleto do mod '
+                         '(padrao: a pasta pai de --assets-root, ou seja assets/ quando for assets/Mods)')
     ap.add_argument('--report', default='')
     a = ap.parse_args()
 
     root, output = Path(a.assets_root), Path(a.output_root)
+    base_assets = a.base_assets or str(root.resolve().parent)
     if not root.is_dir():
         ap.error('pasta Mods nao encontrada: ' + str(root))
     jar = pac_tool.find_jar(a.pac_tool)
@@ -147,7 +151,7 @@ def main():
         target = output / mod.name
         lines = []
         try:
-            made = prepare_one(mod, target, jar, lines)
+            made = prepare_one(mod, target, jar, lines, base_assets)
         except Exception as exc:
             print('ERRO no mod %s: %s' % (mod.name, exc), file=sys.stderr)
             shutil.rmtree(str(target), ignore_errors=True)
