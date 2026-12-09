@@ -26,7 +26,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # java/ fica dentro de projeto/ (HERE = projeto/Tools/pac_tool). Caminho relativo a
 # esta pasta: funciona no layout do repositório git (raiz > projeto/) e no ZIP do projeto.
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-JAVA = os.path.join(ROOT, 'java')
+
+
+def find_java_dir():
+    """Acha a pasta java/: projeto/java (ZIP do projeto) ou <raiz do repo>/java (git)."""
+    for base in (ROOT, os.path.dirname(ROOT)):
+        cand = os.path.join(base, 'java')
+        if os.path.isdir(os.path.join(cand, 'builder')):
+            return cand
+    sys.exit('pasta java/ (com builder/) nao encontrada em %s nem em %s'
+             % (ROOT, os.path.dirname(ROOT)))
+
+
+JAVA = find_java_dir()
 DEFAULT_JAR = os.path.join(HERE, 'build', 'PacTool.jar')
 
 PACKAGE_RE = re.compile(r'^\s*package\s+([\w.]+)\s*;', re.M)

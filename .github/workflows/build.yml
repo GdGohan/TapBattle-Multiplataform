@@ -905,7 +905,8 @@ jobs:
           test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
           test -x "$DEVKITPRO/tools/bin/ndstool"
           "$DEVKITARM/bin/arm-none-eabi-gcc" --version
-          "$DEVKITPRO/tools/bin/ndstool" --version
+          # ndstool 2.3.1 nao tem --version: sem argumentos ele imprime o banner e sai com codigo != 0
+          "$DEVKITPRO/tools/bin/ndstool" 2>&1 | head -n 1 || true
 
       - name: Compilar
         run: |
