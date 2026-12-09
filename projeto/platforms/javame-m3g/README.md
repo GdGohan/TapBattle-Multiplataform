@@ -39,7 +39,7 @@ No GitHub, o job `javame` sempre compila e verifica o código. O JAR só sai qua
 
 | Opção | Efeito |
 |---|---|
-| `--chars 0,4,5` | só esses lutadores, para um JAR menor |
+| `--chars 0,4,5` | só esses lutadores, para um JAR menor (sem a opção, entram todos os `charNN.pac` da pasta) |
 | `--cartas` | inclui as imagens das cartas (o JAR fica bem maior) |
 | `--escala 1` | texturas inteiras, até 512; o padrão (2) usa metade e serve para qualquer celular |
 | `--so-codigo` | recompila e reaproveita os dados já convertidos |

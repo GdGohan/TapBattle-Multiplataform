@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Jogo original (motor de 2013) para celulares com MIDP 2.0, CLDC 1.1 e M3G (JSR-184).
-Uso: python montar.py <pasta assets> [--chars 0,1,2...] [--cartas] [--escala 2] [--jdk pasta]
+Uso: python montar.py <pasta assets> [--chars auto|0,1,2...] [--cartas] [--escala 2] [--jdk pasta]
 Se a pasta tiver Dump/ (modo Dump do jogo), os .pac sao compilados antes pelo PacTool.jar (--pac-tool)."""
 import argparse, glob, os, re, shutil, struct, subprocess, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,7 +41,7 @@ def check(name, d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('assets')
-    ap.add_argument('--chars', default=','.join(map(str, range(13))))
+    ap.add_argument('--chars', default='auto', help="lutadores: 'auto' (todo char*.pac da pasta, sem limite) ou lista 0,1,2,...")
     ap.add_argument('--cartas', action='store_true', help='inclui as imagens das cartas')
     ap.add_argument('--escala', type=int, default=2, help='1: texturas inteiras (512); 2: metade, que todo celular aceita')
     ap.add_argument('--saida', default=os.path.join(ROOT, 'build-javame-m3g'))
@@ -80,7 +80,7 @@ def main():
             if not o.so_codigo:
                 shutil.rmtree(res, ignore_errors=True)
                 import dados
-                chars = set(map(int, o.chars.split(',')))
+                chars = set(base.parse_chars(o.chars, asset_root))
                 names = []
                 for f in sorted(os.listdir(asset_root)):
                     m = re.fullmatch(r'([a-z_]+)(\d*)\.(pac|bin|png)', f)

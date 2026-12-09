@@ -21,7 +21,7 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
 
   private final Tcb app;
   private volatile boolean on;
-  private int k, ground, count, W, H, st, sel, tick, held, hits, mode, round, stageNo, best;
+  private int k, ground, count, W, H, st, sel, tick, held, hits, mode, round, stageNo, best, scroll;
   private int[] ids;
   private final int[] who = new int[2], wins = new int[2], loaded = {-1, -1};
   private final Image[] img = new Image[2];
@@ -61,7 +61,7 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
   private void boot() throws Exception {
     f = Font.getFont(Font.FACE_SYSTEM, Font.STYLE_BOLD, Font.SIZE_SMALL);
     DataInputStream d = in("g");
-    k = d.readShort(); ground = d.readShort(); count = d.readShort(); ids = new int[count]; for (int i = 0; i < count; i++) ids[i] = d.readByte();
+    k = d.readShort(); ground = d.readShort(); count = d.readShort(); ids = new int[count]; for (int i = 0; i < count; i++) ids[i] = d.readUnsignedByte();
     d.close();
     title = Image.createImage("/title.png"); back = Image.createImage("/st.png"); fx = Image.createImage("/fx.png"); faces = Image.createImage("/f.png");
     fxR = rects("fx"); faceR = rects("f");
@@ -120,7 +120,7 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
     } catch (Throwable e) { err = e.toString(); repaint(); }
   }
 
-  private void go(int s) { st = s; sel = 0; tick = 0; hits = 0; held = 0; }
+  private void go(int s) { st = s; sel = 0; scroll = 0; tick = 0; hits = 0; held = 0; }
 
   /** Ligacao feita ou desfeita: tratada aqui, na thread do jogo. */
   private void rede() {
@@ -289,7 +289,7 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
   protected void pointerPressed(int x, int y) {
     int m = Fight.ATK;
     if (st == MENU || st == PAUSE) { int n = st == MENU ? MENUS.length : 2, i = (y - listY(n)) / row(); if (y < listY(n) || i >= n) return; sel = i; }
-    else if (st == PICK) { int i = (y - f.getHeight() - 4) / cell() * cols() + x / cell(); if (i < 0 || i >= quantos() || x / cell() >= cols()) return; if (sel != i) { sel = i; return; } }
+    else if (st == PICK) { int i = ((y - f.getHeight() - 4) / cell() + scroll) * cols() + x / cell(); if (i < 0 || i >= quantos() || x / cell() >= cols()) return; if (sel != i) { sel = i; return; } }
     else if (st == FIGHT) {
       if (y > H * 4 / 5) { int c = x * 4 / W; m = c == 0 ? Fight.DOWN : c == 1 ? Fight.CHARGE : c == 2 ? Fight.KI : Fight.ULT; }
       else m = y < H / 6 ? ESC : y < H / 3 ? Fight.UP : x < W / 4 ? Fight.LEFT : x > W * 3 / 4 ? Fight.RIGHT : Fight.ATK;
@@ -301,7 +301,10 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
 
   /* ---------------------------------------------------------------- desenho */
   private int cols() { return W > H ? 7 : 4; }
-  private int cell() { return Math.min(W / cols(), (H - 2 * row()) / ((quantos() + cols() - 1) / cols())); }
+  /** Celula da grade: encolhe para caber tudo, mas nunca abaixo de 2/3 do tamanho cheio; acima disso a grade rola. */
+  private int cell() { int s = W / cols(); return Math.max(Math.min(s, (H - 2 * row()) / ((quantos() + cols() - 1) / cols())), s * 2 / 3); }
+  private int visRows() { return Math.max(1, (H - 2 * row()) / cell()); }
+  private void fitScroll() { int r = sel / cols(), v = visRows(); if (r < scroll) scroll = r; if (r >= scroll + v) scroll = r - v + 1; if (scroll < 0) scroll = 0; }
   private int row() { return f.getHeight() + 5; }
   private int listY(int n) { return st == MENU ? H - n * row() - 4 : (H - n * row()) / 2; }
 
@@ -337,7 +340,7 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
     g.drawRegion(im, r[i], r[i + 1], w, h, flip ? Sprite.TRANS_MIRROR : Sprite.TRANS_NONE, x, y, TL);
   }
   private void label(Graphics g, int i, int y) { piece(g, fx, fxR, i, (W - fxR[i * 6 + 2]) / 2, y, false); }
-  private String name(int c) { return NAME[Math.min(NAME.length - 1, ids[c])]; }
+  private String name(int c) { return ids[c] < NAME.length - 1 ? NAME[ids[c]] : "Lutador " + ids[c]; }
 
   private void panel(Graphics g, int y, int h) { g.setColor(0x0B3E66); g.fillRect(W / 12, y, W - W / 6, h); g.setColor(0x59C7F0); g.drawRect(W / 12, y, W - W / 6 - 1, h - 1); }
 
@@ -376,9 +379,10 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
 
   private void pick(Graphics g) {
     text(g, round == 0 ? mode == NET ? local == 0 ? "Voce e o jogador 1" : "Voce e o jogador 2" : "Escolha o lutador" : "Escolha o rival", W / 2, 2, 0xFFFFFF, TC);
-    int c = cols(), s = cell(), top = f.getHeight() + 4, x0 = (W - c * s) / 2;
-    for (int i = 0; i < quantos(); i++) {
-      int x = x0 + i % c * s, y = top + i / c * s;
+    fitScroll();
+    int c = cols(), s = cell(), top = f.getHeight() + 4, x0 = (W - c * s) / 2, n = quantos(), rows = (n + c - 1) / c, vis = Math.min(visRows(), rows - scroll);
+    for (int i = scroll * c; i < Math.min(n, (scroll + vis) * c); i++) {
+      int x = x0 + i % c * s, y = top + (i / c - scroll) * s;
       g.setColor(i == sel ? 0xD85A00 : 0x0B3E66); g.fillRect(x + 1, y + 1, s - 2, s - 2);
       g.setClip(x + 1, y + 1, s - 2, s - 2);
       int q = lutador(i);
@@ -386,7 +390,9 @@ final class Screen extends Canvas implements Runnable, Link.Dono {
       g.setClip(0, 0, W, H);
       g.setColor(i == sel ? 0xFFE34D : 0x59C7F0); g.drawRect(x + 1, y + 1, s - 3, s - 3);
     }
-    text(g, name(lutador(sel)), W / 2, Math.min(H - f.getHeight() - 2, top + (quantos() + c - 1) / c * s + 4), 0xFFD000, TC);
+    if (scroll > 0) text(g, "^", W - 6, top, 0xFFFFFF, TR);
+    if (scroll + vis < rows) text(g, "v", W - 6, top + vis * s - f.getHeight(), 0xFFFFFF, TR);
+    text(g, name(lutador(sel)) + (n > c * vis ? " " + (sel + 1) + "/" + n : ""), W / 2, Math.min(H - f.getHeight() - 2, top + vis * s + 4), 0xFFD000, TC);
   }
 
   private int acaso(int n) { ra = ra * 1103515245 + 12345; return ((ra >>> 16) & 32767) % n; }

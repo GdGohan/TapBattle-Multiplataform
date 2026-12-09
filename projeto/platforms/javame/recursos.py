@@ -265,10 +265,22 @@ def generate(assets, out, width, chars, font, gcc):
     k = width / 350                                             # 350 pixels do jogo na largura da tela
     bg = stage(os.path.join(assets, 'back00.pac'), k)
     save(bg, os.path.join(out, 'st.png'), 64, True)
-    faces = [fighter(os.path.join(assets, 'char%02d.pac' % n), out, i, k) for i, n in enumerate(chars)]
+    faces, kept = [], []
+    for n in chars:
+        path = os.path.join(assets, 'char%02d.pac' % n)
+        if not os.path.isfile(path):
+            print('AVISO: %s nao existe; lutador %d ignorado' % (os.path.basename(path), n), file=sys.stderr)
+            continue
+        try:
+            faces.append(fighter(path, out, len(kept), k))
+            kept.append(n)
+        except Exception as e:                                  # um personagem com dado fora do padrao nao derruba o resto do elenco
+            print('AVISO: %s ignorado (%s: %s)' % (os.path.basename(path), type(e).__name__, e), file=sys.stderr)
+    if not kept:
+        raise SystemExit('Nenhum lutador pode ser convertido')
     misc(assets, font, out, k, bg, faces)
     with open(os.path.join(out, 'g'), 'wb') as f:
-        f.write(struct.pack('>3h', round(k * 256), round(365 * k), len(chars)) + bytes(chars))
+        f.write(struct.pack('>3h', round(k * 256), round(365 * k), len(kept)) + bytes(kept))
     if gcc:
         if width > 128:                                         # celulares de 128 pontos: so a musica, por espaco
             sounds(assets, out, gcc)

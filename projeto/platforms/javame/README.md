@@ -4,7 +4,7 @@
 
 Versão reduzida, feita do zero para celulares com MIDP 2.0 e CLDC 1.1. Usa os desenhos, os golpes e os sons do jogo original. Para celulares com M3G existe a versão completa, em `../javame-m3g`.
 
-**Tem:** 13 lutadores, arcade, Versus contra a CPU, dois jogadores por Bluetooth ou Wi-Fi, treino, energia, golpe final, choque de raios, defesa, recorde salvo e música na luta.
+**Tem:** todos os lutadores da pasta (cada `charNN.pac`, sem limite fixo; a tela de escolha rola), arcade, Versus contra a CPU, dois jogadores por Bluetooth ou Wi-Fi, treino, energia, golpe final, choque de raios, defesa, recorde salvo e música na luta.
 **Não tem:** cartas, história, loja, transformações, as outras músicas e os outros cenários.
 
 ## Montar

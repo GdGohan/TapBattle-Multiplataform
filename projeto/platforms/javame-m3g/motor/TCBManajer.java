@@ -220,9 +220,9 @@ public final class TCBManajer {
    static byte[] bCardLevelBuf = new byte[90];
    static byte[] bCardNoSv = new byte[90];
    static byte[] bCardVersionSv = new byte[90];
-   static byte[] bCharIndex = new byte[90];
-   static byte[] bCharNoSv = new byte[90];
-   static byte[] bCharVersionSv = new byte[90];
+   static byte[] bCharIndex = new byte[500];
+   static byte[] bCharNoSv = new byte[500];
+   static byte[] bCharVersionSv = new byte[500];
    static boolean bChrChange;
    static boolean bClrBack;
    static boolean bDLError;
@@ -31746,7 +31746,15 @@ void _ActReq(GlobalWork global) {
 
         // Tempo do Frame (Flag 32)
         if ((flagsByte & 32) != 0) {
-            obj.time = dac[dataPtr++] & 255;
+            int t0 = dac[dataPtr] & 255;
+            if (this.ChrGameData[acttype].isExpandedTime() && t0 == 255) {
+                // dac com rodape "tfm"+2: 0xFF = escape + 2 bytes little-endian
+                obj.time = (dac[dataPtr + 2] & 255) << 8 | dac[dataPtr + 1] & 255;
+                dataPtr += 3;
+            } else {
+                obj.time = t0;
+                dataPtr += 1;
+            }
             obj.timeMax = obj.time;
         } else {
             obj.time = 0;
@@ -31778,8 +31786,15 @@ void _ActReq(GlobalWork global) {
         // Som (SE - Flag 8)
         obj.se = -1;
         if ((flagsByte & 8) != 0) {
-            byte seId = dac[dataPtr++];
-            if (seId < 80) {
+            int seId = dac[dataPtr] & 255;
+            if (this.ChrGameData[acttype].isExpandedTime() && seId == 255) {
+                seId = (dac[dataPtr + 2] & 255) << 8 | dac[dataPtr + 1] & 255;
+                dataPtr += 3;
+            } else {
+                dataPtr += 1;
+            }
+            if (seId < 80 || seId > 1000) {
+                iReqSENo = seId - 1;
                 this.PushSE(global, seId - 1);
             } else {
                 obj.se = seId;
@@ -31916,7 +31931,7 @@ private int readIntLE(byte[] dac, int ptr) {
 
          // Pula dados de delay se existirem (Flag 32)
          if ((frameFlags & 32) != 0) {
-            ptr++;
+            ptr += (this.ChrGameData[acttype].isExpandedTime() && (dac[ptr] & 255) == 255) ? 3 : 1;
          }
 
          // --- Interpolação de Offset (Centro do Objeto) ---
@@ -31943,7 +31958,7 @@ private int readIntLE(byte[] dac, int ptr) {
          // Pula blocos de dados irrelevantes para interpolação imediata
          ptr = dataPtr;
          if ((frameFlags & 2) != 0) ptr += 2; // Pula Image Index
-         if ((frameFlags & 8) != 0) ptr += 1; // Pula Flip/Flags
+         if ((frameFlags & 8) != 0) ptr += (this.ChrGameData[acttype].isExpandedTime() && (dac[ptr] & 255) == 255) ? 3 : 1; // SE: 1 byte, ou 0xFF + 2 no formato tfm
 
          // Pula dados de colisão/hitboxes (não se interpola hitboxes dessa forma)
          if ((frameFlags & 4) != 0) {

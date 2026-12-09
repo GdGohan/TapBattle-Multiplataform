@@ -1,6 +1,6 @@
 public class GameData {
 
-    public static final int SOUND_MAX = 20;
+    public static final int SOUND_MAX = 30;
     public static final int TYPE_ACT = 1;
     public static final int TYPE_BIN = 2;
     public static final int TYPE_CNV = 0;
@@ -13,9 +13,27 @@ public class GameData {
     public int[] piGameDataPos = null;
     public int[] piGameDataXSize = null;
     public int[] piGameDataYSize = null;
-    protected final byte[][] sound = new byte[20][];
+    protected final byte[][] sound = new byte[30][];
     protected SpriteData sprite = null;
     protected String NAME;
+
+    /**
+     * Formato de TIME/SE do dac (getData(3)): o proprio binario declara. Com o rodape "tfm"+2
+     * (4 bytes: 't','f','m',2), TIME/SE usam 1 byte (0..254) ou 0xFF + 2 bytes little-endian (255..65535).
+     * Sem o rodape (pac original de 2013) o byte e sempre o valor (0..255). Igual ao java/GameData.java.
+     */
+    private byte[] fmtArr = null;
+    private boolean fmtVal = false;
+
+    public boolean isExpandedTime() {
+        byte[] d = this.data[TYPE_DAC];
+        if (d != fmtArr) {
+            fmtArr = d;
+            int n = d == null ? 0 : d.length;
+            fmtVal = n >= 4 && d[n - 4] == 't' && d[n - 3] == 'f' && d[n - 2] == 'm' && d[n - 1] == 2;
+        }
+        return fmtVal;
+    }
 
     public static class SpriteData {
 
@@ -232,6 +250,9 @@ public class GameData {
                 }
                 break;
             case 0x77617600:   //wav  
+                if (this.iSoundCount >= this.sound.length) {
+                    break;                                       // mais sons que o limite: ignora o excedente em vez de quebrar o carregamento
+                }
                 this.sound[this.iSoundCount] = null;
                 this.sound[this.iSoundCount] = new byte[dataSize];
                 if (this.sound[this.iSoundCount] != null) {

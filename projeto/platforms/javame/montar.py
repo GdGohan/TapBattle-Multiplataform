@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Monta o jogo para celulares com Java (MIDP 2.0 / CLDC 1.1).
-Uso: python montar.py <pasta assets do jogo> [--telas 240,176,128] [--chars 0,1,2...] [--saida build-javame] [--jdk pasta] [--gcc gcc]
+Uso: python montar.py <pasta assets do jogo> [--telas 240,176,128] [--chars auto|0,1,2...] [--saida build-javame] [--jdk pasta] [--gcc gcc]
 Se a pasta tiver Dump/ (modo Dump do jogo), os .pac sao compilados antes pelo PacTool.jar (--pac-tool)."""
-import argparse, glob, os, shutil, struct, subprocess, sys, tempfile, zipfile
+import argparse, glob, os, re, shutil, struct, subprocess, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -154,6 +154,25 @@ def merge_over(base_dir, mod_dir):
     return merged, lambda: shutil.rmtree(work, ignore_errors=True)
 
 
+def discover_chars(asset_root):
+    """Numeros dos lutadores que a pasta traz: todo charNN.pac (char01.pac, char13.pac, char100.pac...).
+    Nao ha mais limite de 13; o unico teto e o da tela de escolha do celular (ids de 0 a 255)."""
+    if not os.path.isdir(asset_root):
+        return []
+    found = {int(m[1]) for f in os.listdir(asset_root) for m in [re.fullmatch(r'char(\d+)\.pac', f, re.I)] if m}
+    return sorted(found)
+
+
+def parse_chars(spec, asset_root):
+    """--chars: 'auto' (padrao, todos os char*.pac da pasta) ou lista 0,1,2,..."""
+    spec = (spec or '').strip().lower()
+    chars = discover_chars(asset_root) if spec in ('', 'auto', 'all', 'todos') else [int(c) for c in spec.split(',') if c.strip()]
+    if any(c < 0 or c > 255 for c in chars):
+        print('AVISO: o JavaME guarda o numero do lutador em 1 byte; ignorando ids fora de 0..255', file=sys.stderr)
+        chars = [c for c in chars if 0 <= c <= 255]
+    return chars
+
+
 PERMISSOES = 'MIDlet-Permissions-Opt: ' + ', '.join('javax.microedition.io.Connector.' + p for p in ('bluetooth.client', 'bluetooth.server', 'socket', 'serversocket')) + '\n'
 
 
@@ -161,7 +180,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('assets')
     ap.add_argument('--telas', default='240,176,128')
-    ap.add_argument('--chars', default=','.join(map(str, range(13))))
+    ap.add_argument('--chars', default='auto', help="lutadores: 'auto' (todo char*.pac da pasta, sem limite) ou lista 0,1,2,...")
     ap.add_argument('--saida', default=os.path.join(ROOT, 'build-javame'))
     ap.add_argument('--jdk', default=os.environ.get('JAVA_HOME', ''))
     ap.add_argument('--gcc', default=next(iter(glob.glob(os.path.join(ROOT, 'toolchain/w64devkit/bin/gcc.exe'))), shutil.which('gcc')))
@@ -182,7 +201,6 @@ def main():
     compile('-d', pc, *glob.glob(os.path.join(HERE, 'pc', '*.java')), *glob.glob(os.path.join(HERE, '..', 'rede-jme', 'pc', '*.java')))                               # javax.microedition para o PC
     compile('-cp', pc, '-d', app, *glob.glob(os.path.join(HERE, 'src', '*.java')), *glob.glob(os.path.join(HERE, '..', 'rede-jme', '*.java')))
     import recursos
-    chars = [int(c) for c in o.chars.split(',')]
     variants = [('base', o.assets)]
     if o.mod_assets and os.path.isdir(o.mod_assets): variants.append(('mod', o.mod_assets))
     # Dump/ (texto do modo Dump do jogo) vira .pac antes de gerar os recursos;
@@ -206,6 +224,9 @@ def main():
                 if not o.so_codigo:
                     shutil.rmtree(res, ignore_errors=True)
                     mod_font = font if label == 'base' else ''
+                    chars = parse_chars(o.chars, asset_root)
+                    if not chars:
+                        sys.exit('Nenhum char*.pac em %s' % asset_root)
                     recursos.generate(asset_root, res, w, chars, mod_font, o.gcc)
                 jar = os.path.join(o.saida, 'TapBattle-%d-%s.jar' % (w, label))
                 midname = 'Tap Battle' + (' Mod' if label == 'mod' else '')
