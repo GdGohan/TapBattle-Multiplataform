@@ -13,13 +13,19 @@ GOLPES = (0, 2, 5, 84, 20, 21, 24, 25, 14, 13, 30, 32, 31, 33, 36, 40, 51, 6)
 SONS = {'hit': 3, 'forte': 4, 'boom': 6, 'raio': 7, 'ki': 13, 'dash': 15, 'menu': 0}
 
 
+def is_texture(tag, data):
+    if tag.strip(b'\0') in (b'png', b'web'):
+        return True
+    return data[:8] == b'\x89PNG\r\n\x1a\n' or data[:4] == b'GIF8' or (data[:4] == b'RIFF' and data[8:12] == b'WEBP')
+    
+    
 class Pac:
     def __init__(self, path, unit=2):                           # unit: pixels de textura por pixel do jogo
         self.unit = unit
         with open(path, 'rb') as f:
             ents = tc.read_pac(f.read())
         get = lambda k: [d for t, d in ents if t.strip(b'\0') == k]
-        self.tex = [Image.open(io.BytesIO(d)).convert('RGBA') for d in get(b'png')]
+        self.tex = [Image.open(io.BytesIO(d)).convert('RGBA') for t, d in ents if is_texture(t, d)]
         self.raw_cnv, self.dac = (get(b'cnv') or [b''])[0], get(b'dac')
         self.cnv, self.bin = tc.read_cnv(self.raw_cnv), (get(b'bin') or [None])[0]
 
