@@ -246,6 +246,7 @@ static J2CSB *J2CSB_appendI(J2CSB *b, int64_t n) { char x[32]; snprintf(x, sizeo
 static const char *J2CSB_str(J2CSB *b) { return b->data; }
 static int32_t J2C_minI(int32_t a, int32_t b) { return a < b ? a : b; }
 static const char *Str_fromBytesRange(int8_t *data, int32_t pos, int32_t len) { static char out[512]; memcpy(out, data + pos, (size_t)len); out[len] = 0; return out; }
+static const char *J2C_sjisToUtf8(const int8_t *data, int32_t pos, int32_t len) { return Str_fromBytesRange((int8_t *)data, pos, len); }  /* teste so usa ASCII */
 static int Str_eq(const char *a, const char *b) { return strcmp(a, b) == 0; }
 static const char *Str_format(const char *fmt, int64_t value) { static char out[32]; snprintf(out, sizeof(out), fmt, (unsigned)value); return out; }
 static int32_t GdtExtractor_detectSJISString(int8_t *data, int32_t pos) { (void)data; (void)pos; return 0; }

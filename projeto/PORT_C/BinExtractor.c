@@ -383,9 +383,9 @@ void BinExtractor_writeText(BufferedWriter * w, int8_t * data, int32_t ysize) {
 
 /* parcial: 2 TODO */
 const char *BinExtractor_quoteText(int8_t *chunk) {
-    /* Java: UTF-8 valido -> "texto" (legivel); SJIS"..." (Shift_JIS) e o resto -> \xHH por byte. O runtime C nao tem charsets, entao
-       SJIS cai em \xHH (valido na sintaxe do Dump e volta exatamente aos mesmos bytes); UTF-8 e validado aqui, de forma estrita. */
-    const uint8_t *p = (const uint8_t *)chunk; int32_t n = (int32_t)J2C_ALEN(chunk), i = 0; bool utf8 = true;
+    /* Java: UTF-8 valido -> "texto"; Shift_JIS exato (ida e volta) -> SJIS"texto"; senao \xHH por byte. */
+    const uint8_t *p = (const uint8_t *)chunk; int32_t n = (int32_t)J2C_ALEN(chunk), i = 0; bool utf8 = true, hasNul = false;
+    const char *prefix = "";
     while (i < n && utf8) {
         uint8_t b = p[i]; int32_t len = b < 0x80 ? 1 : (b >= 0xC2 && b <= 0xDF) ? 2 : (b >= 0xE0 && b <= 0xEF) ? 3 : (b >= 0xF0 && b <= 0xF4) ? 4 : 0;
         if (!len || i + len > n) { utf8 = false; break; }
@@ -394,7 +394,18 @@ const char *BinExtractor_quoteText(int8_t *chunk) {
         if (utf8 && len == 4 && ((b == 0xF0 && p[i + 1] < 0x90) || (b == 0xF4 && p[i + 1] > 0x8F))) utf8 = false;
         i += len;
     }
+    for (i = 0; i < n; i++) if (p[i] == 0) hasNul = true;
+    const char *dec = NULL;                                   /* texto UTF-8 a escrever (SJIS decodificado), se for o caso */
+    if (!utf8 && !hasNul) {
+        dec = J2C_sjisDecodeStrict(chunk);
+        if (dec) {
+            int8_t *back = J2C_sjisFromUtf8(dec);
+            if (!back || (int32_t)J2C_ALEN(back) != n || memcmp(back, chunk, (size_t)n) != 0) { free((void *)dec); dec = NULL; }
+        }
+        if (dec) { prefix = "SJIS"; p = (const uint8_t *)dec; n = (int32_t)strlen(dec); utf8 = true; }
+    }
     J2CSB *sb = J2CSB_new();
+    J2CSB_append(sb, prefix);
     J2CSB_appendC(sb, '"');
     for (i = 0; i < n; i++) {
         uint8_t b = p[i];
@@ -407,19 +418,16 @@ const char *BinExtractor_quoteText(int8_t *chunk) {
         else { char one[2] = { (char)b, 0 }; J2CSB_append(sb, one); }
     }
     J2CSB_appendC(sb, '"');
+    if (dec) free((void *)dec);
     return J2CSB_str(sb);
 }
 
 /* parcial: 2 TODO */
 Charset * BinExtractor_shiftJis(void) {
-    for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(J2C_ARRLIT(const char *, 2, "windows-31j", "Shift_JIS")); j2c_iNone++) {
-        const char * name = J2C_ARRLIT(const char *, 2, "windows-31j", "Shift_JIS")[j2c_iNone];
-        {
-        /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-        return J2C_TODO("metodo de objeto sem tipo", "forName");
-        }
-    }
-    return NULL;
+    /* O runtime C nao tem java.nio.charset: Shift_JIS (CP932) e feito por J2C_sjisFromUtf8/J2C_sjisDecodeStrict (j2c_sjis.c).
+       O ponteiro so serve de marcador "SJIS" para encodeText/decodeExact. */
+    static int sjis_tag;
+    return (Charset *)&sjis_tag;
 }
 
 /* parcial: 10 TODO */

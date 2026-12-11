@@ -41,6 +41,8 @@ GameData * Compiler_loadOriginalPac(Compiler *self, GlobalWork * gw, const char 
 bool Compiler_startCompile__0(Compiler *self, GlobalWork * gw, TCBManajer * tm, int32_t slot, int32_t i);
 bool Compiler_startCompile__1(Compiler *self, GlobalWork * gw, TCBManajer * tm, int32_t slot, int32_t i, int8_t * src);
 bool Compiler_startCompileSub(Compiler *self, GlobalWork * gw, TCBManajer * tm, GameData * target, int32_t slot, const char * sub, int32_t i, int8_t * src);
+bool Compiler_pacUsable(Compiler *self, const char * pacName);
+bool Compiler_hasDumpFiles(File * dir);
 GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pacName, int32_t cnvType, int32_t loadFilter);
 GameData * Compiler_loadFromProjectFolder(Compiler *self, GlobalWork * gw, const char * name, int32_t cnvType, int32_t loadFilter);
 int8_t * Compiler_getFileBytesByType(Compiler *self, File * folder, const char * idx, int32_t type);

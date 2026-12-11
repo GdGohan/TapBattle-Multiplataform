@@ -46,7 +46,7 @@ const char * GdtExtractor_extractGdtStream(int8_t * data) {
         int32_t strLen = GdtExtractor_detectSJISString(data, pos);
         if ((strLen > 0)) {
             {
-            const char * s = Str_fromBytesRange(data, pos, strLen);
+            const char * s = J2C_sjisToUtf8(data, pos, strLen);   /* Java: new String(data, pos, len, "Shift_JIS") */
             (s = GdtExtractor_escape(s));
             J2CSB_append(J2CSB_append(J2CSB_append(out, "{ $STR:\""), s), "\" },\n");
             (pos += strLen);
@@ -75,8 +75,7 @@ int32_t GdtExtractor_readU16LE(int8_t * b, int32_t p) {
 
 /* parcial: 2 TODO */
 const char * GdtExtractor_decodeSJIS(int8_t * data, int32_t pos, int32_t len) {
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    return Str_fromBytesRange(data, pos, len);
+    return J2C_sjisToUtf8(data, pos, len);   /* Java: new String(data, pos, len, "Shift_JIS") */
 }
 
 /* completo: 0 TODO */

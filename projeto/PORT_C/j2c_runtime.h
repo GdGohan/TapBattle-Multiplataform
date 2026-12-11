@@ -349,6 +349,8 @@ const char *J2C_sjisToUtf8(const int8_t *src, int32_t off, int32_t n);
 bool J2C_isUtf8(const int8_t *src, int32_t n);
 const char *J2C_strFromBytesCS(const int8_t *b, int32_t off, int32_t n, const char *cs);
 const char *J2C_decodeUtf8OrSjis(const int8_t *b);
+int8_t *J2C_sjisFromUtf8(const char *s);          /* String.getBytes("Shift_JIS") */
+const char *J2C_sjisDecodeStrict(const int8_t *b);   /* decoder com REPORT: NULL se invalido */
 /* new String(char[]) / new String(char[], off, n) */
 static inline const char *Str_fromCharArr(const uint16_t *cs, int32_t off, int32_t n) {
     int32_t len = (int32_t)J2C_ALEN(cs);

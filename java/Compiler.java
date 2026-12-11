@@ -29,6 +29,31 @@ public class Compiler extends GameData {
      * .pac nem está no disco: dava 5 s de espera e seguia para o build com a
      * pasta ainda vazia. Agora a espera é pela pasta Dump/&lt;pac&gt; com arquivos.
      */
+    /** O .pac existe e tem conteúdo (>= 2 bytes)? Vazio/ausente = o Dump é a única fonte. */
+    private boolean pacUsable(String pacName) {
+        try {
+            byte[] b = readPacBytes(pacName);
+            return b != null && b.length >= 2;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** A pasta tem algum arquivo de Dump (ignora marcador, manifesto, #HELP e backups)? */
+    private static boolean hasDumpFiles(File dir) {
+        File[] kids = dir == null ? null : dir.listFiles();
+        if (kids == null) return false;
+        for (File k : kids) {
+            String n = k.getName();
+            if (k.isDirectory()) {
+                if (!n.startsWith("#") && !n.startsWith("_") && hasDumpFiles(k)) return true;
+            } else if (!n.equals(".dumpfmt") && !n.equals(".dumpfiles")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void waitForExtraction(String pacName) {
         File folder = new File(MainPath + sufix, pacName);
         for (int attempts = 0; attempts < 50; attempts++) {
@@ -51,7 +76,7 @@ public class Compiler extends GameData {
     private GameData loadOriginalPac(GlobalWork gw, String pacName, int cnvType, int loadFilter) {
         try {
             byte[] pacBytes = readPacBytes(pacName);
-            if (pacBytes != null && this.Init(gw, pacBytes, cnvType, loadFilter)) return this;
+            if (pacBytes != null && pacBytes.length >= 2 && this.Init(gw, pacBytes, cnvType, loadFilter)) return this;
             LogUtil.log("Compiler.loadSpecial: PAC original indisponível/inválido: " + pacName + ".pac");
         } catch (Throwable fallbackError) {
             LogUtil.log("Compiler.loadSpecial: fallback do PAC falhou: " + fallbackError);
@@ -179,7 +204,11 @@ public class Compiler extends GameData {
             // Pasta ausente, parcial ou sem manifesto: extrai o PAC numa temporária e copia
             // só os segmentos que faltam. Arquivos já existentes (inclusive os editados
             // pelo usuário) nunca são sobrescritos.
-            if (!DumpCompleteness.isComplete(projectFolder)) {
+            // Dump já pronto + .pac de 0 bytes/ausente (é assim que o Dump é "ligado" no lugar do .pac):
+            // não há de onde extrair; compila e carrega o que já está na pasta, sem exigir o manifesto.
+            if (hasDumpFiles(projectFolder) && !pacUsable(pacName)) {
+                LogUtil.log("Compiler.loadSpecial: " + pacName + ".pac vazio ou ausente; usando o Dump existente sem extrair");
+            } else if (!DumpCompleteness.isComplete(projectFolder)) {
                 // Usa o mesmo caminho de resolução do jogo: mod ativo, base e
                 // assets; também remove a cifra gdgohan antes de extrair.
                 final byte[] pacBytes = readPacBytes(pacName);

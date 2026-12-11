@@ -122,3 +122,70 @@ const char *J2C_decodeUtf8OrSjis(const int8_t *b) {
     if (!b) return "";
     return J2C_isUtf8(b, n) ? Str_fromBytes(b) : J2C_sjisToUtf8(b, 0, n);
 }
+
+/* ---------- UTF-8 -> Shift_JIS (CP932): String.getBytes("Shift_JIS"/"windows-31j") do Java ----------
+ * Mapeamento reverso da mesma tabela. Onde varios codigos dao no mesmo caractere vale o menor, ignorando as
+ * linhas NEC-selecionadas 0xED/0xEE (o Java/Microsoft codifica esses caracteres nas linhas IBM 0xFA-0xFC). */
+static uint32_t *sj_rev;      /* (unicode << 16) | sjis, ordenado */
+static int32_t sj_rev_n;
+
+static int sj_cmp(const void *a, const void *b) { uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b; return x < y ? -1 : x > y; }
+static void sj_build(void) {
+    if (sj_rev) return;
+    uint32_t *t = (uint32_t *)malloc(sizeof(uint32_t) * 60 * 189); int32_t n = 0;
+    if (!t) return;
+    for (int lb = 0x81; lb <= 0xFC; lb++) {
+        int r = sjis_row(lb);
+        if (r < 0 || lb == 0xED || lb == 0xEE) continue;
+        for (int tb = 0x40; tb <= 0xFC; tb++) { uint16_t u = sjis_tab[r][tb - 0x40]; if (u) t[n++] = ((uint32_t)u << 16) | (uint32_t)((lb << 8) | tb); }
+    }
+    qsort(t, (size_t)n, sizeof(uint32_t), sj_cmp);
+    sj_rev = t; sj_rev_n = n;
+}
+/* codigo Shift_JIS (1 ou 2 bytes) do ponto de codigo u, ou -1 */
+static int32_t sj_code(uint32_t u) {
+    if (u < 0x80) return (int32_t)u;
+    if (u >= 0xFF61u && u <= 0xFF9Fu) return (int32_t)(0xA1 + (u - 0xFF61u));
+    sj_build();
+    int32_t lo = 0, hi = sj_rev_n - 1, hit = -1;
+    while (lo <= hi) { int32_t m = (lo + hi) / 2; uint32_t k = sj_rev[m] >> 16; if (k < u) lo = m + 1; else { if (k == u) hit = m; hi = m - 1; } }
+    return hit < 0 ? -1 : (int32_t)(sj_rev[hit] & 0xFFFF);
+}
+static uint32_t sj_next(const uint8_t *s, int32_t *i) {    /* proximo ponto de codigo de um UTF-8 (invalido -> U+FFFD) */
+    uint8_t c = s[*i];
+    int k = c < 0x80 ? 0 : (c & 0xE0) == 0xC0 ? 1 : (c & 0xF0) == 0xE0 ? 2 : (c & 0xF8) == 0xF0 ? 3 : -1;
+    if (k < 0) { (*i)++; return 0xFFFD; }
+    uint32_t u = k == 0 ? c : k == 1 ? (c & 0x1F) : k == 2 ? (c & 0x0F) : (c & 0x07);
+    for (int j = 1; j <= k; j++) { if (!s[*i + j] || (s[*i + j] & 0xC0) != 0x80) { (*i)++; return 0xFFFD; } u = (u << 6) | (s[*i + j] & 0x3F); }
+    *i += k + 1;
+    return u;
+}
+/* String.getBytes(Shift_JIS): caractere sem equivalente vira '?' como no Java. Devolve um byte[] (J2C_ALEN). */
+int8_t *J2C_sjisFromUtf8(const char *s) {
+    if (!s) s = "";
+    const uint8_t *p = (const uint8_t *)s; int32_t n = 0;
+    for (int32_t i = 0; p[i];) { int32_t c = sj_code(sj_next(p, &i)); n += c < 0 ? 1 : (c > 0xFF ? 2 : 1); }
+    int8_t *o = J2C_NEWARR(int8_t, n);
+    if (!o) return NULL;
+    int32_t w = 0;
+    for (int32_t i = 0; p[i];) { int32_t c = sj_code(sj_next(p, &i)); if (c < 0) o[w++] = '?'; else if (c > 0xFF) { o[w++] = (int8_t)(c >> 8); o[w++] = (int8_t)(c & 0xFF); } else o[w++] = (int8_t)c; }
+    return o;
+}
+/* Decodificacao estrita (CharsetDecoder REPORT): NULL se algum byte for invalido ou sem mapeamento. Aceita bytes < 0x80 (inclusive 0). */
+const char *J2C_sjisDecodeStrict(const int8_t *b) {
+    int32_t n = (int32_t)J2C_ALEN(b); const uint8_t *s = (const uint8_t *)b;
+    char *d = (char *)malloc((size_t)n * 3 + 1), *o = d;
+    if (!d) return NULL;
+    for (int32_t i = 0; i < n; i++) {
+        uint8_t c = s[i];
+        if (c < 0x80) { *o++ = (char)c; continue; }
+        if (c >= 0xA1 && c <= 0xDF) { o += put_utf8(o, 0xFF61u + (c - 0xA1)); continue; }
+        int r = sjis_row(c);
+        if (r < 0 || i + 1 >= n || s[i + 1] < 0x40 || s[i + 1] > 0xFC) { free(d); return NULL; }
+        uint16_t u = sjis_tab[r][s[i + 1] - 0x40];
+        if (!u) { free(d); return NULL; }
+        i++; o += put_utf8(o, u);
+    }
+    *o = 0;
+    return d;
+}

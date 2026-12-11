@@ -814,7 +814,7 @@ static inline Pattern *Pattern_compile(const char *p) { return Pattern_compileFl
 /* Pattern.quote: escapa os metacaracteres (equivale ao \\Q...\\E do Java para o motor de regex deste shim) */
 static inline const char *Pattern_quote(const char *t) {
     J2CSB *b = J2CSB_new(); if (!t) t = "";
-    for (; *t; t++) { if (strchr("\\.[]{}()*+-?^$|", *t)) J2CSB_appendC(b, '\\'); J2CSB_appendC(b, (unsigned char)*t); }
+    for (; *t; t++) { char one[2] = { *t, 0 }; if (strchr("\\.[]{}()*+-?^$|", *t)) J2CSB_append(b, "\\"); J2CSB_append(b, one); }
     return J2CSB_str(b);
 }
 static inline bool Pattern_matches(const char *re, const char *text) { return Str_matches(text, re); }
