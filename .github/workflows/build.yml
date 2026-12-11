@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Build e testes do port Tap Battle (Java -> C -> PSP).
 #
 # psp   : compila EBOOT.PBP com o PSPSDK oficial e publica artefatos.
@@ -1284,3 +1285,1291 @@ jobs:
           name: TCB-JavaME-M3G-Mods
           path: build-javame-m3g-mods/
           if-no-files-found: error
+=======
+# Build e testes do port Tap Battle (Java -> C -> PSP).
+#
+# psp   : compila EBOOT.PBP com o PSPSDK oficial e publica artefatos.
+# host  : Linux 32 bits, confere PORT_C reproduzível, compila e executa testes.
+#
+# Os dados do jogo (.pac/.ogg) não ficam no repositório;
+# os testes que precisam deles usam dados sintéticos.
+
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      assets_zip_url:
+        description: "Link direto para um .zip com a pasta assets (e opcionalmente font.ttf). Gera os pacotes de assets por plataforma (conversor PTXC) e o HTML5 com dados"
+        required: false
+        default: ""
+      mods_zip_url:
+        description: "Opcional (precisa de assets_zip_url): link direto para um .zip com mods (Mods/<id>/..., ou <id>/... na raiz; um mod solto na raiz tambem vale). Entram em assets/Mods/ e passam pelo mesmo conversor/perfil dos assets (psp, lowmem, web)"
+        required: false
+        default: ""
+      
+      build_nds:
+        description: "Compilar Nintendo DS"
+        type: boolean
+        required: true
+        default: false
+
+      build_wii:
+        description: "Compilar Nintendo Wii"
+        type: boolean
+        required: true
+        default: false
+
+      build_dreamcast:
+        description: "Compilar Dreamcast"
+        type: boolean
+        required: true
+        default: false
+
+      build_ps2:
+        description: "Compilar PlayStation 2"
+        type: boolean
+        required: true
+        default: false
+
+jobs:
+  psp:
+    runs-on: ubuntu-latest
+    container: ghcr.io/pspdev/pspdev:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles1]   # PSP: GPU de funcao fixa, so o caminho ES 1.1 (o ES 2.0 emula shaders na CPU)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar EBOOT.PBP (psp-gcc)
+        working-directory: projeto/PSP/android_psp_compat
+        run: |
+          psp-gcc --version | head -1
+          make -j"$(nproc)" NO_FIXUP_IMPORTS=0 EXTRA_CF="" 2>&1 | tee build_psp.log
+          test -f EBOOT.PBP
+          ls -la EBOOT.PBP
+          # Mapa de símbolos para investigar crashes no PPSSPP
+          psp-nm -n -S TCB_PSP.elf > TCB_PSP.map
+          head -3 TCB_PSP.map
+
+      - name: Avisos do psp-gcc (resumo)
+        if: always()
+        working-directory: projeto/PSP/android_psp_compat
+        run: grep -c "warning:" build_psp.log || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-PSP-EBOOT-${{ matrix.gl }}
+          path: |
+            projeto/PSP/android_psp_compat/EBOOT.PBP
+            projeto/PSP/android_psp_compat/build_psp.log
+            projeto/PSP/android_psp_compat/TCB_PSP.map
+            projeto/PSP/android_psp_compat/TCB_PSP.elf
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-psp-log-${{ matrix.gl }}
+          path: projeto/PSP/android_psp_compat/build_psp.log
+
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib
+          python3 -m pip install --user javalang==0.13.0 pillow
+
+      - name: PORT_C reproduzivel pelo j2c.py
+        if: hashFiles('java/**') != ''   # sem a pasta java/ (fontes do jogo) no repositorio, nao ha o que regenerar
+        run: |
+          python3 projeto/Tools/regen_port.py --out /tmp/regen
+          python3 projeto/Tools/port_drift.py projeto/PORT_C /tmp/regen
+          python3 - <<'EOF'
+          import filecmp, os, sys
+          a, b = 'projeto/PORT_C', '/tmp/regen'
+          bad = [f for f in os.listdir(a) if f.endswith(('.c', '.h')) and (not os.path.exists(os.path.join(b, f)) or not filecmp.cmp(os.path.join(a, f), os.path.join(b, f), shallow=False))]
+          print('arquivos divergentes:', len(bad), bad[:20])
+          sys.exit(1 if bad else 0)
+          EOF
+
+      - name: Testes do tradutor
+        run: python3 projeto/Tools/test_j2c_regressions.py
+
+      - name: Regressões do Dump PAC no port C
+        run: python3 projeto/Tools/test_pc_dac_dump.py
+
+      - name: Testes do conversor de texturas (PTXC)
+        run: python3 projeto/Tools/test_convert_assets.py
+
+      - name: Compilar o jogo no PC (32 bits, sem ASan)
+        working-directory: projeto/PSP/android_psp_compat
+        run: make -f Makefile.game_host SAN= -j"$(nproc)"
+
+      - name: "Regressão: extração DAC grava .dac.txt"
+        working-directory: projeto/PSP/android_psp_compat
+        run: HOST_TEST_DAC_DUMP=1 ./tcb_host
+
+      - name: "Regressão: construtor Compiler inicializa GameData"
+        working-directory: projeto/PSP/android_psp_compat
+        run: HOST_TEST_COMPILER_INIT=1 ./tcb_host
+
+      - name: Testes de audio
+        run: sh projeto/Tools/test_pc.sh audiotrack voice
+
+  # ---------------- outras plataformas (backend SDL2) ----------------
+  # Builds experimentais; falhas não bloqueiam os jobs PSP e Host.
+
+  sdl-windows:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: mingw-w64 (i686) + SDL2 2.30.9
+        run: |
+          sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 xz-utils
+          curl -L -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-devel-2.30.9-mingw.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff
+          key: ffmpeg-windows-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do .exe)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg.sh /tmp/ff --enable-cross-compile --target-os=mingw32 --arch=i686 \
+             --cross-prefix=i686-w64-mingw32- || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
+
+      - name: Compilar tcb_sdl.exe (${{ matrix.gl }})
+        working-directory: projeto/PSP/android_psp_compat
+        run: |
+          make -f Makefile.sdl MINGW=1 CC=i686-w64-mingw32-gcc EXTRA_CF="${{ matrix.gl == 'gles1' && '-DTCB_GLES1' || '' }}" SDL2=/tmp/SDL2-2.30.9/i686-w64-mingw32 \
+               $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(nproc)"
+          cp /tmp/SDL2-2.30.9/i686-w64-mingw32/bin/SDL2.dll .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Windows-SDL2-${{ matrix.gl }}
+          path: |
+            projeto/PSP/android_psp_compat/tcb_sdl.exe
+            projeto/PSP/android_psp_compat/SDL2.dll
+
+  sdl-linux:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL10 fixo)
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev xz-utils
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff
+          key: ffmpeg-linux-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg.sh /tmp/ff || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
+
+      - name: Compilar tcb_sdl (x86_64, ${{ matrix.gl }})
+        working-directory: projeto/PSP/android_psp_compat
+        run: make -f Makefile.sdl EXTRA_CF="${{ matrix.gl == 'gles1' && '-DTCB_GLES1' || '' }}" $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Linux-SDL2-${{ matrix.gl }}
+          path: projeto/PSP/android_psp_compat/tcb_sdl
+
+  # Raspberry Pi e portateis com Linux. Debian 11: glibc antiga o bastante para os sistemas desses aparelhos.
+  linux-arm:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: debian:bullseye
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compiladores e cabecalhos do SDL2
+        run: |
+          # Debian 11 saiu do suporte: o indice do deb.debian.org ainda lista pacotes de seguranca que ja deram 404.
+          # Usa sempre o archive.debian.org (main + security), sem checar a validade do Release (arquivado).
+          rm -f /etc/apt/sources.list.d/* 2>/dev/null || true
+          printf 'deb http://archive.debian.org/debian bullseye main\ndeb http://archive.debian.org/debian-security bullseye-security main\n' > /etc/apt/sources.list
+          printf 'Acquire::Check-Valid-Until "false";\nAcquire::Retries "3";\n' > /etc/apt/apt.conf.d/99archive
+          apt-get update
+          apt-get install -y make curl ca-certificates gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf libc6-dev-arm64-cross libc6-dev-armhf-cross
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+
+      - name: Compilar (64 e 32 bits)
+        run: |
+          for t in aarch64-linux-gnu arm-linux-gnueabihf; do sh projeto/platforms/linux-arm/build.sh $t /tmp/SDL2-2.30.9 build-arm; done
+          mkdir -p pacote/tapbattle
+          cp build-arm/tapbattle.aarch64 build-arm/tapbattle.armhf projeto/platforms/linux-arm/README.md pacote/tapbattle/
+          cp "projeto/platforms/linux-arm/Tap Battle.sh" pacote/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Linux-ARM
+          path: pacote
+
+  sdl-macos:
+    runs-on: macos-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: brew install sdl2
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff
+          key: ffmpeg-macos-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg.sh /tmp/ff || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
+
+      - name: Compilar tcb_sdl (arm64, ${{ matrix.gl }})
+        working-directory: projeto/PSP/android_psp_compat
+        run: make -f Makefile.sdl CC=clang EXTRA_CF="${{ matrix.gl == 'gles1' && '-DTCB_GLES1' || '' }}" $( [ -f /tmp/ff/lib/libavcodec.a ] && echo FF_PREFIX=/tmp/ff ) -j"$(sysctl -n hw.ncpu)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-macOS-SDL2-${{ matrix.gl }}
+          path: projeto/PSP/android_psp_compat/tcb_sdl
+
+  # ------------------------------------------------------------------------------------------------------------------
+  # Assets: so roda com assets_zip_url. Baixa o zip UMA vez, normaliza (assets/ + font.ttf) e gera um pacote por perfil com
+  # Tools/tcb_convert_assets.py (texturas dos .pac pre-recortadas e em paleta de 8 bits, carregadas direto no runtime):
+  #   TCB-assets-pc      originais, sem conversao: Windows/Linux/macOS, Switch, Wii U, Android, iOS (CPU/RAM de sobra, sem perda)
+  #   TCB-assets-psp     PSP, Vita, 3DS            (copie assets/ e font.ttf para ms0:/PSP/GAME/TCB/ no PSP)
+  #   TCB-assets-lowmem  PS2, Dreamcast            (inclui fundos opacos em 256 cores)
+  #   TCB-assets-web     HTML5 (o job html5 empacota este)
+  # Mods: assets/Mods/<id>/ (o base do repositorio, uma pasta Mods/ do zip e/ou o zip do input mods_zip_url) entram antes da conversao;
+  # Dump/ da base e dos mods e compilado em .pac pelo PacTool e depois recebe o perfil PSP/lowmem/web. TCB-mods-<perfil> traz so Mods/.
+  # ------------------------------------------------------------------------------------------------------------------
+  assets:
+    if: ${{ github.event.inputs.assets_zip_url != '' }}
+    runs-on: ubuntu-latest
+    env:
+      ASSETS_ZIP_URL: ${{ github.event.inputs.assets_zip_url }}
+      MODS_ZIP_URL: ${{ github.event.inputs.mods_zip_url }}
+    steps:
+      - uses: actions/checkout@v4          # font.ttf do repositorio e o reserva quando o zip nao traz a fonte
+
+      - name: Baixar e normalizar assets.zip
+        run: |
+          echo "::add-mask::$ASSETS_ZIP_URL"
+          curl -fL --retry 3 -o /tmp/assets.zip "$ASSETS_ZIP_URL"
+          mkdir -p /tmp/raw && unzip -q /tmp/assets.zip -d /tmp/raw
+          # A pasta de dados e a que contem gamedata.pac ou Dump/gamedata, mesmo com pasta-raiz extra no zip.
+          GP="$(find /tmp/raw -iname gamedata.pac | head -1)"
+          if [ -n "$GP" ]; then
+            GD="$(dirname "$GP")"
+          else
+            DP="$(find /tmp/raw -type d -ipath '*/dump/gamedata' -print -quit)"
+            test -n "$DP" || { echo "::error::gamedata.pac ou Dump/gamedata nao encontrado no zip"; exit 1; }
+            GD="$(dirname "$(dirname "$DP")")"
+          fi
+          # fonte: font.ttf em qualquer lugar do zip (raiz, ao lado de assets/ ou dentro dela); senao, a do repositorio
+          FT="$(find /tmp/raw -iname font.ttf | head -1)"
+          mkdir -p /tmp/g
+          [ -n "$FT" ] && cp "$FT" /tmp/g/font.ttf
+          # pasta Mods/ do proprio zip que fica FORA da pasta de dados (ao lado de assets/ ou na raiz): guarda antes do mv; se ja esta dentro dela, vai junto
+          MD="$(find /tmp/raw -type d -iname Mods | head -1)"
+          case "$MD" in "$GD"/*) MD="" ;; esac
+          [ -n "$MD" ] && cp -r "$MD" /tmp/mods_in_zip
+          mv "$GD" /tmp/g/assets
+          if [ ! -f /tmp/g/font.ttf ]; then
+            echo "::warning::font.ttf nao veio no zip; usando a do repositorio"
+            cp "$GITHUB_WORKSPACE/font.ttf" /tmp/g/font.ttf
+          fi
+          rm -f /tmp/g/assets/font.ttf
+          # mod de conteudo base/exemplo (repositorio: base/ = mod.ini + mod_icon.png + assets/): vira Mods/base/ e aparece no carregador de mods
+          rm -rf /tmp/g/assets/Mods/base && mkdir -p /tmp/g/assets/Mods && cp -r "$GITHUB_WORKSPACE/base" /tmp/g/assets/Mods/base
+          # Mods extras: cada subpasta vira assets/Mods/<id>/ (o runtime le assets/Mods). Entram ANTES da conversao, entao o job
+          # assets-convert aplica a eles o mesmo perfil dos assets (texturas dos .pac recortadas/paletizadas, --opaque e --spr no lowmem).
+          add_mods() {   # $1 = pasta cujas subpastas sao mods
+            for m in "$1"/*/; do
+              [ -d "$m" ] || continue
+              id="$(basename "$m")"
+              if [ "$id" = base ]; then echo "::warning::mod 'base' ignorado (o do repositorio e o oficial)"; continue; fi
+              rm -rf "/tmp/g/assets/Mods/$id" && cp -r "$m" "/tmp/g/assets/Mods/$id" && echo "mod: $id"
+            done
+          }
+          [ -d /tmp/mods_in_zip ] && add_mods /tmp/mods_in_zip
+          if [ -n "$MODS_ZIP_URL" ]; then
+            echo "::add-mask::$MODS_ZIP_URL"
+            curl -fL --retry 3 -o /tmp/mods.zip "$MODS_ZIP_URL"
+            mkdir -p /tmp/mraw && unzip -q /tmp/mods.zip -d /tmp/mraw
+            MM="$(find /tmp/mraw -type d -iname Mods | head -1)"
+            if [ -n "$MM" ]; then
+              add_mods "$MM"                                         # zip com Mods/<id>/...
+            elif [ -f /tmp/mraw/mod.ini ] || [ -d /tmp/mraw/assets ]; then
+              id="$(basename "${MODS_ZIP_URL%%\?*}" .zip)"; id="${id:-mod}"   # mod solto na raiz do zip: o nome vem do arquivo
+              rm -rf "/tmp/g/assets/Mods/$id" && cp -r /tmp/mraw "/tmp/g/assets/Mods/$id" && echo "mod: $id"
+            else
+              add_mods /tmp/mraw                                     # zip com <id>/... na raiz
+            fi
+          fi
+          ls /tmp/g/assets/Mods
+          if [ ! -f /tmp/g/assets/gamedata.pac ] && [ ! -d /tmp/g/assets/Dump/gamedata ] && [ ! -d /tmp/g/assets/dump/gamedata ]; then
+            echo "::error::a pasta de dados nao contem gamedata.pac nem Dump/gamedata"; exit 1
+          fi
+          test -f /tmp/g/font.ttf
+          du -sh /tmp/g/assets /tmp/g/font.ttf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-assets-pc
+          path: /tmp/g
+          if-no-files-found: error
+          
+      - name: Preparar assets originais dos mods para PC
+        run: |
+          mkdir -p /tmp/g/mods-pc/Mods
+
+          if [ -d /tmp/g/assets/Mods ]; then
+            cp -a /tmp/g/assets/Mods/. /tmp/g/mods-pc/Mods/
+          fi
+
+          echo "Mods disponíveis para PC:"
+          find /tmp/g/mods-pc/Mods -maxdepth 3 -type f | sort
+
+          # Cada mod precisa preservar sua estrutura:
+          # Mods/<id>/mod.ini
+          # Mods/<id>/mod_icon.png
+          # Mods/<id>/assets/...
+
+          for mod in /tmp/g/mods-pc/Mods/*; do
+            [ -d "$mod" ] || continue
+            [ -d "$mod/assets" ] || {
+              echo "::warning::Mod sem subpasta assets: $(basename "$mod")"
+              continue
+            }
+          done
+
+      - name: Publicar assets dos mods para PC
+        uses: actions/upload-artifact@v4
+        with:
+          name: TCB-mods-pc
+          path: /tmp/g/mods-pc/Mods/
+          if-no-files-found: error
+
+  assets-convert:
+    needs: assets
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [psp, lowmem, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Compilar o PacTool e testar Dump em assets/mods
+        run: |
+          python3 projeto/Tools/pac_tool/build.py
+          python3 projeto/Tools/test_prepare_dump_tree.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-pc
+          path: /tmp/in
+      - name: Converter texturas (${{ matrix.profile }})
+        run: |
+          OPQ=""; [ "${{ matrix.profile }}" = "lowmem" ] && OPQ="--opaque"
+          mkdir -p /tmp/out
+          python3 projeto/Tools/prepare_dump_tree.py /tmp/in/assets /tmp/prepared/assets
+          python3 projeto/Tools/tcb_convert_assets.py /tmp/prepared/assets /tmp/out/assets --profile ${{ matrix.profile }} $OPQ --jobs "$(nproc)" | tee /tmp/convert.log
+          [ -f /tmp/in/font.ttf ] && cp /tmp/in/font.ttf /tmp/out/font.ttf || true
+          # No perfil PSP, converte vídeos do asset base e de assets/Mods/**
+          # no mesmo fluxo de otimização. O batch preserva o caminho relativo
+          # e seus PMF/OGG/máscaras entram no pacote final do perfil.
+          if [ "${{ matrix.profile }}" = "psp" ]; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+            rm -rf /tmp/psp-video && mkdir -p /tmp/psp-video/assets
+            python3 projeto/Tools/video_converter.py psp-batch /tmp/out/assets /tmp/psp-video/assets \
+              --template "$GITHUB_WORKSPACE/projeto/Tools/pmftools/tools/template.pmf" \
+              --report /tmp/psp-video-report.json
+            (cd /tmp/psp-video/assets && find . -type f \( -name '*.pmf' -o -name '*.ogg' -o -name '*.mask' \) -exec cp --parents {} /tmp/out/assets/ \;)
+            cp /tmp/psp-video-report.json /tmp/out/psp-video-report.json
+          fi
+          du -sh /tmp/in/assets /tmp/prepared/assets /tmp/out/assets
+          # Mods (inclusive o base) ja foram convertidos junto: a conversao percorre assets/Mods/**. Resumo e pacote so dos mods.
+          if [ -d /tmp/out/assets/Mods ]; then
+            for m in /tmp/out/assets/Mods/*/; do echo "mod $(basename "$m"): $(du -sh "$m" | cut -f1) (original $(du -sh "/tmp/in/assets/Mods/$(basename "$m")" | cut -f1))"; done
+            mkdir -p /tmp/mods-out && cp -r /tmp/out/assets/Mods /tmp/mods-out/Mods
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-assets-${{ matrix.profile }}
+          path: /tmp/out
+          if-no-files-found: error
+      - name: Pacote so dos mods (${{ matrix.profile }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: TCB-mods-${{ matrix.profile }}
+          path: /tmp/mods-out
+          if-no-files-found: ignore
+
+  html5:
+    needs: assets-convert
+    if: ${{ !cancelled() }}                    # roda mesmo sem assets_zip_url (so o tcb.html, sem dados)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: emscripten/emsdk:3.1.64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar tcb.html
+        working-directory: projeto/PSP/android_psp_compat
+        run: emmake make -f Makefile.sdl EMSCRIPTEN=1 LDX="-sFORCE_FILESYSTEM=1" -j"$(nproc)"
+        
+      - name: Baixar assets convertidos (perfil web)
+        if: ${{ needs.assets-convert.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-web
+          path: /tmp/game
+
+      - name: Localizar assets
+        run: |
+          if [ -f /tmp/game/assets/gamedata.pac ]; then echo "GAME_DIR=/tmp/game" >> "$GITHUB_ENV"; else echo "sem assets: tcb.html sem dados"; fi
+
+      - name: Gerar tcb.data + tcb_data.js
+        if: env.GAME_DIR != ''
+        run: |
+          OUT="$GITHUB_WORKSPACE/projeto/PSP/android_psp_compat"
+          cd "$GAME_DIR"
+          # fonte (japones) no sistema de arquivos virtual: "/font.ttf" (e a pasta-raiz do jogo no navegador). Reserva: a do repositorio.
+          [ -f font.ttf ] || cp "$GITHUB_WORKSPACE/font.ttf" font.ttf
+          EXTRA="font.ttf@/font.ttf"
+          python3 "$EMSDK/upstream/emscripten/tools/file_packager.py" "$OUT/tcb.data" \
+            --preload assets@/assets $EXTRA --js-output="$OUT/tcb_data.js" --use-preload-cache
+            
+      - name: Ligar tcb_data.js no tcb.html
+        if: env.GAME_DIR != ''
+        working-directory: projeto/PSP/android_psp_compat
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re 
+          p = Path("tcb.html")
+          html = p.read_text(encoding="utf-8")
+          if "tcb_data.js" in html:
+              print("tcb_data.js já está referenciado.")
+          else:
+              pattern = r'<script\b[^>]*src=["\']?tcb\.js["\']?[^>]*>\s*</script>'
+              match = re.search(pattern, html, flags=re.IGNORECASE)
+              if not match:
+                  raise SystemExit("ERRO: tag do tcb.js não encontrada")
+              data_script = '<script src="tcb_data.js"></script>\n'
+              html = html[:match.start()] + data_script + html[match.start():]
+              p.write_text(html, encoding="utf-8")
+              print("tcb_data.js inserido antes de tcb.js.")
+          assert "tcb_data.js" in p.read_text(encoding="utf-8")
+          PY
+          
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-HTML5
+          path: |
+            projeto/PSP/android_psp_compat/tcb.html
+            projeto/PSP/android_psp_compat/tcb.js
+            projeto/PSP/android_psp_compat/tcb.wasm
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-HTML5-DATA
+          path: | 
+            projeto/PSP/android_psp_compat/tcb.data
+            projeto/PSP/android_psp_compat/tcb_data.js
+
+  vita:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    container: vitasdk/vitasdk:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDL2 do vitasdk
+        run: |
+          test -f "$VITASDK/arm-vita-eabi/include/SDL2/SDL.h" || vdpm sdl2
+          test -f "$VITASDK/arm-vita-eabi/include/SDL2/SDL.h"
+          ls "$VITASDK/arm-vita-eabi/lib/libSDL2.a"
+          (apk add --no-cache xz curl 2>/dev/null || apt-get install -y xz-utils curl 2>/dev/null) || true
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-vita
+          key: ffmpeg-vita-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-vita arm-vita-eabi- arm cortex-a9 || echo "::warning::FFmpeg nao compilou para vita; o VideoView vai pular os videos"
+
+      - name: Compilar tapbattle.vpk
+        run: |
+          cmake -S projeto/platforms/vita -B build-vita -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} $( [ -f /tmp/ff-vita/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-vita )
+          cmake --build build-vita -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Vita-${{ matrix.gl }}
+          path: build-vita/tapbattle.vpk
+
+  switch:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed switch-sdl2
+          command -v curl >/dev/null || dkp-pacman -S --noconfirm --needed curl
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-switch
+          key: ffmpeg-switch-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-switch aarch64-none-elf- aarch64 cortex-a57 || echo "::warning::FFmpeg nao compilou para switch; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/switch -B build-switch -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake $( [ -f /tmp/ff-switch/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-switch )
+          cmake --build build-switch -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Switch-${{ matrix.gl }}
+          path: build-switch/tapbattle.nro
+
+  # ---------------- plataformas adicionais (todas experimentais: continue-on-error) ----------------
+  # Mesmo backend dos PCs (sdl_main.c + gles_soft.c). Cada uma usa o SDK/SDL2 da propria plataforma; ver projeto/platforms/<plataforma>.
+
+  android:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: SDL2 (fontes) e NDK
+        run: |
+          sudo apt-get install -y xz-utils
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-android
+          key: ffmpeg-android-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico por ABI (mp4 dentro do .so)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg_android.sh "$ANDROID_NDK_LATEST_HOME" /tmp/ff-android "arm64-v8a armeabi-v7a x86_64" || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
+
+      - name: Montar e compilar o APK (debug)
+        run: TCB_GLES1_BUILD=$( [ "${{ matrix.gl }}" = gles1 ] && echo 1 ) FF_ROOT=/tmp/ff-android sh projeto/platforms/android/assemble.sh /tmp/SDL2-2.30.9 /tmp/apk "arm64-v8a armeabi-v7a x86_64"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Android-APK-${{ matrix.gl }}
+          path: /tmp/apk/app/build/outputs/apk/**/*.apk
+
+  ios:
+    runs-on: macos-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDL2 (fontes)
+        run: |
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-ios
+          key: ffmpeg-ios-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do app)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg_ios.sh /tmp/ff-ios || echo "::warning::FFmpeg nao compilou; o VideoView vai pular os videos"
+
+      - name: Configurar (Xcode, iOS)
+        run: |
+          cmake -S projeto/platforms/ios -B build-ios -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -G Xcode -DCMAKE_SYSTEM_NAME=iOS \
+                -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DSDL2_SRC=/tmp/SDL2-2.30.9 -DFF_PREFIX=/tmp/ff-ios
+
+      - name: Compilar sem assinatura
+        run: |
+          cmake --build build-ios --config Release -- CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          mkdir -p Payload
+          cp -R build-ios/Release-iphoneos/tapbattle.app Payload/
+          zip -qr TapBattle-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-iOS-unsigned-${{ matrix.gl }}
+          path: TapBattle-unsigned.ipa
+
+  # iPhone 4, 4S, 5 e 5c (32 bits, iOS 7 ou mais novo). O Xcode atual nao traz SDK com armv7, entao este job baixa o do iOS 14.5
+  # (repositorio theos/sdks); o -ld_classic ainda liga esse formato.
+  ios-armv7:
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDL2 (fontes) e SDK do iOS 14.5
+        run: |
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+          curl -fL -o /tmp/sdk.txz https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS14.5.sdk.tar.xz
+          tar -xJf /tmp/sdk.txz -C /tmp
+
+      - name: Configurar e compilar
+        run: |
+          cmake -S projeto/platforms/ios -B build-ios7 -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME=iOS \
+                -DCMAKE_OSX_ARCHITECTURES=armv7 -DCMAKE_OSX_DEPLOYMENT_TARGET=7.0 -DCMAKE_OSX_SYSROOT=/tmp/iPhoneOS14.5.sdk \
+                -DCMAKE_EXE_LINKER_FLAGS="-Wl,-ld_classic" -DSDL2_SRC=/tmp/SDL2-2.30.9 -DSDL_METAL=OFF -DSDL_RENDER_METAL=OFF \
+                -DSDL_VULKAN=OFF -DSDL_HIDAPI=OFF
+          cmake --build build-ios7 -j4
+          mkdir -p Payload
+          cp -R build-ios7/tapbattle.app Payload/
+          codesign --force --sign - Payload/tapbattle.app
+          zip -qr TapBattle-armv7-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-iOS-armv7-unsigned
+          path: TapBattle-armv7-unsigned.ipa
+
+  # iOS 3.1 a 6 (iPhone 3GS, iPod touch antigos e touchHLE/HyperHLE): entrada propria, sem SDL.
+  ios3:
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDK do iOS 9.3
+        run: |
+          curl -fL -o /tmp/sdk.txz https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS9.3.sdk.tar.xz
+          tar -xJf /tmp/sdk.txz -C /tmp
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-ios3
+          key: ffmpeg-ios3-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico armv7 (videos e texturas de video)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: sh projeto/platforms/ffmpeg/build_ffmpeg_ios.sh /tmp/ff-ios3 armv7 /tmp/iPhoneOS9.3.sdk 3.1 || echo "::warning::FFmpeg nao compilou para iOS 3; os videos serao pulados"
+
+      - name: Compilar
+        run: |
+          sh projeto/platforms/ios3/build.sh /tmp/iPhoneOS9.3.sdk build-ios3 /tmp/ff-ios3 || {
+            echo "::warning::iOS 3 nao ligou com o FFmpeg; compilando sem video"
+            rm -rf build-ios3; sh projeto/platforms/ios3/build.sh /tmp/iPhoneOS9.3.sdk build-ios3; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-iOS3-unsigned
+          path: build-ios3/TapBattle-ios3-unsigned.ipa
+
+  wii:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_wii }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: devkitpro/devkitppc:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed wii-dev wii-sdl2
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/wii -B build-wii -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Wii.cmake
+          cmake --build build-wii -j"$(nproc)"
+          mkdir -p out/apps/TapBattle
+          cp build-wii/*.dol out/apps/TapBattle/boot.dol
+          cp projeto/platforms/wii/meta.xml out/apps/TapBattle/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Wii
+          path: out/
+
+  wiiu:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    container: devkitpro/devkitppc:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed wut wiiu-sdl2 wiiu-cmake
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-wiiu
+          key: ffmpeg-wiiu-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-wiiu powerpc-eabi- ppc || echo "::warning::FFmpeg nao compilou para wiiu; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/wiiu -B build-wiiu -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/WiiU.cmake $( [ -f /tmp/ff-wiiu/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-wiiu )
+          cmake --build build-wiiu -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-WiiU-${{ matrix.gl }}
+          path: |
+            build-wiiu/*.rpx
+            build-wiiu/*.wuhb
+
+  n3ds:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed 3ds-cmake
+          # 3ds-sdl2 nao existe no devkitPro: SDL2 2.30.9 tem driver N3DS; compila-se aqui (estatico) com o toolchain do 3DS
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+          cmake -S /tmp/SDL2-2.30.9 -B /tmp/sdl-build -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake -DCMAKE_BUILD_TYPE=Release                 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF
+          cmake --build /tmp/sdl-build -j"$(nproc)"
+          cmake --install /tmp/sdl-build
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-3ds
+          key: ffmpeg-3ds-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-3ds arm-none-eabi- arm mpcore || echo "::warning::FFmpeg nao compilou para 3ds; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/3ds -B build-3ds -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake $( [ -f /tmp/ff-3ds/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-3ds )
+          cmake --build build-3ds -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-3DS-${{ matrix.gl }}
+          path: build-3ds/*.3dsx
+
+  n3ds-gpu:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2]   # so gles2: GLES1 so muda o comportamento em PSP/PS2/Dreamcast (GPU de funcao fixa) e no Linux (verificacao)
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          dkp-pacman -S --noconfirm --needed 3ds-cmake
+          # 3ds-sdl2 nao existe no devkitPro: SDL2 2.30.9 tem driver N3DS; compila-se aqui (estatico) com o toolchain do 3DS
+          curl -fL -o /tmp/sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+          tar -xzf /tmp/sdl.tgz -C /tmp
+          cmake -S /tmp/SDL2-2.30.9 -B /tmp/sdl-build -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake -DCMAKE_BUILD_TYPE=Release                 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF
+          cmake --build /tmp/sdl-build -j"$(nproc)"
+          cmake --install /tmp/sdl-build
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-3ds-gpu
+          key: ffmpeg-3ds-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-3ds-gpu arm-none-eabi- arm mpcore || echo "::warning::FFmpeg nao compilou para 3ds; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/3ds-gpu -B build-3ds-gpu -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake $( [ -f /tmp/ff-3ds-gpu/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-3ds-gpu )
+          cmake --build build-3ds-gpu -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-3DS-GPU-${{ matrix.gl }}
+          path: build-3ds-gpu/*.3dsx
+
+  nds:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_nds }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: devkitpro/devkitarm:latest
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITARM: /opt/devkitpro/devkitARM
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
+          dkp-pacman -S --noconfirm --needed devkitARM ndstool libnds calico
+          test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
+          test -x "$DEVKITPRO/tools/bin/ndstool"
+          "$DEVKITARM/bin/arm-none-eabi-gcc" --version
+          # ndstool 2.3.1 nao tem --version: sem argumentos ele imprime o banner e sai com codigo != 0
+          "$DEVKITPRO/tools/bin/ndstool" 2>&1 | head -n 1 || true
+
+      - name: Compilar
+        run: |
+          export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
+          test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
+          test -x "$DEVKITPRO/tools/bin/ndstool"
+          make -C projeto/platforms/nds -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-NDS
+          path: projeto/platforms/nds/tapbattle.nds
+
+  ps2:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_ps2 }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
+    container: ps2dev/ps2dev:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          apk add --no-cache cmake make git curl xz
+          ps2-packman update || true
+          ps2-packman install sdl2 || ps2-packman install SDL2 || true
+
+      - name: Cache do FFmpeg estatico
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ff-ps2
+          key: ffmpeg-ps2-${{ hashFiles('projeto/platforms/ffmpeg/*.sh') }}
+
+      - name: FFmpeg minimo estatico (mp4 dentro do binario; melhor esforco)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          sh projeto/platforms/ffmpeg/build_ffmpeg_console.sh /tmp/ff-ps2 mips64r5900el-ps2-elf- mips r5900 || echo "::warning::FFmpeg nao compilou para ps2; o VideoView vai pular os videos"
+
+      - name: Compilar
+        run: |
+          cmake -S projeto/platforms/ps2 -B build-ps2 -DTCB_GLES1=${{ matrix.gl == 'gles1' && 'ON' || 'OFF' }} -DCMAKE_TOOLCHAIN_FILE=$PS2DEV/share/ps2dev.cmake -DTCB_LOWMEM=ON $( [ -f /tmp/ff-ps2/lib/libavcodec.a ] && echo -DFF_PREFIX=/tmp/ff-ps2 )
+          cmake --build build-ps2 -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-PS2-${{ matrix.gl }}
+          path: build-ps2/*.elf
+
+  # Imagens de disco (ELF + dados lowmem), para emulador. So com assets_zip_url; o ELF a parte continua no artefato do console.
+  ps2-iso:
+    needs: [ps2, assets-convert]
+    if: ${{ !cancelled() && needs.ps2.result == 'success' && github.event.inputs.assets_zip_url != '' && (github.event_name != 'workflow_dispatch' || inputs.build_ps2) }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]
+    steps:
+      - uses: actions/checkout@v4          # projeto/Tools/prepare_disc_roots.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-PS2-${{ matrix.gl }}
+          path: /tmp/elf
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-lowmem
+          path: /tmp/disc
+      - name: Montar a ISO
+        run: |
+          sudo apt-get update && sudo apt-get install -y genisoimage
+          cp "$(find /tmp/elf -name '*.elf' | head -1)" /tmp/disc/TCB.ELF
+          printf '%s\r\n' 'BOOT2 = cdrom0:\TCB.ELF;1' 'VER = 1.00' 'VMODE = NTSC' > /tmp/disc/SYSTEM.CNF
+          # Árvores de disco (Tools/prepare_disc_roots.sh): a base sem assets/Mods quando há
+          # imagem por mod; e uma árvore por mod = base + só os assets daquele mod.
+          bash projeto/Tools/prepare_disc_roots.sh /tmp/disc /tmp/roots
+          genisoimage -iso-level 2 -V TAPBATTLE -sysid PLAYSTATION -o TapBattle-PS2.iso /tmp/roots/base
+          ls -la TapBattle-PS2.iso
+          # Uma imagem pré-selecionada por mod, como as variantes -mod do JavaME.
+          mkdir -p /tmp/mod-images
+          while IFS=$'\t' read -r MOD_HASH MOD_ID; do
+            [ -n "$MOD_HASH" ] || continue
+            SAFE_ID="$(printf '%s' "$MOD_ID" | sed 's/[^A-Za-z0-9_.-]/_/g')"
+            OUT="/tmp/mod-images/TapBattle-PS2-${SAFE_ID}-${MOD_HASH}.iso"
+            genisoimage -iso-level 2 -V "TCB_${MOD_HASH}" -sysid PLAYSTATION -o "$OUT" "/tmp/roots/mods/$MOD_HASH"
+            echo "ISO mod '$MOD_ID': $OUT"
+          done < /tmp/roots/mods.tsv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-PS2-ISO-${{ matrix.gl }}
+          path: TapBattle-PS2.iso
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-PS2-ISO-Mods-${{ matrix.gl }}
+          path: /tmp/mod-images/*.iso
+          if-no-files-found: ignore
+
+  dreamcast:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_dreamcast }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]   # gles2 = padrao; gles1 = -DTCB_GLES1 (caminho GL 1.1 fixo)
+    container: kazade/dreamcast-sdk:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDL 1.2 do kos-ports (se a imagem nao trouxer)
+        run: |
+          . /opt/toolchains/dc/kos/environ.sh
+          if [ ! -f "$KOS_PORTS/include/SDL/SDL.h" ]; then
+            [ -d "$KOS_PORTS/SDL" ] || git clone --depth 1 --recursive https://github.com/KallistiOS/kos-ports.git "$KOS_PORTS"
+            make -C "$KOS_PORTS/SDL" install clean
+          fi
+          ls "$KOS_PORTS/include/SDL/SDL.h"
+      - name: Compilar tapbattle.elf (KallistiOS, SDL 1.2 + baixo consumo)
+        run: |
+          . /opt/toolchains/dc/kos/environ.sh
+          make -C projeto/platforms/dreamcast $( [ "${{ matrix.gl }}" = gles1 ] && echo TCB_GLES1=1 ) -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Dreamcast-${{ matrix.gl }}
+          path: projeto/platforms/dreamcast/*.elf
+
+  dreamcast-cdi:
+    needs: [dreamcast, assets-convert]
+    if: ${{ !cancelled() && needs.dreamcast.result == 'success' && github.event.inputs.assets_zip_url != '' && (github.event_name != 'workflow_dispatch' || inputs.build_dreamcast) }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [gles2, gles1]
+    steps:
+      - uses: actions/checkout@v4          # projeto/Tools/prepare_disc_roots.sh      
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-Dreamcast-${{ matrix.gl }}
+          path: /tmp/elf
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-lowmem
+          path: /tmp/disc
+      - name: mkdcdisc
+        run: |
+          sudo apt-get update && sudo apt-get install -y meson ninja-build build-essential pkg-config libisofs-dev libpng-dev
+          git clone --depth 1 https://gitlab.com/simulant/mkdcdisc /tmp/mkdcdisc
+          meson setup /tmp/mkdcdisc/builddir /tmp/mkdcdisc
+          meson compile -C /tmp/mkdcdisc/builddir
+      - name: Montar a imagem CDI
+        run: |
+          ELF="$(find /tmp/elf -name '*.elf' | head -1)"
+          # Árvores de disco (Tools/prepare_disc_roots.sh): base sem assets/Mods quando há
+          # imagem por mod; uma árvore por mod = base + só os assets daquele mod.
+          bash projeto/Tools/prepare_disc_roots.sh /tmp/disc /tmp/roots
+          /tmp/mkdcdisc/builddir/mkdcdisc -e "$ELF" -D /tmp/roots/base -n "Tap Battle" -o TapBattle-DC.cdi
+          ls -la TapBattle-DC.cdi
+          mkdir -p /tmp/mod-images
+          while IFS=$'\t' read -r MOD_HASH MOD_ID; do
+            [ -n "$MOD_HASH" ] || continue
+            SAFE_ID="$(printf '%s' "$MOD_ID" | sed 's/[^A-Za-z0-9_.-]/_/g')"
+            OUT="/tmp/mod-images/TapBattle-DC-${SAFE_ID}-${MOD_HASH}.cdi"
+            /tmp/mkdcdisc/builddir/mkdcdisc -e "$ELF" -D "/tmp/roots/mods/$MOD_HASH" -n "Tap Battle - $MOD_ID" -o "$OUT"
+            echo "CDI mod '$MOD_ID': $OUT"
+          done < /tmp/roots/mods.tsv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Dreamcast-CDI-${{ matrix.gl }}
+          path: TapBattle-DC.cdi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCB-Dreamcast-CDI-Mods-${{ matrix.gl }}
+          path: /tmp/mod-images/*.cdi
+          if-no-files-found: ignore
+
+  # JavaME (MIDP 2.0 / CLDC 1.1): quatro variantes, incluindo mods com Dump extraído.
+  javame:
+    needs: assets
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow
+
+      # PacTool.jar: PacBuilder + RealPacBuilder + PacExtractor sem Android. Os
+      # montadores JavaME compilam a pasta Dump/ dos mods com ele (o Dump é
+      # texto-fonte; sem o jar só dá para usar .pac pronto).
+      - name: Compilar o PacTool (builder de .pac)
+        run: python3 projeto/Tools/pac_tool/build.py
+
+      - name: Teste do PacTool (PAC sintético -> dump -> build)
+        run: python3 projeto/Tools/test_pac_tool.py
+
+      - name: "Teste JavaME: Dump do mod substitui PAC-placeholder"
+        run: python3 projeto/Tools/test_javame_prepare_dump.py
+
+      - name: Teste do back00 com DAC TFM (tempos expandidos)
+        run: python3 projeto/Tools/test_tcb_char.py
+
+      - name: Compilar codigo Java
+        run: |
+          mkdir -p /tmp/jm/pc /tmp/jm/app
+          javac --release 8 -g:none -encoding UTF-8 \
+            -Xlint:-options -d /tmp/jm/pc \
+            projeto/platforms/javame/pc/*.java \
+            projeto/platforms/rede-jme/pc/*.java
+          javac --release 8 -g:none -encoding UTF-8 \
+            -Xlint:-options -cp /tmp/jm/pc -d /tmp/jm/app \
+            projeto/platforms/javame/src/*.java \
+            projeto/platforms/rede-jme/*.java
+
+      - name: Verificar versao M3G
+        run: |
+          python3 projeto/platforms/javame-m3g/montar.py \
+            nenhum --so-codigo --saida /tmp/m3g
+
+      - name: Baixar assets
+        if: ${{ needs.assets.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: TCB-assets-pc
+          path: /tmp/in
+
+      - name: Preparar assets e Dump dos mods
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/javame-mods
+          python3 projeto/platforms/javame/preparar_dump.py \
+            --assets-root /tmp/in/assets/Mods \
+            --output-root /tmp/javame-mods \
+            --report /tmp/javame-dump-report.txt
+          cat /tmp/javame-dump-report.txt
+
+      - name: Montar JavaME - Assets base
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          FONT=""
+          [ -f /tmp/in/font.ttf ] && FONT="--font /tmp/in/font.ttf"
+          python3 projeto/platforms/javame/montar.py \
+            /tmp/in/assets $FONT \
+            --saida build-javame-assets \
+            --gcc "$(command -v gcc)"
+          ls -la build-javame-assets/
+
+      - name: Montar JavaME - Mods
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          set -euo pipefail
+          FONT=""
+          [ -f /tmp/in/font.ttf ] && FONT="--font /tmp/in/font.ttf"
+          mkdir -p build-javame-mods
+          shopt -s nullglob
+          for MOD_ASSETS in /tmp/javame-mods/*; do
+            [ -d "$MOD_ASSETS" ] || continue
+            ID="$(basename "$MOD_ASSETS")"
+            echo "Montando mod JavaME: $ID"
+            mkdir -p "build-javame-mods/$ID"
+            python3 projeto/platforms/javame/montar.py \
+              /tmp/in/assets $FONT \
+              --mod-assets "$MOD_ASSETS" \
+              --saida "build-javame-mods/$ID" \
+              --gcc "$(command -v gcc)"
+            # Cada chamada gera também a base. Remova-a daqui: a base tem
+            # seu próprio artefato, e esta pasta deve conter somente o mod.
+            rm -f "build-javame-mods/$ID/"*-base.jar \
+                  "build-javame-mods/$ID/"*-base.jad
+            test -n "$(find "build-javame-mods/$ID" -type f -name '*-mod.jar' -print -quit)"
+          done
+
+      - name: Montar JavaME M3G - Assets base
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          python3 projeto/platforms/javame-m3g/montar.py \
+            /tmp/in/assets --cartas \
+            --saida build-javame-m3g-assets \
+            --gcc "$(command -v gcc)"
+          ls -la build-javame-m3g-assets/
+
+      - name: Montar JavaME M3G - Mods
+        if: ${{ needs.assets.result == 'success' }}
+        run: |
+          set -euo pipefail
+          mkdir -p build-javame-m3g-mods
+          shopt -s nullglob
+          for MOD_ASSETS in /tmp/javame-mods/*; do
+            [ -d "$MOD_ASSETS" ] || continue
+            ID="$(basename "$MOD_ASSETS")"
+            echo "Montando mod JavaME M3G: $ID"
+            mkdir -p "build-javame-m3g-mods/$ID"
+            python3 projeto/platforms/javame-m3g/montar.py \
+              /tmp/in/assets --cartas \
+              --mod-assets "$MOD_ASSETS" \
+              --saida "build-javame-m3g-mods/$ID" \
+              --gcc "$(command -v gcc)"
+            rm -f "build-javame-m3g-mods/$ID/"*-base.jar \
+                  "build-javame-m3g-mods/$ID/"*-base.jad
+            test -n "$(find "build-javame-m3g-mods/$ID" -type f -name '*-mod.jar' -print -quit)"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ needs.assets.result == 'success' }}
+        with:
+          name: TCB-JavaME-Assets
+          path: |
+            build-javame-assets/*.jar
+            build-javame-assets/*.jad
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ needs.assets.result == 'success' }}
+        with:
+          name: TCB-JavaME-Mods
+          path: build-javame-mods/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ needs.assets.result == 'success' }}
+        with:
+          name: TCB-JavaME-M3G-Assets
+          path: |
+            build-javame-m3g-assets/*.jar
+            build-javame-m3g-assets/*.jad
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ needs.assets.result == 'success' }}
+        with:
+          name: TCB-JavaME-M3G-Mods
+          path: build-javame-m3g-mods/
+          if-no-files-found: error
+>>>>>>> 88a52e2 (commit)

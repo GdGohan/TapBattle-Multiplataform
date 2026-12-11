@@ -15,22 +15,6 @@ DumpCompleteness *DumpCompleteness_new(void) {
     return self;
 }
 
-static bool DumpCompleteness_hasPayload(File * folder) {
-    File ** kids = File_listFiles(folder);
-    if (kids == NULL) return false;
-    for (int32_t i = 0; i < (int32_t)J2C_ALEN(kids); i++) {
-        File * kid = kids[i];
-        const char * name = File_getName(kid);
-        if (File_isDirectory(kid)) {
-            if (name[0] != '#' && name[0] != '_' && DumpCompleteness_hasPayload(kid)) return true;
-        } else if (File_isFile(kid) && !Str_eqIC(name, DumpCompleteness_FORMAT_MARKER)
-                && !Str_eqIC(name, DumpCompleteness_MANIFEST)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 /* completo: 0 TODO */
 bool DumpCompleteness_isComplete(File * folder) {
     if (((folder == NULL) || (!File_isDirectory(folder)))) {
@@ -38,9 +22,9 @@ bool DumpCompleteness_isComplete(File * folder) {
     }
     J2CList * expected = DumpCompleteness_readManifest(File_new2(folder, DumpCompleteness_MANIFEST));
     if ((J2CList_size(expected) == 0)) {
-        // Dumps distribuidos podem ter .dumpfmt e arquivos, mas nao .dumpfiles.
-        // Confia no marcador de extracao/migracao concluida se ha dados reais.
-        return DumpMigrator_isCurrent(folder) && DumpCompleteness_hasPayload(folder);
+        {
+        return (DumpMigrator_isCurrent(folder) && DumpCompleteness_hasPayloadFiles(folder));
+        }
     }
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(expected); j2c_iNone++) {
         const char * rel = (const char *)J2CList_get(expected, j2c_iNone);
@@ -51,6 +35,35 @@ bool DumpCompleteness_isComplete(File * folder) {
         }
     }
     return true;
+}
+
+/* completo: 0 TODO */
+bool DumpCompleteness_hasPayloadFiles(File * folder) {
+    File * * kids = File_listFiles(folder);
+    if ((kids == NULL)) {
+        return false;
+    }
+    for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(kids); j2c_iNone++) {
+        File * kid = kids[j2c_iNone];
+        {
+        if (File_isDirectory(kid)) {
+            {
+            const char * name = File_getName(kid);
+            if ((Str_startsWith(name, "#") || Str_startsWith(name, "_"))) {
+                continue;
+            }
+            if (DumpCompleteness_hasPayloadFiles(kid)) {
+                return true;
+            }
+            }
+        } else if (((File_isFile(kid) && (!Str_eqIC(File_getName(kid), DumpCompleteness_FORMAT_MARKER))) && (!Str_eqIC(File_getName(kid), DumpCompleteness_MANIFEST)))) {
+            {
+            return true;
+            }
+        }
+        }
+    }
+    return false;
 }
 
 /* completo: 0 TODO */
