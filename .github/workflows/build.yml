@@ -21,6 +21,30 @@ on:
         description: "Opcional (precisa de assets_zip_url): link direto para um .zip com mods (Mods/<id>/..., ou <id>/... na raiz; um mod solto na raiz tambem vale). Entram em assets/Mods/ e passam pelo mesmo conversor/perfil dos assets (psp, lowmem, web)"
         required: false
         default: ""
+      
+      build_nds:
+        description: "Compilar Nintendo DS"
+        type: boolean
+        required: true
+        default: false
+
+      build_wii:
+        description: "Compilar Nintendo Wii"
+        type: boolean
+        required: true
+        default: false
+
+      build_dreamcast:
+        description: "Compilar Dreamcast"
+        type: boolean
+        required: true
+        default: false
+
+      build_ps2:
+        description: "Compilar PlayStation 2"
+        type: boolean
+        required: true
+        default: false
 
 jobs:
   psp:
@@ -740,6 +764,7 @@ jobs:
           path: build-ios3/TapBattle-ios3-unsigned.ipa
 
   wii:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_wii }}
     runs-on: ubuntu-latest
     continue-on-error: true
     container: devkitpro/devkitppc:latest
@@ -889,6 +914,7 @@ jobs:
           path: build-3ds-gpu/*.3dsx
 
   nds:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_nds }}
     runs-on: ubuntu-latest
     continue-on-error: true
     container: devkitpro/devkitarm:latest
@@ -921,6 +947,7 @@ jobs:
           path: projeto/platforms/nds/tapbattle.nds
 
   ps2:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_ps2 }}
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -962,7 +989,7 @@ jobs:
   # Imagens de disco (ELF + dados lowmem), para emulador. So com assets_zip_url; o ELF a parte continua no artefato do console.
   ps2-iso:
     needs: [ps2, assets-convert]
-    if: ${{ !cancelled() && github.event.inputs.assets_zip_url != '' }}
+    if: ${{ !cancelled() && needs.ps2.result == 'success' && github.event.inputs.assets_zip_url != '' && (github.event_name != 'workflow_dispatch' || inputs.build_ps2) }}
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -1009,6 +1036,7 @@ jobs:
           if-no-files-found: ignore
 
   dreamcast:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_dreamcast }}
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -1039,7 +1067,7 @@ jobs:
 
   dreamcast-cdi:
     needs: [dreamcast, assets-convert]
-    if: ${{ !cancelled() && github.event.inputs.assets_zip_url != '' }}
+    if: ${{ !cancelled() && needs.dreamcast.result == 'success' && github.event.inputs.assets_zip_url != '' && (github.event_name != 'workflow_dispatch' || inputs.build_dreamcast) }}
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
