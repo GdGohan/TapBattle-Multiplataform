@@ -84,7 +84,7 @@ int8_t * hdatBack_bdHDAT0(const char * block, int32_t xsize, int32_t ysize, Erro
         const char * * vals = Str_split(Str_trim(Matcher_group(mBase, 1)), ",");
         if ((J2C_ALEN(vals) > w)) {
             {
-            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_rawLine(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), "$PATTERN_POR_COLUNA"), 0), Matcher_group(mBase, NULL)), J2C_concat(J2C_concat(J2C_concat(J2C_concat("$PATTERN_POR_COLUNA tem ", Str_valueOfI((int32_t)(J2C_ALEN(vals)))), " valores, mas XSIZE é "), Str_valueOfI((int32_t)(w))), " — valores excedentes serão descartados")));
+            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_rawLine(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), "$PATTERN_POR_COLUNA"), 0), Matcher_group(mBase, NULL)), J2C_concat(J2C_concat(J2C_concat(J2C_concat("$PATTERN_POR_COLUNA tem ", Str_valueOfI((int32_t)(J2C_ALEN(vals)))), " valores, mas XSIZE é "), Str_valueOfI((int32_t)(w))), " — valores excedentes serão descartados")));
             }
         }
         for (int32_t col = 0; ((col < J2C_ALEN(vals)) && (col < w)); (col++)) {

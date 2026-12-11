@@ -174,11 +174,11 @@ J2CList * DumpCompleteness_readManifest(File * manifest) {
     return out;
 }
 
-/* parcial: 1 TODO */
+/* corrigido: grava o manifesto direto no arquivo (BufferedWriter_newFile), como o Java */
 void DumpCompleteness_writeManifest(File * manifest, J2CList * names) {
     BufferedWriter * w = NULL;
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    (w = BufferedWriter_new(J2C_TODO("new de classe externa", "OutputStreamWriter")));
+    (w = BufferedWriter_newFile(manifest));
     for (int32_t j2c_iNone = 0; j2c_iNone < J2CList_size(names); j2c_iNone++) {
         const char * n = (const char *)J2CList_get(names, j2c_iNone);
         {

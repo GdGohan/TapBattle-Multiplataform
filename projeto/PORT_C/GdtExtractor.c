@@ -46,7 +46,7 @@ const char * GdtExtractor_extractGdtStream(int8_t * data) {
         int32_t strLen = GdtExtractor_detectSJISString(data, pos);
         if ((strLen > 0)) {
             {
-            const char * s = J2C_sjisToUtf8(data, pos, strLen);   /* Java: new String(data, pos, len, "Shift_JIS") */
+            const char * s = J2C_sjisToUtf8(data, pos, strLen);
             (s = GdtExtractor_escape(s));
             J2CSB_append(J2CSB_append(J2CSB_append(out, "{ $STR:\""), s), "\" },\n");
             (pos += strLen);

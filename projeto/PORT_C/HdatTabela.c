@@ -54,7 +54,7 @@ bool HdatTabela_escrever(BufferedWriter * w, const char * tag, const char * * do
     return true;
 }
 
-/* parcial: 5 TODO */
+/* parcial: 4 TODO */
 int8_t * HdatTabela_compilar(const char * block, int32_t xsize, int32_t ysize, bool shorts, const char * * nomes, int32_t hdatIndex, ErrorReporter * reporter) {
     int32_t cel = (shorts ? 2 : 1);
     if (((xsize <= 0) || (ysize <= 0))) {
@@ -69,7 +69,7 @@ int8_t * HdatTabela_compilar(const char * block, int32_t xsize, int32_t ysize, b
         Matcher * m = Pattern_matcher(Pattern_compile(J2C_concat(J2C_concat("\\$", Pattern_quote(nome)), ":\\s*\\[([^\\]]*)\\]")), block);
         if ((!Matcher_find(m))) {
             {
-            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), J2C_concat("$", nome)), hdatIndex), J2C_concat(J2C_concat(J2C_concat(J2C_concat("$", nome), " não encontrado — linha "), Str_valueOfI((int32_t)(l))), " fica zerada")));
+            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), J2C_concat("$", nome)), hdatIndex), J2C_concat(J2C_concat(J2C_concat(J2C_concat("$", nome), " não encontrado — linha "), Str_valueOfI((int32_t)(l))), " fica zerada")));
             continue;
             }
         }
@@ -112,7 +112,7 @@ int8_t * HdatTabela_compilar(const char * block, int32_t xsize, int32_t ysize, b
         }
         if ((J2C_ALEN(partes) < xsize)) {
             {
-            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_rawLine(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), J2C_concat("$", nome)), hdatIndex), Matcher_group(m, NULL)), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$", nome), " tem "), Str_valueOfI((int32_t)(J2C_ALEN(partes)))), " valor(es), $COL pede "), Str_valueOfI((int32_t)(xsize))), " — o resto fica 0")));
+            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_rawLine(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), J2C_concat("$", nome)), hdatIndex), Matcher_group(m, NULL)), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$", nome), " tem "), Str_valueOfI((int32_t)(J2C_ALEN(partes)))), " valor(es), $COL pede "), Str_valueOfI((int32_t)(xsize))), " — o resto fica 0")));
             }
         }
         }

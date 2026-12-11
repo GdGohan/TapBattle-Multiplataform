@@ -9,10 +9,6 @@
       "ByteArrayOutputStream_writeByte(baos, ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(16)))));"
     ],
     [
-      "ByteArrayOutputStream_writeArray(out, ((int32_t)(J2C_parseIntRadix((const char *)(Str_sub2(s, (i + 2), (i + 4))), (int32_t)(16)))));",
-      "ByteArrayOutputStream_writeByte(out, ((int32_t)(J2C_parseIntRadix((const char *)(Str_sub2(s, (i + 2), (i + 4))), (int32_t)(16)))));"
-    ],
-    [
       "ByteArrayOutputStream_writeArray(baos, (((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10)))) & 0xFF));",
       "ByteArrayOutputStream_writeByte(baos, (((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10)))) & 0xFF));"
     ]

@@ -175,11 +175,12 @@ void SprExtractor_processZipAsSpr(const char * index, int8_t * src, int32_t data
     }
 }
 
-/* parcial: 2 TODO */
+/* corrigido: o texto vai para um arquivo temporario (o Java usa ByteArrayOutputStream);
+ * NaN de Double.NaN trocado por 0.0/0.0. */
 int8_t * SprExtractor_sprBinExtractor(int8_t * seg, File * sprDir) {
     int32_t movieCount = SprExtractor_readShortLE(seg, 0);
-    ByteArrayOutputStream * baos = ByteArrayOutputStream_new();
-    BufferedWriter * out = BufferedWriter_new(J2C_TODO("new de classe externa", "OutputStreamWriter"));
+    File * tmpBin = File_new2(sprDir, "_spr_bin_tmp.txt");
+    BufferedWriter * out = BufferedWriter_newFile(tmpBin);
     SprWriter * w = SprWriter_new(out);
     int32_t p = 2;
     int32_t * offs = J2C_NEWARR(int32_t, movieCount);
@@ -210,7 +211,7 @@ int8_t * SprExtractor_sprBinExtractor(int8_t * seg, File * sprDir) {
         SprWriter_writeLine(w, J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$MOVIE_", Str_valueOfI((int32_t)(m))), ": {$INFO:{"), "$PSZ: "), Str_valueOfI((int32_t)(psz))), ", $PCO: "), Str_valueOfI((int32_t)(pco))), ", $SSZ: "), Str_valueOfI((int32_t)(ssz))), ", $SCO: "), Str_valueOfI((int32_t)(sco))), ", $FCO: "), Str_valueOfI((int32_t)(fco))), ", $LP: "), Str_valueOfI((int32_t)(lp))), ", $TP: "), Str_valueOfI((int32_t)(tp))), "},"));
         TickState * * * ticks = J2C_NEWARR2(TickState * *, pco, fco);
         double * prevRotByLayer = J2C_NEWARR(double, pco);
-        ({ __typeof__(prevRotByLayer) j2c_fa = (prevRotByLayer); __typeof__(*j2c_fa) j2c_fv = (J2C_TODO("campo externo estatico", "Double.NaN")); if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (0), (J2C_ALEN(j2c_fa)), &j2c_fv); });
+        ({ __typeof__(prevRotByLayer) j2c_fa = (prevRotByLayer); __typeof__(*j2c_fa) j2c_fv = (0.0 / 0.0); if (j2c_fa) J2C_arrfill(j2c_fa, sizeof(*j2c_fa), (0), (J2C_ALEN(j2c_fa)), &j2c_fv); });
         for (int32_t tick = 0; (tick < fco); (tick++)) {
             {
             for (int32_t layer = 0; (layer < pco); (layer++)) {
@@ -272,10 +273,16 @@ int8_t * SprExtractor_sprBinExtractor(int8_t * seg, File * sprDir) {
         }
     }
     SprWriter_close(w);
-    return ByteArrayOutputStream_toByteArray(baos);
+    FILE * fin = fopen(tmpBin->path, "rb");
+    int32_t n = 0;
+    if (fin) { fseek(fin, 0, SEEK_END); n = (int32_t)ftell(fin); rewind(fin); }
+    int8_t * result = J2C_NEWARR(int8_t, n);
+    if (fin) { fread(result, 1, (size_t)n, fin); fclose(fin); }
+    File_delete(tmpBin);
+    return result;
 }
 
-/* completo: 0 TODO */
+/* corrigido: Math.hypot/Math.toDegrees trocados por hypot/atan2 da libc (como o Java). */
 double * SprExtractor_extractQuadGeometry(int16_t * vt, double prevRot) {
     double p0x = vt[0];
     double p0y = vt[1];
@@ -304,10 +311,10 @@ double * SprExtractor_extractQuadGeometry(int16_t * vt, double prevRot) {
             }
             double cx = ((((q[0] + q[2]) + q[4]) + q[6]) / 4.0);
             double cy = ((((q[1] + q[3]) + q[5]) + q[7]) / 4.0);
-            double h = J2C_TODO("Math.hypot");
-            double w = J2C_TODO("Math.hypot");
-            double baseAngle = J2C_TODO("Math.toDegrees");
-            double measuredAngle = J2C_TODO("Math.toDegrees");
+            double h = hypot(q[2] - q[0], q[3] - q[1]);
+            double w = hypot(q[4] - q[2], q[5] - q[3]);
+            double baseAngle = atan2(-h / 2.0, -w / 2.0) * (180.0 / M_PI);
+            double measuredAngle = atan2(q[1] - cy, q[0] - cx) * (180.0 / M_PI);
             double rot = (measuredAngle - baseAngle);
             (rot = fmod((fmod(rot, 360) + 360), 360));
             double score;
@@ -648,13 +655,14 @@ int8_t * SprExtractor_slice(int8_t * src, int32_t pos, int32_t len) {
     return out;
 }
 
-/* parcial: 3 TODO */
+/* corrigido: antes usava BufferedOutputStream (J2C_TODO) e nao gravava nada. Agora grava
+ * como o Java: FileOutputStream + write(src, pos, size). */
 void SprExtractor_saveBytes(int8_t * src, int32_t pos, int32_t size, File * out) {
-    /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
-    {
-        BufferedOutputStream * bos = J2C_TODO("new de classe externa", "BufferedOutputStream");
-        J2C_TODO("metodo de objeto externo", "BufferedOutputStream.write");
-        J2C_TODO("close de recurso sem stub", "BufferedOutputStream");
+    FileOutputStream * fos = FileOutputStream_new(out);
+    if (fos != NULL) {
+        OutputStream_write(&fos->out, (const uint8_t *)src, pos, size);
+        OutputStream_flush(&fos->out);
+        FileOutputStream_close(fos);
     }
 }
 

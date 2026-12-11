@@ -988,7 +988,7 @@ int8_t * hdatGD_bdHDAT158(const char * block, int32_t ysize, ErrorReporter * rep
     }
     if (((ysize > 0) && (count != (ysize - 1)))) {
         {
-        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), "$CHAR"), 158), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$DEF_CHARS tem ", Str_valueOfI((int32_t)(count))), " entrada(s) $CHAR, mas $ROW do cabeçalho ("), Str_valueOfI((int32_t)(ysize))), ") sugere "), Str_valueOfI((int32_t)((ysize - 1)))), " — confira se o número de linhas está correto")));
+        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), "$CHAR"), 158), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$DEF_CHARS tem ", Str_valueOfI((int32_t)(count))), " entrada(s) $CHAR, mas $ROW do cabeçalho ("), Str_valueOfI((int32_t)(ysize))), ") sugere "), Str_valueOfI((int32_t)((ysize - 1)))), " — confira se o número de linhas está correto")));
         }
     }
     return data;
@@ -1206,7 +1206,7 @@ int8_t * hdatGD_bdHDAT165(const char * block, ErrorReporter * reporter) {
         }
     } else {
         {
-        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), "$LIVRE"), 165), "$TICKETS_POR_PARTIDA está sem o bloco $LIVRE — linha 0 ficará zerada"));
+        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), "$LIVRE"), 165), "$TICKETS_POR_PARTIDA está sem o bloco $LIVRE — linha 0 ficará zerada"));
         }
     }
     Matcher * mM = Pattern_matcher(pMissao, block);
@@ -1524,13 +1524,13 @@ int8_t hdatGD_byteOf(void * v) {
     return ((int8_t)(((intptr_t)(((v != NULL) ? v : 0)) & (intptr_t)(0xFF))));
 }
 
-/* parcial: 3 TODO */
+/* parcial: 2 TODO */
 void hdatGD_fillByteRow(const char * block, const char * tag, int8_t * data, int32_t offset, int32_t count, int32_t hdatIndex, ErrorReporter * reporter) {
     Pattern * p = Pattern_compile(J2C_concat(Pattern_quote(tag), ":\\s*\\[([^\\]]*)\\]"));
     Matcher * m = Pattern_matcher(p, block);
     if ((!Matcher_find(m))) {
         {
-        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), tag), hdatIndex), J2C_concat(tag, " não encontrado — linha ficará zerada")));
+        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), tag), hdatIndex), J2C_concat(tag, " não encontrado — linha ficará zerada")));
         return;
         }
     }
@@ -1542,7 +1542,7 @@ void hdatGD_fillByteRowFromCsv(const char * csv, const char * tag, int8_t * data
     const char * * partes = Str_split(csv, ",");
     if ((J2C_ALEN(partes) > count)) {
         {
-        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), tag), hdatIndex), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(tag, " tem "), Str_valueOfI((int32_t)(J2C_ALEN(partes)))), " valores, mas eram esperados "), Str_valueOfI((int32_t)(count))), " — valores excedentes descartados")));
+        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), tag), hdatIndex), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(tag, " tem "), Str_valueOfI((int32_t)(J2C_ALEN(partes)))), " valores, mas eram esperados "), Str_valueOfI((int32_t)(count))), " — valores excedentes descartados")));
         }
     }
     for (int32_t col = 0; ((col < count) && (col < J2C_ALEN(partes))); (col++)) {
@@ -1632,6 +1632,7 @@ void * hdatGD_checkedRawGroup(const char * raw, const char * fieldTag, int32_t h
     return value;
 }
 
+/* static {} do Java: o j2c perdia as atribuicoes de NOMES_* */
 void hdatGD__clinit(void) {
     hdatGD_DOC_GD0 = J2C_ARRLIT(const char *, 3, "Bônus de EXP por desempenho (modo 745, fim de estágio, depois da missão inicial).", "Tabela de short. Varre da última linha para a primeira: na primeira cuja col 0 o", "desempenho do round alcança, o EXP ganho = col (dificuldade + 1). Col 0 = mínimo.");
     hdatGD_NOMES_GD2 = J2C_ARRLIT(const char *, 3, "GUARDA_PROJETIL", "PERTO", "MEDIO");

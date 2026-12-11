@@ -34,10 +34,10 @@ void CnvExtractor_process(const char * pacName, const char * index, int8_t * src
     CnvExtractor_extract(segment, outFile, isChar);
 }
 
-/* parcial: 3 TODO */
+/* corrigido: grava o .cnv.txt direto no arquivo (BufferedWriter_newFile), como o Java */
 void CnvExtractor_extract(int8_t * segment, File * outFile, bool isChar) {
     int32_t total = (J2C_ALEN(segment) / 9);
-    BufferedWriter * writer = BufferedWriter_new(J2C_TODO("new de classe externa", "OutputStreamWriter"));
+    BufferedWriter * writer = BufferedWriter_newFile(outFile);
     /* try: o corpo nao lanca excecoes no runtime C; catch inalcancavel (j2c: throw_sites) */
     BufferedWriter_write(writer, "CNV_TXT_ {\n");
     for (int32_t idx = 0; (idx < total); (idx++)) {

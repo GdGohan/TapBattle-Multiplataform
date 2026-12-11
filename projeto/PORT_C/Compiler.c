@@ -40,6 +40,55 @@ Compiler *Compiler_new(void) {
 }
 
 /* completo: 0 TODO */
+bool Compiler_pacUsable(Compiler *self, const char * pacName) {
+    {
+        J2CExFrame j2c_tf1;
+        static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
+        J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
+        if (setjmp(j2c_tf1.jb) == 0) {
+            int8_t * b = GameData_readPacBytes(self, pacName);
+            bool j2c_return_2 = ((b != NULL) && (J2C_ALEN(b) >= 2));
+            J2C_ex_pop(&j2c_tf1);
+            return j2c_return_2;
+            J2C_ex_pop(&j2c_tf1);
+        } else {
+            void *j2c_te1 = j2c_tf1.exc;
+            if (J2C_ex_is(j2c_te1, J2C_EX_Throwable)) {
+                void * t = j2c_te1;
+                (void)t;
+                return false;
+            }
+        }
+    }
+}
+
+/* completo: 0 TODO */
+bool Compiler_hasDumpFiles(File * dir) {
+    File * * kids = ((dir == NULL) ? NULL : File_listFiles(dir));
+    if ((kids == NULL)) {
+        return false;
+    }
+    for (int32_t j2c_iNone = 0; j2c_iNone < (int32_t)J2C_ALEN(kids); j2c_iNone++) {
+        File * k = kids[j2c_iNone];
+        {
+        const char * n = File_getName(k);
+        if (File_isDirectory(k)) {
+            {
+            if ((((!Str_startsWith(n, "#")) && (!Str_startsWith(n, "_"))) && Compiler_hasDumpFiles(k))) {
+                return true;
+            }
+            }
+        } else if (((!Str_eq(n, ".dumpfmt")) && (!Str_eq(n, ".dumpfiles")))) {
+            {
+            return true;
+            }
+        }
+        }
+    }
+    return false;
+}
+
+/* completo: 0 TODO */
 void Compiler_waitForExtraction(Compiler *self, const char * pacName) {
     File * folder = File_new2(J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
     for (int32_t attempts = 0; (attempts < 50); (attempts++)) {
@@ -63,7 +112,7 @@ GameData * Compiler_loadOriginalPac(Compiler *self, GlobalWork * gw, const char 
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             int8_t * pacBytes = GameData_readPacBytes(self, pacName);
-            if (((pacBytes != NULL) && (J2C_ALEN(pacBytes) >= 2) && j2c_virt_Init_4_GlobalWork_byteArr_int_int((void *)(self), gw, pacBytes, cnvType, loadFilter))) {
+            if ((((pacBytes != NULL) && (J2C_ALEN(pacBytes) >= 2)) && j2c_virt_Init_4_GlobalWork_byteArr_int_int((void *)(self), gw, pacBytes, cnvType, loadFilter))) {
                 GameData * j2c_return_2 = self;
                 J2C_ex_pop(&j2c_tf1);
                 return j2c_return_2;
@@ -238,40 +287,6 @@ bool Compiler_startCompileSub(Compiler *self, GlobalWork * gw, TCBManajer * tm, 
     return false;
 }
 
-/* O .pac existe e tem conteudo (>= 2 bytes)? Vazio/ausente = o Dump e a unica fonte. */
-bool Compiler_pacUsable(Compiler *self, const char * pacName) {
-    volatile bool ok = false;
-    J2CExFrame j2c_tf1;
-    static const int32_t j2c_tc1[] = { J2C_EX_Throwable };
-    J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
-    if (setjmp(j2c_tf1.jb) == 0) {
-        int8_t * b = GameData_readPacBytes(self, pacName);
-        ok = ((b != NULL) && (J2C_ALEN(b) >= 2));
-        J2C_ex_pop(&j2c_tf1);
-    }
-    return ok;
-}
-
-/* A pasta tem algum arquivo de Dump (ignora marcador, manifesto, #HELP e backups)? */
-bool Compiler_hasDumpFiles(File * dir) {
-    File * * kids = (dir == NULL) ? NULL : File_listFiles(dir);
-    if (kids == NULL) {
-        return false;
-    }
-    for (int32_t i = 0; i < (int32_t)J2C_ALEN(kids); i++) {
-        File * k = kids[i];
-        const char * n = File_getName(k);
-        if (File_isDirectory(k)) {
-            if ((!Str_startsWith(n, "#")) && (!Str_startsWith(n, "_")) && Compiler_hasDumpFiles(k)) {
-                return true;
-            }
-        } else if ((!Str_eq(n, ".dumpfmt")) && (!Str_eq(n, ".dumpfiles"))) {
-            return true;
-        }
-    }
-    return false;
-}
-
 /* completo: 0 TODO */
 GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pacName, int32_t cnvType, int32_t loadFilter) {
     if ((Compiler_MainPath == NULL)) {
@@ -284,10 +299,12 @@ GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pa
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             File * projectFolder = File_new2(J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
-            const bool fresh = (!File_exists(projectFolder));
+            bool fresh = (!File_exists(projectFolder));
             DumpMigrator_migrateIfNeeded(projectFolder, pacName);
             if ((Compiler_hasDumpFiles(projectFolder) && (!Compiler_pacUsable(self, pacName)))) {
+                {
                 LogUtil_log(J2C_concat(J2C_concat("Compiler.loadSpecial: ", pacName), ".pac vazio ou ausente; usando o Dump existente sem extrair"));
+                }
             } else if ((!DumpCompleteness_isComplete(projectFolder))) {
                 {
                 int8_t * pacBytes = GameData_readPacBytes(self, pacName);

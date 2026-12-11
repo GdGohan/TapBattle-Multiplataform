@@ -66,6 +66,7 @@ Drawable * MenuSkin_button(Context * c, const char * name) {
     return MenuSkin_bar(c, name);
 }
 
+/* static {} do Java: o j2c perdia os CAPS.put(...) */
 void MenuSkin__clinit(void) {
     MenuSkin_CACHE = J2CMap_new();
     MenuSkin_MISSING = Bitmap_createBitmap(1, 1, Bitmap_Config_ALPHA_8);
