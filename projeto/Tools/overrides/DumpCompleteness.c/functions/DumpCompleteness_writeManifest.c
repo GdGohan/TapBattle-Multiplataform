@@ -7,7 +7,7 @@ void DumpCompleteness_writeManifest(File * manifest, J2CList * names) {
         const char * n = (const char *)J2CList_get(names, j2c_iNone);
         {
         BufferedWriter_write(w, n);
-        BufferedWriter_write(w, '\n');
+        BufferedWriter_writeChar(w, '\n');
         }
     }
     if ((w != NULL)) {

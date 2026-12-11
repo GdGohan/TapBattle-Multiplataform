@@ -359,6 +359,27 @@ class J2CRegressionTests(unittest.TestCase):
         self.assertIn("Math_PI", j2c.EXT_CONSTS)
         self.assertEqual(j2c.EXT_CONST_ALIAS.get(("o", "a")), ("ext_o_a", "boolean"))
 
+    def test_dump_manifest_writes_newline_as_char_not_string_pointer(self):
+        sources = (
+            ROOT / "PORT_C/DumpCompleteness.c",
+            ROOT / "Tools/overrides/DumpCompleteness.c/functions/DumpCompleteness_writeManifest.c",
+        )
+        for path in sources:
+            with self.subTest(path=path):
+                code = path.read_text(encoding="utf-8")
+                self.assertIn("BufferedWriter_writeChar(w, '\\n');", code)
+                self.assertNotIn("BufferedWriter_write(w, '\\n');", code)
+
+    def test_game_data_file_to_bytes_does_not_close_wrapped_stream_twice(self):
+        java = (ROOT.parent / "java/GameData.java").read_text(encoding="utf-8")
+        c = (ROOT / "PORT_C/GameData.c").read_text(encoding="utf-8")
+        java_method = java[java.index("public static byte[] fileToBytes"):java.index("public static String detectOBJorMTL")]
+        c_method = c[c.index("int8_t * GameData_fileToBytes"):c.index("const char * GameData_detectOBJorMTL")]
+        self.assertIn("dis.close();", java_method)
+        self.assertNotIn("fis.close();", java_method)
+        self.assertIn("DataInputStream_close(dis);", c_method)
+        self.assertNotIn("FileInputStream_close(fis);", c_method)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1117,7 +1117,6 @@ public class GameData {
         DataInputStream dis = new DataInputStream(fis);
         dis.readFully(bytes);
         dis.close();
-        fis.close();
         return bytes;
     }
 

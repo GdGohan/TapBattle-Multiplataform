@@ -1454,7 +1454,6 @@ int8_t * GameData_fileToBytes(File * file) {
     DataInputStream * dis = DataInputStream_new(fis);
     DataInputStream_readFullyAll(dis, bytes);
     DataInputStream_close(dis);
-    FileInputStream_close(fis);
     return bytes;
 }
 
