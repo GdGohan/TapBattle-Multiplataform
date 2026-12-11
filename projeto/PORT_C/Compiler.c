@@ -250,6 +250,7 @@ GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pa
         J2C_ex_push(&j2c_tf1, j2c_tc1, 1);
         if (setjmp(j2c_tf1.jb) == 0) {
             File * projectFolder = File_new2(J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);
+            const bool fresh = (!File_exists(projectFolder));
             DumpMigrator_migrateIfNeeded(projectFolder, pacName);
             if ((!DumpCompleteness_isComplete(projectFolder))) {
                 {
@@ -257,6 +258,9 @@ GameData * Compiler_loadSpecial(Compiler *self, GlobalWork * gw, const char * pa
                 const char * tmpSufix = J2C_concat(Compiler_sufix, ".fill");
                 DumpCompleteness_fillMissing(projectFolder, File_new2(J2C_concat(Compiler_MainPath, tmpSufix), pacName), Compiler_anon1_new(self, pacBytes, pacName, tmpSufix));
                 Compiler_waitForExtraction(self, pacName);
+                if (fresh) {
+                    DumpMigrator_markCurrent(projectFolder);
+                }
                 }
             }
             Compiler_cleanProjectFolder(self, J2C_concat(Compiler_MainPath, Compiler_sufix), pacName);

@@ -171,6 +171,8 @@ public class Compiler extends GameData {
       try {
             File projectFolder = new File(MainPath + sufix, pacName);
 
+            // Pasta ainda inexistente: o que o extrator gravar já nasce no formato NOVO.
+            final boolean fresh = !projectFolder.exists();
             // Formato antigo primeiro (com backup); depois o preenchimento não mistura formatos.
             DumpMigrator.migrateIfNeeded(projectFolder, pacName);
             // Completo = todos os arquivos que o PAC produz existem (manifesto .dumpfiles).
@@ -189,6 +191,9 @@ public class Compiler extends GameData {
                             }
                         });
                 waitForExtraction(pacName); // Aguarda arquivos reais, não só a existência da pasta
+                // fillMissing não copia o marcador (.dumpfmt); sem ele a próxima carga reconvertia
+                // um Dump recém-extraído como se fosse formato antigo.
+                if (fresh) DumpMigrator.markCurrent(projectFolder);
             }
             cleanProjectFolder(MainPath + sufix, pacName);
 

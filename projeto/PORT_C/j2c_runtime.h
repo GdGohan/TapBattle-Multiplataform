@@ -369,7 +369,9 @@ static inline float J2C_unbox_f(const void *p) { return p ? *(const float *)p : 
 static inline void *J2C_boxd(double v) { double *p = (double *)J2C_mem_malloc(sizeof(double)); if (p) *p = v; return p; }
 static inline double J2C_unbox_d(const void *p) { return p ? *(const double *)p : 0; }
 static inline void *J2C_boxb(bool v) { bool *p = (bool *)J2C_mem_malloc(sizeof(bool)); if (p) *p = v; return p; }
-static inline int32_t J2C_unboxi(const void *p) { return p ? *(const int32_t *)p : 0; }
+/* Integer "cru": trechos traduzidos (hdatGD, Builder/CompileError...) guardam o valor direto no ponteiro (return value; num metodo Integer).
+ * Nenhum ponteiro valido cai em [-65536, 65535], entao esse intervalo e lido como o proprio inteiro; o resto e uma caixa de verdade. */
+static inline int32_t J2C_unboxi(const void *p) { intptr_t v = (intptr_t)p; if (v >= -65536 && v < 65536) return (int32_t)v; return *(const int32_t *)p; }
 static inline int64_t J2C_unboxl(const void *p) { return p ? *(const int64_t *)p : 0; }
 static inline float J2C_unboxf(const void *p) { return p ? *(const float *)p : 0.0f; }
 static inline double J2C_unboxd(const void *p) { return p ? *(const double *)p : 0.0; }

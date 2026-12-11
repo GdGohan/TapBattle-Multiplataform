@@ -180,6 +180,8 @@ int main(void) {
   Display_configure(GS_W, GS_H, (float)GS_W / GS_BASE_W);
   if (!GLES_init(480, 272)) { Log_e("game", "GLES_init falhou"); return 1; }
   Context *ctx = Context_new(root, "com.gdgohan.tapbattle");
+  /* TCB_MOD=<pasta em Mods/> ativa o mod como o game_boot.c faz no jogo (vazio = base) */
+  { const char *m = getenv("TCB_MOD"); if (m) { ModLoader_activate(ctx, m); ModLoader_chosen = true; } }
   g_activity = touhouflowerstap_new();
   g_gw = GlobalWork_new(); g_gw->context = ctx;
   if (getenv("HOST_LOCALE")) g_gw->iLocale = atoi(getenv("HOST_LOCALE"));

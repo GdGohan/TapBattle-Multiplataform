@@ -197,7 +197,10 @@ static inline File **File_listFilesFiltered(const File *f, void *filter) {
 
 /* ============================ streams ============================ */
 typedef struct InputStream { FILE *fp; uint8_t *mem; int32_t len, pos; int fd; } InputStream;
-typedef struct OutputStream { FILE *fp; int fd; } OutputStream;
+/* mem != NULL: o OutputStream e a "cabeca" de um ByteArrayOutputStream (Java: BAOS extends OutputStream); as escritas vao para o buffer dele */
+struct ByteArrayOutputStream;
+typedef struct OutputStream { FILE *fp; int fd; struct ByteArrayOutputStream *mem; } OutputStream;
+static inline void ByteArrayOutputStream_write(struct ByteArrayOutputStream *b, const uint8_t *d, int32_t off, int32_t n);
 typedef struct FileInputStream { InputStream in; } FileInputStream;
 typedef struct FileOutputStream { OutputStream out; } FileOutputStream;
 
@@ -316,17 +319,25 @@ static inline FileOutputStream *FileOutputStream_newAppend(const File *f, bool a
     s->out.fd = -1; s->out.fp = fopen(f ? f->path : "", app ? "ab" : "wb");
     return s;
 }
-static inline void OutputStream_writeByte(OutputStream *s, int32_t b) { if (s && s->fp) fputc(b & 0xFF, s->fp); }
-static inline void OutputStream_write(OutputStream *s, const uint8_t *b, int32_t off, int32_t n) { if (!s || !b) return; if (s->fd >= 0) { int32_t sent = 0; while (sent < n) { int32_t k = (int32_t)J2C_NET_SEND(s->fd, b + off + sent, (size_t)(n - sent), 0); if (k <= 0) break; sent += k; } } else if (s->fp) fwrite(b + off, 1, (size_t)n, s->fp); }
+static inline void OutputStream_writeByte(OutputStream *s, int32_t b) { if (s && s->mem) { uint8_t v = (uint8_t)b; ByteArrayOutputStream_write(s->mem, &v, 0, 1); } else if (s && s->fp) fputc(b & 0xFF, s->fp); }
+static inline void OutputStream_write(OutputStream *s, const uint8_t *b, int32_t off, int32_t n) { if (!s || !b) return; if (s->mem) { ByteArrayOutputStream_write(s->mem, b, off, n); return; } if (s->fd >= 0) { int32_t sent = 0; while (sent < n) { int32_t k = (int32_t)J2C_NET_SEND(s->fd, b + off + sent, (size_t)(n - sent), 0); if (k <= 0) break; sent += k; } } else if (s->fp) fwrite(b + off, 1, (size_t)n, s->fp); }
 static inline void OutputStream_writeAll(OutputStream *s, const uint8_t *b, int32_t n) { OutputStream_write(s, b, 0, n); }
 static inline void OutputStream_writeArray(OutputStream *s, const uint8_t *b) { if (b) OutputStream_write(s, b, 0, (int32_t)J2C_ALEN(b)); }
+/* Java write(byte[]) x write(int): o j2c escolhe pelo tipo do argumento e erra quando ele e um cast ou o retorno de uma funcao
+ * (ex.: baos.write(checkedU(...)) virava writeArray(baos, <int>) e o jogo caia no Dump). _Generic decide aqui, no compilador:
+ * inteiro -> escreve 1 byte; ponteiro -> escreve o array. */
+#define J2C_WRITE_GENERIC(PTRFN, BYTEFN, d) _Generic((d), \
+    _Bool: BYTEFN, char: BYTEFN, signed char: BYTEFN, unsigned char: BYTEFN, short: BYTEFN, unsigned short: BYTEFN, \
+    int: BYTEFN, unsigned int: BYTEFN, long: BYTEFN, unsigned long: BYTEFN, long long: BYTEFN, unsigned long long: BYTEFN, \
+    default: PTRFN)
+#define OutputStream_writeArray(s, d) J2C_WRITE_GENERIC(OutputStream_writeArray, OutputStream_writeByte, (d))((s), (d))
 static inline void OutputStream_flush(OutputStream *s) { if (s && s->fp) fflush(s->fp); }
 static inline void OutputStream_close(OutputStream *s) { if (s && s->fp) { fclose(s->fp); s->fp = NULL; } }
 static inline void FileOutputStream_close(FileOutputStream *s) { if (s) OutputStream_close(&s->out); }
 
 /* ByteArrayOutputStream: buffer em memoria */
-typedef struct ByteArrayOutputStream { uint8_t *buf; int32_t n, cap; } ByteArrayOutputStream;
-static inline ByteArrayOutputStream *ByteArrayOutputStream_new(void) { ByteArrayOutputStream *b = (ByteArrayOutputStream *)calloc(1, sizeof(ByteArrayOutputStream)); b->cap = 256; b->buf = (uint8_t *)calloc(1, 256); return b; }
+typedef struct ByteArrayOutputStream { OutputStream os; /* primeiro membro: BAOS* converte para OutputStream* */ uint8_t *buf; int32_t n, cap; } ByteArrayOutputStream;
+static inline ByteArrayOutputStream *ByteArrayOutputStream_new(void) { ByteArrayOutputStream *b = (ByteArrayOutputStream *)calloc(1, sizeof(ByteArrayOutputStream)); b->os.fd = -1; b->os.mem = b; b->cap = 256; b->buf = (uint8_t *)calloc(1, 256); return b; }
 static inline ByteArrayOutputStream *ByteArrayOutputStream_newSize(int32_t n) { ByteArrayOutputStream *b = ByteArrayOutputStream_new(); if (n > 256) { b->cap = n; b->buf = (uint8_t *)realloc(b->buf, (size_t)n); } return b; }
 static inline void ByteArrayOutputStream_write(ByteArrayOutputStream *b, const uint8_t *d, int32_t off, int32_t n) {
     if (!b || !d) return;
@@ -337,6 +348,7 @@ static inline void ByteArrayOutputStream_write(ByteArrayOutputStream *b, const u
 }
 static inline void ByteArrayOutputStream_writeByte(ByteArrayOutputStream *b, int32_t c) { uint8_t v = (uint8_t)c; ByteArrayOutputStream_write(b, &v, 0, 1); }
 static inline void ByteArrayOutputStream_writeArray(ByteArrayOutputStream *b, const uint8_t *d) { if (d) ByteArrayOutputStream_write(b, d, 0, (int32_t)J2C_ALEN(d)); }
+#define ByteArrayOutputStream_writeArray(b, d) J2C_WRITE_GENERIC(ByteArrayOutputStream_writeArray, ByteArrayOutputStream_writeByte, (d))((b), (d))
 static inline void ByteArrayOutputStream_writeTo(ByteArrayOutputStream *b, OutputStream *o) { if (b && o) OutputStream_write(o, b->buf, 0, b->n); }
 static inline uint8_t *ByteArrayOutputStream_toByteArray(ByteArrayOutputStream *b) {
     if (!b) return NULL;
@@ -799,6 +811,12 @@ static inline Pattern *Pattern_compileFlags(const char *p, int32_t flags) {
     return q;
 }
 static inline Pattern *Pattern_compile(const char *p) { return Pattern_compileFlags(p, 0); }
+/* Pattern.quote: escapa os metacaracteres (equivale ao \\Q...\\E do Java para o motor de regex deste shim) */
+static inline const char *Pattern_quote(const char *t) {
+    J2CSB *b = J2CSB_new(); if (!t) t = "";
+    for (; *t; t++) { if (strchr("\\.[]{}()*+-?^$|", *t)) J2CSB_appendC(b, '\\'); J2CSB_appendC(b, (unsigned char)*t); }
+    return J2CSB_str(b);
+}
 static inline bool Pattern_matches(const char *re, const char *text) { return Str_matches(text, re); }
 
 static inline Matcher *Pattern_matcher(Pattern *p, const char *text) {

@@ -84,7 +84,7 @@ int8_t * hdatBack_bdHDAT0(const char * block, int32_t xsize, int32_t ysize, Erro
         const char * * vals = Str_split(Str_trim(Matcher_group(mBase, 1)), ",");
         if ((J2C_ALEN(vals) > w)) {
             {
-            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_rawLine(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), "$PATTERN_POR_COLUNA"), 0), Matcher_group(mBase, NULL)), J2C_concat(J2C_concat(J2C_concat(J2C_concat("$PATTERN_POR_COLUNA tem ", Str_valueOfI((int32_t)(J2C_ALEN(vals)))), " valores, mas XSIZE é "), Str_valueOfI((int32_t)(w))), " — valores excedentes serão descartados")));
+            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_rawLine(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), "$PATTERN_POR_COLUNA"), 0), Matcher_group(mBase, NULL)), J2C_concat(J2C_concat(J2C_concat(J2C_concat("$PATTERN_POR_COLUNA tem ", Str_valueOfI((int32_t)(J2C_ALEN(vals)))), " valores, mas XSIZE é "), Str_valueOfI((int32_t)(w))), " — valores excedentes serão descartados")));
             }
         }
         for (int32_t col = 0; ((col < J2C_ALEN(vals)) && (col < w)); (col++)) {
@@ -226,5 +226,11 @@ void * hdatBack_parseByteValue(const char * raw, const char * fieldTag, int32_t 
 
 void hdatBack__clinit(void) {
     hdatBack_HEX_TABLE = J2C_NEWARR(const char *, 256);
+    /* static { for (i < 256) HEX_TABLE[i] = String.format("%02X", i); } -- o j2c perdia o laco */
+    for (int32_t i = 0; (i < 256); (i++)) {
+        static char hex[256][3];                       /* permanente: Str_format usa o arena do frame, que e liberado */
+        hex[i][0] = "0123456789ABCDEF"[(i >> 4) & 15]; hex[i][1] = "0123456789ABCDEF"[i & 15]; hex[i][2] = 0;
+        hdatBack_HEX_TABLE[i] = hex[i];
+    }
 }
 

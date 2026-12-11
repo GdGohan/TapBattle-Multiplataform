@@ -988,7 +988,7 @@ int8_t * hdatGD_bdHDAT158(const char * block, int32_t ysize, ErrorReporter * rep
     }
     if (((ysize > 0) && (count != (ysize - 1)))) {
         {
-        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), "$CHAR"), 158), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$DEF_CHARS tem ", Str_valueOfI((int32_t)(count))), " entrada(s) $CHAR, mas $ROW do cabeçalho ("), Str_valueOfI((int32_t)(ysize))), ") sugere "), Str_valueOfI((int32_t)((ysize - 1)))), " — confira se o número de linhas está correto")));
+        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), "$CHAR"), 158), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$DEF_CHARS tem ", Str_valueOfI((int32_t)(count))), " entrada(s) $CHAR, mas $ROW do cabeçalho ("), Str_valueOfI((int32_t)(ysize))), ") sugere "), Str_valueOfI((int32_t)((ysize - 1)))), " — confira se o número de linhas está correto")));
         }
     }
     return data;
@@ -1053,7 +1053,9 @@ int8_t * hdatGD_bdHDAT161(const char * block, ErrorReporter * reporter) {
         const char * label = J2C_concat("$SND_", Matcher_group(m, 1));
         void * id = hdatGD_checkedRawGroup(Matcher_group(m, 2), J2C_concat(label, "/$id"), 161, (-1), 254, reporter, Matcher_group(m, NULL));
         void * loop = hdatGD_checkedRawGroup(Matcher_group(m, 3), J2C_concat(label, "/$loop"), 161, 0, 1, reporter, Matcher_group(m, NULL));
-        int32_t idVal = (J2C_unboxi(((id != NULL) ? id : (-1))) + 1);
+        /* Integer cru: 0 e NULL sao o mesmo ponteiro; "$id: 0" (valido) nao pode virar "ausente" (-1). Ausente de verdade = texto nao numerico (ja reportado). */
+        const char * idTxt = Str_trim(Matcher_group(m, 2));
+        int32_t idVal = ((id != NULL) ? (J2C_unboxi(id) + 1) : ((Str_eq(idTxt, "0") || Str_eq(idTxt, "-0")) ? 1 : 0));
         ByteArrayOutputStream_writeArray(baos, (idVal & 0xFF));
         ByteArrayOutputStream_writeArray(baos, ((intptr_t)(((loop != NULL) ? loop : 0)) & (intptr_t)(0xFF)));
         }
@@ -1204,7 +1206,7 @@ int8_t * hdatGD_bdHDAT165(const char * block, ErrorReporter * reporter) {
         }
     } else {
         {
-        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), "$LIVRE"), 165), "$TICKETS_POR_PARTIDA está sem o bloco $LIVRE — linha 0 ficará zerada"));
+        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), "$LIVRE"), 165), "$TICKETS_POR_PARTIDA está sem o bloco $LIVRE — linha 0 ficará zerada"));
         }
     }
     Matcher * mM = Pattern_matcher(pMissao, block);
@@ -1524,11 +1526,11 @@ int8_t hdatGD_byteOf(void * v) {
 
 /* parcial: 3 TODO */
 void hdatGD_fillByteRow(const char * block, const char * tag, int8_t * data, int32_t offset, int32_t count, int32_t hdatIndex, ErrorReporter * reporter) {
-    Pattern * p = Pattern_compile(J2C_concat(Str_valueOfI((int32_t)(J2C_TODO("API externa sem stub", "Pattern.quote"))), ":\\s*\\[([^\\]]*)\\]"));
+    Pattern * p = Pattern_compile(J2C_concat(Pattern_quote(tag), ":\\s*\\[([^\\]]*)\\]"));
     Matcher * m = Pattern_matcher(p, block);
     if ((!Matcher_find(m))) {
         {
-        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), tag), hdatIndex), J2C_concat(tag, " não encontrado — linha ficará zerada")));
+        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), tag), hdatIndex), J2C_concat(tag, " não encontrado — linha ficará zerada")));
         return;
         }
     }
@@ -1540,7 +1542,7 @@ void hdatGD_fillByteRowFromCsv(const char * csv, const char * tag, int8_t * data
     const char * * partes = Str_split(csv, ",");
     if ((J2C_ALEN(partes) > count)) {
         {
-        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), tag), hdatIndex), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(tag, " tem "), Str_valueOfI((int32_t)(J2C_ALEN(partes)))), " valores, mas eram esperados "), Str_valueOfI((int32_t)(count))), " — valores excedentes descartados")));
+        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), tag), hdatIndex), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(tag, " tem "), Str_valueOfI((int32_t)(J2C_ALEN(partes)))), " valores, mas eram esperados "), Str_valueOfI((int32_t)(count))), " — valores excedentes descartados")));
         }
     }
     for (int32_t col = 0; ((col < count) && (col < J2C_ALEN(partes))); (col++)) {
@@ -1646,11 +1648,21 @@ void hdatGD__clinit(void) {
     hdatGD_DOC_GD54 = J2C_ARRLIT(const char *, 1, "Transformação (modo 990): linha = PlayerType atual, col 0 = PlayerType depois de transformar.");
     hdatGD_HDAT3_COLS = 8;
     hdatGD_HDAT3_NOMES = J2C_NEWARR(const char *, 20);
+    hdatGD_HDAT3_NOMES[1] = "L01_CANCEL_GUARD_CONTRA_ATAQUE";
+    hdatGD_HDAT3_NOMES[2] = "L02_CANCEL_COMBO";
+    hdatGD_HDAT3_NOMES[3] = "L03_GUARD";
+    hdatGD_HDAT3_NOMES[4] = "L04_BONUS_TEMPO_VITORIA";
+    hdatGD_HDAT3_NOMES[18] = "L18_INICIAR_PUSH";
+    hdatGD_HDAT3_NOMES[19] = "L19_CHANCE_RUSH";
     hdatGD_HDAT50_COLS = 15;
     hdatGD_HDAT146_SHORTS_POR_ENTRADA = 10;
     hdatGD_HDAT147_COLS = 10;
     hdatGD_HDAT147_ROWS = 7;
     hdatGD_HDAT147_NOMES = J2C_NEWARR(const char *, hdatGD_HDAT147_ROWS);
+    hdatGD_HDAT147_NOMES[0] = "L0_ESPERA_PROXIMO_BOTAO";
+    hdatGD_HDAT147_NOMES[3] = "L3_INTERVALO_INPUT_CPU";
+    hdatGD_HDAT147_NOMES[4] = "L4_FORCA_MIN_CPU";
+    hdatGD_HDAT147_NOMES[5] = "L5_FORCA_MAX_CPU";
     hdatGD_HDAT148_COLS = 8;
     hdatGD_HDAT153_COLS = 11;
     hdatGD_HDAT153_ESFERAS_POR_ROUND = 7;
@@ -1660,9 +1672,25 @@ void hdatGD__clinit(void) {
     hdatGD_HDAT163_STRIDE = 10;
     hdatGD_HDAT164_COLS = 7;
     hdatGD_NOMES_EFEITO = J2C_NEWARR(const char *, 32);
+    hdatGD_NOMES_EFEITO[3] = "ATAQUE";
+    hdatGD_NOMES_EFEITO[6] = "DEFESA";
+    hdatGD_NOMES_EFEITO[7] = "BONUS_KI";
+    hdatGD_NOMES_EFEITO[8] = "BONUS_BARRA_KI";
+    hdatGD_NOMES_EFEITO[16] = "FURIA";
+    hdatGD_NOMES_EFEITO[20] = "RUSH_RED";
     hdatGD_HDATCARTAS_NIVEIS_PADRAO = 11;
     hdatGD_HDATCARTAS_LINHAS_PADRAO = 56;
     hdatGD_HDATCARTAS_NOMES = J2C_NEWARR(const char *, 64);
+    hdatGD_HDATCARTAS_NOMES[6] = "ATK";
+    hdatGD_HDATCARTAS_NOMES[12] = "DEF";
+    hdatGD_HDATCARTAS_NOMES[14] = "SYNCHRO";
+    hdatGD_HDATCARTAS_NOMES[16] = "SYNCHRO_ESTOQUE";
+    hdatGD_HDATCARTAS_NOMES[32] = "ANGRY";
+    hdatGD_HDATCARTAS_NOMES[40] = "RUSH_RED";
+    hdatGD_HDATCARTAS_NOMES[44] = "AFINIDADE";
+    hdatGD_HDATCARTAS_NOMES[48] = "CUSTO";
+    hdatGD_HDATCARTAS_NOMES[50] = "ATQ";
+    hdatGD_HDATCARTAS_NOMES[52] = "DEF_EXIBICAO";
     hdatGD_DANO_STRIDE = 14;
 }
 

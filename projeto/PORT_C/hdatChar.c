@@ -614,7 +614,7 @@ int8_t * hdatChar_bdHDAT4(const char * block, int32_t xsize, ErrorReporter * rep
     }
     if ((found == 0)) {
         {
-        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), "$GOLPE_N"), 4), "$ATRIBUTOS_DE_GOLPE não contém nenhum $GOLPE_N reconhecível — verifique chaves balanceadas"));
+        ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), "$GOLPE_N"), 4), "$ATRIBUTOS_DE_GOLPE não contém nenhum $GOLPE_N reconhecível — verifique chaves balanceadas"));
         }
     }
     return ByteArrayOutputStream_toByteArray(out);
@@ -648,7 +648,7 @@ int8_t * hdatChar_bdHDAT5(const char * block, int32_t xsize, int32_t ysize, Erro
         int32_t i = (ano - 27);
         if (((i < 0) || (i >= 40))) {
             {
-            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), J2C_concat("$ANO_", Str_valueOfI((int32_t)(ano)))), 5), J2C_concat(J2C_concat("$ANO_", Str_valueOfI((int32_t)(ano))), " está fora do range válido (27-66) para $PONTUACAO_POR_GOLPE — ignorado")));
+            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), J2C_concat("$ANO_", Str_valueOfI((int32_t)(ano)))), 5), J2C_concat(J2C_concat("$ANO_", Str_valueOfI((int32_t)(ano))), " está fora do range válido (27-66) para $PONTUACAO_POR_GOLPE — ignorado")));
             continue;
             }
         }
@@ -741,7 +741,7 @@ int8_t * hdatChar_bdHDAT6(const char * block, int32_t xsize, ErrorReporter * rep
             }
         } else {
             {
-            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), J2C_concat("$SEQ_", Str_valueOfI((int32_t)(i)))), 6), J2C_concat(J2C_concat("$SEQ_", Str_valueOfI((int32_t)(i))), " foi referenciado, mas o bloco correspondente não foi encontrado (chaves desbalanceadas?)")));
+            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), J2C_concat("$SEQ_", Str_valueOfI((int32_t)(i)))), 6), J2C_concat(J2C_concat("$SEQ_", Str_valueOfI((int32_t)(i))), " foi referenciado, mas o bloco correspondente não foi encontrado (chaves desbalanceadas?)")));
             }
         }
         ByteArrayOutputStream_writeArray(baos, row);
@@ -797,7 +797,7 @@ int8_t * hdatChar_bdHDAT13(const char * block, int32_t xsize, int32_t ysize, Err
         int32_t i = ((int32_t)(J2C_parseIntRadix((const char *)(Matcher_group(m, 1)), (int32_t)(10))));
         if ((i >= ysize)) {
             {
-            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), J2C_concat("$EVT_", Str_valueOfI((int32_t)(i)))), 13), J2C_concat(J2C_concat(J2C_concat(J2C_concat("$EVT_", Str_valueOfI((int32_t)(i))), " está além do YSIZE ("), Str_valueOfI((int32_t)(ysize))), ") deste bloco — ignorado")));
+            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), J2C_concat("$EVT_", Str_valueOfI((int32_t)(i)))), 13), J2C_concat(J2C_concat(J2C_concat(J2C_concat("$EVT_", Str_valueOfI((int32_t)(i))), " está além do YSIZE ("), Str_valueOfI((int32_t)(ysize))), ") deste bloco — ignorado")));
             continue;
             }
         }
@@ -980,7 +980,7 @@ int8_t * hdatChar_bdHDAT36(const char * block, int32_t xsize, int32_t ysize, Err
     int8_t * data = J2C_NEWARR(int8_t, (xsize * ysize));
     for (int32_t i = 0; ((i < J2C_ALEN(hdatChar_VOZ_CAMPOS)) && (i < ysize)); (i++)) {
         {
-        const char * key = J2C_TODO("API externa sem stub", "Pattern.quote");
+        const char * key = Pattern_quote(hdatChar_VOZ_CAMPOS[i]);
         void * v = hdatChar_extractOptionalChecked(block, J2C_concat(key, ":\\s*(-?[\\d.]+)"), hdatChar_VOZ_CAMPOS[i], 36, 0, 255, reporter);
         if ((v != NULL)) {
             {
@@ -1129,7 +1129,7 @@ int8_t * hdatChar_buildIndexedRows(const char * block, int32_t xsize, int32_t ys
         const char * * vals = Str_split(Matcher_group(m, 1), ",");
         if ((J2C_ALEN(vals) > xsize)) {
             {
-            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), J2C_TODO("campo de objeto sem tipo", "WARNING")), J2C_concat("$", label)), hdatIndex), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$", label), " tem "), Str_valueOfI((int32_t)(J2C_ALEN(vals)))), " valores, mas XSIZE é "), Str_valueOfI((int32_t)(xsize))), " — valores excedentes serão descartados")));
+            ErrorReporter_reportIfPresent__0(reporter, Builder_message(Builder_hdatIndex(Builder_fieldTag(Builder_severity(CompileError_builder(), Severity_WARNING), J2C_concat("$", label)), hdatIndex), J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat(J2C_concat("$", label), " tem "), Str_valueOfI((int32_t)(J2C_ALEN(vals)))), " valores, mas XSIZE é "), Str_valueOfI((int32_t)(xsize))), " — valores excedentes serão descartados")));
             }
         }
         for (int32_t col = 0; (col < J2C_minI(J2C_ALEN(vals), xsize)); (col++)) {
