@@ -43,17 +43,43 @@ public final class DumpCompleteness {
     private DumpCompleteness() {}
 
     /**
-     * @return true somente se o manifesto existe, lista ao menos um arquivo e todos os
-     *         arquivos listados estão presentes na pasta.
+     * @return true se o manifesto lista arquivos e todos estão presentes; para Dumps
+     *         antigos sem manifesto, aceita um marcador de formato atual somente quando
+     *         há ao menos um arquivo de dados. Um manifesto existente continua sendo
+     *         validado estritamente para permitir recuperar segmentos ausentes.
      */
     public static boolean isComplete(File folder) {
         if (folder == null || !folder.isDirectory()) return false;
         List<String> expected = readManifest(new File(folder, MANIFEST));
-        if (expected.isEmpty()) return false;
+        if (expected.isEmpty()) {
+            // GodChapter e outros mods podem distribuir Dumps já extraídos com
+            // .dumpfmt, mas sem .dumpfiles. Reextrair esses PACs é redundante e
+            // ainda pode sobrescrever a intenção de manter o Dump existente.
+            // O marcador é escrito após uma extração/migração bem-sucedida; exija
+            // dados reais para não tratar uma pasta vazia como completa.
+            return DumpMigrator.isCurrent(folder) && hasPayloadFiles(folder);
+        }
         for (String rel : expected) {
             if (!new File(folder, rel).isFile()) return false;
         }
         return true;
+    }
+
+    private static boolean hasPayloadFiles(File folder) {
+        File[] kids = folder.listFiles();
+        if (kids == null) return false;
+        for (File kid : kids) {
+            if (kid.isDirectory()) {
+                String name = kid.getName();
+                if (name.startsWith("#") || name.startsWith("_")) continue;
+                if (hasPayloadFiles(kid)) return true;
+            } else if (kid.isFile()
+                    && !kid.getName().equalsIgnoreCase(FORMAT_MARKER)
+                    && !kid.getName().equalsIgnoreCase(MANIFEST)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

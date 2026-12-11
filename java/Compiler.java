@@ -200,10 +200,10 @@ public class Compiler extends GameData {
             final boolean fresh = !projectFolder.exists();
             // Formato antigo primeiro (com backup); depois o preenchimento não mistura formatos.
             DumpMigrator.migrateIfNeeded(projectFolder, pacName);
-            // Completo = todos os arquivos que o PAC produz existem (manifesto .dumpfiles).
-            // Pasta ausente, parcial ou sem manifesto: extrai o PAC numa temporária e copia
-            // só os segmentos que faltam. Arquivos já existentes (inclusive os editados
-            // pelo usuário) nunca são sobrescritos.
+            // Completo = todos os arquivos listados no manifesto existem. Dumps antigos
+            // sem manifesto são aceitos se tiverem .dumpfmt (extração/migração concluída)
+            // e ao menos um arquivo real. Manifesto presente mas parcial continua sendo
+            // reparado com extração temporária, sem sobrescrever arquivos existentes.
             // Dump já pronto + .pac de 0 bytes/ausente (é assim que o Dump é "ligado" no lugar do .pac):
             // não há de onde extrair; compila e carrega o que já está na pasta, sem exigir o manifesto.
             if (hasDumpFiles(projectFolder) && !pacUsable(pacName)) {

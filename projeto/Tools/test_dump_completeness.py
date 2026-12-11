@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 JAR = os.path.join(HERE, 'pac_tool', 'build', 'PacTool.jar')
-REAL_PAC = os.path.join(HERE, '..', 'gamedata.pac')
+REAL_PAC = os.environ.get('TAPBATTLE_TEST_PAC', os.path.join(HERE, '..', 'gamedata.pac'))
 BUILD_PY = os.path.join(HERE, 'pac_tool', 'build.py')
 
 
@@ -93,12 +93,11 @@ class DumpCompletenessTests(unittest.TestCase):
         pack = os.path.join(root, 'gamedata')
         cnv = self.read(os.path.join(self.ref_dir, '000.cnv'))
         self.write(os.path.join(pack, '000.cnv'), cnv)
-        self.write(os.path.join(pack, '.dumpfmt'), b'2')
 
         r = run_jar('fill', self.pac, root)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(files_under(pack),
-                         sorted(['.dumpfiles', '.dumpfmt', '000.cnv', '000.dac.txt',
+                         sorted(['.dumpfiles', '000.cnv', '000.dac.txt',
                                  '000.gdt', '000.gdt.txt']))
         self.assertEqual(self.read(os.path.join(pack, '000.cnv')), cnv,
                          'o CNV já existente não pode ser alterado')
@@ -112,6 +111,23 @@ class DumpCompletenessTests(unittest.TestCase):
         r = run_jar('fill', self.pac, root)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('completo', r.stdout)
+
+    def test_current_dump_without_manifest_is_not_reextracted(self):
+        """GodChapter ships existing segments and .dumpfmt, but often no .dumpfiles."""
+        root = self.fresh('marked-without-manifest')
+        pack = os.path.join(root, 'gamedata')
+        cnv = self.read(os.path.join(self.ref_dir, '000.cnv'))
+        self.write(os.path.join(pack, '000.cnv'), cnv)
+        self.write(os.path.join(pack, '000.dac.txt'), b'keep existing text/data')
+        self.write(os.path.join(pack, '.dumpfmt'), b'2')
+
+        before = files_under(pack)
+        r = run_jar('fill', self.pac, root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('completo: nada a fazer', r.stdout)
+        self.assertEqual(files_under(pack), before,
+                         'um Dump atual sem manifesto foi reextraído ou recebeu arquivos')
+        self.assertEqual(self.read(os.path.join(pack, '000.cnv')), cnv)
 
     def test_user_edit_is_preserved_and_missing_segment_restored(self):
         root = self.fresh('edit')
