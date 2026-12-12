@@ -330,8 +330,8 @@ jobs:
 
           # O mod base do repositorio e o unico mod que permanece no pacote assets.
           rm -rf /tmp/g/assets/Mods/base
-          mkdir -p /tmp/g/assets/Mods
-          cp -r "$GITHUB_WORKSPACE/base" /tmp/g/assets/Mods/base
+          # mkdir -p /tmp/g/assets/Mods
+          # cp -r "$GITHUB_WORKSPACE/base" /tmp/g/assets/Mods/base
 
           # Incorpora mods recebidos do ZIP de assets ou do input mods_zip_url.
           add_mods() {
