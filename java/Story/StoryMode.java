@@ -404,7 +404,7 @@ public class StoryMode {
                     epiloguePending = false;
                     loadScript(currentChar, difficulty); // show() precisa do script desta dificuldade já carregado
 
-                    hideMenuSagas();
+                    hideMenuSagas(true);
                     storyDialog = null;
                     show();
                 }
@@ -419,7 +419,7 @@ public class StoryMode {
             showMenuSagas(currentChar, menuDifficulty);
         } else {
             cancelled = true;
-            hideMenuSagas(); // libera o pauseGame para a thread do jogo continuar
+            hideMenuSagas(false); // libera o pauseGame para a thread do jogo continuar
         }
     }
 
@@ -435,10 +435,10 @@ public class StoryMode {
         });
     }
 
-    public static void hideMenuSagas() {
+    public static void hideMenuSagas(boolean z) {
         stopAllAnimations();
         stopAudio();
-        pauseGame = false;
+        pauseGame = z;
         isVisible = false;
         if (storyDialog != null && storyDialog.isShowing()) storyDialog.dismiss();
     }
@@ -682,6 +682,7 @@ public class StoryMode {
             pauseGame = false;
             return;
         }
+        pauseGame = true;
         ExecutorService executor = Executors.newSingleThreadExecutor();
         final Handler handler = new Handler(Looper.getMainLooper());
         executor.execute(new Runnable() {
@@ -957,11 +958,13 @@ public class StoryMode {
     public static void startMusic(String audio, float f, MediaPlayer mp, String loop) {
         if (mp == null || audio == null || audio.isEmpty()) return;
         try {
+            if (audio.equals("null".toLowerCase())) {
+                resetMP(mp);
+                return;
+            }
             String filePath = Utility.getFile("Config/" + audio).getAbsolutePath();
             AssetFileDescriptor assetFileDescriptor = new AssetFileDescriptor(ParcelFileDescriptor.dup(new FileInputStream(filePath).getFD()), 0, -1);
-            if (mp.isPlaying()) mp.stop();
-            mp.reset();
-            if (mp == null) mp = new MediaPlayer();
+            resetMP(mp);
             mp.setDataSource(assetFileDescriptor.getFileDescriptor(), assetFileDescriptor.getStartOffset(), assetFileDescriptor.getLength());
             mp.prepare();
             mp.setVolume(f, f);
@@ -970,6 +973,14 @@ public class StoryMode {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+    
+    public static void resetMP(MediaPlayer mp) {
+        if (mp != null) {
+            if (mp.isPlaying()) mp.stop();
+            mp.reset();
+        }
+        if (mp == null) mp = new MediaPlayer();
     }
     
     public static void stopMusic(MediaPlayer mp) {
