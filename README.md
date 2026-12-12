@@ -1,5 +1,7 @@
 # Tap Battle (GdGohan) — port do Android (Java) para C
 
+<img width="1930" height="1080" alt="951 Sem Título_20261112195850" src="https://github.com/user-attachments/assets/8a3412f3-62f5-459f-b1ca-d593fcc5af1a" />
+
 Port do jogo Tap Battle, originalmente em Java/Android, para C. O código Java é traduzido por `projeto/Tools/j2c.py`
 e o resultado fica em `projeto/PORT_C/`. A camada que substitui o Android (GL, áudio, rede, UI, arquivos) fica em
 `projeto/PSP/android_psp_compat/`. O mesmo C roda no PSP, no PC (SDL2) e em outras plataformas (ver a tabela abaixo).
