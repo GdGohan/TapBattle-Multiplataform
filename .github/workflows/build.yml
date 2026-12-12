@@ -295,14 +295,14 @@ jobs:
       ASSETS_ZIP_URL: ${{ github.event.inputs.assets_zip_url }}
       MODS_ZIP_URL: ${{ github.event.inputs.mods_zip_url }}
     steps:
-      - uses: actions/checkout@v4          # font.ttf do repositorio e o reserva quando o zip nao traz a fonte
+      - uses: actions/checkout@v4
 
       - name: Baixar e normalizar assets.zip
         run: |
           echo "::add-mask::$ASSETS_ZIP_URL"
           curl -fL --retry 3 -o /tmp/assets.zip "$ASSETS_ZIP_URL"
           mkdir -p /tmp/raw && unzip -q /tmp/assets.zip -d /tmp/raw
-          # A pasta de dados e a que contem gamedata.pac ou Dump/gamedata, mesmo com pasta-raiz extra no zip.
+
           GP="$(find /tmp/raw -iname gamedata.pac | head -1)"
           if [ -n "$GP" ]; then
             GD="$(dirname "$GP")"
@@ -311,89 +311,119 @@ jobs:
             test -n "$DP" || { echo "::error::gamedata.pac ou Dump/gamedata nao encontrado no zip"; exit 1; }
             GD="$(dirname "$(dirname "$DP")")"
           fi
-          # fonte: font.ttf em qualquer lugar do zip (raiz, ao lado de assets/ ou dentro dela); senao, a do repositorio
+
           FT="$(find /tmp/raw -iname font.ttf | head -1)"
           mkdir -p /tmp/g
           [ -n "$FT" ] && cp "$FT" /tmp/g/font.ttf
-          # pasta Mods/ do proprio zip que fica FORA da pasta de dados (ao lado de assets/ ou na raiz): guarda antes do mv; se ja esta dentro dela, vai junto
+
           MD="$(find /tmp/raw -type d -iname Mods | head -1)"
           case "$MD" in "$GD"/*) MD="" ;; esac
           [ -n "$MD" ] && cp -r "$MD" /tmp/mods_in_zip
+
           mv "$GD" /tmp/g/assets
+
           if [ ! -f /tmp/g/font.ttf ]; then
             echo "::warning::font.ttf nao veio no zip; usando a do repositorio"
             cp "$GITHUB_WORKSPACE/font.ttf" /tmp/g/font.ttf
           fi
           rm -f /tmp/g/assets/font.ttf
-          # mod de conteudo base/exemplo (repositorio: base/ = mod.ini + mod_icon.png + assets/): vira Mods/base/ e aparece no carregador de mods
-          rm -rf /tmp/g/assets/Mods/base && mkdir -p /tmp/g/assets/Mods && cp -r "$GITHUB_WORKSPACE/base" /tmp/g/assets/Mods/base
-          # Mods extras: cada subpasta vira assets/Mods/<id>/ (o runtime le assets/Mods). Entram ANTES da conversao, entao o job
-          # assets-convert aplica a eles o mesmo perfil dos assets (texturas dos .pac recortadas/paletizadas, --opaque e --spr no lowmem).
-          add_mods() {   # $1 = pasta cujas subpastas sao mods
+
+          # O mod base do repositorio e o unico mod que permanece no pacote assets.
+          rm -rf /tmp/g/assets/Mods/base
+          mkdir -p /tmp/g/assets/Mods
+          cp -r "$GITHUB_WORKSPACE/base" /tmp/g/assets/Mods/base
+
+          # Incorpora mods recebidos do ZIP de assets ou do input mods_zip_url.
+          add_mods() {
             for m in "$1"/*/; do
               [ -d "$m" ] || continue
               id="$(basename "$m")"
-              if [ "$id" = base ]; then echo "::warning::mod 'base' ignorado (o do repositorio e o oficial)"; continue; fi
-              rm -rf "/tmp/g/assets/Mods/$id" && cp -r "$m" "/tmp/g/assets/Mods/$id" && echo "mod: $id"
+              if [ "$id" = base ]; then
+                echo "::warning::mod 'base' ignorado; sera usado o mod base do repositorio"
+                continue
+              fi
+              rm -rf "/tmp/g/assets/Mods/$id"
+              cp -r "$m" "/tmp/g/assets/Mods/$id"
+              echo "mod adicional: $id"
             done
           }
+
           [ -d /tmp/mods_in_zip ] && add_mods /tmp/mods_in_zip
+
           if [ -n "$MODS_ZIP_URL" ]; then
             echo "::add-mask::$MODS_ZIP_URL"
             curl -fL --retry 3 -o /tmp/mods.zip "$MODS_ZIP_URL"
             mkdir -p /tmp/mraw && unzip -q /tmp/mods.zip -d /tmp/mraw
             MM="$(find /tmp/mraw -type d -iname Mods | head -1)"
             if [ -n "$MM" ]; then
-              add_mods "$MM"                                         # zip com Mods/<id>/...
+              add_mods "$MM"
             elif [ -f /tmp/mraw/mod.ini ] || [ -d /tmp/mraw/assets ]; then
-              id="$(basename "${MODS_ZIP_URL%%\?*}" .zip)"; id="${id:-mod}"   # mod solto na raiz do zip: o nome vem do arquivo
-              rm -rf "/tmp/g/assets/Mods/$id" && cp -r /tmp/mraw "/tmp/g/assets/Mods/$id" && echo "mod: $id"
+              id="$(basename "${MODS_ZIP_URL%%\?*}" .zip)"
+              id="${id:-mod}"
+              rm -rf "/tmp/g/assets/Mods/$id"
+              cp -r /tmp/mraw "/tmp/g/assets/Mods/$id"
             else
-              add_mods /tmp/mraw                                     # zip com <id>/... na raiz
+              add_mods /tmp/mraw
             fi
           fi
-          ls /tmp/g/assets/Mods
-          if [ ! -f /tmp/g/assets/gamedata.pac ] && [ ! -d /tmp/g/assets/Dump/gamedata ] && [ ! -d /tmp/g/assets/dump/gamedata ]; then
-            echo "::error::a pasta de dados nao contem gamedata.pac nem Dump/gamedata"; exit 1
+
+          if [ ! -f /tmp/g/assets/gamedata.pac ] && \
+             [ ! -d /tmp/g/assets/Dump/gamedata ] && \
+             [ ! -d /tmp/g/assets/dump/gamedata ]; then
+            echo "::error::a pasta de dados nao contem gamedata.pac nem Dump/gamedata"
+            exit 1
           fi
           test -f /tmp/g/font.ttf
+
+          # Guarda os mods adicionais fora da arvore de assets.
+          # Somente Mods/base sera publicado em TCB-assets-pc.
+          mkdir -p /tmp/mods-source/Mods
+          for m in /tmp/g/assets/Mods/*/; do
+            [ -d "$m" ] || continue
+            id="$(basename "$m")"
+            [ "$id" = base ] && continue
+            cp -a "$m" "/tmp/mods-source/Mods/$id"
+            rm -rf "$m"
+          done
+          touch /tmp/mods-source/.artifact-marker
+
+          echo "Conteudo de assets:"
+          find /tmp/g/assets -maxdepth 3 -type f | sort | head -200
+          echo "Mods adicionais separados:"
+          find /tmp/mods-source/Mods -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort
           du -sh /tmp/g/assets /tmp/g/font.ttf
+
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-assets-pc
-          path: /tmp/g
+          path: |
+            /tmp/g/assets
+            /tmp/g/font.ttf
           if-no-files-found: error
-          
-      - name: Preparar assets originais dos mods para PC
+
+      - name: Publicar fonte dos mods adicionais
+        uses: actions/upload-artifact@v4
+        with:
+          name: TCB-mods-source
+          path: /tmp/mods-source
+          if-no-files-found: error
+
+      - name: Preparar mods originais para PC
         run: |
           mkdir -p /tmp/g/mods-pc/Mods
-
-          if [ -d /tmp/g/assets/Mods ]; then
-            cp -a /tmp/g/assets/Mods/. /tmp/g/mods-pc/Mods/
+          if [ -d /tmp/mods-source/Mods ]; then
+            cp -a /tmp/mods-source/Mods/. /tmp/g/mods-pc/Mods/
           fi
 
-          echo "Mods disponíveis para PC:"
+          echo "Mods adicionais para PC:"
           find /tmp/g/mods-pc/Mods -maxdepth 3 -type f | sort
 
-          # Cada mod precisa preservar sua estrutura:
-          # Mods/<id>/mod.ini
-          # Mods/<id>/mod_icon.png
-          # Mods/<id>/assets/...
-
-          for mod in /tmp/g/mods-pc/Mods/*; do
-            [ -d "$mod" ] || continue
-            [ -d "$mod/assets" ] || {
-              echo "::warning::Mod sem subpasta assets: $(basename "$mod")"
-              continue
-            }
-          done
-
-      - name: Publicar assets dos mods para PC
+      - name: Publicar mods para PC
         uses: actions/upload-artifact@v4
         with:
           name: TCB-mods-pc
           path: /tmp/g/mods-pc/Mods/
-          if-no-files-found: error
+          if-no-files-found: ignore
 
   assets-convert:
     needs: assets
@@ -405,53 +435,99 @@ jobs:
         profile: [psp, lowmem, web]
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - run: pip install pillow
+
       - name: Compilar o PacTool e testar Dump em assets/mods
         run: |
           python3 projeto/Tools/pac_tool/build.py
           python3 projeto/Tools/test_prepare_dump_tree.py
+
       - uses: actions/download-artifact@v4
         with:
           name: TCB-assets-pc
           path: /tmp/in
-      - name: Converter texturas (${{ matrix.profile }})
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: TCB-mods-source
+          path: /tmp/mods-source
+
+      - name: Converter assets e mods adicionais (${{ matrix.profile }})
         run: |
-          OPQ=""; [ "${{ matrix.profile }}" = "lowmem" ] && OPQ="--opaque"
+          OPQ=""
+          [ "${{ matrix.profile }}" = "lowmem" ] && OPQ="--opaque"
           mkdir -p /tmp/out
+
+          # Reune temporariamente os mods extras com os assets para aplicar
+          # o mesmo perfil de conversao a ambos.
+          mkdir -p /tmp/in/assets/Mods
+          if [ -d /tmp/mods-source/Mods ]; then
+            cp -a /tmp/mods-source/Mods/. /tmp/in/assets/Mods/
+          fi
+
           python3 projeto/Tools/prepare_dump_tree.py /tmp/in/assets /tmp/prepared/assets
-          python3 projeto/Tools/tcb_convert_assets.py /tmp/prepared/assets /tmp/out/assets --profile ${{ matrix.profile }} $OPQ --jobs "$(nproc)" | tee /tmp/convert.log
+          python3 projeto/Tools/tcb_convert_assets.py \
+            /tmp/prepared/assets /tmp/out/assets \
+            --profile ${{ matrix.profile }} $OPQ --jobs "$(nproc)" | tee /tmp/convert.log
+
           [ -f /tmp/in/font.ttf ] && cp /tmp/in/font.ttf /tmp/out/font.ttf || true
-          # No perfil PSP, converte vídeos do asset base e de assets/Mods/**
-          # no mesmo fluxo de otimização. O batch preserva o caminho relativo
-          # e seus PMF/OGG/máscaras entram no pacote final do perfil.
+
+          # No perfil PSP, converte videos dos assets e de todos os mods
+          # antes de separar novamente os pacotes.
           if [ "${{ matrix.profile }}" = "psp" ]; then
             sudo apt-get update && sudo apt-get install -y ffmpeg
-            rm -rf /tmp/psp-video && mkdir -p /tmp/psp-video/assets
-            python3 projeto/Tools/video_converter.py psp-batch /tmp/out/assets /tmp/psp-video/assets \
+            rm -rf /tmp/psp-video
+            mkdir -p /tmp/psp-video/assets
+            python3 projeto/Tools/video_converter.py psp-batch \
+              /tmp/out/assets /tmp/psp-video/assets \
               --template "$GITHUB_WORKSPACE/projeto/Tools/pmftools/tools/template.pmf" \
               --report /tmp/psp-video-report.json
-            (cd /tmp/psp-video/assets && find . -type f \( -name '*.pmf' -o -name '*.ogg' -o -name '*.mask' \) -exec cp --parents {} /tmp/out/assets/ \;)
+            (cd /tmp/psp-video/assets && \
+              find . -type f \( -name '*.pmf' -o -name '*.ogg' -o -name '*.mask' \) \
+              -exec cp --parents {} /tmp/out/assets/ \;)
             cp /tmp/psp-video-report.json /tmp/out/psp-video-report.json
           fi
-          du -sh /tmp/in/assets /tmp/prepared/assets /tmp/out/assets
-          # Mods (inclusive o base) ja foram convertidos junto: a conversao percorre assets/Mods/**. Resumo e pacote so dos mods.
+
+          # Extrai somente os mods adicionais para TCB-mods-<perfil>.
+          # Mods/base permanece em TCB-assets-<perfil>.
+          mkdir -p /tmp/mods-out/Mods
           if [ -d /tmp/out/assets/Mods ]; then
-            for m in /tmp/out/assets/Mods/*/; do echo "mod $(basename "$m"): $(du -sh "$m" | cut -f1) (original $(du -sh "/tmp/in/assets/Mods/$(basename "$m")" | cut -f1))"; done
-            mkdir -p /tmp/mods-out && cp -r /tmp/out/assets/Mods /tmp/mods-out/Mods
+            for m in /tmp/out/assets/Mods/*/; do
+              [ -d "$m" ] || continue
+              id="$(basename "$m")"
+              if [ "$id" = base ]; then
+                echo "Mods/base permanece nos assets."
+                continue
+              fi
+              echo "Separando mod convertido: $id"
+              mv "$m" /tmp/mods-out/Mods/
+            done
+            rmdir /tmp/out/assets/Mods 2>/dev/null || true
           fi
+
+          echo "Verificacao: mods presentes no pacote assets:"
+          find /tmp/out/assets/Mods -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null || true
+          echo "Verificacao: mods presentes no pacote mod:"
+          find /tmp/mods-out/Mods -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null || true
+          du -sh /tmp/in/assets /tmp/prepared/assets /tmp/out/assets
+
       - uses: actions/upload-artifact@v4
         with:
           name: TCB-assets-${{ matrix.profile }}
           path: /tmp/out
           if-no-files-found: error
-      - name: Pacote so dos mods (${{ matrix.profile }})
+
+      - name: Publicar somente mods adicionais (${{ matrix.profile }})
         uses: actions/upload-artifact@v4
         with:
           name: TCB-mods-${{ matrix.profile }}
