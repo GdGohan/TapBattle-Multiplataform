@@ -1221,6 +1221,13 @@ jobs:
         run: |
           # Preserve aqui os comandos de compilação já existentes no workflow.
 
+      - name: Compilar o PacTool (PacTool.jar)
+        run: |
+          set -euo pipefail
+          python3 projeto/Tools/pac_tool/build.py
+          test -f projeto/Tools/pac_tool/build/PacTool.jar
+          ls -la projeto/Tools/pac_tool/build/
+
       - name: Baixar assets-base
         if: ${{ needs.assets.result == 'success' }}
         uses: actions/download-artifact@v4
@@ -1237,6 +1244,8 @@ jobs:
 
       - name: Preparar assets e Dump dos mods
         if: ${{ needs.assets.result == 'success' }}
+        env:
+          PAC_TOOL: ${{ github.workspace }}/projeto/Tools/pac_tool/build/PacTool.jar
         run: |
           set -euo pipefail
 
