@@ -129,9 +129,15 @@ final class MusicMenu {
 
         private void loadTracks() {
             Set<String> seen = new HashSet<String>();
-            for (MenuKit.Entry e : MenuKit.readEntries(AndroidData.getFile(ctx, "Config/AudioSND.dac"), "$SND_")) {
-                if (!seen.add(e.key)) continue; // linha repetida no .dac
-                tracks.add(new Track(e.key, e.label, trackExists(e.key)));
+            ArrayList<File> configs = ModLoader.audioConfigFiles(ctx);
+            for (File config : configs) {
+                for (MenuKit.Entry e : MenuKit.readEntries(config, "$SND_")) {
+                    if (!seen.add(e.key)) continue; // principal tem precedencia sobre complementares
+                    tracks.add(new Track(e.key, e.label, trackExists(e.key)));
+                }
+                // GROUP { Music } importa automaticamente os .ogg da pasta indicada,
+                // relativa à raiz de dados do mod que contém este AudioSND.dac.
+                loadGroups(config, seen);
             }
             for (int i = 0; i < tracks.size(); i++) {
                 if (tracks.get(i).file.equals(current)) {
@@ -141,9 +147,62 @@ final class MusicMenu {
             }
         }
 
+
+        private void loadGroups(File config, Set<String> seen) {
+            java.io.BufferedReader reader = null;
+            try {
+                reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+                        new java.io.FileInputStream(config), "UTF-8"));
+                String line;
+                boolean inGroup = false;
+                while ((line = reader.readLine()) != null) {
+                    String value = line.trim();
+                    if (value.length() == 0 || value.startsWith("//") || value.startsWith("#")) continue;
+                    if (value.toUpperCase(java.util.Locale.ROOT).startsWith("GROUP")) {
+                        inGroup = value.indexOf("{") >= 0;
+                        String inline = value.substring(value.indexOf("{") + 1).replace("}", "").trim();
+                        if (inline.length() > 0) addGroup(config, inline, seen);
+                        if (value.indexOf("}") >= 0) inGroup = false;
+                        continue;
+                    }
+                    if (inGroup) {
+                        if (value.indexOf("}") >= 0) {
+                            String before = value.substring(0, value.indexOf("}")).trim();
+                            if (before.length() > 0) addGroup(config, before, seen);
+                            inGroup = false;
+                        } else addGroup(config, value, seen);
+                    }
+                }
+            } catch (Throwable e) {
+                Log.w(TAG, "Falha ao ler GROUP em " + config, e);
+            } finally {
+                if (reader != null) try { reader.close(); } catch (IOException ignored) {}
+            }
+        }
+
+        private void addGroup(File config, String folderName, Set<String> seen) {
+            try {
+                File dataRoot = config.getParentFile().getParentFile();
+                File folder = new File(dataRoot, folderName.replace("\\", "/"));
+                File[] files = folder.listFiles();
+                if (files == null) return;
+                java.util.Arrays.sort(files, new java.util.Comparator<File>() {
+                    public int compare(File a, File b) { return a.getName().compareToIgnoreCase(b.getName()); }
+                });
+                for (File file : files) {
+                    if (!file.isFile() || !ModLoader.isAudioFile(file.getName())) continue;
+                    String key = file.getName().substring(0, file.getName().lastIndexOf('.'));
+                    if (seen.add(key)) tracks.add(new Track(key, key, true));
+                }
+            } catch (Throwable e) {
+                Log.w(TAG, "Falha ao importar GROUP " + folderName, e);
+            }
+        }
+
         /** Evita escolher uma música cujo arquivo não existe (o player do jogo travaria nela). */
         private boolean trackExists(String name) {
             try {
+                if (ModLoader.findTrack(ctx, name) != null) return true;
                 if (AndroidData.assets) {
                     try {
                         InputStream in = ctx.getAssets().open(name + ".ogg");
@@ -454,6 +513,11 @@ final class MusicMenu {
 
         /** Aponta o player para "nome.ogg", seja de assets ou da pasta do jogo. */
         private boolean setSource(MediaPlayer p, String name) throws IOException {
+            File grp = ModLoader.findTrack(ctx, name);
+            if (grp != null) {
+                p.setDataSource(grp.getAbsolutePath());
+                return true;
+            }
             if (AndroidData.assets) {
                 try {
                     AssetFileDescriptor afd = ctx.getAssets().openFd(name + ".ogg");

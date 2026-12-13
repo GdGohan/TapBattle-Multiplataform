@@ -19,8 +19,14 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStreamReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.OutputStreamWriter;
+import java.util.LinkedHashSet;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Carregador de mods. Um mod e uma pasta em {@code Mods/<nome>/}. Os dados ficam em {@code Mods/<nome>/assets/}, com o mesmo
@@ -45,6 +51,9 @@ public final class ModLoader {
     public static volatile String active = "";
     /** true quando o jogador escolheu (ou nao havia o que escolher). */
     public static volatile boolean chosen;
+    /** Mods complementares ativos; nunca alteram o mod principal. */
+    public static volatile ArrayList<File> multipleDirs = new ArrayList<File>();
+    static final Set<String> selectedMultiple = new HashSet<String>();
 
     static final String CHOICE_FILE = "Config/ModLoader.sav";
     static final String DEFAULT_ICON = "Config/ModLoader/mod_icon.png";
@@ -57,6 +66,8 @@ public final class ModLoader {
         String desc = "";
         File dir;        // null = jogo base
         File icon;
+        boolean multiple;
+        boolean checked;
     }
 
     static ArrayList<ModEntry> mods = new ArrayList<ModEntry>();
@@ -65,26 +76,202 @@ public final class ModLoader {
 
     /** Chamado por {@link AndroidData#getFile}: devolve o arquivo do mod ativo, ou o do jogo base. */
     static File redirect(String filename, File base) {
-        File d = dir;
-        if (d == null || filename == null) return base;
+        if (filename == null) return base;
         String n = filename.replace("\\", "/");
         while (n.startsWith("/")) n = n.substring(1);
         if (n.equals("Mods") || n.startsWith("Mods/")) return base;
-        if (n.length() == 0) return new File(d.getPath());   // copia: os chamadores (ports em C) liberam o File que recebem, e "dir" e estatico
-        File m = new File(d, n);
-        if (m.exists()) return m;
-        // Um mod pode ter assets/ e Dump/ como pastas irmas. Nesse caso dataDir()
-        // escolhe a raiz do mod para o Compiler, mas os PACs continuam em assets/.
-        File a = new File(d, "assets");
-        if (a.isDirectory()) {
-            File assetFile = new File(a, n);
-            if (assetFile.exists()) return assetFile;
+        if (n.length() == 0) return dir == null ? base : new File(dir.getPath());
+        File primary = resolveIn(dir, n);
+
+        // Configurações textuais são agregadas: principal (ou base) + complementares.
+        // AudioSND.dac mantém seu leitor próprio, que também resolve GROUP por pasta.
+        if (isMergeableConfig(n)) {
+            File merged = mergedConfig(n, base);
+            if (merged != null) return merged;
         }
-        // Config do mod sobrescreve por arquivo; sem override, preserva a config
-        // persistente da base (incluindo Dump.sav) em vez de criar Dump=false no mod.
-        if (n.equals("Config") || n.startsWith("Config/")) return base.exists() ? base : m;
-        if (!base.exists()) return m;
+        if (primary != null && primary.exists()) return primary;
+
+        // Complementares são consultados depois do principal e antes do jogo base.
+        ArrayList<File> extras = multipleDirs;
+        for (int i = 0; i < extras.size(); i++) {
+            File f = resolveIn(extras.get(i), n);
+            if (f != null && f.exists()) return f;
+        }
         return base;
+    }
+
+    /**
+     * Arquivos textuais de Config podem receber entradas adicionais de mods Multiple.
+     * Arquivos de estado (.sav), binários e o AudioSND.dac não passam por esta rotina.
+     */
+    private static boolean isMergeableConfig(String relative) {
+        if (relative == null || !relative.startsWith("Config/") || relative.equals("Config/")) return false;
+        String lower = relative.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".sav") || lower.endsWith(".dat") || lower.endsWith(".bin") || lower.endsWith(".png")
+                || lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".ogg")
+                || lower.endsWith(".mp3") || lower.endsWith(".mp4") || lower.endsWith(".webm")
+                || lower.endsWith(".dac") && lower.endsWith("audiosnd.dac")) return false;
+        return lower.endsWith(".dac") || lower.endsWith(".ini") || lower.endsWith(".cfg")
+                || lower.endsWith(".txt") || lower.endsWith(".xml") || lower.endsWith(".json");
+    }
+
+    /** Cria uma visão agregada sem modificar os arquivos originais dos mods. */
+    private static File mergedConfig(String relative, File baseFile) {
+        ArrayList<File> sources = new ArrayList<File>();
+        File primary = resolveIn(dir, relative);
+        if (primary != null && primary.isFile()) addExisting(sources, primary);
+        else addExisting(sources, baseFile);
+        for (File root : multipleDirs) addExisting(sources, resolveIn(root, relative));
+        if (sources.size() < 2) return null;
+
+        try {
+            File baseRoot = baseFile.getParentFile() == null ? baseFile : baseFile.getParentFile().getParentFile();
+            if (baseRoot == null) return null;
+            File cacheDir = new File(baseRoot, "Config/.modloader_merged");
+            if (!cacheDir.isDirectory() && !cacheDir.mkdirs()) return null;
+            String safe = relative.substring("Config/".length()).replace('\\', '_').replace('/', '_');
+            String cacheName = safe + "_" + Integer.toHexString(relative.hashCode());
+            File output = new File(cacheDir, cacheName + ".merged");
+            File stamp = new File(cacheDir, cacheName + ".stamp");
+            StringBuilder signature = new StringBuilder();
+            for (File source : sources) signature.append(source.getAbsolutePath()).append('|')
+                    .append(source.length()).append('|').append(source.lastModified()).append(';');
+            String sig = signature.toString();
+            if (output.isFile() && stamp.isFile()) {
+                BufferedReader r = new BufferedReader(new FileReader(stamp));
+                String old;
+                try { old = r.readLine(); } finally { r.close(); }
+                if (sig.equals(old)) return output;
+            }
+
+            // Deduplica linhas idênticas, mas conserva blocos e a ordem declarada em cada arquivo.
+            LinkedHashSet<String> lines = new LinkedHashSet<String>();
+            for (File source : sources) {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(source), "UTF-8"));
+                try {
+                    String line;
+                    while ((line = reader.readLine()) != null) lines.add(line);
+                } finally { reader.close(); }
+            }
+            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(output), "UTF-8"));
+            try {
+                for (String line : lines) { writer.write(line); writer.newLine(); }
+            } finally { writer.close(); }
+            BufferedWriter sw = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(stamp), "UTF-8"));
+            try { sw.write(sig); } finally { sw.close(); }
+            return output;
+        } catch (Throwable t) {
+            LogUtil.log("ModLoader.mergeConfig " + relative + ": " + t);
+            return null;
+        }
+    }
+
+    private static File resolveIn(File root, String relative) {
+        if (root == null) return null;
+        File direct = new File(root, relative);
+        if (direct.exists()) return direct;
+        File assets = new File(root, "assets");
+        File nested = new File(assets, relative);
+        return nested.exists() ? nested : direct;
+    }
+
+    /** Arquivos AudioSND.dac em ordem de prioridade: principal, complementares e base. */
+    static ArrayList<File> audioConfigFiles(Context ctx) {
+        ArrayList<File> out = new ArrayList<File>();
+        File primary = resolveIn(dir, "Config/AudioSND.dac");
+        boolean hasPrimary = primary != null && primary.isFile();
+        addExisting(out, primary);
+        for (File root : multipleDirs) addExisting(out, resolveIn(root, "Config/AudioSND.dac"));
+        // O jogo base é fallback, não uma fonte adicional quando o principal já possui o DAC.
+        if (!hasPrimary) addExisting(out, AndroidData.getBaseFile(ctx, "Config/AudioSND.dac"));
+        return out;
+    }
+
+    private static void addExisting(ArrayList<File> out, File f) {
+        if (f != null && f.isFile() && !out.contains(f)) out.add(f);
+    }
+
+    // ------------------------------------------------------------------ musicas de GROUP { pasta }
+
+    static final String[] AUDIO_EXT = {".ogg", ".opus", ".mp3", ".m4a", ".aac", ".wav", ".flac"};
+
+    static boolean isAudioFile(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        for (String e : AUDIO_EXT) if (n.endsWith(e)) return true;
+        return false;
+    }
+
+    /** Pastas declaradas em GROUP { ... } de um AudioSND.dac, ja resolvidas contra a raiz de dados dele. */
+    static ArrayList<File> groupFolders(File config) {
+        ArrayList<File> out = new ArrayList<File>();
+        BufferedReader reader = null;
+        try {
+            reader = new BufferedReader(new InputStreamReader(new FileInputStream(config), "UTF-8"));
+            File root = config.getParentFile() == null ? null : config.getParentFile().getParentFile();
+            if (root == null) return out;
+            String line;
+            boolean inGroup = false;
+            while ((line = reader.readLine()) != null) {
+                String v = line.trim();
+                if (v.length() == 0 || v.startsWith("//") || v.startsWith("#")) continue;
+                if (v.toUpperCase(Locale.ROOT).startsWith("GROUP")) {
+                    inGroup = v.indexOf("{") >= 0;
+                    String inline = v.substring(v.indexOf("{") + 1).replace("}", "").trim();
+                    if (inline.length() > 0) out.add(new File(root, inline.replace("\\", "/")));
+                    if (v.indexOf("}") >= 0) inGroup = false;
+                    continue;
+                }
+                if (inGroup) {
+                    int close = v.indexOf("}");
+                    String part = (close >= 0 ? v.substring(0, close) : v).trim();
+                    if (part.length() > 0) out.add(new File(root, part.replace("\\", "/")));
+                    if (close >= 0) inGroup = false;
+                }
+            }
+        } catch (Throwable t) {
+            LogUtil.log("ModLoader.groupFolders " + config + ": " + t);
+        } finally {
+            if (reader != null) try { reader.close(); } catch (Throwable ignored) {}
+        }
+        return out;
+    }
+
+    /** Acha o arquivo de uma musica importada por GROUP (qualquer extensao de audio). null = nao e de GROUP. */
+    public static File findTrack(Context ctx, String name) {
+        if (name == null || name.length() == 0) return null;
+        try {
+            for (File config : audioConfigFiles(ctx)) {
+                for (File folder : groupFolders(config)) {
+                    File[] files = folder.listFiles();
+                    if (files == null) continue;
+                    for (File f : files) {
+                        if (!f.isFile() || !isAudioFile(f.getName())) continue;
+                        String n = f.getName();
+                        if (n.substring(0, n.lastIndexOf('.')).equals(name)) return f;
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            LogUtil.log("ModLoader.findTrack " + name + ": " + t);
+        }
+        return null;
+    }
+
+    /** true se algum AudioSND.dac ativo tem $SND_ ou uma pasta GROUP com musicas. */
+    public static boolean hasAudioTracks(Context ctx) {
+        try {
+            for (File config : audioConfigFiles(ctx)) {
+                if (!MenuKit.readEntries(config, "$SND_").isEmpty()) return true;
+                for (File folder : groupFolders(config)) {
+                    File[] files = folder.listFiles();
+                    if (files == null) continue;
+                    for (File f : files) if (f.isFile() && isAudioFile(f.getName())) return true;
+                }
+            }
+        } catch (Throwable t) {
+            LogUtil.log("ModLoader.hasAudioTracks: " + t);
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ lista de mods
@@ -108,7 +295,7 @@ public final class ModLoader {
                     }
                 });
                 for (File k : kids) {
-                    if (!k.isDirectory() || k.getName().startsWith(".")) continue;
+                    if (!k.isDirectory() || k.getName().startsWith(".") || k.getName().toLowerCase().equals("base")) continue;
                     list.add(readMod(ctx, k));
                     count++;
                 }
@@ -168,6 +355,17 @@ public final class ModLoader {
             }
         }
         if (m.icon == null) m.icon = AndroidData.getBaseFile(ctx, DEFAULT_ICON);
+        try {
+            File ini = new File(folder, "mod.ini");
+            if (ini.isFile()) {
+                BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(ini), "UTF-8"));
+                try { String line; while ((line = br.readLine()) != null) {
+                    int eq = line.indexOf("=");
+                    if (eq > 0 && line.substring(0, eq).trim().equalsIgnoreCase("Multiple"))
+                        m.multiple = "true".equalsIgnoreCase(line.substring(eq + 1).trim());
+                }} finally { br.close(); }
+            }
+        } catch (Throwable ignored) {}
         return m;
     }
 
@@ -217,6 +415,12 @@ public final class ModLoader {
         }
         active = act;
         dir = d;
+        ArrayList<File> extras = new ArrayList<File>();
+        for (String extraId : selectedMultiple) {
+            File folder = new File(AndroidData.getBaseFile(ctx, "Mods"), extraId);
+            if (folder.isDirectory()) extras.add(dataDir(folder));
+        }
+        multipleDirs = extras;
         if (d != null) {
             d.mkdirs();
             new File(d, "Config").mkdirs();
@@ -255,6 +459,7 @@ public final class ModLoader {
             return;
         }
         String last = savedChoice(ctx);
+        selectedMultiple.clear();
         dir = null;                          // a tela (fundo, icones) sempre vem do jogo base
         buildPage(ctx, last, then);
     }
@@ -290,13 +495,27 @@ public final class ModLoader {
         col.setPadding(ExtraModes.dp(ctx, 20), ExtraModes.dp(ctx, 14), ExtraModes.dp(ctx, 20), ExtraModes.dp(ctx, 14));
         TextView title = ExtraModes.label(ctx, tr("Escolha o mod", "Choose a mod"), 22, 0xFFFFD34D, true);
         col.addView(title, new LinearLayout.LayoutParams(pageWidth(ctx), ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView hint = ExtraModes.label(ctx, tr(
+                "Mods [Multiple] sao marcados e somados ao mod principal. Marque-os e depois toque em um mod normal (ou em Jogo base).",
+                "[Multiple] mods are ticked and added on top of the main mod. Tick them, then tap a normal mod (or Base game)."),
+                13, 0xFF9FD8FF, false);
+        hint.setGravity(Gravity.LEFT);
+        col.addView(hint, new LinearLayout.LayoutParams(pageWidth(ctx), ViewGroup.LayoutParams.WRAP_CONTENT));
         for (int i = 0; i < mods.size(); i++) {
             final ModEntry m = mods.get(i);
-            col.addView(row(ctx, m, m.id.equals(last), new Runnable() {
+            m.checked = selectedMultiple.contains(m.id);
+            final View[] holder = new View[1];
+            holder[0] = row(ctx, m, m.id.equals(last), new Runnable() {
                 public void run() {
-                    pick(ctx, m, then);
+                    if (m.multiple) {
+                        // Atualiza so esta linha: reconstruir a pagina inteira reiniciava a tela e a rolagem.
+                        if (m.checked) selectedMultiple.remove(m.id); else selectedMultiple.add(m.id);
+                        m.checked = !m.checked;
+                        refreshRow(holder[0], m);
+                    } else pick(ctx, m, then);
                 }
-            }), rowParams(ctx));
+            });
+            col.addView(holder[0], rowParams(ctx));
         }
         ScrollView sv = new ScrollView(ctx);
         sv.addView(col, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -304,6 +523,22 @@ public final class ModLoader {
         ExtraModes.backAction = null;
         ExtraModes.closeDialog();
         ExtraModes.setContent(ctx, root);
+    }
+
+    /** Troca so o "[x]/[ ]" e a borda da linha de um mod Multiple. */
+    static void refreshRow(View row, ModEntry m) {
+        try {
+            View tag = row.findViewWithTag("modname");
+            if (tag instanceof TextView)
+                ((TextView) tag).setText((m.checked ? "[x] " : "[ ] ") + "[Multiple] " + m.name);
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(m.checked ? 0xCC0B4A2A : 0xCC0B2A4A);
+            g.setStroke(ExtraModes.dp(row.getContext(), m.checked ? 3 : 2), m.checked ? 0xFF5CFF8A : 0xFF39C6FF);
+            g.setCornerRadius(ExtraModes.dp(row.getContext(), 10));
+            row.setBackground(g);
+        } catch (Throwable t) {
+            LogUtil.log("ModLoader.refreshRow: " + t);
+        }
     }
 
     static int pageWidth(Context ctx) {
@@ -324,6 +559,7 @@ public final class ModLoader {
         g.setColor(0xCC0B2A4A);
         g.setStroke(ExtraModes.dp(ctx, current ? 3 : 2), current ? 0xFFFFD34D : 0xFF39C6FF);
         g.setCornerRadius(ExtraModes.dp(ctx, 10));
+        if (m.multiple && m.checked) { g.setColor(0xCC0B4A2A); g.setStroke(ExtraModes.dp(ctx, 3), 0xFF5CFF8A); }
         r.setBackground(g);
         r.setPadding(ExtraModes.dp(ctx, 10), ExtraModes.dp(ctx, 8), ExtraModes.dp(ctx, 10), ExtraModes.dp(ctx, 8));
         ImageView icon = new ImageView(ctx);
@@ -334,8 +570,9 @@ public final class ModLoader {
         LinearLayout text = new LinearLayout(ctx);
         text.setOrientation(LinearLayout.VERTICAL);
         text.setPadding(ExtraModes.dp(ctx, 12), 0, 0, 0);
-        TextView name = ExtraModes.label(ctx, m.name, 18, Color.WHITE, true);
+        TextView name = ExtraModes.label(ctx, (m.multiple ? (m.checked ? "[x] " : "[ ] ") + "[Multiple] " : "") + m.name, 18, Color.WHITE, true);
         name.setGravity(Gravity.LEFT);
+        name.setTag("modname");
         text.addView(name);
         String sub = m.author.length() > 0 ? tr("por ", "by ") + m.author : "";
         if (sub.length() > 0) {

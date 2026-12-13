@@ -76,7 +76,7 @@ final class PreBattle {
             boolean doPalette = doStage && Utility.loadPalette()
                     && fileHasPrefix(new File("AltPalette.dac"), "BACK");
             boolean doMusic = wantsMusicMenu()
-                    && !MenuKit.readEntries(AndroidData.getFile(ctx, "Config/AudioSND.dac"), "$SND_").isEmpty();
+                    && ModLoader.hasAudioTracks(ctx);
 
             List<String> names = new ArrayList<String>();
             List<Integer> kinds = new ArrayList<Integer>();

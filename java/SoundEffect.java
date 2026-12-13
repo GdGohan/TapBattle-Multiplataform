@@ -197,18 +197,7 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
         Integer id = charSeIds.get(data);
         if (id != null) return id.intValue();
         try {
-            if (soundPool == null) soundPool = new SoundPool(20, 3, 80);
-            soundPool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
-                @Override
-                public void onLoadComplete(SoundPool pool, int sample, int status) {
-                    if (status != 0) return;
-                    synchronized (SoundEffect.this) {
-                        charSeReady.add(sample);
-                        Float vol = charSePending.remove(sample);
-                        if (vol != null) pool.play(sample, vol, vol, 1, 0, 1.0f);
-                    }
-                }
-            });
+            ensurePool();
             File temp = File.createTempFile("se_char_", ".snd", context.getCacheDir());
             FileOutputStream out = new FileOutputStream(temp);
             out.write(data);
@@ -223,11 +212,32 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
         }
     }
 
-    private synchronized void playCharSe(byte[] data, float vol) {
-        int sample = loadCharSe(Utility.activ, data);
-        if (sample <= 0) return;
+    /** Cria o SoundPool unico (padrao + chars) e o listener que marca amostras prontas / toca as pendentes. */
+    private synchronized void ensurePool() {
+        if (soundPool != null) return;
+        soundPool = new SoundPool(20, 3, 80);
+        soundPool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
+            @Override
+            public void onLoadComplete(SoundPool pool, int sample, int status) {
+                if (status != 0) return;
+                synchronized (SoundEffect.this) {
+                    charSeReady.add(sample);
+                    Float vol = charSePending.remove(sample);
+                    if (vol != null) play_id = pool.play(sample, vol, vol, 1, 0, 1.0f);
+                }
+            }
+        });
+    }
+
+    /** Unico ponto de play do SoundPool: serve para se_xxx padrao e se_xxx de char. */
+    private synchronized void playSample(int sample, float vol) {
+        if (soundPool == null || sample <= 0) return;
         if (charSeReady.contains(sample)) play_id = soundPool.play(sample, vol, vol, 1, 0, 1.0f);
         else charSePending.put(sample, vol); // toca assim que terminar de carregar
+    }
+
+    private synchronized void playCharSe(byte[] data, float vol) {
+        playSample(loadCharSe(Utility.activ, data), vol);
     }
 
     public void dispose() {
@@ -673,9 +683,7 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
         }*/
         try {
             int i = Integer.parseInt(str.substring(3)); //this.sound_count;
-            if (this.soundPool == null) {
-                this.soundPool = new SoundPool(20, 3, 80);
-            }
+            ensurePool();
             if (this.soundPoolMap == null) {
                 this.soundPoolMap = new HashMap<>();
             }
@@ -936,7 +944,7 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
         if (own != null) {
             if (this.intValue != i) playCharSe(own, f);
         } else if (this.intValue != i && this.soundPoolMap != null && /*i < this.sound_count*/ this.soundPoolMap.containsKey(i) && this.soundPool != null /*&& i <= 79*/) {
-            this.play_id = this.soundPool.play(this.soundPoolMap.get(i).intValue(), f, f, 1, 0, 1.0f);
+            playSample(this.soundPoolMap.get(i).intValue(), f);
         }
         refreshAudioDac();
         java.util.ArrayList<int[]> hits = null;
@@ -1041,7 +1049,10 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
             this.mp = new MediaPlayer();
         }
         try {
-            if (AndroidData.assets) {
+            File groupTrack = ModLoader.findTrack(context, str);
+            if (groupTrack != null) {
+                this.mp.setDataSource(groupTrack.getAbsolutePath());
+            } else if (AndroidData.assets) {
                 AssetFileDescriptor openFd = null;
                 try {
                     openFd = context.getAssets().openFd(str + ".ogg");
@@ -1083,7 +1094,10 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
             this.mp = new MediaPlayer();
         }
         try {
-            if (AndroidData.assets) {
+            File groupTrack = ModLoader.findTrack(context, str);
+            if (groupTrack != null) {
+                this.mp.setDataSource(groupTrack.getAbsolutePath());
+            } else if (AndroidData.assets) {
                 AssetFileDescriptor openFd = null;
                 try {
                     openFd = context.getAssets().openFd(str + ".ogg");
