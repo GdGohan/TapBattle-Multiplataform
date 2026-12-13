@@ -682,7 +682,6 @@ public class StoryMode {
             pauseGame = false;
             return;
         }
-        pauseGame = true;
         ExecutorService executor = Executors.newSingleThreadExecutor();
         final Handler handler = new Handler(Looper.getMainLooper());
         executor.execute(new Runnable() {
