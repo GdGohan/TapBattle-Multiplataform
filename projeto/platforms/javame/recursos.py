@@ -244,7 +244,19 @@ def sounds(assets, out, gcc):
             f.write(C_SOM)
         subprocess.run([gcc, '-O1', '-w', '-I', tp, c, '-o', exe, '-lm'], check=True, env=env)
         for name, n in SONS.items():
-            subprocess.run([exe, os.path.join(assets, 'se_%02d.ogg' % n), os.path.join(out, name + '.wav'), '12000' if name == 'raio' else '5000'], check=True)
+            # Mesma ordem do SoundEffect.java: se_003.ogg (3 digitos) e, se faltar, se_03.ogg (2 digitos)
+            cands = [os.path.join(assets, fmt % n + '.ogg') for fmt in ('se_%03d', 'se_%02d', 'se_%d')]
+            src = next((p for p in cands if os.path.isfile(p)), cands[0])
+            dst = os.path.join(out, name + '.wav')
+            if not os.path.isfile(src):                         # o Screen.java aceita som ausente (fica mudo so esse efeito)
+                print('AVISO: se_%03d.ogg / se_%02d.ogg nao existem; som "%s" ignorado' % (n, n, name), file=sys.stderr)
+                continue
+            r = subprocess.run([exe, src, dst, '12000' if name == 'raio' else '5000'])
+            if r.returncode != 0:
+                print('AVISO: %s nao decodificou (%d bytes); som "%s" ignorado'
+                      % (os.path.basename(src), os.path.getsize(src), name), file=sys.stderr)
+                if os.path.exists(dst):
+                    os.remove(dst)
 
 
 def music(assets, gcc, songs):
