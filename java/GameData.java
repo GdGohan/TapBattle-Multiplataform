@@ -40,6 +40,8 @@ public class GameData {
     public String SUB; // subforma (pasta dentro do pac) carregada por InitSub, ou null
     public byte[][] data = new byte[4][];
     public int iSoundCount = 0;
+    /** se_NNN.ogg que vieram dentro do pac/pasta do char: substituem o da pasta principal. */
+    public final java.util.HashMap<Integer, byte[]> charSe = new java.util.HashMap<Integer, byte[]>();
     public ArrayList<AndroidGLTexture> imageList = new ArrayList<>();
     public short[] piGameData = null;
     /**
@@ -289,7 +291,7 @@ public class GameData {
             }
         }
 
-        private boolean contains(List<byte[]> list, byte[] data) {
+    private boolean contains(List<byte[]> list, byte[] data) {
             for (byte[] b : list) {
                 if (Arrays.equals(b, data)) return true;
             }
@@ -406,6 +408,7 @@ public class GameData {
         }
         this.imageList.clear();
         this.iSoundCount = 0;
+        charSe.clear();
         for (int i3 = 0; i3 < this.sound.length; i3++) {
             this.sound[i3] = null;
         }
@@ -669,6 +672,13 @@ public class GameData {
         return this.iSoundCount;
     }
 
+    private boolean addCharSe(String name, byte[] data) {
+        String n = name.substring(name.lastIndexOf('/') + 1).toLowerCase(java.util.Locale.ROOT);
+        if (!n.matches("se_\\d{1,6}\\.(ogg|wav)")) return false;
+        charSe.put(Integer.valueOf(n.substring(3, n.length() - 4)), data);
+        return true;
+    }
+
     public byte[] getSoundData(int i) {
         return this.sound[i];
     }
@@ -898,6 +908,9 @@ public class GameData {
                     this.sprite.id = id;
                     this.sprite.Init(globalWork, data);
                 }
+                else if (addCharSe(name, data)) {
+                    // SE proprio do char
+                }
                 else if(name.endsWith(".wav")) {
                     this.sound[this.iSoundCount++] = data;
                 }
@@ -1063,6 +1076,9 @@ public class GameData {
                     this.sprite = new SpriteData();
                     this.sprite.id = id;
                     this.sprite.InitZip(globalWork, new ByteArrayInputStream(data));
+                }
+                else if (addCharSe(name, data)) {
+                    // SE proprio do char
                 }
                 else if (name.endsWith(".wav")) {
                     this.sound[this.iSoundCount++] = data;

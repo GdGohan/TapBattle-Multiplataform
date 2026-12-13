@@ -470,6 +470,9 @@ public class TCBManajer {
    static int iPushTimer;
    static int iRangeBulletGuard;
    static int[] iReqSEBuf = new int[5];
+   static int[] iReqSEOwnerBuf = new int[5]; // slot do ChrGameData que pediu o SE (-1 = ninguem)
+   static int iReqSEOwner = -1;
+   private int seOwnerNow = -1;
    public static int iReqSECount;
    static int iReqSENo;
    static int iReturnTask;
@@ -885,8 +888,10 @@ public class TCBManajer {
       int var2;
       for(var2 = 0; var2 < 5; ++var2) {
          iReqSEBuf[var2] = -1;
+         iReqSEOwnerBuf[var2] = -1;
       }
 
+      iReqSEOwner = -1;
       iReqSECount = 0;
       SoundEffect.getInstance().dispose();
 
@@ -932,14 +937,19 @@ public class TCBManajer {
    public void PlaySE(GlobalWork var1, int var2) {
       if (iReqSECount > 0) {
          int var4 = iReqSEBuf[0];
+         int owner = iReqSEOwnerBuf[0];
 
          for(var2 = 0; var2 < 4; ++var2) {
             iReqSEBuf[var2] = iReqSEBuf[var2 + 1];
+            iReqSEOwnerBuf[var2] = iReqSEOwnerBuf[var2 + 1];
          }
 
          --iReqSECount;
          iReqSEBuf[4] = -1;
+         iReqSEOwnerBuf[4] = -1;
+         seOwnerNow = owner;
          PlaySE2(var1, var4);
+         seOwnerNow = -1;
       }
    }
 
@@ -958,7 +968,11 @@ public class TCBManajer {
       } else {
          float var3 = (float)((double)((float)(ConfigData[3] & 255) / 100.0F) * 0.6D);
          SoundEffect var5 = SoundEffect.getInstance();
-         var5.playSE(var2, var3);
+         byte[] own = null;
+         if (seOwnerNow >= 0 && seOwnerNow < this.ChrGameData.length && this.ChrGameData[seOwnerNow] != null) {
+            own = this.ChrGameData[seOwnerNow].charSe.get(var2);
+         }
+         var5.playSE(var2, var3, own);
          var5.playSEPlus(var2, var3);
          Context var6 = var1.context;
          if (audioCheck == null) audioCheck = new int[1];
@@ -979,10 +993,12 @@ public class TCBManajer {
    public void PushSE(GlobalWork var1, int var2) {
       if (iReqSECount < 4) {
          iReqSEBuf[iReqSECount] = iReqSENo;
+         iReqSEOwnerBuf[iReqSECount] = iReqSEOwner;
          ++iReqSECount;
       }
 
       iReqSENo = -1;
+      iReqSEOwner = -1;
    }
 
    // $FF: synthetic method
@@ -2775,6 +2791,7 @@ public class TCBManajer {
                 var3.se += this.ChrSoundCount[3];
              }
     
+             iReqSEOwner = var2 + 3;
              iReqSENo = objExec.se;
              this.PushSE(var1, objExec.se);
              objExec.se = -1;
@@ -4455,6 +4472,7 @@ public class TCBManajer {
                }
 
                HitActNo[var3] = var6;
+               iReqSEOwner = (1 - var3) + 3;
                iReqSENo = this.HitSound[var20];
                this.PushSE(var1, this.HitSound[var20]);
             }
@@ -5428,6 +5446,7 @@ public class TCBManajer {
         SoundEffect.getInstance().releaseAudio();
         if (this.ChrGameData[var2] != null) {
         this.ChrSoundCount[var2] = this.ChrGameData[var2].getSoundCount();
+         for (byte[] se : this.ChrGameData[var2].charSe.values()) SoundEffect.getInstance().loadCharSe(var1.context, se);
         for(int var3 = 0; var3 < this.ChrGameData[var2].getSoundCount(); ++var3) {
            if (SoundEffect.getInstance().loadAudioTrack(var1.context, this.ChrGameData[var2].getSoundData(var3)) < 0) {
               SoundEffect.getInstance().releaseAudio();
@@ -5485,8 +5504,9 @@ public class TCBManajer {
           md = -1;
       }
       //ExtraStuff(var1, var2);
-      if (CharT.synchrospeed != 0 && var2 == 1014)
-         CharT.synchrospeed = 0;
+      if (var2 == 1014) {
+         CharT.synchrospeed[0] = CharT.synchrospeed[1] = 0;
+      }
       if (var2 == 1012 || var2 == 1013 || var2 == 1014 || var2 == 1016 || var2 == 1017 || var2 == 1018) {
          NewMenu.bind(tcbNow);
          NewMenu.bindManager(this);
@@ -32802,7 +32822,7 @@ public class TCBManajer {
       /*if (Synchro[var2] >= SynchroMax[var2] && AngryOn[var2]) {
           CharT.Back(LoadData[var2 + 3], var2 + 3);
       }*/
-      if (CharT.synchrospeed > 0) var3 = (int) (var3 * CharT.synchrospeed);
+      if (CharT.synchrospeed[var2] > 0) var3 = (int) (var3 * CharT.synchrospeed[var2]);
       if (Life[var2] != 0 && iTimer != 0) {
          int[] var4 = Synchro;
          var4[var2] += var3;
@@ -34107,6 +34127,7 @@ public void checkGLError(GlobalWork gw, String label) {
       for(int var2 = 3; var2 <= 4; ++var2) {
          if (this.ChrGameData[var2] != null) {
          this.ChrSoundCount[var2] = this.ChrGameData[var2].getSoundCount();
+         for (byte[] se : this.ChrGameData[var2].charSe.values()) SoundEffect.getInstance().loadCharSe(var1.context, se);
 
          for(int var3 = 0; var3 < this.ChrGameData[var2].getSoundCount(); ++var3) {
             if (SoundEffect.getInstance().loadAudioTrack(var1.context, this.ChrGameData[var2].getSoundData(var3)) < 0) {
@@ -34321,6 +34342,7 @@ public void checkGLError(GlobalWork gw, String label) {
                }
             }
 
+            iReqSEOwner = var3 + 3;
             iReqSENo = var2;
             this.PushSE(var1, var2);
          }
@@ -34334,6 +34356,7 @@ public void checkGLError(GlobalWork gw, String label) {
             }
          }
 
+         iReqSEOwner = var3 + 3;
          iReqSENo = var2;
          this.PushSE(var1, var2);
       }
@@ -34618,6 +34641,7 @@ public void checkGLError(GlobalWork gw, String label) {
                             }
                             
                             if (seVal < 80 || seVal > 1000) {
+                                iReqSEOwner = var10;
                                 iReqSENo = seVal - 1;
                                 this.PushSE(var1, seVal - 1);
                             } else {

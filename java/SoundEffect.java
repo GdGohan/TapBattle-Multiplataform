@@ -186,11 +186,62 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
         return 0;
     }
 
+    // ---- se_NNN.ogg proprio de cada char ----
+    private final java.util.IdentityHashMap<byte[], Integer> charSeIds = new java.util.IdentityHashMap<byte[], Integer>();
+    private final java.util.HashSet<Integer> charSeReady = new java.util.HashSet<Integer>();
+    private final java.util.HashMap<Integer, Float> charSePending = new java.util.HashMap<Integer, Float>();
+
+    private final java.util.ArrayList<File> charSeFiles = new java.util.ArrayList<File>();
+
+    public synchronized int loadCharSe(Context context, byte[] data) {
+        Integer id = charSeIds.get(data);
+        if (id != null) return id.intValue();
+        try {
+            if (soundPool == null) soundPool = new SoundPool(20, 3, 80);
+            soundPool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
+                @Override
+                public void onLoadComplete(SoundPool pool, int sample, int status) {
+                    if (status != 0) return;
+                    synchronized (SoundEffect.this) {
+                        charSeReady.add(sample);
+                        Float vol = charSePending.remove(sample);
+                        if (vol != null) pool.play(sample, vol, vol, 1, 0, 1.0f);
+                    }
+                }
+            });
+            File temp = File.createTempFile("se_char_", ".snd", context.getCacheDir());
+            FileOutputStream out = new FileOutputStream(temp);
+            out.write(data);
+            out.close();
+            charSeFiles.add(temp);
+            int sample = soundPool.load(temp.getAbsolutePath(), 1);
+            charSeIds.put(data, sample);
+            return sample;
+        } catch (Exception e) {
+            Log.e(TAG, "charSe: " + e);
+            return -1;
+        }
+    }
+
+    private synchronized void playCharSe(byte[] data, float vol) {
+        int sample = loadCharSe(Utility.activ, data);
+        if (sample <= 0) return;
+        if (charSeReady.contains(sample)) play_id = soundPool.play(sample, vol, vol, 1, 0, 1.0f);
+        else charSePending.put(sample, vol); // toca assim que terminar de carregar
+    }
+
     public void dispose() {
+        synchronized (this) {
+            charSeIds.clear();
+            charSeReady.clear();
+            charSePending.clear();
+            for (File temp : charSeFiles) temp.delete();
+            charSeFiles.clear();
+        }
         if (this.soundPool != null) {
             this.soundPool.release();
             this.soundPool = null;
-            this.soundPoolMap.clear();
+            if (this.soundPoolMap != null) this.soundPoolMap.clear();
             this.soundPoolMap = null;
         }
         this.sound_count = 0;
@@ -851,7 +902,7 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
     public void playSEPlus(int i, float f) {
         if (i < 80 || i > 1000) {
             readAudioDacAndPlay(i, this.mp2, f, this.intValue);
-            }
+        }
     }
     
     public void playTitle(String str, float f) {
@@ -872,12 +923,19 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
     }
 
     public void playSE(int i, float f) {
+        playSE(i, f, null);
+    }
+
+    /** own != null: toca o se_NNN.ogg do char no lugar do da pasta principal. */
+    public void playSE(int i, float f, byte[] own) {
         BufferedReader bufferedReader;
         int parseInt;
         MPControlNonStatic(i);
         SEBG = i;
         MPControlNonStaticBGSE(BGSE, SEBG);
-        if (this.intValue != i && /*i < this.sound_count*/ this.soundPoolMap.containsKey(i) && this.soundPool != null /*&& i <= 79*/) {
+        if (own != null) {
+            if (this.intValue != i) playCharSe(own, f);
+        } else if (this.intValue != i && this.soundPoolMap != null && /*i < this.sound_count*/ this.soundPoolMap.containsKey(i) && this.soundPool != null /*&& i <= 79*/) {
             this.play_id = this.soundPool.play(this.soundPoolMap.get(i).intValue(), f, f, 1, 0, 1.0f);
         }
         refreshAudioDac();

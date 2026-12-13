@@ -68,7 +68,7 @@ public class CharT extends Activity {
 
      public static volatile boolean check;
      public static volatile boolean z;
-     public static volatile float synchrospeed = 0;
+     public static final float[] synchrospeed = new float[2]; // um por jogador
      public static volatile int iPlayerNoT = 0;
      public static volatile String iPlayerSubT = null;
 
@@ -245,7 +245,7 @@ public class CharT extends Activity {
                     }
                     iPlayerNoT = r.tchar;
                     iPlayerSubT = r.sub;
-                    synchrospeed = r.speed;
+                    synchrospeed[i2 - 3] = r.speed;
                     check = true;
                     break;
                 }
@@ -301,7 +301,7 @@ public class CharT extends Activity {
             synchronized (pend) { pend[slot] = null; }
             iPlayerNoT = r.tchar;
             iPlayerSubT = r.sub;
-            synchrospeed = r.speed;
+            synchrospeed[slot] = r.speed;
             check = true;
             return r.dec ? 1 : 2;
         } catch (Exception e) {

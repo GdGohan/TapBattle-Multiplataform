@@ -24,6 +24,8 @@ import java.util.HashMap;
 import java.util.Random;
 import java.util.Timer;
 import java.util.TimerTask;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 
 public class smap extends Activity {
     /* access modifiers changed from: private */
@@ -69,6 +71,7 @@ public class smap extends Activity {
 
     private void initialize(Bundle bundle) {
         this.linear2 = (LinearLayout) findViewById(getResources().getIdentifier("linear2", "id", getPackageName()));
+        setMusicBackground("back2");
         this.button1 = (Button) findViewById(getResources().getIdentifier("button1", "id", getPackageName()));
         this.button2 = (Button) findViewById(getResources().getIdentifier("button2", "id", getPackageName()));
         this.button3 = (Button) findViewById(getResources().getIdentifier("button3", "id", getPackageName()));
@@ -136,7 +139,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_00", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_00");
             }
         });
         this.button2.setOnClickListener(new View.OnClickListener() {
@@ -180,7 +183,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_01", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_01");
             }
         });
         this.button3.setOnClickListener(new View.OnClickListener() {
@@ -224,7 +227,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_02", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_02");
             }
         });
         this.button4.setOnClickListener(new View.OnClickListener() {
@@ -268,7 +271,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_03", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_03");
             }
         });
         this.button5.setOnClickListener(new View.OnClickListener() {
@@ -312,7 +315,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_04", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_04");
             }
         });
         this.button16.setOnClickListener(new View.OnClickListener() {
@@ -356,7 +359,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_05", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_05");
             }
         });
         this.button17.setOnClickListener(new View.OnClickListener() {
@@ -400,7 +403,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_13", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_13");
             }
         });
         this.button18.setOnClickListener(new View.OnClickListener() {
@@ -444,7 +447,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_14", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_14");
             }
         });
         this.button19.setOnClickListener(new View.OnClickListener() {
@@ -488,7 +491,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_15", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_15");
             }
         });
         this.button20.setOnClickListener(new View.OnClickListener() {
@@ -532,7 +535,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_16", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_16");
             }
         });
         this.seekbar1.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -587,7 +590,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_06", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_06");
             }
         });
         this.button11.setOnClickListener(new View.OnClickListener() {
@@ -631,7 +634,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_07", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_07");
             }
         });
         this.button12.setOnClickListener(new View.OnClickListener() {
@@ -675,7 +678,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_08", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_08");
             }
         });
         this.button13.setOnClickListener(new View.OnClickListener() {
@@ -719,7 +722,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_09", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_09");
             }
         });
         this.button14.setOnClickListener(new View.OnClickListener() {
@@ -763,7 +766,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_10", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_10");
             }
         });
         this.button15.setOnClickListener(new View.OnClickListener() {
@@ -807,7 +810,7 @@ public class smap extends Activity {
                     }
                 };
                 smap.this._timer.scheduleAtFixedRate(smap.this.t, 0, 250);
-                smap.this.linear2.setBackgroundResource(getResources().getIdentifier("bgm_11", "drawable", getPackageName()));
+                smap.this.setMusicBackground("bgm_11");
             }
         });
     }
@@ -870,6 +873,9 @@ public class smap extends Activity {
     /* access modifiers changed from: protected */
     public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        if (getActionBar() != null) {
+            getActionBar().hide();
+        }
         setContentView(getResources().getIdentifier("musicroom", "layout", getPackageName()));
         initialize(bundle);
         initializeLogic();
@@ -907,6 +913,26 @@ public class smap extends Activity {
         this.mp.start();
         this.mp.reset();
         this.seekbar1.setProgress(0);
+    }
+    
+    private void setMusicBackground(String name) {
+        File dir = AndroidData.getFile(this, "Config/MusicRoom/" + name + ".jpg");
+    
+        if (dir == null || !dir.exists()) {
+            dir = AndroidData.getBaseFile(this, "Config/MusicRoom/" + name + ".jpg");
+        }
+    
+        if (dir != null && dir.exists()) {
+            Bitmap bitmap = BitmapFactory.decodeFile(dir.getAbsolutePath());
+    
+            if (bitmap != null) {
+                linear2.setBackground(
+                    new android.graphics.drawable.BitmapDrawable(
+                        getResources(), bitmap
+                    )
+                );
+            }
+        }
     }
 
     @Deprecated

@@ -111,6 +111,7 @@ public class Utility {
         File storeDir = getFolder("Store");
         writeFromAssets("Store");
         writeFromAssets("Config");
+        writeFromAssets("Mods");
         
         createFileIfNotExists(dir, "PreBattle.dac",
                 "MusicMenuInArcade=false"
@@ -1513,25 +1514,27 @@ public class Utility {
         File saveFile = getFile("Config/Dump.sav");
         if (!saveFile.exists()) {
             try (BufferedWriter writer = new BufferedWriter(new FileWriter(saveFile, true))) {
-                writer.write("Dump=false");
+                writer.write("Dump=false\nCompileTxt=true");
             } catch (IOException e) {
                 e.printStackTrace();
             }
+            com.zue.gd.util.PacBuilder.compileTxt = true;
             return false;
-        } else {
-            try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    if (line.equals("Dump=true")) {
-                        return true;
-                    }
-                }
-                return false;
-            } catch (IOException e) {
-                e.printStackTrace();
-                return false;
-            }
         }
+        boolean dump = false, compile = true;
+        try (BufferedReader reader = new BufferedReader(new FileReader(saveFile))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.equals("Dump=true")) dump = true;
+                else if (line.equals("CompileTxt=false")) compile = false;
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+        com.zue.gd.util.PacBuilder.compileTxt = compile;
+        return dump;
     }
 
     public static boolean OldLoading() {
