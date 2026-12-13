@@ -36,6 +36,13 @@ public final class PacBuilder {
     /**
      * @param folderPath Caminho da pasta que contém os arquivos JSON/TXT para converter.
      */
+    /** Config/Dump.sav, linha CompileTxt=false: não recompila o .txt se o binário já existe. */
+    public static volatile boolean compileTxt = true;
+
+    static boolean keepBinary(File bin) {
+        return !compileTxt && bin.isFile() && !isTextualBin(bin);
+    }
+
     public static void build(String folderPath) throws Exception {
         build(folderPath, null, null);
     }
@@ -134,6 +141,8 @@ public final class PacBuilder {
             if (!f.isFile() || !fileName.endsWith(".txt")) {
                 continue;
             }
+
+            if (keepBinary(new File(pacFolder, stripTxtExtension(f.getName())))) continue;
 
             if (cb != null) cb.onItemStart(packName, f.getName(), index, total);
 
@@ -333,7 +342,7 @@ public final class PacBuilder {
             String t = target.toLowerCase();
             if (t.endsWith(".bin") || t.endsWith(".cnv") || t.endsWith(".dac")) {
                 File out = new File(dir, target);
-                if (out.isFile()) out.delete();
+                if (out.isFile() && !keepBinary(out)) out.delete();
             }
         }
     }

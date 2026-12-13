@@ -173,6 +173,7 @@ public final class SprBuilder {
         });
 
         for (File f : files) {
+            if (PacBuilder.keepBinary(new File(sprDir, stripTxtExtension(f.getName())))) continue;
             byte[] compiled = buildBinFromText(f, sprDir, reporter);
             File outFile = new File(sprDir, stripTxtExtension(f.getName()));
             writeFile(outFile, compiled); // ".bin" gerado, SEPARADO do ".bin.txt" fonte
