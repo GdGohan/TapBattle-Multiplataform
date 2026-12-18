@@ -19,6 +19,7 @@ public class TalkingTextPlayer {
     private static boolean isTalking = false;
     private static MediaPlayer currentPlayer = null;
     private static int playbackGeneration = 0;
+    private static boolean first = true;
 
     private static final HashMap<String, File> soundFiles = new HashMap<String, File>();
 
@@ -28,6 +29,11 @@ public class TalkingTextPlayer {
 
     public static void loadMouthPack(String pack) {
         soundFiles.clear();
+        
+        if (first) {
+            open = true;
+            tm(pack);
+        }
 
         try {
             File folder = Utility.getFile(pack + "/Voice");
@@ -168,14 +174,7 @@ public class TalkingTextPlayer {
             currentPlayer = player;
             player.start();
 
-            handler.post(new Runnable() {
-                @Override
-                public void run() {
-                    if (isTalking && session == playbackGeneration) {
-                        toggleMouth(pack);
-                    }
-                }
-            });
+            if (isTalking && session == playbackGeneration) tm(pack);
 
         } catch (Exception e) {
             releasePlayer(player);
@@ -186,6 +185,15 @@ public class TalkingTextPlayer {
                 playNext(sequence, pack, session);
             }
         }
+    }
+    
+    private static void tm(final String pack) {
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                toggleMouth(pack);
+            }
+        });
     }
 
     private static void releasePlayer(MediaPlayer player) {

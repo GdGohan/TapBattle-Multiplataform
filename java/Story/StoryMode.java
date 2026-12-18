@@ -71,6 +71,8 @@ public class StoryMode {
         int rounds = -1;
         int boss = -1;
     }
+    
+    public volatile static boolean none;
 
     public static HashMap<Integer, StoryCharacter> storyMap = new HashMap<Integer, StoryCharacter>();
 
@@ -258,16 +260,37 @@ public class StoryMode {
                         } catch (Exception e) {
                         }
                         if (cs == null || cs.menu == null) {
-                            cs = StoryRepository.data.get(charId).get(3);
+                            if (StoryRepository.data == null) {
+                                pauseGame = false;
+                                none = true;
+                                Utility.check[9] = false;
+                                return;
+                            }
+                            HashMap<Integer, StoryMenuModels.CharacterStory> characterData = StoryRepository.data.get(charId);
+                            if (characterData == null) {
+                                pauseGame = false;
+                                none = true;
+                                Utility.check[9] = false;
+                                return;
+                            }
+                            cs = characterData.get(3);
                             diff = 3;
                         }
                         if (cs == null || cs.menu == null) {
                             pauseGame = false;
+                            none = true;
+                            Utility.check[9] = false;
                             return;
                         }
                 
                         Context ctx = Utility.activ;
-                
+                        
+                        if (cs.menu.music != null && !cs.menu.music.isEmpty()) {
+                            if (cs.menu.music.equals("null".toLowerCase()))
+                                SoundEffect.getInstance().getMP().stop();
+                            else startMusic(cs.menu.music, (float)((double)((float)(TCBManajer.ConfigData[2] & 255) / 100.0F) * 0.7D), SoundEffect.getInstance().getMP(), cs.menu.musicloop);
+                        }
+                        
                         // Cria diálogo/layout temporário se não existir
                         if (storyDialog == null) {
                             storyDialog = new Dialog(ctx, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
@@ -945,7 +968,7 @@ public class StoryMode {
         }
 
         startMusic(f.music, (float)((double)((float)(TCBManajer.ConfigData[2] & 255) / 100.0F) * 0.7D),
-        SoundEffect.getInstance().getMP(), f.musicloop);
+            SoundEffect.getInstance().getMP(), f.musicloop);
         startMusic(f.pa, (float)(TCBManajer.ConfigData[3] & 255) / 100.0F, audio, f.paloop);
         
         if (battleLimit >= 0 && nonBlockingTrigger) {

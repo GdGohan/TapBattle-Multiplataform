@@ -38,6 +38,8 @@ public class StoryMenuModels {
         public String frame;
         public String mouthpack;
         public String text;
+        public String music;
+        public String musicloop;
     }
 
     public static class Episode {

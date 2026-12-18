@@ -125,6 +125,8 @@ public class StoryRepository {
                         else if (k.equals("nframe")) cs.menu.frame = v;
                         else if (k.equals("mouthpack")) cs.menu.mouthpack = v;
                         else if (k.equals("text")) cs.menu.text = v;
+                        else if (k.equals("music")) cs.menu.music = v;
+                        else if (k.equals("musicloop")) cs.menu.musicloop = v;
                     }
                 }
             }
