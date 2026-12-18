@@ -935,6 +935,7 @@ public class StoryMode {
             String[] parts = f.charframe.split("\\|");
             String imgPath = parts[0].trim();
             String pos = parts.length > 1 ? parts[1].trim() : "left";
+            String mirror = parts.length > 3 ? parts[3].trim() : "";
             int d = 0;
             if (parts.length > 2) {
                 try {
@@ -945,6 +946,7 @@ public class StoryMode {
             Bitmap bm = setMedia(charFrameImage, "Config/" + imgPath, false);
             if (bm != null) {
                 charFrameImage.setVisibility(View.VISIBLE);
+                if (mirror.equalsIgnoreCase("mirror")) charFrameImage.setScaleX(-1f);
                 FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) charFrameImage.getLayoutParams();
                 lp.width = (bm.getWidth() * w / h) - dw;
                 lp.height = (bm.getHeight() * w / h) - dh;
