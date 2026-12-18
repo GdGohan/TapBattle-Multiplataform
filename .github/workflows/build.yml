@@ -47,6 +47,120 @@ on:
         default: false
 
 jobs:
+  dump-pacs:
+    needs: [assets, assets-convert]
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - artifact: TCB-mods-pc
+            output: TCB-PACs-mods-pc
+            type: mods
+
+          - artifact: TCB-mods-psp
+            output: TCB-PACs-mods-psp
+            type: mods
+
+          - artifact: TCB-mods-lowmem
+            output: TCB-PACs-mods-lowmem
+            type: mods
+
+          - artifact: TCB-mods-web
+            output: TCB-PACs-mods-web
+            type: mods
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Preparar PacTool
+        run: |
+          python3 projeto/Tools/pac_tool/build.py
+
+      - name: Baixar artefato original
+        id: download
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: /tmp/source
+          if-no-artifact-found: ignore
+
+      - name: Preparar estrutura e compilar Dumps
+        id: compile
+        run: |
+          set -e
+
+          mkdir -p /tmp/input /tmp/prepared /tmp/pacs
+
+          if [ "${{ matrix.type }}" = "assets" ]; then
+            if [ ! -d /tmp/source/assets ]; then
+              echo "Assets não encontrados."
+              exit 1
+            fi
+
+            cp -a /tmp/source/assets/. /tmp/input/
+
+          else
+            mkdir -p /tmp/input/Mods
+
+            if [ -d /tmp/source/Mods ]; then
+              cp -a /tmp/source/Mods/. /tmp/input/Mods/
+            else
+              cp -a /tmp/source/. /tmp/input/Mods/
+            fi
+          fi
+
+          echo "Procurando pastas Dump:"
+          find /tmp/input -type d -iname Dump -print
+
+          if ! find /tmp/input -type d -iname Dump -print -quit | grep -q .; then
+            echo "Nenhuma pasta Dump encontrada."
+            echo "has_pacs=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          python3 projeto/Tools/prepare_dump_tree.py \
+            /tmp/input \
+            /tmp/prepared
+
+          echo "PACs encontrados após a compilação:"
+          find /tmp/prepared -type f -iname '*.pac' -print
+
+          # Reúne exclusivamente os arquivos PAC.
+          # Preserva os caminhos relativos à raiz preparada.
+          while IFS= read -r -d '' file; do
+            relative="${file#/tmp/prepared/}"
+            mkdir -p "/tmp/pacs/$(dirname "$relative")"
+            cp "$file" "/tmp/pacs/$relative"
+          done < <(find /tmp/prepared -type f -iname '*.pac' -print0)
+
+          if [ -z "$(find /tmp/pacs -type f -iname '*.pac' -print -quit)" ]; then
+            echo "Nenhum PAC encontrado."
+            echo "has_pacs=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          cd /tmp/pacs
+          zip -qr "/tmp/${{ matrix.output }}.zip" .
+
+          echo "has_pacs=true" >> "$GITHUB_OUTPUT"
+
+          echo "Conteúdo do ZIP:"
+          unzip -l "/tmp/${{ matrix.output }}.zip"
+
+      - name: Publicar ZIP de PACs
+        if: steps.compile.outputs.has_pacs == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.output }}
+          path: /tmp/${{ matrix.output }}.zip
+          if-no-files-found: error
+          
   psp:
     runs-on: ubuntu-latest
     container: ghcr.io/pspdev/pspdev:latest
