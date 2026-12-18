@@ -295,7 +295,7 @@ public class CharT extends Activity {
             // wActFlag&2 não serve: a flag acende durante o ano (ex.: a cada ciclo/loop) e disparava cedo demais.
             if (o.ano == r.afterAno) {
                 pendSeen[slot] = true;             // ano ativo: só marca que já passou por ele e espera
-            } else if (pendSeen[slot]) {
+            } else if (pendSeen[slot] && (o.ano == 0 || o.ano == 1)) {
                 fire = true;                       // o ano não está mais ativo (acabou/foi encadeado/cancelado)
             }
             if (!fire) return 0;
