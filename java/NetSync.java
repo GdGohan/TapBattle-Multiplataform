@@ -28,7 +28,7 @@ public final class NetSync {
     static final int MAX_FILE = 16 * 1024;
     /** Opcoes que mudam o resultado da luta (parede, limite do cenario, transformacao, troca de lado). */
     static final String[] SIM_FILES = {
-        "Config/BackDestruction.dac", "Config/StageLimit.dac", "Config/CharTransformation.dac", "Config/SwapChar.dac"
+        "Config/BackDestruction.dac", "Config/StageLimit.dac", "Config/CharTransformation.dac", "Config/SwapChar.dac", "Config/Power.dac"
     };
 
     /** Pasta com as copias da referencia enquanto conectado; null = cada aparelho usa os proprios arquivos. */

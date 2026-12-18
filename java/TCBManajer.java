@@ -3936,7 +3936,7 @@ public class TCBManajer {
                   var9 = 0;
                }
 
-               var9 = AttackMul[var2] * var7 / 100 * (100 - var9) / 100;
+               var9 = PowerGI.attack(var2, AttackMul[var2]) * var7 / 100 * (100 - var9) / 100;
                var7 = var9;
                if (AngryOn[var2]) {
                   var7 = this.ChrGameData[var2 + 3].piGameData[this.ChrGameData[var2 + 3].piGameDataPos[37] + this.ChrGameData[var2 + 3].piGameDataXSize[37] * 0 + 0] * var9 / 100;
@@ -5404,7 +5404,7 @@ public class TCBManajer {
    int EventDamage(GlobalWork var1, int var2, int var3, int var4) {
       try {
       short var5 = (short)(this.ChrGameData[var3 + 3].piGameData[this.ChrGameData[var3 + 3].piGameDataPos[35] + var2 * 2 * this.ChrGameData[var3 + 3].piGameDataXSize[35] + 0 + 1] << 8 & '\uff00' | this.ChrGameData[var3 + 3].piGameData[this.ChrGameData[var3 + 3].piGameDataPos[35] + var2 * 2 * this.ChrGameData[var3 + 3].piGameDataXSize[35] + 0]);
-      var4 = AttackMul[var3] * var5 / 100 * (100 - DeffenceMul[var4]) / 100;
+      var4 = PowerGI.attack(var3, AttackMul[var3]) * var5 / 100 * (100 - DeffenceMul[var4]) / 100;
       var2 = var4;
       if (AngryOn[var3]) {
          var2 = this.ChrGameData[var3 + 3].piGameData[this.ChrGameData[var3 + 3].piGameDataPos[37] + this.ChrGameData[var3 + 3].piGameDataXSize[37] * 0 + 0] * var4 / 100;
@@ -7131,6 +7131,7 @@ public class TCBManajer {
          iMarkVisible = 0;
          StoryBattle.roundStart(Life, ComboCount, iTimer);
          StageLimit.roundStart(iBackNo2, Life);
+         PowerGI.roundStart(iRound);
          CharT.resetPending();
          tcbNow.md = 729;
          tcbNow.lp = 0;
@@ -10533,23 +10534,31 @@ public class TCBManajer {
                 break;
              }
              ExtraModes.onFightStart(iStage);
-         } else if (iPlayMode == 0 && Utility.useStory()) {
-             int chr = StoryMode.charId != -1 ? StoryMode.charId : PlayerType[iPlayerNo];
-             StoryMode.showMenuSagas(chr, iDifficulty);
-             for (mshow2 = true; mshow2; mshow2 = StoryMode.pauseGame) {
-                try { Thread.sleep(10L); } catch (InterruptedException e) { break; }
+         } else {
+             if (StoryMode.none) {
+                Utility.check[9] = true;
+                StoryMode.none = false;
              }
-             if (StoryMode.cancelled) {
-                StoryMode.cancelled = false;
-                tcbNow.md = 260;
-                tcbNow.lp = 0;
-                break;
-            }
-             StoryMode.loadScript(chr, iDifficulty);
-             StoryBattle.arm();
-             cpu = StoryMode.getCpu(chr);
-             player = StoryMode.getPlayer(chr);
-             if (player != -1) PlayerType[iPlayerNo] = player;
+             if (iPlayMode == 0 && Utility.useStory()) {
+                 int chr = StoryMode.charId != -1 ? StoryMode.charId : PlayerType[iPlayerNo];
+                 StoryMode.showMenuSagas(chr, iDifficulty);
+                 if (Utility.check[9]) {
+                     for (mshow2 = true; mshow2; mshow2 = StoryMode.pauseGame) {
+                        try { Thread.sleep(10L); } catch (InterruptedException e) { break; }
+                     }
+                     if (StoryMode.cancelled) {
+                        StoryMode.cancelled = false;
+                        tcbNow.md = 260;
+                        tcbNow.lp = 0;
+                        break;
+                     }
+                     StoryMode.loadScript(chr, iDifficulty);
+                     StoryBattle.arm();
+                     cpu = StoryMode.getCpu(chr);
+                     player = StoryMode.getPlayer(chr);
+                     if (player != -1) PlayerType[iPlayerNo] = player;
+                 }
+             }
          }
 
          for(var2 = 1; var2 < 31; ++var2) {
@@ -11806,6 +11815,7 @@ public class TCBManajer {
          ShadowBlob.battle = false;
          StoryBattle.disarm();
          StageLimit.disarm();
+         PowerGI.disarm();
          CharT.resetPending();
 
          for(var2 = 1; var2 < 31; ++var2) {
@@ -31137,6 +31147,7 @@ public class TCBManajer {
 
    public void LIFE_DEC(GlobalWork var1, int var2, int var3) {
       if (iTimer != 0 && Life[1 - var2] > 0 && (this.pGameData.piGameData[this.pGameData.piGameDataPos[166] + this.pGameData.piGameDataXSize[166] * 0 + 0] == 0 || var2 != 0)) {
+         var3 = PowerGI.onDamage(var2, var3, PlayerLife[var2]); // Power.dac: Gradual Increase / Vulnerability (GI)
          OldLifeWait[var2] = 1;
          int[] var4 = Life;
          var4[var2] -= var3;
@@ -32823,6 +32834,7 @@ public class TCBManajer {
           CharT.Back(LoadData[var2 + 3], var2 + 3);
       }*/
       if (CharT.synchrospeed[var2] > 0) var3 = (int) (var3 * CharT.synchrospeed[var2]);
+      var3 = PowerGI.synchro(var2, var3); // Power.dac: Change=Synchro
       if (Life[var2] != 0 && iTimer != 0) {
          int[] var4 = Synchro;
          var4[var2] += var3;
@@ -32855,7 +32867,12 @@ public class TCBManajer {
       if (Life[var2] <= var3) {
          Life[var2] = 1;
       } else {
-         this.LIFE_DEC(var1, var2, var3);
+         PowerGI.selfDmg = true; // dano auto-infligido nao conta como golpe do inimigo
+         try {
+            this.LIFE_DEC(var1, var2, var3);
+         } finally {
+            PowerGI.selfDmg = false;
+         }
       }
 
       if ((iPlayMode == 2 || this.MissionLifeCheck(var1, var2, iStage) != 0) && Life[var2] <= 0) {

@@ -63,7 +63,7 @@ public class Utility {
     public static ConnectionManajer cm = new ConnectionManajer();
     public static List<AndroidGLTexture> GIFtex = new ArrayList<>();
     public static boolean[] firstRead = new boolean[17];
-    public static boolean[] check = new boolean[firstRead.length];
+    public static volatile boolean[] check = new boolean[firstRead.length];
     public static int[] checkInt = new int[500];
     public static int[] checkInt2 = new int[500];
     public static int[] checkInt3 = new int[500];
@@ -159,6 +159,18 @@ public class Utility {
         );
         createFileIfNotExists(dir, "SwapChar.dac",
                 "//PCHAR: 0 SE: 6\n"
+        );
+        createFileIfNotExists(dir, "Power.dac",
+                "//Gradual Increase (GI): the character grows stronger as the enemy hits him (Saitama style).\n" +
+                "//One block per character; a block starts at 'Gradual increase' and ends at the next one.\n" +
+                "//Type=EnemyPower: grows with the enemy's power (damage taken, as % of his life bar).\n" +
+                "//Change=Life,Strength,Synchro (omit or All = everything). Life = damage resistance, Strength = attack, Synchro = synchro gain.\n" +
+                "//Vulnerability (GI)=true/false or a number (true = 0.5): a hit stronger than anything he adapted to deals extra damage.\n" +
+                "//Optional: Rate=2.0 (growth speed) | Max=5.0 (max multiplier) | Adapt=0.5 (0..1, how fast he adapts to a stronger hit)\n" +
+                "//Gradual increase=char13\n" +
+                "//Type=EnemyPower\n" +
+                "//Change=Life,Strength,Synchro\n" +
+                "//Vulnerability (GI)=true\n"
         );
         createFileIfNotExists(dir, "CameraZoom.dac",
                 "useCustomZoom=true\nZoomIn\n0|20|0|120|120|100\n\nZoomOut\n0|-10|0|80|80|90"
@@ -2503,16 +2515,42 @@ public class Utility {
         }
     }
     
+    /**
+     * Destino exclusivo da extração dos assets empacotados no APK.
+     * Somente o mod principal (ModLoader.dir) pode receber esses arquivos;
+     * os mods Multiple são fontes de leitura e nunca são destinos de extração.
+     * A pasta Mods/ continua pertencendo à instalação base.
+     */
+    private static File getAssetExtractionFile(String relative) {
+        if (relative == null || relative.length() == 0) {
+            return ModLoader.dir != null ? ModLoader.dir : AndroidData.getBaseFile(activ, "");
+        }
+        String normalized = relative.replace("\\", "/");
+        while (normalized.startsWith("/")) normalized = normalized.substring(1);
+
+        // Mods contém os próprios mods instalados; não deve ser redirecionada
+        // para dentro do mod principal.
+        if (normalized.equals("Mods") || normalized.startsWith("Mods/")) {
+            return AndroidData.getBaseFile(activ, normalized);
+        }
+
+        File root = ModLoader.dir != null
+                ? ModLoader.dir
+                : AndroidData.getBaseFile(activ, "");
+        return new File(root, normalized);
+    }
+
     public static void copyAsset(Context context, String assetF) {
         try {
             String[] assets = context.getAssets().list(assetF);
+            File destination = getAssetExtractionFile(assetF);
             if (assets.length == 0) {
-                File file = getFile(assetF);
-                if (file.exists()) return;
-                writeDataFile(context, file, getBytes(context.getAssets().open(assetF)));
+                if (destination.exists()) return;
+                writeDataFile(context, destination, getBytes(context.getAssets().open(assetF)));
             } else {
-                // é uma pasta
-                File folder = getFolder(assetF);
+                // A extração usa um destino explícito: nunca passa pelos overlays
+                // de leitura dos mods complementares.
+                if (!destination.exists()) destination.mkdirs();
                 for (String asset : assets) {
                     String path = assetF.isEmpty() ? asset : assetF + "/" + asset;
                     copyAsset(context, path);
