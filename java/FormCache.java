@@ -172,4 +172,11 @@ final class FormCache {
         }
         return out;
     }
+    
+    static synchronized void resetSubChars() {
+        curSub[3] = null;
+        curSub[4] = null;
+        curCh[3] = 0;
+        curCh[4] = 0;
+    }
 }

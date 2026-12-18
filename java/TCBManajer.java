@@ -17687,6 +17687,7 @@ public class TCBManajer {
          break;
       case 754:
          ShadowBlob.battle = false;
+         FormCache.resetSubChars();
          var2 = iPlayerNo;
          if (iFade != 0) {
             if (iFade < 254) {
