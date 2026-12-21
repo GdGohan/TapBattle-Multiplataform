@@ -188,6 +188,16 @@ public class OnlineStoreActivity extends Activity {
 
                     if (linha.startsWith("[") && linha.endsWith("]")) {
                         if (atual != null) lista.add(atual);
+                        // [stage:id] / [subchar:id] / [saga:id] = pacote extra (zip em pack=)
+                        String[] ex = ExtrasInstaller.parseExtraHeader(linha.substring(1, linha.length() - 1));
+                        if (ex != null) {
+                            atual = new OnlineChar();
+                            atual.type = ex[0];
+                            atual.extraId = ex[1];
+                            atual.thumb = ""; atual.img1 = ""; atual.img2 = ""; atual.img3 = "";
+                            atual.name = ex[1]; atual.description = ""; atual.price = "";
+                            continue;
+                        }
                         // [XX] = char novo (proximo numero livre) | [XX-R] = substitui o char XX
                         OnlineStoreIds.Header hd = OnlineStoreIds.parseHeader(linha.substring(1, linha.length() - 1));
                         if (hd == null) {
@@ -212,6 +222,7 @@ public class OnlineStoreActivity extends Activity {
                         else if (k.equals("img1")) atual.img1 = v;
                         else if (k.equals("img2")) atual.img2 = v;
                         else if (k.equals("img3")) atual.img3 = v;
+                        else if (k.equals("pack")) atual.pack = v;
                         else if (k.equals("pac1")) atual.pac1 = v;
                         else if (k.equals("pac2")) atual.pac2 = v;
                         else if (k.equals("pac3")) atual.pac3 = v;
@@ -256,7 +267,7 @@ public class OnlineStoreActivity extends Activity {
             carregarImagem(ch.thumb, iv);
             
             TextView tv = new TextView(this);
-            tv.setText(ch.name);
+            tv.setText(ch.type == null ? ch.name : "[" + ExtrasInstaller.typeFolder(ch.type).replaceAll("s$", "") + "] " + ch.name);
 
             item.addView(iv);
             item.addView(tv);
@@ -298,7 +309,8 @@ public class OnlineStoreActivity extends Activity {
         btnDown.setText("Download");
         btnDown.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                baixarPacotes(ch);
+                if (ch.type != null) baixarExtra(ch);
+                else baixarPacotes(ch);
                 d.dismiss();
             }
         });
@@ -417,6 +429,104 @@ public class OnlineStoreActivity extends Activity {
     }
     
     private static volatile boolean baixando = false;
+
+    // ---------------- Extras: [stage:id] / [subchar:id] / [saga:id] ----------------
+
+    private File extrasRoot() {
+        return new File(localPath, "Store/Extras");
+    }
+
+    private void baixarExtra(final OnlineChar ch) {
+        if (ch.pack == null || ch.pack.length() == 0) {
+            Utility.showToast("Invalid entry: pack is required.");
+            return;
+        }
+        if (!ExtrasInstaller.validId(ch.extraId)) {
+            Utility.showToast("Invalid entry: bad id.");
+            return;
+        }
+        if (baixando) {
+            Utility.showToast("A download is already in progress.");
+            return;
+        }
+        File dest = ExtrasInstaller.packDir(extrasRoot(), ch.type, ch.extraId);
+        if (dest.exists()) {
+            showReplaceFileDialog(ch.extraId, new Runnable() {
+                public void run() { instalarExtra(ch); }
+            }, new Runnable() {
+                public void run() { Utility.showToast("Operation cancelled"); }
+            });
+        } else {
+            instalarExtra(ch);
+        }
+    }
+
+    private void instalarExtra(final OnlineChar ch) {
+        baixando = true;
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    InputStream is = ch.pack.startsWith("http") ? new java.net.URL(ch.pack).openStream()
+                            : (ch.pack.contains("..") ? null : Utility.getFileIn("Store/Online/" + ch.pack));
+                    if (is == null) {
+                        Utility.showToast("Error trying to open URL stream.");
+                        return;
+                    }
+                    File dest;
+                    try {
+                        dest = ExtrasInstaller.install(is, extrasRoot(), ch.type, ch.extraId, ch.price, backIdsDoJogoBase());
+                    } finally {
+                        try { is.close(); } catch (Exception ignored) {}
+                    }
+                    if (!new File(dest, "icon.png").isFile() && !new File(dest, "mod_icon.png").isFile()) gerarIconeExtra(ch, new File(dest, "icon.png"));
+                    StoreExtras.applyOwned(OnlineStoreActivity.this); // se ja era comprado, a versao nova vale na hora
+                    Utility.showToast("Done. " + ch.extraId + " installed. Unlock it in the Store.");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    Utility.showToast("Install failed: " + e.getMessage());
+                } finally {
+                    baixando = false;
+                }
+            }
+        }).start();
+    }
+
+    /** backNN.pac do jogo base: pasta de dados + assets (os pacotes extras ficam de fora). */
+    private java.util.Set<Integer> backIdsDoJogoBase() {
+        List<String> nomes = new ArrayList<String>();
+        File[] arquivos = new File(localPath).listFiles();
+        if (arquivos != null) for (File f : arquivos) nomes.add(f.getName());
+        try {
+            String[] assets = getAssets().list("");
+            if (assets != null) for (String a : assets) nomes.add(a);
+        } catch (Exception ignored) {
+        }
+        return ExtrasInstaller.backIdsIn(nomes);
+    }
+
+    /** Pacote sem icone: usa a miniatura do catalogo, recortada por x/y/size como nos chars. */
+    private void gerarIconeExtra(OnlineChar ch, File out) {
+        try {
+            if (ch.thumb == null || ch.thumb.length() == 0) return;
+            Bitmap original;
+            if (ch.thumb.startsWith("http")) {
+                InputStream is = new java.net.URL(ch.thumb).openStream();
+                try { original = BitmapFactory.decodeStream(is); } finally { is.close(); }
+            } else {
+                original = BitmapFactory.decodeFile(new File(localStorePath, "Online/" + ch.thumb).getAbsolutePath());
+            }
+            if (original == null) return;
+            int x = Math.max(0, Math.min(ch.cropX, original.getWidth() - 1));
+            int y = Math.max(0, Math.min(ch.cropY, original.getHeight() - 1));
+            int size = Math.min(ch.cropSize, Math.min(original.getWidth() - x, original.getHeight() - y));
+            if (size <= 0) return;
+            Bitmap cropped = Bitmap.createBitmap(original, x, y, size, size);
+            FileOutputStream fos = new FileOutputStream(out);
+            try { cropped.compress(Bitmap.CompressFormat.PNG, 100, fos); } finally { fos.close(); }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     private void baixarPacotes(final OnlineChar ch) {
         if (ch.pac1 == null || ch.pac2 == null || ch.pac3 == null) {
@@ -607,5 +717,8 @@ public class OnlineStoreActivity extends Activity {
         public String pac1;
         public String pac2;
         public String pac3;
+        public String type;            // != null: pacote extra ("stage", "subchar" ou "saga")
+        public String extraId;         // id do pacote extra ([stage:ID])
+        public String pack;            // zip do pacote extra
     }
 }

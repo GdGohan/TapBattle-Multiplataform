@@ -106,9 +106,9 @@ public class Utility {
         for (int i = 0; i < checkInt.length; i++) checkInt[i] = -1;
         for (int i = 0; i < checkInt2.length; i++) checkInt2[i] = -1;
         for (int i = 0; i < checkInt3.length; i++) checkInt3[i] = -1;
-        File dir = getFolder("Config");
-        File mainDir = getFolder("");
-        File storeDir = getFolder("Store");
+        File dir = getOwnFolder("Config");
+        File mainDir = getOwnFolder("");
+        File storeDir = getOwnFolder("Store");
         writeFromAssets("Store");
         writeFromAssets("Config");
         writeFromAssets("Mods");
@@ -218,7 +218,7 @@ public class Utility {
         createFileIfNotExists(storeDir, "CardValues.txt",
                 "45\n50"
         );
-        createFileIfNotExists(getFolder("Extra"), "Extra.txt",
+        createFileIfNotExists(getOwnFolder("Extra"), "Extra.txt",
                 "http://web.archive.org/web/20150412230131/http://dbtb.channel.or.jp/\n" +
                 "http://web.archive.org/web/20141220030900/http://dbrpg.bngames.net/\n" +
                 "http://web.archive.org/web/20140914202837/http://dbus.bngames.net/\n" +
@@ -235,7 +235,7 @@ public class Utility {
                 "http://web.archive.org/web/http://www.bandainamcogames.co.jp/cs/list/dragonball/tagvs/\n" +
                 "https://db-zenkai.com/?utm_source=youtube&utm_medium=direct&utm_campaign=direct"
         );
-        getFolder("Store/Online");
+        getOwnFolder("Store/Online");
         createFileIfNotExists(storeDir, "OnlineStoreExample.ini",
                 "//[XX]   = NEW character: use the next free number after the last character (characters are renamed)\n" +
                 "//[XX-R] = REPLACE: replaces character number XX\n" +
@@ -278,9 +278,9 @@ public class Utility {
                 "CHAR13 ANO:61 XML:char13.xml DFXML: LIFE:"
         );
         useTitleSound();
-        getFolder("Back");
-        getFolder("frames");
-        getFolder("Music");
+        getOwnFolder("Back");
+        getOwnFolder("frames");
+        getOwnFolder("Music");
         try {
             if (!new File(mainDir, "loading.gif").exists()) {
                 writeDataFile(activ, "loading.gif", getBytes(activ.getAssets().open("loading.gif")), false);
@@ -298,17 +298,17 @@ public class Utility {
             }
             String effect = "effects/BackXX";
             str2 = "effects.xml";
-            if (!new File(getFolder(effect), str2).exists()) {
+            if (!new File(getOwnFolder(effect), str2).exists()) {
                 writeDataFile(activ, effect + "/" + str2, getBytes(activ.getAssets().open("Extra/" + str2)), false);
             }
             for (int i = 0; i <= 5; i++) {
                 str2 = "frame" + i + ".png";
-                if (!new File(getFolder(effect), str2).exists()) {
+                if (!new File(getOwnFolder(effect), str2).exists()) {
                     writeDataFile(activ, effect + "/" + str2, getBytes(activ.getAssets().open("Extra/" + str2)), false);
                 }
             }
             str2 = "dialog.png";
-            if (!new File(getFolder("Config/Story"), str2).exists()) {
+            if (!new File(getOwnFolder("Config/Story"), str2).exists()) {
                 writeDataFile(activ, "Config/Story/" + str2, getBytes(activ.getAssets().open("Extra/" + str2)), false);
             }
             str2 = "ball.png";
@@ -1112,11 +1112,18 @@ public class Utility {
         File file = AndroidData.getFile(activ, str);
         return file;
     }
+
+    /** getFolder sem os mods Multiple/Loja: a pasta é do mod principal (ou do jogo base) e é ela que recebe os arquivos padrão. */
+    public static File getOwnFolder(String str) {
+        File folder = AndroidData.getOwnFile(activ, str);
+        if (!folder.exists()) folder.mkdirs();
+        return folder;
+    }
     
     public static boolean check(String str) {
         if (str == null) return false;
         if (cards == -1) cards = checkCountFiles("card", 11);
-        if (backs == -1) backs = checkCountFiles("back", 10);
+        if (backs == -1) backs = checkMaxIndex("back", 10);
         String numPart = str.replaceAll("[^0-9]", "");
         if (!numPart.isEmpty()) {
             int i;
@@ -1201,7 +1208,29 @@ public class Utility {
      * Arquivos da pasta de dados. Com um mod ativo junta os da pasta do mod com os do jogo base (o que o mod nao tem vem do base,
      * como em AndroidData.getFile), sem repetir nomes. Sem mod e o mesmo que listFiles().
      */
+    /** Zera as contagens em cache de backNN/cardNNN (depois de a loja liberar um cenário novo). */
+    static void resetFileCounts() {
+        cards = -1;
+        backs = -1;
+    }
+
+    /** listDataFiles + a raiz dos pacotes extras ativos (Multiple e Loja), sem repetir nomes. */
     public static File[] listDataFiles(Context context) {
+        File[] core = listDataFilesCore(context);
+        java.util.ArrayList<File> extras = ModLoader.multipleDirs;
+        if (extras == null || extras.isEmpty()) return core;
+        java.util.ArrayList<File> all = new java.util.ArrayList<File>();
+        java.util.HashSet<String> names = new java.util.HashSet<String>();
+        if (core != null) for (int i = 0; i < core.length; i++) { all.add(core[i]); names.add(core[i].getName()); }
+        for (int i = 0; i < extras.size(); i++) {
+            File[] fs = extras.get(i).listFiles();
+            if (fs == null) continue;
+            for (int j = 0; j < fs.length; j++) if (names.add(fs[j].getName())) all.add(fs[j]);
+        }
+        return all.toArray(new File[all.size()]);
+    }
+
+    private static File[] listDataFilesCore(Context context) {
         File dir = AndroidData.getFile(context, "");
         File[] own = dir == null ? null : dir.listFiles();
         if (ModLoader.dir == null) return own;
@@ -1223,6 +1252,26 @@ public class Utility {
         File[] out = new File[all.size()];
         for (int i = 0; i < out.length; i++) out[i] = all.get(i);
         return out;
+    }
+
+    /**
+     * Maior numero de strNN.pac + 1 (0 se nao houver). Como checkCountFiles, mas aguenta buracos:
+     * um cenario da loja (back12) comprado sem o back11 continua valido.
+     */
+    public static int checkMaxIndex(String str, int len) {
+        int max = -1;
+        File[] files = listDataFiles(activ);
+        if (files != null) {
+            for (File file : files) {
+                String n = file.getName();
+                if (!n.startsWith(str) || n.length() != len) continue;
+                try {
+                    max = Math.max(max, Integer.parseInt(n.substring(str.length(), str.length() + 2)));
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        return max + 1;
     }
 
     public static int checkCountFiles(String str, int i) {

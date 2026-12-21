@@ -55,6 +55,9 @@ public final class ModLoader {
     public static volatile ArrayList<File> multipleDirs = new ArrayList<File>();
     static final Set<String> selectedMultiple = new HashSet<String>();
 
+    /** Prefixo do id de um mod comprado na loja (nao colide com nome de pasta em Mods/). */
+    static final String STORE_MOD_PREFIX = "store:";
+
     static final String CHOICE_FILE = "Config/ModLoader.sav";
     static final String DEFAULT_ICON = "Config/ModLoader/mod_icon.png";
     static final String BACKGROUND = "Config/ModLoader/bg.jpg";
@@ -76,6 +79,19 @@ public final class ModLoader {
 
     /** Chamado por {@link AndroidData#getFile}: devolve o arquivo do mod ativo, ou o do jogo base. */
     static File redirect(String filename, File base) {
+        return resolve(filename, base, true);
+    }
+
+    /**
+     * Igual a {@link #redirect}, mas ignora os mods Multiple/Loja: devolve só o mod principal (ou o jogo base).
+     * É o destino de qualquer ESCRITA automática (arquivos padrão, pastas): um mod Multiple é só fonte de leitura
+     * e nunca pode receber arquivos que ele não trouxe.
+     */
+    static File redirectOwn(String filename, File base) {
+        return resolve(filename, base, false);
+    }
+
+    private static File resolve(String filename, File base, boolean withExtras) {
         if (filename == null) return base;
         String n = filename.replace("\\", "/");
         while (n.startsWith("/")) n = n.substring(1);
@@ -83,21 +99,47 @@ public final class ModLoader {
         if (n.length() == 0) return dir == null ? base : new File(dir.getPath());
         File primary = resolveIn(dir, n);
 
+        // StoryMode.ini tem leitor próprio (openStory), como o AudioSND.dac: nunca é mesclado nem substituído por um extra.
+        if (n.equalsIgnoreCase("Config/StoryMode.ini")) return primary != null && primary.exists() ? primary : base;
+
         // Configurações textuais são agregadas: principal (ou base) + complementares.
         // AudioSND.dac mantém seu leitor próprio, que também resolve GROUP por pasta.
-        if (isMergeableConfig(n)) {
+        if (withExtras && isMergeableConfig(n)) {
             File merged = mergedConfig(n, base);
             if (merged != null) return merged;
         }
+        // Complementares (Multiple/Loja, ex.: mod "fix") vencem o mod principal e o jogo base.
+        // Exceção: saves (.sav) continuam sendo do mod ativo, para um extra não sequestrar opções/progresso.
+        boolean isSave = n.toLowerCase(Locale.ROOT).endsWith(".sav");
+        ArrayList<File> extras = withExtras ? multipleDirs : new ArrayList<File>();
+        if (!isSave) {
+            for (int i = 0; i < extras.size(); i++) {
+                File f = resolveIn(extras.get(i), n);
+                if (f != null && f.exists()) return f;
+            }
+        }
         if (primary != null && primary.exists()) return primary;
-
-        // Complementares são consultados depois do principal e antes do jogo base.
-        ArrayList<File> extras = multipleDirs;
-        for (int i = 0; i < extras.size(); i++) {
-            File f = resolveIn(extras.get(i), n);
-            if (f != null && f.exists()) return f;
+        if (isSave) {
+            for (int i = 0; i < extras.size(); i++) {
+                File f = resolveIn(extras.get(i), n);
+                if (f != null && f.exists()) return f;
+            }
         }
         return base;
+    }
+
+    /** Todas as pastas {@code relative} existentes, na ordem de prioridade: pacotes extras (Multiple/Loja), mod ativo, jogo base. Sem repetir. */
+    static ArrayList<File> allDirs(Context ctx, String relative) {
+        ArrayList<File> out = new ArrayList<File>();
+        for (File root : multipleDirs) {
+            File f = resolveIn(root, relative);
+            if (f != null && f.isDirectory() && !out.contains(f)) out.add(f);
+        }
+        File p = resolveIn(dir, relative);
+        if (p != null && p.isDirectory() && !out.contains(p)) out.add(p);
+        File b = AndroidData.getBaseFile(ctx, relative);
+        if (b != null && b.isDirectory() && !out.contains(b)) out.add(b);
+        return out;
     }
 
     /**
@@ -185,6 +227,44 @@ public final class ModLoader {
         // O jogo base é fallback, não uma fonte adicional quando o principal já possui o DAC.
         if (!hasPrimary) addExisting(out, AndroidData.getBaseFile(ctx, "Config/AudioSND.dac"));
         return out;
+    }
+
+    /** StoryMode.ini em ordem de prioridade: principal (ou jogo base) e depois os extras ativos (Multiple e Loja). */
+    static ArrayList<File> storyConfigFiles(Context ctx) {
+        ArrayList<File> out = new ArrayList<File>();
+        File primary = resolveIn(dir, "Config/StoryMode.ini");
+        if (primary != null && primary.isFile()) addExisting(out, primary);
+        else addExisting(out, AndroidData.getBaseFile(ctx, "Config/StoryMode.ini"));
+        for (File root : multipleDirs) addExisting(out, resolveIn(root, "Config/StoryMode.ini"));
+        return out;
+    }
+
+    /** Marca que separa o StoryMode.ini principal de cada extra; os leitores do Story acrescentam em vez de substituir. */
+    public static final String STORY_EXTRA_MARK = ";@extra";
+
+    /**
+     * StoryMode.ini completo: o principal, depois cada extra precedido de {@link #STORY_EXTRA_MARK}.
+     * Sem texto mesclado: linhas iguais (ex.: fights=1) continuam em cada bloco.
+     */
+    public static java.io.InputStream openStory(Context ctx) {
+        try {
+            ArrayList<File> files = storyConfigFiles(ctx);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            for (int i = 0; i < files.size(); i++) {
+                if (i > 0) bo.write(("\n" + STORY_EXTRA_MARK + "\n").getBytes("UTF-8"));
+                FileInputStream in = new FileInputStream(files.get(i));
+                try {
+                    byte[] buf = new byte[8192];
+                    int r;
+                    while ((r = in.read(buf)) > 0) bo.write(buf, 0, r);
+                } finally { in.close(); }
+                bo.write('\n');
+            }
+            return new java.io.ByteArrayInputStream(bo.toByteArray());
+        } catch (Throwable t) {
+            LogUtil.log("ModLoader.openStory: " + t);
+            return null;
+        }
     }
 
     private static void addExisting(ArrayList<File> out, File f) {
@@ -299,6 +379,18 @@ public final class ModLoader {
                     list.add(readMod(ctx, k));
                     count++;
                 }
+            }
+            // mods inteiros comprados na loja (Store/Extras/Mods): sempre [Multiple]
+            for (StoreExtras.Pack p : StoreExtras.ownedMods(ctx)) {
+                ModEntry m = readMod(ctx, p.dir);
+                m.id = STORE_MOD_PREFIX + p.id;
+                if (p.name.length() > 0) m.name = p.name;
+                if (p.author.length() > 0) m.author = p.author;
+                if (p.desc.length() > 0) m.desc = p.desc;
+                if (p.icon != null) m.icon = p.icon;
+                m.multiple = true;
+                list.add(m);
+                count++;
             }
         } catch (Throwable t) {
             LogUtil.log("ModLoader.scan: " + t);
@@ -417,10 +509,16 @@ public final class ModLoader {
         dir = d;
         ArrayList<File> extras = new ArrayList<File>();
         for (String extraId : selectedMultiple) {
+            if (extraId.startsWith(STORE_MOD_PREFIX)) {
+                File sd = StoreExtras.ownedModData(ctx, extraId.substring(STORE_MOD_PREFIX.length()));
+                if (sd != null && sd.isDirectory()) extras.add(sd);
+                continue;
+            }
             File folder = new File(AndroidData.getBaseFile(ctx, "Mods"), extraId);
             if (folder.isDirectory()) extras.add(dataDir(folder));
         }
         multipleDirs = extras;
+        StoreExtras.applyOwned(ctx);   // cenários, subchars e sagas comprados na loja
         if (d != null) {
             d.mkdirs();
             new File(d, "Config").mkdirs();

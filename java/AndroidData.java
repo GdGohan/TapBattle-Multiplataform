@@ -63,6 +63,11 @@ public class AndroidData extends Activity {
         return NetSync.overlayFile(filename, ModLoader.redirect(filename, getBaseFile(ctx, filename)));
     }
 
+    /** Como {@link #getFile}, mas sem os mods Multiple/Loja: use para CRIAR/ESCREVER arquivos (nunca cai dentro de um Multiple). */
+    public static File getOwnFile(Context ctx, String filename) {
+        return NetSync.overlayFile(filename, ModLoader.redirectOwn(filename, getBaseFile(ctx, filename)));
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

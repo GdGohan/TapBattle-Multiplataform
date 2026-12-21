@@ -35,6 +35,10 @@ public class CharStore extends Activity implements View.OnClickListener {
     private CatalogEntry[] CHAR_CATALOG;
     private CatalogEntry[] CARD_CATALOG;
     private CatalogEntry[] ALL_CATALOG;
+    private CatalogEntry[] EXTRA_CATALOG;      // cenários, subchars e sagas (Store/Extras)
+    private int filter = 0;                    // 0 tudo, 1 chars, 2 cartas, 3 cenários, 4 subchars, 5 sagas, 6 mods
+    private boolean headerAdded;
+    private TextView[] filterTabs;
     private ItemdataAdapter adapter;
     private int selectItemIndex = 0;
     private TextView tvZeni;
@@ -55,6 +59,7 @@ public class CharStore extends Activity implements View.OnClickListener {
         public String description;
         public double price;
         public boolean isCard;
+        public StoreExtras.Pack pack;          // != null: item de Store/Extras
     }
     
     @Override
@@ -69,6 +74,7 @@ public class CharStore extends Activity implements View.OnClickListener {
         if (pause) {
             loadCharacters();
             loadCards();
+            loadExtras();
             mergeCatalogs();
             pause = false;
         }
@@ -91,6 +97,7 @@ public class CharStore extends Activity implements View.OnClickListener {
         ViewSetEvent();
         loadCharacters();
         loadCards();
+        loadExtras();
         mergeCatalogs();
         loaded = true;
     }
@@ -122,17 +129,32 @@ public class CharStore extends Activity implements View.OnClickListener {
             sortedCards = cards.toArray(new CatalogEntry[cards.size()]);
         }
     
-        // Cria ALL_CATALOG com personagens primeiro, depois cartas
+        // Cria ALL_CATALOG: personagens, cartas e depois os extras (cenários, subchars, sagas), conforme o filtro
         List<CatalogEntry> merged = new ArrayList<>();
-        merged.addAll(Arrays.asList(sortedChars));
-        merged.addAll(Arrays.asList(sortedCards));
+        if (filter == 0 || filter == 1) merged.addAll(Arrays.asList(sortedChars));
+        if (filter == 0 || filter == 2) merged.addAll(Arrays.asList(sortedCards));
+        if (EXTRA_CATALOG != null) {
+            for (CatalogEntry e : EXTRA_CATALOG) {
+                String t = e.pack.type;
+                if (filter == 0
+                        || (filter == 3 && StoreExtras.TYPE_STAGE.equals(t))
+                        || (filter == 4 && StoreExtras.TYPE_SUBCHAR.equals(t))
+                        || (filter == 5 && StoreExtras.TYPE_SAGA.equals(t))
+                        || (filter == 6 && StoreExtras.TYPE_MOD.equals(t))) merged.add(e);
+            }
+        }
     
         ALL_CATALOG = merged.toArray(new CatalogEntry[merged.size()]);
     
         // Atualiza adapter e ListView
         adapter = new ItemdataAdapter(this, ALL_CATALOG);
         ListView lv = (ListView) findViewById(id("item_listview"));
+        if (!headerAdded) { // abas Tudo / Chars / Cartas / Cenários / SubChars / Sagas (antes do 1º setAdapter)
+            lv.addHeaderView(buildFilterBar(), null, false);
+            headerAdded = true;
+        }
         lv.setAdapter(adapter);
+        refreshFilterTabs();
         lv.setOnItemClickListener(new ClickEvent());
     }
 
@@ -600,19 +622,24 @@ public class CharStore extends Activity implements View.OnClickListener {
     // ---------------- Clique no item ----------------
     class ClickEvent implements AdapterView.OnItemClickListener {
         public void onItemClick(AdapterView<?> ad, View v, int pos, long id) {
+            int header = (ad instanceof ListView) ? ((ListView) ad).getHeaderViewsCount() : 0;
+            pos -= header;
+            if (pos < 0 || ALL_CATALOG == null || pos >= ALL_CATALOG.length) return;
             selectItemIndex = pos;
             final CatalogEntry ce = ALL_CATALOG[pos];
 
             AlertDialog.Builder d = new AlertDialog.Builder(CharStore.this);
             d.setTitle(ce.name);
             String txt = (ce.unlocked ? "Unlocked\n" : "Blocked\n");
+            if (ce.pack != null) txt = ce.pack.typeLabel() + "\n" + txt;
             txt += "\n" + ce.description + "\n" + ce.price + " Ƶ";
             d.setMessage(txt);
 
             if (!ce.unlocked && TCBManajer.Zeni >= ce.price) {
                 d.setPositiveButton("Unlock (" + ce.price + " Ƶ)", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
-                        if (ce.isCard) unlockCard(ce);
+                        if (ce.pack != null) unlockExtra(ce);
+                        else if (ce.isCard) unlockCard(ce);
                         else forceUnlock(ce);
                     }
                 });
@@ -660,6 +687,112 @@ public class CharStore extends Activity implements View.OnClickListener {
 
         adapter.notifyDataSetChanged();
         Toast.makeText(this, "Card Unlocked.", Toast.LENGTH_SHORT).show();
+    }
+
+    // ---------------- Extras da loja (Store/Extras) ----------------
+    private void unlockExtra(CatalogEntry ce) {
+        if (ce.pack == null) return;
+        if (!StoreExtras.buy(this, ce.pack)) {
+            Toast.makeText(this, "Not enough zeni.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ce.unlocked = true;
+        updateZeniDisplay();
+        adapter.notifyDataSetChanged();
+        String extra = StoreExtras.TYPE_MOD.equals(ce.pack.type) ? " Tick it on the Mods screen when the game starts." : "";
+        Toast.makeText(this, ce.pack.typeLabel() + " Unlocked." + extra, Toast.LENGTH_LONG).show();
+    }
+
+    private void loadExtras() {
+        List<CatalogEntry> list = new ArrayList<CatalogEntry>();
+        try {
+            for (StoreExtras.Pack p : StoreExtras.scan(this)) {
+                CatalogEntry ce = new CatalogEntry();
+                ce.pack = p;
+                ce.isCard = false;
+                ce.id = list.size();
+                ce.unlocked = p.owned;
+                ce.name = "[" + p.typeLabel() + "] " + p.name;
+                String d = p.desc.length() > 0 ? p.desc : p.name;
+                if (StoreExtras.TYPE_SUBCHAR.equals(p.type) && p.forChar.length() > 0) d += " (Char " + p.forChar + ")";
+                if (p.author.length() > 0) d += "\nby " + p.author;
+                ce.description = d;
+                ce.price = p.price;
+                ce.icon = frameIcon(p.icon);
+                list.add(ce);
+            }
+        } catch (Throwable t) {
+            LogUtil.log("CharStore.loadExtras: " + t);
+        }
+        EXTRA_CATALOG = list.toArray(new CatalogEntry[list.size()]);
+    }
+
+    /** Mesma moldura (icBg + ícone + icFg) dos personagens e cartas. */
+    private Bitmap frameIcon(File ic) {
+        try {
+            if (ic == null || !ic.isFile()) return null;
+            File icBg = AndroidData.getFile(this, "Store/icBg.png");
+            File icFg = AndroidData.getFile(this, "Store/icFg.png");
+            Bitmap iconBitmap = BitmapFactory.decodeFile(ic.getAbsolutePath());
+            if (iconBitmap == null) return null;
+            if (!icBg.exists() || !icFg.exists()) return iconBitmap;
+            Bitmap baseBitmap = BitmapFactory.decodeFile(icBg.getAbsolutePath());
+            Bitmap fgBitmap = BitmapFactory.decodeFile(icFg.getAbsolutePath());
+            baseBitmap = Bitmap.createScaledBitmap(baseBitmap, iconBitmap.getWidth(), iconBitmap.getHeight(), true);
+            fgBitmap = Bitmap.createScaledBitmap(fgBitmap, iconBitmap.getWidth(), iconBitmap.getHeight(), true);
+            Bitmap combined = Bitmap.createBitmap(iconBitmap.getWidth(), iconBitmap.getHeight(), Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(combined);
+            canvas.drawBitmap(baseBitmap, 0, 0, null);
+            canvas.drawBitmap(iconBitmap, 0, 0, null);
+            canvas.drawBitmap(fgBitmap, 0, 0, null);
+            return combined;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private View buildFilterBar() {
+        String[] names = {"All", "Chars", "Cards", "Stages", "SubChars", "Sagas", "Mods"};
+        HorizontalScrollView sv = new HorizontalScrollView(this);
+        sv.setHorizontalScrollBarEnabled(false);
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setPadding(dp(6), dp(6), dp(6), dp(4));
+        filterTabs = new TextView[names.length];
+        for (int i = 0; i < names.length; i++) {
+            final int idx = i;
+            TextView tv = new TextView(this);
+            tv.setText(names[i]);
+            tv.setTextSize(13f);
+            tv.setTextColor(Color.WHITE);
+            tv.setGravity(Gravity.CENTER);
+            tv.setPadding(dp(14), dp(7), dp(14), dp(7));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = dp(6);
+            tv.setLayoutParams(lp);
+            tv.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    filter = idx;
+                    mergeCatalogs();
+                }
+            });
+            filterTabs[i] = tv;
+            bar.addView(tv);
+        }
+        sv.addView(bar);
+        return sv;
+    }
+
+    private void refreshFilterTabs() {
+        if (filterTabs == null) return;
+        for (int i = 0; i < filterTabs.length; i++) {
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setCornerRadius(dp(14));
+            if (i == filter) { g.setColor(0xCC1F6FEB); g.setStroke(dp(2), 0xFFC0F0FF); }
+            else { g.setColor(0x66000000); g.setStroke(dp(1), 0x88C0C8D0); }
+            filterTabs[i].setBackground(g);
+        }
     }
 
     // ---------------- Adapter ----------------

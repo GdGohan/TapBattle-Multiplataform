@@ -29,6 +29,23 @@ public class Compiler extends GameData {
      * .pac nem está no disco: dava 5 s de espera e seguia para o build com a
      * pasta ainda vazia. Agora a espera é pela pasta Dump/&lt;pac&gt; com arquivos.
      */
+    /**
+     * Raiz de dados que realmente contem Dump/<pac>. Prioridade: pacotes extras (ModLoader.multipleDirs: mods Multiple
+     * e Loja, para que um mod "fix" sobrescreva), depois o mod ativo/base (MainPath). Sem achar em lugar nenhum, vale
+     * MainPath (onde uma extracao nova grava).
+     */
+    static File dumpRoot(String pacName) {
+        if (MainPath == null) MainPath = AndroidData.getFile(Utility.activ, "").getAbsolutePath();
+        java.util.ArrayList<File> extras = ModLoader.multipleDirs;
+        if (extras != null) {
+            for (int i = 0; i < extras.size(); i++) {
+                File r = extras.get(i);
+                if (r != null && new File(new File(r, "Dump"), pacName).isDirectory()) return r;
+            }
+        }
+        return new File(MainPath);
+    }
+
     /** O .pac existe e tem conteúdo (>= 2 bytes)? Vazio/ausente = o Dump é a única fonte. */
     private boolean pacUsable(String pacName) {
         try {
@@ -55,7 +72,7 @@ public class Compiler extends GameData {
     }
 
     private void waitForExtraction(String pacName) {
-        File folder = new File(MainPath + sufix, pacName);
+        File folder = new File(dumpRoot(pacName) + sufix, pacName);
         for (int attempts = 0; attempts < 50; attempts++) {
             String[] children = folder.list();
             if (folder.isDirectory() && children != null && children.length > 0) return;
@@ -101,7 +118,7 @@ public class Compiler extends GameData {
             String pacName = tm.GetResName2(gw, idList[slot], loadData[slot]);
             if (pacName == null) return false;
 
-            File projectFolder = new File(MainPath + sufix, pacName);
+            File projectFolder = new File(dumpRoot(pacName) + sufix, pacName);
 
             // 1. Garantir que a pasta exista (Extrair se necessário)
             if (!projectFolder.exists()) {
@@ -113,7 +130,7 @@ public class Compiler extends GameData {
                 // Dump no formato antigo? Faz backup e converte para o formato novo.
                 DumpMigrator.migrateIfNeeded(projectFolder, pacName);
                 // Se a pasta já existia, limpamos arquivos temporários antigos
-                cleanProjectFolder(MainPath + sufix, pacName);
+                cleanProjectFolder(dumpRoot(pacName) + sufix, pacName);
             }
 
             // 2. COMPILAR SEMPRE (Independente se acabou de extrair ou se já existia)
@@ -151,7 +168,7 @@ public class Compiler extends GameData {
             String pacName = tm.GetResName2(gw, tm.IDList[slot], tm.LoadData[slot]);
             if (pacName == null) return false;
 
-            File projectFolder = new File(MainPath + sufix, pacName);
+            File projectFolder = new File(dumpRoot(pacName) + sufix, pacName);
             if (!projectFolder.exists()) {
                 PacExtractor.extract(sufix, MainPath, pacName + ".pac", src);
                 waitForExtraction(pacName);
@@ -190,11 +207,11 @@ public class Compiler extends GameData {
         return false;
     }
 
-    public GameData loadSpecial(GlobalWork gw, String pacName, int cnvType, int loadFilter) {
+    public GameData loadSpecial(GlobalWork gw, final String pacName, int cnvType, int loadFilter) {
       if (MainPath == null) MainPath = AndroidData.getFile(Utility.activ, "").getAbsolutePath();
       Utility.getFolder(sufix);
       try {
-            File projectFolder = new File(MainPath + sufix, pacName);
+            File projectFolder = new File(dumpRoot(pacName) + sufix, pacName);
 
             // Pasta ainda inexistente: o que o extrator gravar já nasce no formato NOVO.
             final boolean fresh = !projectFolder.exists();
@@ -224,7 +241,7 @@ public class Compiler extends GameData {
                 // um Dump recém-extraído como se fosse formato antigo.
                 if (fresh) DumpMigrator.markCurrent(projectFolder);
             }
-            cleanProjectFolder(MainPath + sufix, pacName);
+            cleanProjectFolder(dumpRoot(pacName) + sufix, pacName);
 
             // COMPILA SEMPRE, inclusive logo depois da extração: sem isto o
             // primeiro uso do modo Dump carregava só os .txt (InitFromFolder lê
@@ -258,8 +275,8 @@ public class Compiler extends GameData {
         this.NAME = name;
         this.Dispose(gw);
         
-        File folder = new File(MainPath + sufix, name);
-        File pacFile = new File(MainPath, name + ".pac");
+        File folder = new File(dumpRoot(name) + sufix, name);
+        File pacFile = AndroidData.getFile(Utility.activ, name + ".pac");
         
         if (!folder.exists() || !pacFile.exists()) return null;
 

@@ -115,14 +115,22 @@ public final class MenuStage extends Activity {
         // ----------------------------------------------------------- dados
 
         private void loadStages() {
-            File dir = AndroidData.getFile(ctx, "Back");
-            defaultFile = MenuKit.findImage(dir, "default");
+            // Back/ de TODAS as fontes (mod, Sagas/Cenarios da Loja, base): getFile("Back") devolvia so uma pasta.
+            final List<File> dirs = ModLoader.allDirs(ctx, "Back");
+            File dir = dirs.isEmpty() ? AndroidData.getFile(ctx, "Back") : dirs.get(0);
+            if (dirs.isEmpty()) dirs.add(dir);
+            defaultFile = null;
+            for (File d : dirs) { defaultFile = MenuKit.findImage(d, "default"); if (defaultFile != null) break; }
 
             List<MenuKit.Entry> entries =
                     MenuKit.readEntries(AndroidData.getFile(ctx, "Config/BackNo.dac"), "$BACK_");
 
             // imagens indicadas explicitamente saem do "sorteio por posição"
-            List<File> pool = MenuKit.listImages(dir);
+            List<File> pool = new java.util.ArrayList<File>();
+            Set<String> seenNames = new HashSet<String>();
+            for (File d : dirs) {
+                for (File f : MenuKit.listImages(d)) if (seenNames.add(f.getName().toLowerCase())) pool.add(f);
+            }
             Set<String> explicit = new HashSet<String>();
             for (MenuKit.Entry e : entries) {
                 if (e.extra.length() > 0) explicit.add(e.extra.toLowerCase());
@@ -142,9 +150,11 @@ public final class MenuStage extends Activity {
                 }
                 File img = null;
                 if (e.extra.length() > 0) {
-                    File f = new File(dir, e.extra);
-                    if (!f.isFile()) f = MenuKit.findImage(dir, MenuKit.baseName(e.extra));
-                    if (f != null && f.isFile()) img = f;
+                    for (File d : dirs) {
+                        File f = new File(d, e.extra);
+                        if (!f.isFile()) f = MenuKit.findImage(d, MenuKit.baseName(e.extra));
+                        if (f != null && f.isFile()) { img = f; break; }
+                    }
                 } else if (auto < pool.size()) {
                     img = pool.get(auto);
                 }
