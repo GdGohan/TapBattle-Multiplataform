@@ -40,11 +40,12 @@ public class StoryRepository {
 
         try {
             BufferedReader br = new BufferedReader(
-                    new InputStreamReader(Utility.getFileIn("Config/StoryMode.ini"))
+                    new InputStreamReader(ModLoader.openStory(Utility.activ))
             );
 
             int diff = -1;
             int charId = -1;
+            boolean extra = false; // dentro de um StoryMode.ini extra (Multiple/Loja): acrescenta ao que já existe
 
             StoryMenuModels.CharacterStory cs = null;
             StoryMenuModels.Saga saga = null;
@@ -54,6 +55,7 @@ public class StoryRepository {
             while ((line = br.readLine()) != null) {
 
                 line = line.trim();
+                if (line.equals(ModLoader.STORY_EXTRA_MARK)) { extra = true; diff = -1; charId = -1; cs = null; saga = null; ep = null; continue; }
                 if (line.length() == 0 || line.startsWith(";")) continue;
 
                 if (line.equals("[Easy]")) diff = 0;
@@ -65,8 +67,11 @@ public class StoryRepository {
                     charId = Integer.parseInt(line.substring(5, line.length() - 1));
                     if (!data.containsKey(charId))
                         data.put(charId, new HashMap<Integer, StoryMenuModels.CharacterStory>());
-                    cs = new StoryMenuModels.CharacterStory();
-                    data.get(charId).put(diff, cs);
+                    cs = extra ? data.get(charId).get(diff) : null;
+                    if (cs == null) {
+                        cs = new StoryMenuModels.CharacterStory();
+                        data.get(charId).put(diff, cs);
+                    }
                     saga = null;
                     ep = null;
                 }

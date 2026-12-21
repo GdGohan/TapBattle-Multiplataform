@@ -249,6 +249,11 @@ public class TalkingTextPlayer {
         InputStream is = null;
 
         try {
+            if (pack.equalsIgnoreCase("null")) {
+                StoryMode.charFrameImage2.setImageDrawable(null);
+                open = false;
+                return;
+            }
             String frame = open ? "close.png" : "open.png";
             open = !open;
 

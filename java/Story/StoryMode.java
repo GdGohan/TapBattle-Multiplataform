@@ -133,7 +133,7 @@ public class StoryMode {
         audio = new MediaPlayer();
         storyMap.clear();
         try {
-            InputStream is = Utility.getFileIn("Config/StoryMode.ini");
+            InputStream is = ModLoader.openStory(Utility.activ);
             BufferedReader br = new BufferedReader(new InputStreamReader(is));
 
             String line;
@@ -141,9 +141,11 @@ public class StoryMode {
             StoryFrame currentFrame = null;
             boolean check = false;
             boolean inCharSection = false;
+            boolean extra = false; // dentro de um StoryMode.ini extra (Multiple/Loja): acrescenta frames ao personagem existente
 
             while ((line = br.readLine()) != null) {
                 line = line.trim();
+                if (line.equals(ModLoader.STORY_EXTRA_MARK)) { extra = true; check = false; currentCharacter = null; currentFrame = null; inCharSection = false; continue; }
                 if (line.length() == 0 || line.startsWith(";")) continue;
                 String[] difficultyStr = {"Easy", "Normal", "Hard", "Generic"};
                 
@@ -158,8 +160,11 @@ public class StoryMode {
                 if (line.startsWith("[char")) {
                     String num = line.substring(5, line.length() - 1);
                     int charNum = Integer.parseInt(num);
-                    currentCharacter = new StoryCharacter();
-                    storyMap.put(charNum, currentCharacter);
+                    currentCharacter = extra ? storyMap.get(charNum) : null;
+                    if (currentCharacter == null) {
+                        currentCharacter = new StoryCharacter();
+                        storyMap.put(charNum, currentCharacter);
+                    }
                     currentFrame = null;
                     inCharSection = true;
                 }
