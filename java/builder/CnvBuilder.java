@@ -43,7 +43,8 @@ public final class CnvBuilder {
     }
 
     private static byte[] build(String packName, String content, String fileName, ErrorReporter reporter) throws Exception {
-        boolean isChar = packName.matches("char\\d{2}");
+        // "Config/Story/<pasta>/char" = pac de lutador exclusivo do Story
+        boolean isChar = packName.matches("char\\d{2}|Config/Story/.+/char");
 
         if (reporter != null) {
             checkForMalformedRecords(packName, fileName, content, reporter);

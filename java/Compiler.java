@@ -31,10 +31,10 @@ public class Compiler extends GameData {
      */
     /**
      * Raiz de dados que realmente contem Dump/<pac>. Prioridade: pacotes extras (ModLoader.multipleDirs: mods Multiple
-     * e Loja, para que um mod "fix" sobrescreva), depois o mod ativo/base (MainPath). Sem achar em lugar nenhum, vale
-     * MainPath (onde uma extracao nova grava).
+     * e Loja, para que um mod "fix" sobrescreva), depois o mod ativo (MainPath) e, se o mod nao traz o Dump nem o
+     * .pac, o jogo base. Sem achar em lugar nenhum, vale MainPath (onde uma extracao nova grava).
      */
-    static File dumpRoot(String pacName) {
+    public static File dumpRoot(String pacName) {
         if (MainPath == null) MainPath = AndroidData.getFile(Utility.activ, "").getAbsolutePath();
         java.util.ArrayList<File> extras = ModLoader.multipleDirs;
         if (extras != null) {
@@ -43,7 +43,14 @@ public class Compiler extends GameData {
                 if (r != null && new File(new File(r, "Dump"), pacName).isDirectory()) return r;
             }
         }
-        return new File(MainPath);
+        File own = new File(MainPath);
+        if (ModLoader.dir == null || hasDumpFiles(new File(new File(own, "Dump"), pacName))) return own;
+        // o mod traz o proprio .pac (no principal ou num Multiple): o Dump sai dele, nao do base
+        File pac = AndroidData.getFile(Utility.activ, pacName + ".pac");
+        File basePac = AndroidData.getBaseFile(Utility.activ, pacName + ".pac");
+        if (pac.length() >= 2 && !pac.equals(basePac)) return own;
+        File base = ModLoader.dataDir(AndroidData.getBaseFile(Utility.activ, ""));
+        return hasDumpFiles(new File(new File(base, "Dump"), pacName)) ? base : own;
     }
 
     /** O .pac existe e tem conteúdo (>= 2 bytes)? Vazio/ausente = o Dump é a única fonte. */

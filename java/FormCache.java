@@ -106,7 +106,11 @@ final class FormCache {
 
     private static void addPending(int slot, int base) {
         if (base < 0) return;
-        for (CharT.Form form : CharT.formNodesFor(base)) pend.add(new Object[]{Integer.valueOf(slot), form});
+        boolean exclusive = StoryChar.isExclusive(slot, base);
+        for (CharT.Form form : CharT.formNodesFor(base, StoryChar.subFor(slot, base))) {
+            if (exclusive && form.ch != base) continue; // pac exclusivo do Story: só subformas dele
+            pend.add(new Object[]{Integer.valueOf(slot), form});
+        }
         // modo equipe: os outros integrantes do time e as transformações deles
         for (Integer c : TeamMode.membersExcept(slot - 3, base)) {
             pend.add(new Object[]{Integer.valueOf(slot), new CharT.Form(c.intValue(), null)});

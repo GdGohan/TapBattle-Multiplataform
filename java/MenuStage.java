@@ -18,9 +18,7 @@ import android.widget.TextView;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Menu de escolha de cenário (Versus / Treino).
@@ -36,8 +34,8 @@ import java.util.Set;
  *
  * Qual imagem pertence a qual cenário:
  *   1) "|arquivo.png" na linha do .dac, se existir;
- *   2) senão, a N-ésima imagem da pasta (ordem natural: back2 antes de back10) vale para o
- *      N-ésimo cenário do .dac. Acabaram as imagens, cenário usa a padrão.
+ *   2) senão, o cenário usa a padrão. Não há mais distribuição por posição na pasta: ela dava a um
+ *      cenário sem imagem a de outro (ex.: back11.jpg aparecendo no back1).
  *
  * Uso pelo jogo (compatível com o código antigo):
  *   MenuStage.MBackno(ctx);  MenuStage.await();  if (MenuStage.iBackNoS != -1) ...
@@ -125,21 +123,6 @@ public final class MenuStage extends Activity {
             List<MenuKit.Entry> entries =
                     MenuKit.readEntries(AndroidData.getFile(ctx, "Config/BackNo.dac"), "$BACK_");
 
-            // imagens indicadas explicitamente saem do "sorteio por posição"
-            List<File> pool = new java.util.ArrayList<File>();
-            Set<String> seenNames = new HashSet<String>();
-            for (File d : dirs) {
-                for (File f : MenuKit.listImages(d)) if (seenNames.add(f.getName().toLowerCase())) pool.add(f);
-            }
-            Set<String> explicit = new HashSet<String>();
-            for (MenuKit.Entry e : entries) {
-                if (e.extra.length() > 0) explicit.add(e.extra.toLowerCase());
-            }
-            for (int i = pool.size() - 1; i >= 0; i--) {
-                if (explicit.contains(pool.get(i).getName().toLowerCase())) pool.remove(i);
-            }
-
-            int auto = 0;
             for (MenuKit.Entry e : entries) {
                 int id;
                 try {
@@ -155,10 +138,7 @@ public final class MenuStage extends Activity {
                         if (!f.isFile()) f = MenuKit.findImage(d, MenuKit.baseName(e.extra));
                         if (f != null && f.isFile()) { img = f; break; }
                     }
-                } else if (auto < pool.size()) {
-                    img = pool.get(auto);
                 }
-                if (e.extra.length() == 0) auto++;
                 stages.add(new Stage(id, e.label, img));
             }
 

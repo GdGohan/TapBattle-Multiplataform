@@ -24,6 +24,7 @@ import java.io.FileReader;
 import java.io.OutputStreamWriter;
 import java.util.LinkedHashSet;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.HashSet;
 import java.util.Set;
@@ -105,7 +106,7 @@ public final class ModLoader {
         // Configurações textuais são agregadas: principal (ou base) + complementares.
         // AudioSND.dac mantém seu leitor próprio, que também resolve GROUP por pasta.
         if (withExtras && isMergeableConfig(n)) {
-            File merged = mergedConfig(n, base);
+            File merged = cachedMergedConfig(n, base);
             if (merged != null) return merged;
         }
         // Complementares (Multiple/Loja, ex.: mod "fix") vencem o mod principal e o jogo base.
@@ -113,19 +114,79 @@ public final class ModLoader {
         boolean isSave = n.toLowerCase(Locale.ROOT).endsWith(".sav");
         ArrayList<File> extras = withExtras ? multipleDirs : new ArrayList<File>();
         if (!isSave) {
-            for (int i = 0; i < extras.size(); i++) {
-                File f = resolveIn(extras.get(i), n);
-                if (f != null && f.exists()) return f;
-            }
+            File f = findInExtras(extras, n);
+            if (f != null) return f;
         }
         if (primary != null && primary.exists()) return primary;
         if (isSave) {
-            for (int i = 0; i < extras.size(); i++) {
-                File f = resolveIn(extras.get(i), n);
-                if (f != null && f.exists()) return f;
-            }
+            File f = findInExtras(extras, n);
+            if (f != null) return f;
         }
         return base;
+    }
+
+    // ------------------------------------------------------------------ cache dos complementares
+    // Sem cache, cada getFile fazia ate 2 consultas em disco POR mod ativo (e, nos configs mesclados, ainda relia o
+    // .stamp), varias vezes por quadro: o jogo ficava mais lento a cada mod marcado.
+
+    /** Extras nunca recebem escrita do jogo: o que cada um tem so e reconferido depois deste tempo. */
+    private static final long EXTRA_CACHE_MS = 3000L;
+    private static final Object NOT_FOUND = new Object();
+    private static final HashMap<String, Object> extraHits = new HashMap<String, Object>();
+    private static ArrayList<File> extraHitsOwner;
+    private static long extraHitsTime;
+
+    private static synchronized File findInExtras(ArrayList<File> extras, String n) {
+        if (extras.isEmpty()) return null;
+        long now = System.currentTimeMillis();
+        // activate()/applyOwned trocam a lista inteira: lista nova = cache novo
+        if (extras != extraHitsOwner || now - extraHitsTime >= EXTRA_CACHE_MS || now < extraHitsTime) {
+            extraHits.clear();
+            extraHitsOwner = extras;
+            extraHitsTime = now;
+        }
+        Object hit = extraHits.get(n);
+        if (hit == null) {
+            hit = NOT_FOUND;
+            for (int i = 0; i < extras.size(); i++) {
+                File f = resolveIn(extras.get(i), n);
+                if (f != null && f.exists()) {
+                    hit = f;
+                    break;
+                }
+            }
+            extraHits.put(n, hit);
+        }
+        return hit == NOT_FOUND ? null : (File) hit;
+    }
+
+    private static final class Merged {
+        ArrayList<File> extras;
+        String mainStamp;
+        File output;       // null = nada a mesclar
+        long time;
+    }
+
+    private static final HashMap<String, Merged> mergedCache = new HashMap<String, Merged>();
+
+    /** mergedConfig so e refeito se o arquivo principal/base mudar, a lista de mods mudar ou o prazo vencer. */
+    private static synchronized File cachedMergedConfig(String relative, File baseFile) {
+        ArrayList<File> extras = multipleDirs;
+        if (extras.isEmpty()) return null;
+        File main = resolveIn(dir, relative);
+        if (main == null || !main.isFile()) main = baseFile;
+        String stamp = main.getPath() + '|' + main.length() + '|' + main.lastModified();
+        long now = System.currentTimeMillis();
+        Merged m = mergedCache.get(relative);
+        if (m != null && m.extras == extras && m.mainStamp.equals(stamp)
+                && now >= m.time && now - m.time < EXTRA_CACHE_MS) return m.output;
+        m = new Merged();
+        m.extras = extras;
+        m.mainStamp = stamp;
+        m.output = mergedConfig(relative, baseFile);
+        m.time = now;
+        mergedCache.put(relative, m);
+        return m.output;
     }
 
     /** Todas as pastas {@code relative} existentes, na ordem de prioridade: pacotes extras (Multiple/Loja), mod ativo, jogo base. Sem repetir. */
@@ -400,7 +461,7 @@ public final class ModLoader {
     }
 
     /** Usa a raiz quando Dump/ está ao lado de assets/; os demais arquivos recorrem a assets/. */
-    static File dataDir(File folder) {
+    public static File dataDir(File folder) {
         File a = new File(folder, "assets");
         if (a.isDirectory() && new File(folder, "Dump").isDirectory()) return folder;
         return a.isDirectory() ? a : folder;

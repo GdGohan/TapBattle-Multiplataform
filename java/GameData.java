@@ -709,7 +709,8 @@ public class GameData {
         try {
             byte[] bytes = readPacBytes(str);
 
-            if (Utility.Dump() && !AndroidData.privatem) {
+            // pacs exclusivos do Story são lidos direto do .pac, mesmo no modo Dump
+            if (Utility.Dump() && !AndroidData.privatem && !StoryChar.isStoryRes(str)) {
                 com.zue.gd.util.Compiler compilerInstance = new com.zue.gd.util.Compiler();
                 return compilerInstance.startCompile(globalWork, globalWork.getTCBM(), id, i, bytes);
             }
@@ -736,7 +737,7 @@ public class GameData {
         }
         try {
             byte[] bytes = readPacBytes(str);
-            if (Utility.Dump() && !AndroidData.privatem) {
+            if (Utility.Dump() && !AndroidData.privatem && !StoryChar.isStoryRes(str)) {
                 return new com.zue.gd.util.Compiler().startCompileSub(globalWork, globalWork.getTCBM(), this, id, sub, i, bytes);
             }
             if (!isZip(bytes)) {

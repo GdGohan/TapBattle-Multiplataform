@@ -6670,6 +6670,11 @@ public class TCBManajer {
             // espera o menu de slot SEM bloquear: o loading continua desenhando/animando
             if (!slot.busy()) {
                FormCache.beginRebuild(var1, this, PlayerType[0], PlayerType[1]);
+               // CPU do Story começando em subforma: as regras ASUBCHAR precisam enxergar isso
+               for (int s = 3; s <= 4; s++) {
+                  String startSub = StoryChar.subFor(s, PlayerType[s - 3]);
+                  if (startSub != null) FormCache.setCurSub(s, startSub);
+               }
                ld713 = 2;
             }
          } else if (ld713 == 2) {
@@ -10514,6 +10519,7 @@ public class TCBManajer {
 
          int cpu = -1;
          int player = -1;
+         StoryChar.clear();
          if (ExtraModes.mode != ExtraModes.NONE) {
              if (ExtraModes.forcedPlayer != -1 && iStage == 0) PlayerType[iPlayerNo] = ExtraModes.forcedPlayer;
              if (!ExtraModes.started) ExtraModes.begin(PlayerType[iPlayerNo], iDifficulty, this.extraAvailChars(var1));
@@ -10557,6 +10563,7 @@ public class TCBManajer {
                      cpu = StoryMode.getCpu(chr);
                      player = StoryMode.getPlayer(chr);
                      if (player != -1) PlayerType[iPlayerNo] = player;
+                     StoryChar.set(1 - iPlayerNo, cpu, StoryMode.cpuValue(chr, true), StoryMode.cpuValue(chr, false));
                  }
              }
          }
@@ -11806,6 +11813,7 @@ public class TCBManajer {
          break;
       case 260:
          StoryMode.charId = -1;
+         StoryChar.clear();
          this._FILELoad(var1);
          this._TKilx(var1, 8193, 65535);
          iBackKeyType = 0;
@@ -31192,7 +31200,7 @@ public class TCBManajer {
                 boolean slotCheck = CheckSlot(var1, var4);
                 if (!slotCheck) var4 = var4.replace(slotpath, "").replace(slotprefix, "");
             }
-            if (!this.ChrGameData[var2].Init(var1, var4, 2, LoadFilter[var2])) {
+            if (!this.initSlot(var1, var2, var4)) {
                bDLError = true;
             }
 
@@ -32990,6 +32998,23 @@ public class TCBManajer {
       this._FILESave(var1);
    }
    
+   /** Override do Story (StoryChar.tag) com que cada slot foi carregado. */
+   private final String[] loadedStoryTag = new String[33];
+
+   /** Init de um slot do SetLoad/LoadingProcess, aplicando o char/subchar da CPU do Story. */
+   private boolean initSlot(GlobalWork gw, int slot, String res) {
+      GameData gd = this.ChrGameData[slot];
+      res = StoryChar.resName(slot, LoadData[slot], res);
+      gd.SUB = StoryChar.subFor(slot, LoadData[slot]); // também limpa a subforma de um uso anterior do objeto
+      boolean ok = gd.Init(gw, res, 2, LoadFilter[slot]);
+      if (!ok && gd.SUB != null) {
+         LogUtil.log("Story: cpusub " + gd.SUB + " não encontrada em " + res + ".pac, usando a forma normal");
+         gd.SUB = null;
+         ok = gd.Init(gw, res, 2, LoadFilter[slot]);
+      }
+      return ok;
+   }
+
    void SetLoad(GlobalWork var1, boolean var2) {
       try {
       LoadData[0] = 0;
@@ -33005,8 +33030,10 @@ public class TCBManajer {
 
          if (LoadData[var3] != -1) {
             int var4 = this.IDList[var3] + LoadData[var3];
-            if (CreatedAct[var3] != var4) {
+            String storyTag = StoryChar.tag(var3, LoadData[var3]);
+            if (CreatedAct[var3] != var4 || !storyTag.equals(loadedStoryTag[var3] == null ? "" : loadedStoryTag[var3])) {
                this.ChrGameData[var3].Dispose(var1);
+               loadedStoryTag[var3] = storyTag;
                CreatedAct[var3] = var4;
                Create[var3] = var4;
             }
@@ -33033,7 +33060,7 @@ public class TCBManajer {
                   boolean slotCheck = CheckSlot(var1, var5);
                   if (!slotCheck) var5 = var5.replace(slotpath, "").replace(slotprefix, "");
                }
-               if (!this.ChrGameData[var3].Init(var1, var5, 2, LoadFilter[var3])) {
+               if (!this.initSlot(var1, var3, var5)) {
                   bDLError = true;
                }
 
@@ -33328,6 +33355,7 @@ public class TCBManajer {
                 boolean slotCheck = CheckSlot(var1, var5);
                 if (!slotCheck) var5 = var5.replace(slotpath, "").replace(slotprefix, "");
             }
+            var5 = StoryChar.resName(var3, var2, var5);
             temp.id = var3;
             savedSlot = ChrGameData[var3];
             savedLoad = LoadData[var3];

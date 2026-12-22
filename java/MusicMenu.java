@@ -93,7 +93,7 @@ final class MusicMenu {
         private final MenuKit.ImageLoader loader;
         private final List<Track> tracks = new ArrayList<Track>();
         private final List<File> gallery;
-        private final File musicDir;
+        private final ArrayList<File> musicDirs; // Music/ dos mods Multiple, do mod ativo e do jogo base
 
         private MenuKit.Overlay overlay;
         private MenuKit.Backdrop backdrop;
@@ -121,8 +121,15 @@ final class MusicMenu {
             this.volume = volume;
             this.listener = listener;
             this.loader = new MenuKit.ImageLoader(ctx);
-            this.musicDir = Utility.getFolder("Music");
-            this.gallery = MenuKit.listImages(musicDir);
+            // um mod com Music/ vazia (ou sem imagens) nao pode esconder as imagens dos outros mods e do base
+            this.musicDirs = ModLoader.allDirs(ctx, "Music");
+            this.gallery = new ArrayList<File>();
+            Set<String> names = new HashSet<String>();
+            for (File d : musicDirs) {
+                for (File f : MenuKit.listImages(d)) {
+                    if (names.add(MenuKit.baseName(f.getName()).toLowerCase(java.util.Locale.ROOT))) gallery.add(f);
+                }
+            }
         }
 
         // ----------------------------------------------------------- dados
@@ -576,7 +583,11 @@ final class MusicMenu {
 
         /** Música destacada com imagem própria (Music/bgm_03.png) mostra essa imagem. */
         private void showGalleryFor(Track t) {
-            File f = MenuKit.findImage(musicDir, t.file);
+            File f = null;
+            for (File d : musicDirs) {
+                f = MenuKit.findImage(d, t.file);
+                if (f != null) break;
+            }
             if (f == null) return;
             int at = gallery.indexOf(f);
             if (at >= 0) galleryIndex = at;

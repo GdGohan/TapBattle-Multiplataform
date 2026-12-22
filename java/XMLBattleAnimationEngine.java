@@ -1211,11 +1211,12 @@ public class XMLBattleAnimationEngine {
             TCBManajer t = gw.getTCBM();
             int type = t.IDList[slot];
             int id = TCBManajer.LoadData[slot];
-            String name = t.GetResName2(gw, type, id);
+            String normal = t.GetResName2(gw, type, id);
+            String name = StoryChar.resName(slot, id, normal);
             String key = "slot:" + name;
             PacData d = cache.get(key);
             if (d == null) {
-                byte[] raw = t.GetResData2(gw, type, id);
+                byte[] raw = name.equals(normal) ? t.GetResData2(gw, type, id) : Utility.readDataRaw(Utility.activ, name + ".pac");
                 d = parsePac(raw, true);
                 if (d == null || (d.cnv == null && d.dumpSprites == null))
                     d = fromDump(name + ".pac", d);
@@ -1428,8 +1429,9 @@ public class XMLBattleAnimationEngine {
 
         private static PacData fromDump(String pacFileName, PacData fallback) {
             try {
-                File dumpDir = Utility.getFile("Dump/" + pacFileName);
-                if (!dumpDir.exists()) dumpDir = new File("Dump/" + pacFileName);
+                // a pasta do Dump nao leva o ".pac"; dumpRoot procura nos mods e no jogo base
+                String folder = pacFileName.endsWith(".pac") ? pacFileName.substring(0, pacFileName.length() - 4) : pacFileName;
+                File dumpDir = new File(new File(com.zue.gd.util.Compiler.dumpRoot(folder), "Dump"), folder);
                 if (!dumpDir.exists()) return fallback;
                 File cnvFile = findCnvFile(dumpDir);
                 if (cnvFile == null) return fallback;

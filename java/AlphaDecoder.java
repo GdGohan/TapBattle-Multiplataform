@@ -52,11 +52,12 @@ final class AlphaDecoder implements Runnable {
      * (fila + ciclos) se o clipe nao couber neste orcamento de memoria.
      */
     private static final long MAX_CACHE_BYTES = 64L * 1024 * 1024;
-    private final boolean cacheMode;
+    private volatile boolean cacheMode = true;
     private final Frame[] cacheArr;
     private volatile int cacheCount = 0;
     private volatile boolean cacheDone = false;
     private int lastIdx = -1;
+    private ByteBuffer lastBuf; // buffer que ja esta na textura (evita reenviar a mesma mascara)
 
     private final WebmAlpha idx;
     private final byte[] data;
@@ -81,10 +82,10 @@ final class AlphaDecoder implements Runnable {
         this.data = data;
         // a posicao so "volta" desse tanto quando o video deu a volta (metade do ciclo, minimo 20 ms)
         this.wrapBackUs = Math.max(20000L, idx.durationUs / 2);
-        this.cacheMode = (long) idx.width * idx.height * idx.count <= MAX_CACHE_BYTES;
-        this.cacheArr = cacheMode ? new Frame[idx.count + 16] : null;
+        // sempre tenta o cache: quadros de alpha iguais dividem o mesmo buffer (mascara fixa = 1 buffer)
+        this.cacheArr = new Frame[idx.count + 16];
         Log.i(TAG, "alpha " + idx.width + "x" + idx.height + " frames=" + idx.count
-                + " modo=" + (cacheMode ? "cache" : "streaming"));
+                + " modo=cache");
         for (int i = 0; i < POOL; i++) free.add(new Frame());
     }
 
@@ -140,7 +141,20 @@ final class AlphaDecoder implements Runnable {
 
     @Override
     public void run() {
-        if (cacheMode) { runCache(); return; }
+        if (cacheMode) {
+            runCache();
+            if (cacheMode) return;
+            // o alpha muda demais para o orcamento de memoria: recomeca em modo streaming
+            try {
+                codec.flush();
+            } catch (Throwable t) {
+                Log.e(TAG, "flush falhou: " + t);
+                failed = true;
+                try { codec.release(); } catch (Throwable ignored) {}
+                codec = null;
+                return;
+            }
+        }
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
         int next = 0;      // proximo frame de alpha a entrar no codec
         int loop = 0;      // ciclo atual da alimentacao
@@ -221,6 +235,9 @@ final class AlphaDecoder implements Runnable {
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
         int fed = 0;
         boolean eosSent = false, outDone = false;
+        Frame scratch = null; // destino da decodificacao, reaproveitado enquanto o quadro se repete
+        Frame unique = null;  // ultimo quadro com buffer proprio
+        long bytes = 0;
         try {
             while (!stop && !outDone) {
                 if (!eosSent) {
@@ -248,9 +265,22 @@ final class AlphaDecoder implements Runnable {
                     boolean eos = (info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
                     try {
                         if (!eos || info.size > 0) {
-                            Frame f = new Frame();
-                            f.cached = true;
-                            if (fill(f, o, info.presentationTimeUs) && cacheCount < cacheArr.length) {
+                            if (scratch == null) scratch = new Frame();
+                            if (fill(scratch, o, info.presentationTimeUs) && cacheCount < cacheArr.length) {
+                                Frame f;
+                                if (unique != null && sameAlpha(unique, scratch)) {
+                                    f = new Frame();
+                                    f.buf = unique.buf;
+                                    f.w = unique.w;
+                                    f.h = unique.h;
+                                    f.ptsUs = scratch.ptsUs;
+                                    f.abs = scratch.abs;
+                                } else {
+                                    f = unique = scratch;
+                                    scratch = null;
+                                    bytes += (long) f.w * f.h;
+                                }
+                                f.cached = true;
                                 cacheArr[cacheCount] = f;   // publica o frame antes do contador
                                 cacheCount = cacheCount + 1;
                             }
@@ -259,6 +289,11 @@ final class AlphaDecoder implements Runnable {
                         codec.releaseOutputBuffer(o, false);
                     }
                     if (eos) outDone = true;
+                    if (bytes > MAX_CACHE_BYTES) {
+                        Log.i(TAG, "alpha variavel demais para o cache, usando streaming");
+                        synchronized (lock) { cacheMode = false; }
+                        return;
+                    }
                 }
             }
             cacheDone = true;
@@ -283,11 +318,29 @@ final class AlphaDecoder implements Runnable {
             Log.e(TAG, "thread (cache) falhou: " + t);
             if (cacheCount == 0) failed = true; // com frames ja guardados, segue usando o que tem
         } finally {
-            try { codec.stop(); } catch (Throwable ignored) {}
-            try { codec.release(); } catch (Throwable ignored) {}
-            codec = null;
+            if (cacheMode) { // em streaming o codec continua em uso
+                try { codec.stop(); } catch (Throwable ignored) {}
+                try { codec.release(); } catch (Throwable ignored) {}
+                codec = null;
+            }
             synchronized (lock) { lock.notifyAll(); }
         }
+    }
+
+    /**
+     * Mesma mascara? Ignora o ruido de compressao: amostra 1 de cada 7 pixels e aceita ate 0,4%
+     * deles com diferenca acima de 32 (em 255).
+     */
+    private static boolean sameAlpha(Frame a, Frame b) {
+        if (a.w != b.w || a.h != b.h) return false;
+        int total = a.w * a.h;
+        int limit = total / 7 / 250;
+        int diff = 0;
+        for (int i = 0; i < total; i += 7) {
+            int d = (a.buf.get(i) & 0xFF) - (b.buf.get(i) & 0xFF);
+            if ((d > 32 || d < -32) && ++diff > limit) return false;
+        }
+        return true;
     }
 
     /** Copia o plano Y (= alpha) do frame decodificado para f.buf, sem padding de linha. */
@@ -395,7 +448,7 @@ final class AlphaDecoder implements Runnable {
      * Esvazia a fila e zera o estado de ciclo do consumidor.
      */
     void restart() {
-        if (cacheMode) { lastIdx = -1; return; } // o cache vale para qualquer posicao: so reenvia o frame
+        if (cacheMode) { lastIdx = -1; lastBuf = null; return; } // o cache vale para qualquer posicao: so reenvia o frame
         synchronized (lock) {
             restartGen++;
             Frame f;
@@ -446,6 +499,8 @@ final class AlphaDecoder implements Runnable {
             if (i >= n) i = n - 1;
             if (i == lastIdx) return null;
             lastIdx = i;
+            if (cacheArr[i].buf == lastBuf) return null;
+            lastBuf = cacheArr[i].buf;
             return cacheArr[i];
         }
         Frame chosen = null;

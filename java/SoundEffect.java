@@ -666,6 +666,19 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
         }
     }
     
+    private boolean bgmSilenced;
+
+    /** Volume 0: cala na hora, mesmo que a musica esteja so pausada (menu de pausa). */
+    private void silenceBgm() {
+        if (this.mp != null) {
+            try {
+                this.mp.reset();
+            } catch (IllegalStateException ignored) {
+            }
+            bgmSilenced = true;
+        }
+    }
+
     public MediaPlayer getMP() {
         return mp;
     }
@@ -1026,12 +1039,24 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
 
     public void playBgm(Context context, String str, float f, boolean z) {
         Throwable th;
-        if (f == 0) return;
+        if (f <= 0) {
+            lastBgm = str;
+            silenceBgm();
+            return;
+        }
         lastBgm = str;
+        if (bgmSilenced) {
+            // o player foi resetado no volume 0: nao ha o que retomar, carrega de novo
+            bgmSilenced = false;
+            touhouflowerstap.pause = false;
+        }
         if (touhouflowerstap.pause) {
             /*if (lastBgm != null && !lastBgm.isEmpty()) str = lastBgm;
             playBgm2(context, str, f, z);*/
-            if (this.mp != null && !this.mp.isPlaying()) this.mp.start();
+            if (this.mp != null) {
+                this.mp.setVolume(f, f); // o volume pode ter mudado no menu de pausa
+                if (!this.mp.isPlaying()) this.mp.start();
+            }
             touhouflowerstap.pause = false;
             return;
         }
@@ -1083,7 +1108,11 @@ public final class SoundEffect implements MediaPlayer.OnCompletionListener {
 
     public void playBgm2(Context context, String str, float f, boolean z) {
         Log.e("Era 5", str);
-        if (f == 0) return;
+        if (f <= 0) {
+            silenceBgm();
+            return;
+        }
+        bgmSilenced = false;
         if (this.mp != null) {
             if (this.mp.isPlaying()) {
                 this.mp.stop();

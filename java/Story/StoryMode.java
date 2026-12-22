@@ -53,6 +53,8 @@ public class StoryMode {
         String back;
         String player;
         String cpu;
+        String cpuchar; // pasta em Config/Story/ com o pac exclusivo da CPU
+        String cpusub;  // subforma inicial da CPU
         // gatilhos de diálogo durante a luta: trigger=<condição> | <frame>[-<frame>]
         ArrayList<String> triggers = new ArrayList<>();
         // Específicos do frame (-1 = não definido -> cai para episódio/saga/personagem)
@@ -132,6 +134,7 @@ public class StoryMode {
         if (audio != null) { try { audio.release(); } catch (Exception e) { } }
         audio = new MediaPlayer();
         storyMap.clear();
+        StoryChar.invalidateSubNames();
         try {
             InputStream is = ModLoader.openStory(Utility.activ);
             BufferedReader br = new BufferedReader(new InputStreamReader(is));
@@ -199,6 +202,8 @@ public class StoryMode {
                             else if (key.equals("back")) currentFrame.back = val;
                             else if (key.equals("player")) currentFrame.player = val;
                             else if (key.equals("cpu")) currentFrame.cpu = val;
+                            else if (key.equals("cpuchar")) currentFrame.cpuchar = val;
+                            else if (key.equals("cpusub")) currentFrame.cpusub = val;
                             else if (key.equals("trigger")) currentFrame.triggers.add(val);
                             else if (key.equals("triggerpause")) currentFrame.triggerp = val.equals("true");
                             else if (key.equals("duration")) currentFrame.duration = parseIntSafe(val, 5);
@@ -292,7 +297,7 @@ public class StoryMode {
                         
                         if (cs.menu.music != null && !cs.menu.music.isEmpty()) {
                             if (cs.menu.music.equals("null".toLowerCase()))
-                                SoundEffect.getInstance().getMP().stop();
+                                resetMP(SoundEffect.getInstance().getMP());
                             else startMusic(cs.menu.music, (float)((double)((float)(TCBManajer.ConfigData[2] & 255) / 100.0F) * 0.7D), SoundEffect.getInstance().getMP(), cs.menu.musicloop);
                         }
                         
@@ -638,12 +643,27 @@ public class StoryMode {
                 else if (f.boss != -1) i = f.boss;                                   // 2º: boss do frame
             }
             if (i == -1) i = boss; // 3º: boss em cascata (episódio -> saga -> personagem)
+            // cpuchar/cpusub sem nenhum cpu/boss: usa o char 0 como base
+            if (i == -1 && (cpuValue(charId, true) != null || cpuValue(charId, false) != null)) i = 0;
             return i;
         } catch (Exception e) {
             return -1;
         }
     }
     
+    /** Último cpuchar= (folder = true) ou cpusub= definido nos frames do episódio; null se nenhum. */
+    static String cpuValue(int charId, boolean folder) {
+        StoryCharacter ch = storyMap.get(charId);
+        if (ch == null) return null;
+        String out = null;
+        for (int i = rangeFrom(); i < rangeTo(); i++) {
+            StoryFrame f = ch.frames.get(i);
+            String v = folder ? f.cpuchar : f.cpusub;
+            if (v != null && !v.isEmpty()) out = v;
+        }
+        return out;
+    }
+
     public static int getBack(int charId) {
         if (!storyMap.containsKey(charId)) return -1;
         try {

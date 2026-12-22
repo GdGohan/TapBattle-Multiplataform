@@ -1,3 +1,5 @@
+package com.gdgohan.tapbattle.apk;
+
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;

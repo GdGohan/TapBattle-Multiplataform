@@ -127,7 +127,8 @@ public class CharT extends Activity {
     /** Pastas de subforma conhecidas: o carregamento normal do pac ignora o que está dentro delas. */
     static synchronized boolean isSubFolder(String firstSegmentLower) {
         refreshRules();
-        return firstSegmentLower.matches("char\\d+") || subFolders.contains(firstSegmentLower);
+        return firstSegmentLower.matches("char\\d+") || subFolders.contains(firstSegmentLower)
+                || StoryChar.isStorySub(firstSegmentLower);
     }
 
     private static synchronized void refreshRules() {
@@ -186,12 +187,17 @@ public class CharT extends Activity {
 
     /** Todas as formas alcançáveis a partir de {@code base} (cadeias A->B->C, com subformas), sem incluir a própria base. */
     static synchronized java.util.LinkedHashSet<Form> formNodesFor(int base) {
+        return formNodesFor(base, null);
+    }
+
+    /** Igual, partindo da subforma {@code startSub} (CPU do Story que já começa transformada). */
+    static synchronized java.util.LinkedHashSet<Form> formNodesFor(int base, String startSub) {
         refreshRules();
         java.util.LinkedHashSet<Form> out = new java.util.LinkedHashSet<Form>();
         java.util.HashSet<String> seen = new java.util.HashSet<String>(); // por texto: no port em C o conjunto não usa Form.equals
         java.util.ArrayDeque<Form> q = new java.util.ArrayDeque<Form>();
-        Form start = new Form(base, null);
-        seen.add(base + "/");
+        Form start = new Form(base, startSub);
+        seen.add(base + "/" + (startSub == null ? "" : startSub));
         q.add(start);
         while (!q.isEmpty()) {
             Form a = q.poll();
